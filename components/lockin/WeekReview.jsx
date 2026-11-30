@@ -18,6 +18,7 @@ export function WeekReview({ review }) {
         {v.result && <p className="text-meta text-secondary">{v.result}</p>}
         <p className="mt-0.5 text-body font-semibold text-ink">{v.headline}</p>
         {v.flips && <p className="mt-0.5 text-note text-ink">Enough to win, with their score as it was.</p>}
+        {v.gapNote && <p className="mt-1 text-meta text-warn">{v.gapNote}</p>}
         {v.calls.length > 0 && (
           <ul className="mt-3 space-y-2" aria-label="Calls where the rule and you differed">
             {v.calls.map((c) => (

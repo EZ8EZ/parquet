@@ -169,7 +169,11 @@ describe("a run", () => {
     // Sleeper later re-serves week 4 with recomputed points: never read again once certified
     await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": next, "/rosters": after4, "/matchups/5": MATCHUPS, "/matchups/4": wk4(194, 140) }), now: () => new Date("2026-11-24T01:00:00Z") });
     expect(latest4()).toMatchObject({ certified: true, payload: wk4(180.5, 170) });
-    expect(readdirSync(join(root, "..", "rosters", "2026"))).toHaveLength(2);
+    expect(readdirSync(join(root, "..", "rosters", "2026")).filter((n) => /T\d{6}Z/.test(n))).toHaveLength(2);
+    // D159: one file per season with the latest copy for each number of games played
+    const byGames = JSON.parse(readFileSync(join(root, "..", "rosters", "2026", "by-games.json"), "utf8"));
+    expect(Object.keys(byGames).sort()).toEqual(["3", "4"]);
+    expect(byGames["4"][0].fpts).toBe(680.5);
   });
 
   it("out of season: no matchups, nothing written, no error", async () => {

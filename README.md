@@ -72,17 +72,19 @@ interval −2.8 to +1.3, n=948)**: no measurable gain, and Parquet says so on th
 ## When the data lies
 
 Sleeper **re-serves finished lock-in weeks with recomputed banked scores.** The starting lineups and
-the box scores stay put; the banked scores and the totals do not. Week 6, read live, shows roster 6 at
-160. Read again after the week, it shows 176.5. Sleeper's own season totals move too.
+the box scores stay put; the banked scores do not. Week 6 finished 165.5 to 213 in Sleeper's app. The
+matchups endpoint now serves 176.5 to 194.5 for it. Only the season standings still agree with the app.
 
 So Parquet keeps its own record:
 
 - A GitHub Action loops all day, copying the week's matchups, the standings and the newest official
   injury report every 10 minutes to an orphan [`data`](https://github.com/EZ8EZ/parquet/tree/data) branch.
 - A copy read *during* the week is the truth. A copy read after it never replaces it.
-- **Lock history and the weekly review read only these live copies.** A slot counts only if every one
-  of its player's games had finished when the copy was taken. Weeks that were never copied are named
-  on the page, not estimated.
+- **Official totals come from the standings.** Two standings copies bracket a span of weeks, and the
+  change in season points is exactly what each team banked over it. Against the starters' best games
+  (box scores), that makes points left on the table exact for every week, even weeks no copy survives.
+- **Slot-level detail comes only from the live copies,** and only for slots whose games had all finished
+  when the copy was taken. When a live copy disagrees with the official result, the page says so.
 - Every model fitted on past weeks was re-checked, and those that touched a corrupted copy were refit
   on the verified seasons ([D152](docs/DECISIONS.md)).
 
@@ -195,7 +197,7 @@ node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs --repri
 ## Docs
 
 Every choice, and what was rejected, is numbered in [**docs/DECISIONS.md**](docs/DECISIONS.md)
-(D1 to D158). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
+(D1 to D159). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
 [API_NOTES.md](docs/API_NOTES.md) (Sleeper as observed), [SHELVED.md](docs/SHELVED.md) (what was cut
 and what would bring it back), [QUESTIONS.md](docs/QUESTIONS.md) (owner decisions) and
 [TEAM.md](docs/TEAM.md).
