@@ -18,13 +18,16 @@
  *    season's strength and the roster's dynasty value (lib/roster.js leagueValueRanking, which
  *    is age-aware). A run ends when every remaining manager has a title; the last is the winner.
  *
- * Fair probabilities become prices the way a book would post them: an overround (the book's
- * margin) spread by the power method, which shades long shots more than favourites (the
- * favourite-longshot bias), then American odds rounded to a standard ladder.
+ * Prices are fair (D148): the model's chance as American odds, no house margin, rounded to the
+ * usual sportsbook steps (lib/odds/price.js). No wagers are taken, so a margin would only make
+ * every team look likelier than the model thinks.
+ *
+ *   ... make-board.mjs --reprice   re-prices the board already written, without re-simulating
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fairOdds, fmtOdds, impliedOf } from "../../lib/odds/price.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -39,10 +42,34 @@ const CFG = {
   rho: 0.6, // year-over-year persistence of team strength in a dynasty league
   alpha: 1.1, // title odds per unit of strength: a +1.5 sd team is ~4-5x a typical one
   blendNow: 0.5, // 2027 strength: half this season, half dynasty value
-  overround: { champion: 1.24, lastToWin: 1.24 },
+  pricing: "fair",
   maxSeasons: 120,
 };
-const LADDER = [-300, -250, -200, -175, -150, -130, -120, -110, 100, 110, 120, 130, 140, 150, 160, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1100, 1200, 1400, 1600, 1800, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 50000];
+
+/** One market's rows priced fair, favourites first. */
+const priceRows = (rows) =>
+  rows
+    .map((r) => {
+      const odds = fairOdds(r.fair);
+      return { ...r, odds: fmtOdds(odds), implied: Math.round(impliedOf(odds) * 1000) / 1000 };
+    })
+    .sort((a, b) => b.fair - a.fair || a.team.localeCompare(b.team));
+const writeBoard = (board) => {
+  fs.writeFileSync(OUT, `// The odds board: written by scripts/odds/make-board.mjs (D145, D148). Do not edit by hand; re-run it.
+export const ODDS_BOARD = ${JSON.stringify(board, null, 2)};
+`);
+  for (const mk of board.markets) {
+    console.log(`\n${mk.title}`);
+    for (const r of mk.rows) console.log(`  ${r.team.padEnd(24)} ${r.odds.padStart(7)}  model ${(r.fair * 100).toFixed(1)}%`);
+  }
+};
+if (process.argv.includes("--reprice")) {
+  const { ODDS_BOARD: old } = await import(`${OUT}?t=${Date.now()}`);
+  const { overround: _o, ...method } = old.method;
+  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, ...mk }) => ({ ...mk, rows: priceRows(mk.rows) })), method: { ...method, pricing: "fair" } });
+  console.log(`\nRe-priced ${path.relative(ROOT, OUT)} (chances unchanged)`);
+  process.exit(0);
+}
 
 const j = async (u) => {
   const r = await fetch(u);
@@ -185,36 +212,12 @@ for (let s = 0; s < SIMS; s++) {
 }
 
 // ---------------------------------------------------------------- price
-function price(fair, overround) {
-  // power method: implied_i = fair_i^g, g < 1 chosen so the implied probabilities sum to the overround
-  const ps = fair.map((p) => Math.max(p, 1e-6));
-  let lo = 0.3, hi = 1;
-  for (let it = 0; it < 60; it++) {
-    const g = (lo + hi) / 2;
-    if (ps.reduce((s, p) => s + p ** g, 0) > overround) lo = g;
-    else hi = g;
-  }
-  const g = (lo + hi) / 2;
-  return ps.map((p) => p ** g);
-}
-const american = (q) => (q >= 0.5 ? -Math.round((100 * q) / (1 - q)) : Math.round((100 * (1 - q)) / q));
-const snap = (o) => {
-  // to the nearest ladder price on the bettor's worse side (a book never rounds in your favour)
-  const cand = LADDER.filter((x) => (o > 0 ? x > 0 && x <= o : x < 0 ? x <= o : true));
-  return o > 0 ? (cand.length ? Math.max(...cand.filter((x) => x > 0)) : 100) : Math.min(...LADDER.filter((x) => x < 0 && x <= o).concat([-300]));
-};
-const fmtAm = (o) => (o > 0 ? `+${o}` : `${o}`);
-function market(id, title, subtitle, counts, total, overround) {
-  const rows = [...counts.entries()].map(([rid, c]) => ({ rid, fair: c / total }));
-  const implied = price(rows.map((r) => r.fair), overround);
-  const out = rows
-    .map((r, i) => {
-      const odds = snap(american(implied[i]));
-      const t = teamOf(r.rid);
-      return { rosterId: r.rid, team: t.team, manager: t.manager, fair: Math.round(r.fair * 10000) / 10000, odds: fmtAm(odds), implied: Math.round((odds > 0 ? 100 / (odds + 100) : -odds / (-odds + 100)) * 1000) / 1000 };
-    })
-    .sort((a, b) => b.fair - a.fair || a.team.localeCompare(b.team));
-  return { id, title, subtitle, overround: Math.round(out.reduce((s, r) => s + r.implied, 0) * 1000) / 1000, rows: out };
+function market(id, title, subtitle, counts, total) {
+  const rows = [...counts.entries()].map(([rid, c]) => {
+    const t = teamOf(rid);
+    return { rosterId: rid, team: t.team, manager: t.manager, fair: Math.round((c / total) * 10000) / 10000 };
+  });
+  return { id, title, subtitle, rows: priceRows(rows) };
 }
 const board = {
   asOf: new Date().toISOString().slice(0, 10),
@@ -223,8 +226,8 @@ const board = {
   afterWeek: curWeek - 1,
   sims: SIMS,
   markets: [
-    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS, CFG.overround.champion),
-    market("last-to-win", "Last to win a title", "Of the managers who have never won the league, who is the last to win one", last, SIMS, CFG.overround.lastToWin),
+    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS),
+    market("last-to-win", "Last to win a title", "Of the managers who have never won the league, who is the last to win one", last, SIMS),
   ],
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
@@ -238,12 +241,5 @@ const board = {
     ...CFG,
   },
 };
-const body = `// The odds board: written by scripts/odds/make-board.mjs (D145). Do not edit by hand; re-run it.
-export const ODDS_BOARD = ${JSON.stringify(board, null, 2)};
-`;
-fs.writeFileSync(OUT, body);
-for (const mk of board.markets) {
-  console.log(`\n${mk.title} (book ${Math.round(mk.overround * 100)}%)`);
-  for (const r of mk.rows) console.log(`  ${r.team.padEnd(24)} ${r.odds.padStart(7)}  fair ${(r.fair * 100).toFixed(1)}%`);
-}
+writeBoard(board);
 console.log(`\nsigma ${board.method.weeklySigma}, carry slope ${board.method.carrySlope}, strength sd ${board.method.strengthSd} (n=${carry.n}), weeks ${n}, unresolved runs ${unresolved}. Wrote ${path.relative(ROOT, OUT)}`);

@@ -1,5 +1,5 @@
 /**
- * THE ODDS BOARD (D145): bookmaker lines on two futures markets, this season's champion and
+ * THE ODDS BOARD (D145, D148): fair lines on two futures markets, this season's champion and
  * the last manager to win a title. Priced offline by scripts/odds/make-board.mjs into
  * lib/odds/board.data.js and only rendered here, so the lines move when the owner asks for a
  * re-price, not on every visit.
@@ -34,7 +34,7 @@ export default async function OddsPage() {
           <span className="font-semibold text-ink">Last to win a title.</span> Only managers who have never won the league are priced. Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). The last manager to win one takes the market.
         </p>
         <p>
-          <span className="font-semibold text-ink">From chances to prices.</span> The book adds its margin the way sportsbooks do, shading long shots more than favourites, then rounds every price to the standard ladder on the house&apos;s side. Model is the simulation&apos;s chance; Implied is what the price says.
+          <span className="font-semibold text-ink">From chances to prices.</span> Fair prices: each price says the simulation&apos;s chance, with no house margin, rounded to the nearest usual sportsbook step. A team that never won in the simulations gets the longest step.
         </p>
         {board.pastChampions?.length > 0 && <p>Past champions: {board.pastChampions.map((c) => `${c.season} ${c.team ?? "former manager"}`).join(", ")}.</p>}
         <p className="text-muted">For fun among league-mates. No wagers are taken.</p>

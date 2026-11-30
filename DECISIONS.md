@@ -8517,3 +8517,15 @@ hour's cache, optional and outside the request budget: no copy, no review, no ga
 the rule banks +22.0 (SGA's 33.0 on Monday with two games left worth 31.3; Peterson's 20.5 and Suggs's 25.5
 with one left); 182 would still have lost to 195.5. Lock history (D134) still reads Sleeper's past weeks, so
 its figures are approximate until it moves to the live copies too.
+
+## D148. FAIR PRICES ON THE ODDS BOARD; A CLEAN SHARE IMAGE
+
+The board no longer carries a house margin. A real book builds one in (futures run 120-140%; ours was 124%
+before rounding, about 129% after rounding on the house's side), but no wagers are taken here, so a margin only
+made every team look likelier than the model thinks (5-Year Plan was +350, which says 22%, against a model 18.5%).
+Each price is now the model's chance as American odds, rounded to the nearest usual sportsbook step (nearest in
+chance; `lib/odds/price.js`), so price and chance agree; a team that never won in the simulations gets +50000.
+The page shows Chance and Odds (the Implied column and the book line are gone). `make-board.mjs --reprice`
+re-prices a written board without re-simulating, so this change moved prices only, not chances.
+The share image is the board and nothing else: a small kicker (league, after week N), the market's title, and
+rank, team and odds per row. The text share drops the subtitle and the footer the same way.
