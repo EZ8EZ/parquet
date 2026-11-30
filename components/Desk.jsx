@@ -15,7 +15,7 @@
 import { Fragment, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronRight, ExternalLink, KeyRound, Menu, UserRound, X } from "lucide-react";
+import { ChevronRight, ExternalLink, Menu, UserRound, X } from "lucide-react";
 import { startOverAction } from "@/lib/auth/startOver";
 import { primarySurfaces, tabOf, utilitySurfaces } from "@/lib/nav";
 import { cn } from "@/lib/ui";
@@ -27,7 +27,7 @@ import { Countdown } from "./lockin/TonightClock";
 export const APP_CONTENT_ID = "app-content";
 const DESK_SEARCH_PARAM = "find";
 
-function TabItem({ href, label, Icon, active, current, onClick, button, buttonRef, expanded, controls, badge = null }) {
+function TabItem({ href, label, Icon, active, current, onClick, button, buttonRef, expanded, controls, badge = null, iconOnly = false }) {
   const cls = cn(
     "flex min-w-0 flex-col items-center justify-center gap-1 transition-colors",
     active ? "text-ink" : "text-secondary hover:text-ink",
@@ -44,7 +44,8 @@ function TabItem({ href, label, Icon, active, current, onClick, button, buttonRe
         <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
         {badge ? <span className="absolute -top-1.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 figure text-micro font-bold leading-none text-accent-ink">{badge}</span> : null}
       </span>
-      <span className="max-w-full whitespace-nowrap text-micro font-semibold">
+      {/* D153: focus mode's two tabs are icons only; the name stays for screen readers */}
+      <span className={iconOnly ? "sr-only" : "max-w-full whitespace-nowrap text-micro font-semibold"}>
         {label}
         {badge ? <span className="sr-only">, {badge} {badge === 1 ? "call" : "calls"} open</span> : null}
       </span>
@@ -327,10 +328,10 @@ export function Desk({ data }) {
                 )}
               </div>
 
-              {/* focus mode (lib/auth/focus.js): the lock page, and one locked door to the rest */}
+              {/* focus mode (lib/auth/focus.js): the two public pages; the password is at the bottom of the lock page (D153) */}
               {focus && <div className="grid h-[var(--tabbar-h)] grid-cols-2">
-                <TabItem href="/lockin" label="Lock or hold" Icon={iconForSurface("/lockin")} active={pathname.startsWith("/lockin")} current={pathname === "/lockin" ? "page" : undefined} badge={data?.bug?.toDecide > 0 ? data.bug.toDecide : null} />
-                <TabItem href="/unlock?next=%2F" label="More" Icon={KeyRound} active={pathname === "/unlock"} current={pathname === "/unlock" ? "page" : undefined} badge={null} />
+                <TabItem iconOnly href="/lockin" label="Lock or hold" Icon={iconForSurface("/lockin")} active={pathname.startsWith("/lockin")} current={pathname === "/lockin" ? "page" : undefined} badge={data?.bug?.toDecide > 0 ? data.bug.toDecide : null} />
+                <TabItem iconOnly href="/odds" label="Odds" Icon={iconForSurface("/odds")} active={pathname.startsWith("/odds")} current={pathname === "/odds" ? "page" : undefined} badge={null} />
               </div>}
               {!focus && <div className="grid h-[var(--tabbar-h)] grid-cols-5">
                 {primarySurfaces().map((s) => {

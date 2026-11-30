@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { DigestBeacon } from "@/components/DigestBeacon";
+import { UnlockBox } from "@/components/UnlockBox";
 import { loadDigest } from "@/lib/digest";
 import { isFocusLocked } from "@/lib/auth/focusServer";
 import { Chip, PageHeader } from "@/components/ui";
@@ -85,6 +86,8 @@ export default async function LockInPage({ searchParams }) {
           </Link>
         </nav>
       )}
+      {/* D153: focus mode's password lives here, at the bottom of the lock page */}
+      {focusLocked && <UnlockBox wrong={one(sp.unlock) === "wrong"} />}
     </>
   );
 }

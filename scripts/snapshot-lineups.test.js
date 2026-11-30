@@ -1,10 +1,13 @@
 /** Pure parts of scripts/snapshot-lineups.js. No network: fetch is injected. */
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   SnapshotError,
+  matchesTotals,
+  slimRosters,
+  weekTotals,
   latestSnapshot,
   sameAsSnapshot,
   snapshot,
@@ -19,7 +22,13 @@ const MATCHUPS = [
   { roster_id: 2, starters: ["4"], starters_points: [12], players: ["4"], points: 12 },
 ];
 
-function fakeFetch(routes) {
+// standings after three weeks (D154): every run reads them
+const ROSTERS = [
+  { roster_id: 1, settings: { wins: 2, losses: 1, ties: 0, fpts: 500, fpts_decimal: 0 } },
+  { roster_id: 2, settings: { wins: 1, losses: 2, ties: 0, fpts: 450, fpts_decimal: 50 } },
+];
+function fakeFetch(given) {
+  const routes = { "/rosters": ROSTERS, ...given };
   return async (url) => {
     const key = Object.keys(routes).find((k) => url.endsWith(k));
     if (!key) return new Response("not found", { status: 404 });
@@ -34,7 +43,10 @@ const dirs = [];
 function scratch() {
   const d = mkdtempSync(join(tmpdir(), "lineups-"));
   dirs.push(d);
-  return d;
+  // the standings go beside the lineups (root/../rosters), so keep both inside the temp dir
+  const root = join(d, "lineups");
+  mkdirSync(root);
+  return root;
 }
 afterEach(() => {
   while (dirs.length) rmSync(dirs.pop(), { recursive: true, force: true });
@@ -131,8 +143,33 @@ describe("a run", () => {
     await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": state, "/matchups/4": MATCHUPS }), now: () => new Date("2026-11-16T01:00:00Z") });
     rmSync(join(weekDir(root, "2026", 4), "latest.json"));
     const next = { ...state, week: 5 };
-    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": next, "/matchups/5": MATCHUPS }), now: () => new Date("2026-11-23T01:00:00Z") });
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": next, "/matchups/5": MATCHUPS, "/matchups/4": MATCHUPS }), now: () => new Date("2026-11-23T01:00:00Z") });
     expect(JSON.parse(readFileSync(join(weekDir(root, "2026", 4), "latest.json"), "utf8")).week).toBe(4);
+  });
+
+  it("D154: keeps the standings, and certifies the copy of last week that matches them", async () => {
+    const root = scratch();
+    const wk4 = (p1, p2) => [
+      { ...MATCHUPS[0], points: p1 },
+      { ...MATCHUPS[1], points: p2 },
+    ];
+    // during week 4: standings after week 3
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": state, "/matchups/4": wk4(150, 160) }), now: () => new Date("2026-11-16T01:00:00Z") });
+    // week 5 starts: standings now include week 4 (+180.5 and +170); the live final copy says so
+    const after4 = [
+      { roster_id: 1, settings: { wins: 3, losses: 1, ties: 0, fpts: 680, fpts_decimal: 50 } },
+      { roster_id: 2, settings: { wins: 1, losses: 3, ties: 0, fpts: 620, fpts_decimal: 50 } },
+    ];
+    const next = { ...state, week: 5 };
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": next, "/rosters": after4, "/matchups/5": MATCHUPS, "/matchups/4": wk4(180.5, 170) }), now: () => new Date("2026-11-23T01:00:00Z") });
+    const latest4 = () => JSON.parse(readFileSync(join(weekDir(root, "2026", 4), "latest.json"), "utf8"));
+    expect(latest4()).toMatchObject({ certified: true, payload: wk4(180.5, 170) });
+    // an uncertified copy read after the week ended never becomes latest.json
+    expect(stamped(weekDir(root, "2026", 4))).toHaveLength(2);
+    // Sleeper later re-serves week 4 with recomputed points: never read again once certified
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": next, "/rosters": after4, "/matchups/5": MATCHUPS, "/matchups/4": wk4(194, 140) }), now: () => new Date("2026-11-24T01:00:00Z") });
+    expect(latest4()).toMatchObject({ certified: true, payload: wk4(180.5, 170) });
+    expect(readdirSync(join(root, "..", "rosters", "2026"))).toHaveLength(2);
   });
 
   it("out of season: no matchups, nothing written, no error", async () => {
@@ -171,5 +208,40 @@ describe("a run", () => {
       }),
     ).rejects.toThrow(SnapshotError);
     expect(readdirSync(root)).toHaveLength(0);
+  });
+});
+
+describe("D154: certifying a week from the standings", () => {
+  const st = (g, f1, f2) => [
+    { roster_id: 1, wins: g, losses: 0, ties: 0, fpts: f1 },
+    { roster_id: 2, wins: 0, losses: g, ties: 0, fpts: f2 },
+  ];
+  it("takes a week's points as the change in season points between the copies either side", () => {
+    const t = weekTotals([st(3, 500, 450.5), st(3, 500, 450.5), st(4, 680.5, 620.5)], 4);
+    expect([...t]).toEqual([[1, 180.5], [2, 170]]);
+    expect(weekTotals([st(4, 680.5, 620.5)], 4)).toBeNull(); // no copy from after week 3
+    expect([...weekTotals([st(1, 120, 99)], 1)]).toEqual([[1, 120], [2, 99]]);
+  });
+  it("matches a copy only when every roster's points agree", () => {
+    const t = new Map([[1, 180.5], [2, 170]]);
+    expect(matchesTotals([{ roster_id: 1, points: 180.5 }, { roster_id: 2, points: 170.01 }], t)).toBe(true);
+    expect(matchesTotals([{ roster_id: 1, points: 194 }, { roster_id: 2, points: 170 }], t)).toBe(false);
+  });
+  it("slims the rosters payload to the standings", () => {
+    expect(slimRosters([{ roster_id: 2, settings: { wins: 1, losses: 2, fpts: 450, fpts_decimal: 50 } }])).toEqual([{ roster_id: 2, wins: 1, losses: 2, ties: 0, fpts: 450.5 }]);
+  });
+});
+
+describe("D154: without certified totals", () => {
+  it("keeps the newest copy taken during the week, not one read after it ended", async () => {
+    const root = scratch();
+    const state = { week: 4, season: "2026", season_type: "regular" };
+    const live = [{ ...MATCHUPS[0], points: 160 }, MATCHUPS[1]];
+    const rewritten = [{ ...MATCHUPS[0], points: 194 }, MATCHUPS[1]];
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": state, "/matchups/4": live }), now: () => new Date("2026-11-16T01:00:00Z") });
+    // week 5: the standings never moved (no copy from after week 4), Sleeper serves a rewrite
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": { ...state, week: 5 }, "/matchups/5": MATCHUPS, "/matchups/4": rewritten }), now: () => new Date("2026-11-23T01:00:00Z") });
+    const latest = JSON.parse(readFileSync(join(weekDir(root, "2026", 4), "latest.json"), "utf8"));
+    expect(latest).toMatchObject({ certified: false, payload: live });
   });
 });
