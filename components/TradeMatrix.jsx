@@ -37,7 +37,7 @@ export function TradeMatrix({ matrix }) {
   return (
     <div>
       {/* Drawn at scale 1 (W x H real pixels) so the HTML tick numbers below line up with
-          the cells; no <text> inside a viewBox (DESIGN.md charts). */}
+          the cells; no <text> inside a viewBox (docs/DESIGN.md charts). */}
       <div className="relative mx-auto" style={{ width: W, height: H }} role="img" aria-label={matrixLabel(matrix)}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true" className="select-none">
         {matrix.cells.map((c) => {

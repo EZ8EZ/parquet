@@ -1,6 +1,6 @@
 import { cn } from "@/lib/ui";
 
-/** Opaque wash + edge + text per tone; every pair is >= 4.5:1 (DESIGN.md). */
+/** Opaque wash + edge + text per tone; every pair is >= 4.5:1 (docs/DESIGN.md). */
 export const CHIP_TONES = {
   neutral: "bg-elevated text-muted border-transparent",
   accent: "bg-accent-wash text-accent-text border-accent-edge",

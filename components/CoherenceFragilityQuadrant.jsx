@@ -29,7 +29,7 @@
  * ---------------------------------------------------------------------------------
  * Every label here used to be an SVG `<text>` at `fontSize` 7.5, 8 or 8.5, inside a
  * `viewBox="0 0 320 236"` stretched by `w-full`. D96 fixed WindowMap and made the rule
- * product-wide (DESIGN.md); this file kept the bug for a round. A user unit is only a
+ * product-wide (docs/DESIGN.md); this file kept the bug for a round. A user unit is only a
  * real pixel at scale 1, and this chart never renders at scale 1 - on a 390pt phone the
  * card gives the plot about 338px, so every label rendered ~5.6% larger than the number
  * written here, at a size off the six-step type scale entirely and unreachable by any
@@ -615,7 +615,7 @@ export function CoherenceFragilityQuadrant({ view, selectedId, onSelect }) {
           A posture census used to lead /league with four counts, three of which were
           counts of QUARTILE MEMBERSHIP - `classify` hands out contending / ascending /
           rebuilding by percentile, so a census of them counts where the quartile lines
-          fell rather than anything about this league (SHELVED.md S12). This count is not
+          fell rather than anything about this league (docs/SHELVED.md S12). This count is not
           that. It is the INTERSECTION of two median splits, and an intersection is free:
           the medians guarantee half the board below each line and guarantee nothing about
           how many rosters are below both, so this is genuinely allowed to come out 0.

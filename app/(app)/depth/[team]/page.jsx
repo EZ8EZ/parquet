@@ -16,7 +16,7 @@
  *   A new /player/[playerId] page. The app already has a player-anchored page -
  *   /lineage/[assetKey], which carries his crest, name, position, age, value and tier
  *   in its header - so a second one would be two surfaces about one subject, which is
- *   the failure DECISIONS.md keeps recording (D62's one mark everywhere, the /drafts
+ *   the failure docs/DECISIONS.md keeps recording (D62's one mark everywhere, the /drafts
  *   label drift). And a depth chart is not a fact about a player: it is a fact about
  *   his team that mentions him. Keying the route by team keeps one page per chart
  *   instead of nineteen pages showing the same fifteen names.

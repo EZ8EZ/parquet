@@ -69,6 +69,12 @@ export function LockHistory({ history, season, inTab = false }) {
           {history.note && (
             <Disclosure summary="How this is counted" className="mt-1">
               <p>{history.note}</p>
+              {history.official?.length > 0 && (
+                <p className="mt-1">
+                  {history.official.map((r) => (r.from === r.to ? `Week ${r.from}` : `Weeks ${r.from}-${r.to}`)).join(", ")}: exact, from Sleeper&apos;s official season points (what its app shows as final) against each starter&apos;s best game.
+                  {history.splitSlots ? ` The split between locked early and held too long comes from the ${history.splitSlots} slots seen live.` : " Which game was banked, and so the early/late split, is not known for these weeks."}
+                </p>
+              )}
               {history.live && (
                 <p className="mt-1">
                   Read from the live copies taken during each week, because Sleeper later re-serves past lock-in weeks with different scores. A copy that matches the week&apos;s totals in the standings counts in full; otherwise a slot counts only once all of its player&apos;s games were over when the copy was taken.

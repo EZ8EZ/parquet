@@ -133,7 +133,6 @@ export function Desk({ data }) {
           <button
             ref={buttonRef}
             type="button"
-            aria-label={seat ? `Menu, viewing as ${seat.label}` : "Menu"}
             aria-expanded={expanded}
             aria-controls={panelId}
             onClick={() => (expanded ? close() : setOpenOn(pathname))}
@@ -147,7 +146,17 @@ export function Desk({ data }) {
               </span>
             )}
             {/* the name wraps to a second line rather than truncating (D111) */}
-            <span className="min-w-0 text-left text-meta font-semibold leading-[14px] text-ink">{seat ? seat.label : "Menu"}</span>
+            {/* D160 (WCAG 2.5.3): the name is what it shows, after an sr-only "Menu, viewing as" */}
+            <span className="min-w-0 text-left text-meta font-semibold leading-[14px] text-ink">
+              {seat ? (
+                <>
+                  <span className="sr-only">Menu, viewing as </span>
+                  {seat.label}
+                </>
+              ) : (
+                "Menu"
+              )}
+            </span>
             <ChevronDown size={16} aria-hidden="true" className={cn("shrink-0 text-secondary transition-transform", expanded && "rotate-180")} />
             {toDecide && !expanded ? <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-accent ring-2 ring-bg" /> : null}
           </button>

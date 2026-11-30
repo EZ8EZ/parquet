@@ -23,7 +23,7 @@ export default async function TeamsPage({ searchParams }) {
   const hasLens = lens != null && h.rostersById.has(lens);
   const ranked = leagueValueRanking(h);
   // `r.record` is the live roster snapshot, which is 0-0 for the whole league outside
-  // the season window (see DECISIONS.md D29). `currentFormByRoster` walks back to the
+  // the season window (see docs/DECISIONS.md D29). `currentFormByRoster` walks back to the
   // most recent COMPLETED season instead, same as Home, and flags a fallback so the
   // label can say "2025 final" rather than passing a stale record off as current.
   const form = await currentFormByRoster(h);

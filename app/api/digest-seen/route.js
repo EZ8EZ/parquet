@@ -24,7 +24,7 @@ const Body = z.object({
 /**
  * Advance the "last seen" marker - but only when `shouldAdvanceMarker` says the floor
  * has actually elapsed (see lib/digest's own header for why the floor exists at all:
- * SHELVED.md S2's revival condition). Same cookie mechanics as `viewing-as`: readable,
+ * docs/SHELVED.md S2's revival condition). Same cookie mechanics as `viewing-as`: readable,
  * lax, one year, so every server component picks it up on the next render.
  *
  * The timestamp is taken HERE rather than accepted from the caller, because a marker the

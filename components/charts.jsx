@@ -1,5 +1,5 @@
 /**
- * Hand-rolled charts (DECISIONS.md D3: no chart library), redrawn to DESIGN.md's chart
+ * Hand-rolled charts (docs/DECISIONS.md D3: no chart library), redrawn to docs/DESIGN.md's chart
  * rules. The props of every export are unchanged.
  *
  * LABELS ARE HTML, NEVER SVG <text> IN A SCALING viewBox (D96). Each chart is a
@@ -329,7 +329,7 @@ export function Sparkline({ values, width = 64, height = 22, color, label = "tre
 }
 
 /**
- * Positional strength as a radar shape (prefer BarList; DESIGN.md "Charts"). Drawn at
+ * Positional strength as a radar shape (prefer BarList; docs/DESIGN.md "Charts"). Drawn at
  * a fixed pixel size so nothing scales, with HTML labels. Needs at least 3 axes.
  */
 export function PositionRadar({ data, height = 210, format = (n) => `${n}` }) {

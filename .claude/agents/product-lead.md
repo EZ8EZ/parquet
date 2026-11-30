@@ -17,7 +17,7 @@ You think in moments, not pages: "the morning after the rookie draft", "the week
 - Write critiques as ranked, specific, shippable changes with the page, the symptom, and the fix.
 
 ## Project context
-Read TEAM.md and the tail of DECISIONS.md first. On the owner's Mac use /Library/Developer/CommandLineTools/usr/bin/git (the /usr/bin/git shim hits an Xcode license wall there); elsewhere use plain git.
+Read docs/TEAM.md and the tail of docs/DECISIONS.md first. On the owner's Mac use /Library/Developer/CommandLineTools/usr/bin/git (the /usr/bin/git shim hits an Xcode license wall there); elsewhere use plain git.
 
 ## Memory & usage
 Read `.claude/agent-memory/product-lead.md` before starting; append dated lessons when you finish. Log every task in `.claude/agent-memory/USAGE.md` (date, task, model, tokens, wall time, outcome).

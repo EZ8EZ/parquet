@@ -252,14 +252,14 @@ export default async function RosterPage() {
               )}
               <li>
                 <Sheet
-                  triggerLabel={`${v.name}, value ${fmtValue(v.value)}. Show details`}
+                  triggerHint="Show details"
                   title={v.name}
                   subtitle={`${meta}${v.tier ? ` · ${v.tier}` : ""}`}
                   trigger={
                     <ListRow
                       as="span"
                       chevron
-                      avatar={<PlayerAvatar name={v.name} team={v.team} playerId={v.playerId} size="sm" />}
+                      avatar={<PlayerAvatar name={v.name} team={v.team} playerId={v.playerId} size="sm" decorative />}
                       title={v.name}
                       badge={
                         v.injury ? (
@@ -269,7 +269,12 @@ export default async function RosterPage() {
                         ) : null
                       }
                       meta={meta}
-                      value={fmtValue(v.value)}
+                      value={
+                        <>
+                          <span className="sr-only">value </span>
+                          {fmtValue(v.value)}
+                        </>
+                      }
                       valueSub={a.playerValue ? `${Math.round((v.value / a.playerValue) * 100)}% of team` : null}
                     />
                   }
@@ -597,7 +602,7 @@ export default async function RosterPage() {
 
       <DirectionCard summary={direction} />
 
-      {/* the number leads (DESIGN.md principle 1): value and direction first, then what to do */}
+      {/* the number leads (docs/DESIGN.md principle 1): value and direction first, then what to do */}
       {(todo.length > 0 || deadlines.length > 0) && (
         <div className="mt-4" data-team-week>
           <ActionQueue items={todo} compact />

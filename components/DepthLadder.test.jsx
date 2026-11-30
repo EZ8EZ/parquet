@@ -185,7 +185,7 @@ describe("what the geometry refuses to say", () => {
       // Every cell in the ladder carries the identical ground when nobody owns
       // anybody and there is no anchor: no accent, no emphasis, no exception.
       expect(new Set(cells).size).toBe(1);
-      // Tone, not lines (DESIGN.md): every unowned, un-anchored cell is the same tile.
+      // Tone, not lines (docs/DESIGN.md): every unowned, un-anchored cell is the same tile.
       expect(cells[0]).toContain("bg-surface-2");
       expect(cells[0]).not.toContain("accent");
     }

@@ -139,7 +139,7 @@ export function useLeagueSelection() {
  * A real `<button aria-pressed>`, not a styled span: this is a control, and the only
  * thing that makes a control reachable by keyboard and announceable by a screen reader
  * is being one. `min-h-11` because every interactive control in this app clears 44px
- * (DESIGN.md), chip scale included.
+ * (docs/DESIGN.md), chip scale included.
  */
 export function RosterChip({ roster }) {
   const { isSelected, select } = useLeagueSelection();

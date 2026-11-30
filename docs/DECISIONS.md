@@ -8649,3 +8649,60 @@ For roster 6 today: weeks 1-3 have no copy, weeks 4-5 were copied while games we
 before Sunday's games were taken as over, so 7 slots count and the card says "not enough yet". Certified weeks
 count in full from week 7, so it fills in after week 8. Sleeper's past weeks are still read (through the D134
 consensus) only for the opponent's empty and zero slots per week.
+
+## D158. THE OPPONENT'S ZERO SLOTS FROM LIVE COPIES; WEEKS 1-3 CANNOT BE REBUILT
+
+**Zero slots.** The opponent's "slots a week ending at 0" (one of intentOf's signals) came from Sleeper's past weeks,
+whose banked scores are recomputed: week 6 re-served showed 3 zero slots league-wide where the live copy had 7. It
+now comes only from the live copies (slots counted as lock history counts them, per 7 slots, at least 7 slots);
+without them the signal is left out. Empty slots still come from Sleeper's weeks (starters are not rewritten).
+**Filling in weeks 1-3: not possible, checked.** The oldest copies of weeks 1-3 anywhere in reach were read on
+2026-11-16, before week 4 ended; with that moment's standings, their summed points miss the season totals for 14 of
+14 rosters (by 17-93) and their results disagree with the standings' wins for 3 rosters, so they were already
+re-served. Nothing else holds the banked scores.
+**Corrected the same day (D159):** the standings do not move. Sleeper's app shows week 6 as 165.5 to 213, exactly
+the change in season points between the standings read after week 5 and after week 6; it was the live copy that
+was not final (it read 160 to 195.5). So weeks 1-3 cannot be rebuilt slot by slot, but their exact totals can.
+
+## D159. THE STANDINGS ARE THE OFFICIAL RECORD; LOCK HISTORY COVERS EVERY WEEK
+
+The owner checked Sleeper's app: week 6 finished 165.5 to 213 for roster 6 against roster 4. That is exactly the
+change in each roster's season points (fpts) from the standings read after week 5 to the copy kept after week 6,
+while the last live copy (taken at 04:32 UTC, after every game had ended) read 160 to 195.5 and Sleeper's re-served
+copy reads 176.5 to 194.5. So the standings are the official record, the live copy can still miss a change made
+when Sleeper settles the week (for roster 6, +5.5: locking Suggs's 25.5 instead of riding to his 20 fits, a guess),
+and D158's "the standings move too" was wrong. D154's certification therefore stands.
+**Exact totals over spans of weeks.** Two standings copies bracket a span of finished weeks, and the change in a
+roster's season points is what it banked over that span. The standings read on 2026-11-16 (after week 3) and
+2026-11-25 (after week 5) are kept in `lib/lockin/standingsSeed.data.js`; the snapshot job now keeps every copy and
+publishes the latest per number of games played (`snapshots/rosters/{season}/by-games.json`). Lineups and box
+scores are stable, so for each span the points left on the table are exact: the starters' best games minus the
+official total (`lib/lockin/standings.js`, `managerHistory`'s `official`). Which game was banked is not known inside
+a span, so the split between locked early and held too long comes from the slots seen live, and says so.
+Roster 6: weeks 1-3 banked 624 of a best 635.5, weeks 4-5 431 of 435, week 6 165.5 of 207.5: 9.6 points left per 7
+slots over 42 slots, now shown.
+**The weekly review** shows the official result when the standings have the week ("Lost 165.5 to 213.0") and says
+when the live copy its slots come from read differently ("read 160.0: at least one slot's banked score changed after
+it was taken"); the "enough to win" line is held back then.
+
+## D160. ACCESSIBLE NAMES CONTAIN WHAT IS ON SCREEN (WCAG 2.5.3) - axe-core 4.14
+
+**Why.** axe-core 4.14 turned `label-content-name-mismatch` (WCAG 2.5.3 Label in Name) on by default, and
+with it the e2e scans failed on most routes, so `@axe-core/playwright` had been held at 4.13. The rule was
+right: dozens of controls carried an `aria-label` that replaced their visible text with a different sentence
+("Viewing as Parquet Kings. Switch team" over "PK Parquet Kings", "Dossier: Wire Warriors" over the whole row),
+so a voice-control user saying what they see could miss, and the decorative avatar monograms sat in the
+visible text the name was checked against.
+**What.** No control overrides its visible text any more. The visible content is the name; words a listener
+needs that the screen does not print are `sr-only` spans inside it ("Viewing as ", "value ", ", Avery Locke,
+Locked for certain"), and the trailing "Show details" / "What if" is the trigger's `triggerHint` (Sheet) or
+`hint` (DeckTrigger), which replace `triggerLabel` / `label`. Slot tiles print their label and score and read
+the rest from `slotTiles()`'s new `aside`. The status-bar scorebug's name is what it prints and its spoken
+sentence (`bug.label`) is its `aria-describedby`. Avatars beside a printed name are decorative (aria-hidden
+monograms, `decorative` photos), so a photo's alt does not repeat the name. Countdown pills inside a link are
+aria-hidden: a name that changes every second is noise. `@axe-core/playwright` is on ~4.14.1 (tilde, as #84 held
+~4.13.0 for this change) with the full ruleset; nothing is disabled. Pixels are unchanged on every route checked.
+**Rejected.** Disabling the rule or pinning 4.13 (hides a real failure). Prefixing each aria-label with the
+visible text (the monogram and the row's other text still break the match, and the label drifts from the
+face). Rendering monograms as CSS content to keep them out of axe's view (passes the scanner, fixes nothing).
+

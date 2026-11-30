@@ -2,11 +2,11 @@
 @import "./interaction.css";
 
 /*
- * PARQUET - clean sports app, dark only. Spec and usage: DESIGN.md.
+ * PARQUET - clean sports app, dark only. Spec and usage: docs/DESIGN.md.
  * Surfaces separate by tone, not by borders. One brand accent (violet = yours),
  * info blue = the field. Every ink below clears 4.5:1 on every surface step,
  * so no ground needs to restate a token. Ratios measured against #15181d
- * (surface) unless noted; full table in DESIGN.md.
+ * (surface) unless noted; full table in docs/DESIGN.md.
  */
 @theme {
   /* Surfaces: base, then three tonal steps. */
@@ -150,7 +150,7 @@ body {
 }
 
 /* Retired materials, kept as flat aliases so old call sites stay legible.
- * New code must not use them (DESIGN.md, "Removed"). */
+ * New code must not use them (docs/DESIGN.md, "Removed"). */
 .hero-mesh,
 .hero-card,
 .stock-franchise,

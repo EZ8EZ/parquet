@@ -256,6 +256,10 @@ export async function snapshot({
     writeSnapshot(join(standingsDir, `${stampOf(now())}.json`), { fetchedAt: now().toISOString(), season: state.season, rosters: standings });
     history.push(standings);
   }
+  // D159: one file the app can read: the latest standings copy for each number of games played
+  const byGames = {};
+  for (const rows of history) byGames[gamesOf(rows)] = rows;
+  writeIfChanged(join(standingsDir, "by-games.json"), byGames);
   if (week > 1) {
     const prevDir = weekDir(root, state.season, week - 1);
     const totals = weekTotals(history, week - 1);
@@ -299,6 +303,18 @@ export async function snapshot({
   });
   refreshLatest(dir);
   return { status: "written", path, season: state.season, week };
+}
+
+/** Write `record` as JSON unless the file already holds exactly that. */
+function writeIfChanged(path, record) {
+  const body = JSON.stringify(record, null, 2) + "\n";
+  try {
+    if (readFileSync(path, "utf8") === body) return false;
+  } catch {
+    // new file
+  }
+  writeSnapshot(path, record);
+  return true;
 }
 
 /** Every standings copy for a season, oldest first, as slim rosters arrays. */

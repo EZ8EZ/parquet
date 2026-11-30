@@ -1,6 +1,6 @@
 # scripts/calibration - the D116 studies, kept as reference
 
-These are the research scripts behind DECISIONS.md **D116** (the price anchor moves
+These are the research scripts behind docs/DECISIONS.md **D116** (the price anchor moves
 onto Sleeper's dynasty market, the base curve becomes a measured hybrid, thresholds
 become ranks, rookie picks are refit). They are **frozen reference material**, not app
 source: nothing in `lib/` or `app/` imports them, they are not tested, and the numbers
@@ -44,7 +44,7 @@ done
 other pick and room scripts read that file, so run `pickcal.py` first.
 
 Endpoint semantics (the `999` sentinel, `gp = 1` per-game rows, why the 2021-2025
-projection stat lines are hindsight while their ADPs are not) are in `API_NOTES.md`
+projection stat lines are hindsight while their ADPs are not) are in `docs/API_NOTES.md`
 under "Projections" and "Season stats". Read that before trusting a new number.
 
 **The snapshots are frozen.** `anchor/drift.mjs` re-fetched 2021, 2024, 2026

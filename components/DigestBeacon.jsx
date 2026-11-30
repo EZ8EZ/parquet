@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 /**
  * WHAT IS LEFT OF "SINCE YOUR LAST VISIT" — the marker, without the panel.
  *
- * The digest panel was shelved on 2026-08-10 (SHELVED.md, S2): it burned its own
+ * The digest panel was shelved on 2026-08-10 (docs/SHELVED.md, S2): it burned its own
  * baseline on the first page view, so its steady state for a weekly visitor was a
  * labelled empty box on the front page explaining why it was empty.
  *
@@ -16,7 +16,7 @@ import { useEffect, useRef } from "react";
  * `shouldAdvanceMarker` (lib/digest), not here. `/api/digest-seen` only actually moves
  * the marker once `DIGEST_ADVANCE_FLOOR_MS` has elapsed since the last one it wrote;
  * inside that window it is a no-op that leaves the existing cookie untouched. That is
- * the fix SHELVED.md's S2 named as the condition for reviving the panel: the baseline
+ * the fix docs/SHELVED.md's S2 named as the condition for reviving the panel: the baseline
  * stops burning itself on every render, which is what `/lab/pulse` now depends on.
  *
  * `homeNext()` still reads "did anything move since the last visit" from the same

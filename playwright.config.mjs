@@ -17,7 +17,7 @@ const launchOptions =
 /**
  * PLAYWRIGHT E2E CONFIG - mobile-first smoke coverage against the fixture provider.
  *
- * 390x844 is the design viewport (see DESIGN.md / README.md) and the only project
+ * 390x844 is the design viewport (see docs/DESIGN.md / README.md) and the only project
  * here: a desktop-only E2E suite on a mobile-first app would be testing a layout
  * nobody actually uses. Base device is Chromium's "Pixel 7" (mobile UA, touch,
  * `isMobile`) with the viewport pinned to exactly 390x844 rather than that device's
@@ -32,7 +32,7 @@ const launchOptions =
  *     one - see app/api/annotations/route.js - so the suite never needs a database).
  *   - NEXT_PUBLIC_USE_PLAYER_PHOTOS is forced off so nothing in the suite depends on
  *     Sleeper's CDN. LLM_BASE_URL/LLM_API_KEY were pinned empty here for the same
- *     reason until /analyst was shelved (SHELVED.md, S7); the app makes no outbound
+ *     reason until /analyst was shelved (docs/SHELVED.md, S7); the app makes no outbound
  *     LLM call from anywhere now, so there is nothing left to pin off.
  * It runs on its own port (3199), distinct from a developer's own `next dev` on
  * 3000, so this suite never fights a manually-running server for the port.

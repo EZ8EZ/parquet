@@ -36,7 +36,7 @@ const pct = (x) => `${Math.round(x * 100)}%`;
 const leverageWord = (l) => (l > 0.002 ? "edge" : l < -0.002 ? "exposure" : "close");
 /**
  * Each position's share of your value against the league's own mix, as a centre-split
- * bar with HTML labels (DESIGN.md charts: no <text> in a scaling viewBox). Direction
+ * bar with HTML labels (docs/DESIGN.md charts: no <text> in a scaling viewBox). Direction
  * and length carry the deviation; the printed shares and the word carry it again, so
  * the diverging hue is never the only signal.
  */

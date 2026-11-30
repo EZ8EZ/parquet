@@ -38,7 +38,7 @@ export const dynamic = "force-dynamic";
  * Power ranking and the window boards sit behind segmented tabs and share one
  * selection (`?roster=`, lib/league/url.js). Every string a selection can produce is
  * built here on the server so what is heard and what is seen cannot drift. The posture
- * census that once led this page stays retired (SHELVED.md S12).
+ * census that once led this page stays retired (docs/SHELVED.md S12).
  */
 export default async function LeaguePage() {
   const h = await getLeagueHistory();

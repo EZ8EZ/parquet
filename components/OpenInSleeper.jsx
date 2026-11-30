@@ -35,7 +35,7 @@ export function OpenInSleeper({
         rel="noopener noreferrer"
         aria-label={label}
         title={label}
-        // 44px tap target (a11y floor in DESIGN.md) via min-h/min-w rather than
+        // 44px tap target (a11y floor in docs/DESIGN.md) via min-h/min-w rather than
         // padding, so the icon stays optically small and nothing reflows.
         className={cn(
           "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full",
