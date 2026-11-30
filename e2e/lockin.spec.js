@@ -177,9 +177,11 @@ test.describe("lock-or-hold board", () => {
     await page.waitForFunction(() => !window.history.state?.parquetSheet);
     // from the lock page, the This Week tab keeps it, badge hidden
     await page.goto("/lockin?assume=t0O");
-    const weekTab = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^This Week/ });
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ }).click();
+    const weekTab = page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^This Week/ });
     await expect(weekTab).toHaveAttribute("href", "/?assume=t0O");
     await expect(weekTab).not.toContainText(/calls? open/);
+    await page.keyboard.press("Escape");
     // a hand-typed token the board cannot honour is dropped (their SG has no games left; leading zero)
     await page.goto("/?assume=t1O,m01L");
     await expect(board.locator("[data-whatif-bar]")).toHaveCount(0);

@@ -19,7 +19,17 @@ const CATCH_UP_MS = 8_000;
  * ("Updated 5:12 PM ET · win chance 27% → 31%"), announced politely. Polls only while
  * a game is live and the tab is visible; never outside a live window.
  */
-export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, disabled = false }) {
+export const REFRESH_EVENT = "parquet:refresh";
+export const REFRESH_STATE_EVENT = "parquet:refresh-state";
+
+/** The page's refresh state for the menu (D156), kept on window so a menu opened later can read it. */
+function announce(state) {
+  if (typeof window === "undefined") return;
+  window.__parquetRefresh = state;
+  window.dispatchEvent(new CustomEvent(REFRESH_STATE_EVENT, { detail: state }));
+}
+
+export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, disabled = false, inMenu = false }) {
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -83,7 +93,37 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, disabled]);
 
+  // D156: with inMenu, the button lives in the menu (components/Desk.jsx): say what to show there,
+  // and run when it is tapped; the polling and the note stay on the page
+  const runRef = useRef(null);
+  useEffect(() => {
+    runRef.current = run;
+  });
+  useEffect(() => {
+    if (!inMenu) return;
+    const onRefresh = () => runRef.current?.(false);
+    window.addEventListener(REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(REFRESH_EVENT, onRefresh);
+  }, [inMenu]);
+  useEffect(() => {
+    if (!inMenu) return;
+    announce({ asOfText, live, pending, disabled });
+  }, [inMenu, asOfText, live, pending, disabled]);
+  useEffect(() => (inMenu ? () => announce(null) : undefined), [inMenu]);
+
   const status = note ?? done ?? (pending ? "Updating from Sleeper" : null);
+  if (inMenu) {
+    return (
+      <p aria-live="polite" className={cn("fixed right-4 top-[calc(var(--header-h)+env(safe-area-inset-top)+0.25rem)] z-30 w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-control bg-elevated px-3 py-2 text-note text-ink shadow-[var(--shadow-pop)]", !status && "sr-only")}>
+        {status && (
+          <span className="flex items-center gap-1.5">
+            {done && !note && <Check size={15} aria-hidden="true" className="shrink-0 text-positive" />}
+            {status}
+          </span>
+        )}
+      </p>
+    );
+  }
   return (
     <div className="relative flex shrink-0 items-center">
       <button

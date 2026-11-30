@@ -8565,3 +8565,22 @@ while games were on). And nothing proved a copy final and genuine. Fixes:
   Sleeper's re-served version). Certification starts with week 7 (the standings archive starts now).
 The same check shows the cached 2026 weeks 1-5 are corrupt (all 14 rosters' weekly points miss their fpts, by up
 to 165); 2022-2025 miss by at most 17.5 on 1-4 rosters (D152).
+
+## D155. THE MENU MOVES TO THE TOP RIGHT; NO BOTTOM CHROME
+
+The bottom of the screen is the page now: the tab bar and the scorebug strip above it (team, record, standing)
+are gone, in both views. The team chip at the top right is the menu: it drops a panel holding the team you are
+viewing as (switch), then, in the public view, the lock page and the odds board; with the password, search, the
+four hubs (This Week, Team, Trade, League; This Week carries the open-calls count) and the utility pages, then
+"See it as a new visitor" and Sleeper. A dot on the chip marks open calls. The chip is fixed over the header's
+right end outside #app-content, so the page behind goes inert while the menu is open (a modal dialog: Escape,
+the scrim and the close button shut it, focus returns to the chip). This replaces D153's two icon tabs; the
+password box stays at the bottom of the lock page.
+
+## D156. REFRESH IN THE MENU; THE LOCK PAGE STARTS AT THE SCOREBOARD
+
+The lock page's title row (the "Lock or hold" heading beside the refresh button) is one small line now: the week
+and the as-of time ("Week 4 · Nov 9–15 · as of 12:00 PM ET", a red dot while live); the heading stays for screen
+readers. The refresh button moved into the menu as its first row ("Refresh · as of …"), shown only on a page that
+offers one: RefreshControl (inMenu) announces its state on window and listens for the menu's tap, and keeps its
+2-minute polling during live games and its "Updated … · win chance 27% → 31%" note on the page.

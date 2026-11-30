@@ -54,8 +54,8 @@ export default async function RootLayout({ children }) {
           id={APP_CONTENT_ID}
           className="relative mx-auto flex min-h-dvh w-full max-w-2xl flex-col"
         >
-          <AppHeader seat={desk?.seat ?? null} />
-          <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom)+var(--statusbar-h)+var(--tabbar-h)+1.5rem)] pt-2 sm:px-6">
+          <AppHeader />
+          <main className="flex-1 px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-2 sm:px-6">
             <DataGapBanner />
             {children}
           </main>
