@@ -1,5 +1,5 @@
 /**
- * THE ODDS BOARD (D145): bookmaker lines on two futures markets, this season's champion and
+ * THE ODDS BOARD (D145, D148): fair lines on two futures markets, this season's champion and
  * the last manager to win a title. Priced offline by scripts/odds/make-board.mjs into
  * lib/odds/board.data.js and only rendered here, so the lines move when the owner asks for a
  * re-price, not on every visit.
@@ -31,10 +31,13 @@ export default async function OddsPage() {
           <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score starts from its points per game over the {m.weeksPlayed} weeks played. In this league early gaps widen rather than close (contenders buy, rebuilders sell), so the gap to the league average is carried forward ×{m.carrySlope}, fitted on {m.carryN} team-seasons from 2022-2025. Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
         </p>
         <p>
+          <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Champion and No. 1 seed list the top 10.
+        </p>
+        <p>
           <span className="font-semibold text-ink">Last to win a title.</span> Only managers who have never won the league are priced. Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). The last manager to win one takes the market.
         </p>
         <p>
-          <span className="font-semibold text-ink">From chances to prices.</span> The book adds its margin the way sportsbooks do, shading long shots more than favourites, then rounds every price to the standard ladder on the house&apos;s side. Model is the simulation&apos;s chance; Implied is what the price says.
+          <span className="font-semibold text-ink">From chances to prices.</span> Fair prices: each price says the simulation&apos;s chance, with no house margin, rounded to the nearest usual sportsbook step. A team that never won in the simulations gets the longest step.
         </p>
         {board.pastChampions?.length > 0 && <p>Past champions: {board.pastChampions.map((c) => `${c.season} ${c.team ?? "former manager"}`).join(", ")}.</p>}
         <p className="text-muted">For fun among league-mates. No wagers are taken.</p>
