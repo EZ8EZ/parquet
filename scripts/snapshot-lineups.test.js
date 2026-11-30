@@ -29,6 +29,7 @@ function fakeFetch(routes) {
   };
 }
 
+const stamped = (dir) => readdirSync(dir).filter((n) => /^\d{8}T\d{6}Z\.json$/.test(n));
 const dirs = [];
 function scratch() {
   const d = mkdtempSync(join(tmpdir(), "lineups-"));
@@ -97,7 +98,7 @@ describe("a run", () => {
       now: () => new Date("2026-11-16T02:00:00Z"),
     });
     expect(second.status).toBe("identical");
-    expect(readdirSync(weekDir(root, "2026", 4))).toHaveLength(1);
+    expect(stamped(weekDir(root, "2026", 4))).toHaveLength(1);
   });
 
   it("writes again when a lineup changed", async () => {
@@ -118,8 +119,20 @@ describe("a run", () => {
     });
     expect(r.status).toBe("written");
     const dir = weekDir(root, "2026", 4);
-    expect(readdirSync(dir)).toHaveLength(2);
+    expect(stamped(dir)).toHaveLength(2);
     expect(sameAsSnapshot(latestSnapshot(dir), changed)).toBe(true);
+    // D147: latest.json is the newest snapshot, and never counts as one
+    expect(JSON.parse(readFileSync(join(dir, "latest.json"), "utf8")).payload).toEqual(changed);
+    expect(latestSnapshot(dir)).not.toMatch(/latest\.json$/);
+  });
+
+  it("keeps the finished week's last live copy as latest.json once the next week starts", async () => {
+    const root = scratch();
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": state, "/matchups/4": MATCHUPS }), now: () => new Date("2026-11-16T01:00:00Z") });
+    rmSync(join(weekDir(root, "2026", 4), "latest.json"));
+    const next = { ...state, week: 5 };
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": next, "/matchups/5": MATCHUPS }), now: () => new Date("2026-11-23T01:00:00Z") });
+    expect(JSON.parse(readFileSync(join(weekDir(root, "2026", 4), "latest.json"), "utf8")).week).toBe(4);
   });
 
   it("out of season: no matchups, nothing written, no error", async () => {
