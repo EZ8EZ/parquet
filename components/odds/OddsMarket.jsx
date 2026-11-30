@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Check, Copy, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/ui";
-import { marketImageLayout, marketText } from "@/lib/odds/share";
+import { marketImageLayout, marketText, shownRows } from "@/lib/odds/share";
 
 const pct = (x) => (x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
 
@@ -113,7 +113,7 @@ export function OddsMarket({ board, market, meRosterId = null }) {
           </tr>
         </thead>
         <tbody>
-          {market.rows.map((r, i) => (
+          {shownRows(market).map((r, i) => (
             <tr key={r.rosterId} className={cn("border-t border-border", r.rosterId === meRosterId && "bg-accent-wash")}>
               <td className="py-2 figure text-muted">{i + 1}</td>
               <td className="py-2">

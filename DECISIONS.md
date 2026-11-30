@@ -8529,3 +8529,14 @@ The page shows Chance and Odds (the Implied column and the book line are gone). 
 re-prices a written board without re-simulating, so this change moved prices only, not chances.
 The share image is the board and nothing else: a small kicker (league, after week N), the market's title, and
 rank, team and odds per row. The text share drops the subtitle and the footer the same way.
+
+## D149. TWO MORE MARKETS: NO. 1 SEED AND TO MAKE THE PLAYOFFS; TOP 10 ON THIS SEASON'S TITLE
+
+The odds board adds the No. 1 seed (most wins after the regular season, points-for breaking ties) and To make
+the playoffs (top 8), both counted in the same 20,000 simulated seasons as the title, at fair prices (D148). The
+board lists, in order: this season's champion, No. 1 seed, To make the playoffs, Last to win a title. Champion
+and No. 1 seed list the top 10 (`market.show`, on the page, in the text share and in the image); the playoff and
+last-to-win markets list everyone. The price ladder gained long favourites (-1500 to -10000) for playoff locks.
+Re-running the simulation moved title chances by 0.1-0.5 points from D148's board: the last-to-win runs consume
+a run-length that depends on dynasty values read that day, which shifts the seeded random stream (simulation
+noise, not a model change).

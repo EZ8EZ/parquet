@@ -166,6 +166,7 @@ const zDyn = new Map(teams.map((t, i) => [t.rosterId, z(teams.map((x) => Math.lo
 const ids = teams.map((t) => t.rosterId);
 const title = new Map(ids.map((id) => [id, 0]));
 const playoffs = new Map(ids.map((id) => [id, 0]));
+const topSeed = new Map(ids.map((id) => [id, 0]));
 const contenders = ids.filter((id) => !wonOwners.has(teamOf(id).ownerId));
 const last = new Map(contenders.map((id) => [id, 0]));
 let muS = mu;
@@ -186,6 +187,7 @@ for (let s = 0; s < SIMS; s++) {
   }
   const seeds = [...ids].sort((a, b) => W.get(b) - W.get(a) || PF.get(b) - PF.get(a)).slice(0, 8);
   for (const id of seeds) playoffs.set(id, playoffs.get(id) + 1);
+  topSeed.set(seeds[0], topSeed.get(seeds[0]) + 1);
   const at = (k) => seeds[k - 1];
   const qf = CFG.bracket.map(([a, b]) => play(at(a), at(b)));
   const champ = play(play(qf[0], qf[1]), play(qf[2], qf[3]));
@@ -212,12 +214,12 @@ for (let s = 0; s < SIMS; s++) {
 }
 
 // ---------------------------------------------------------------- price
-function market(id, title, subtitle, counts, total) {
+function market(id, title, subtitle, counts, total, { show = null } = {}) {
   const rows = [...counts.entries()].map(([rid, c]) => {
     const t = teamOf(rid);
     return { rosterId: rid, team: t.team, manager: t.manager, fair: Math.round((c / total) * 10000) / 10000 };
   });
-  return { id, title, subtitle, rows: priceRows(rows) };
+  return { id, title, subtitle, ...(show ? { show } : {}), rows: priceRows(rows) };
 }
 const board = {
   asOf: new Date().toISOString().slice(0, 10),
@@ -226,7 +228,10 @@ const board = {
   afterWeek: curWeek - 1,
   sims: SIMS,
   markets: [
-    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS),
+    // D149: this season's title and the 1 seed list the top 10; playoffs list everyone
+    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS, { show: 10 }),
+    market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS, { show: 10 }),
+    market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS),
     market("last-to-win", "Last to win a title", "Of the managers who have never won the league, who is the last to win one", last, SIMS),
   ],
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
