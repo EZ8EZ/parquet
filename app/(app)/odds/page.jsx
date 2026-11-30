@@ -1,0 +1,46 @@
+/**
+ * THE ODDS BOARD (D145): bookmaker lines on two futures markets, this season's champion and
+ * the last manager to win a title. Priced offline by scripts/odds/make-board.mjs into
+ * lib/odds/board.data.js and only rendered here, so the lines move when the owner asks for a
+ * re-price, not on every visit.
+ */
+import { Disclosure, PageHeader } from "@/components/ui";
+import { Onward } from "@/components/Onward";
+import { OddsMarket } from "@/components/odds/OddsMarket";
+import { ODDS_BOARD } from "@/lib/odds/board.data";
+import { asOfText } from "@/lib/odds/share";
+import { readLensRosterId } from "@/lib/auth/server";
+
+export const metadata = { title: "Odds board" };
+
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+export default async function OddsPage() {
+  const board = ODDS_BOARD;
+  const me = await readLensRosterId().catch(() => null);
+  const m = board.method;
+  return (
+    <div>
+      <PageHeader kicker={board.league} title="Odds board" subtitle={`${asOfText(board)}. Re-priced on request.`} />
+      <div className="space-y-4">
+        {board.markets.map((mk) => (
+          <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} />
+        ))}
+      </div>
+      <Disclosure summary="How these lines are set" className="mt-4" bodyClassName="space-y-2 text-note text-secondary">
+        <p>
+          <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score is its average over the {m.weeksPlayed} weeks played, pulled {pct(m.shrinkToMean)} of the way to the league average, with a {m.weeklySigma}-point weekly spread. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
+        </p>
+        <p>
+          <span className="font-semibold text-ink">Last to win a title.</span> Only managers who have never won the league are priced. Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). The last manager to win one takes the market.
+        </p>
+        <p>
+          <span className="font-semibold text-ink">From chances to prices.</span> The book adds its margin the way sportsbooks do, shading long shots more than favourites, then rounds every price to the standard ladder on the house&apos;s side. Model is the simulation&apos;s chance; Implied is what the price says.
+        </p>
+        {board.pastChampions?.length > 0 && <p>Past champions: {board.pastChampions.map((c) => `${c.season} ${c.team ?? "former manager"}`).join(", ")}.</p>}
+        <p className="text-muted">For fun among league-mates. No wagers are taken.</p>
+      </Disclosure>
+      <Onward from="/odds" />
+    </div>
+  );
+}

@@ -27,7 +27,7 @@ import {
   Target,
   Trophy,
   Users,
-  ArrowLeftRight, LockKeyhole } from "lucide-react";
+  ArrowLeftRight, LockKeyhole, Ticket } from "lucide-react";
 export const NAV_ICONS = {
   "/": CalendarDays,
   "/lockin": LockKeyhole,
@@ -50,6 +50,7 @@ export const NAV_ICONS = {
   // "/analyst": MessageSquareText stood here. The surface is shelved (SHELVED.md,
   // S7); `iconForSurface` falls back rather than throwing, so a stale entry would
   // never have been noticed by anything - which is exactly why it goes now.
+  "/odds": Ticket,
   "/about": Info,
   "/methodology": FlaskConical,
   "/settings": Search,

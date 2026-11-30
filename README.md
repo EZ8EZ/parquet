@@ -174,6 +174,18 @@ An operator must:
 To try it locally without writing into the repository:
 `SNAPSHOT_DIR=/tmp/lineups node scripts/snapshot-lineups.js`.
 
+## Odds board
+
+`/odds` posts sportsbook-style lines on this season's champion and on the last manager to win a
+title (D145). Lines are computed offline and only change when re-priced:
+
+```bash
+node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs
+```
+
+That reads Sleeper and the app's dynasty values, simulates 20,000 seasons, and rewrites
+`lib/odds/board.data.js`; commit it to publish. Each market shares as text or as an image.
+
 ## Where things live
 
 `app/` pages, `components/` UI, `lib/` logic as pure functions: `lib/providers/`
