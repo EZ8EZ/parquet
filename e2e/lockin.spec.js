@@ -272,7 +272,7 @@ test.describe("lock-or-hold board", () => {
     await expect(history.getByRole("heading", { name: "Your lock history" })).toBeVisible();
     await expect(history).toContainText("points a week");
     await expect(history).toContainText("Between what you banked and each player");
-    await expect(history).toContainText(/n=\d+ weeks?/);
+    await expect(history).toContainText(/n=\d+ slots? from \d+ weeks?/);
     await expect(history).toContainText("Locked before a bigger game");
     await expect(history).toContainText("Held past a bigger score");
     await expect(history).toContainText("How you play");

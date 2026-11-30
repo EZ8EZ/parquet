@@ -245,3 +245,15 @@ describe("D154: without certified totals", () => {
     expect(latest).toMatchObject({ certified: false, payload: live });
   });
 });
+
+describe("D157: back-fill", () => {
+  it("gives every earlier week followed live a latest.json", async () => {
+    const root = scratch();
+    const state = { week: 4, season: "2026", season_type: "regular" };
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": state, "/matchups/4": MATCHUPS }), now: () => new Date("2026-11-16T01:00:00Z") });
+    rmSync(join(weekDir(root, "2026", 4), "latest.json"));
+    // two weeks later: week 4 is no longer "the week before"
+    await snapshot({ leagueId: "L", root, fetchImpl: fakeFetch({ "/state/nba": { ...state, week: 6 }, "/matchups/6": MATCHUPS }), now: () => new Date("2026-11-30T01:00:00Z") });
+    expect(JSON.parse(readFileSync(join(weekDir(root, "2026", 4), "latest.json"), "utf8"))).toMatchObject({ week: 4, certified: false });
+  });
+});
