@@ -114,7 +114,8 @@ test.describe("lock-or-hold board", () => {
     await expect(matchup).toContainText("banked");
     await expect(matchup).toContainText("Projected");
     // first screen: the week heading, the win chance, both rows, Tonight
-    await expect(page.getByRole("heading", { level: 1, name: "Lock or hold" })).toBeInViewport();
+    // D156: the heading is for screen readers; the visible line is the week and as-of time
+    await expect(page.getByRole("heading", { level: 1, name: "Lock or hold" })).toHaveCount(1);
     await expect(page.getByText(/^Week 4/).first()).toBeInViewport();
     await expect(matchup.locator("[data-win-prob]")).toBeInViewport();
     await expect(board.locator('ol[aria-label="Your starting slots this week"]')).toBeInViewport();
