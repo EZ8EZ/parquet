@@ -10,6 +10,7 @@ import { SlotCells } from "./SlotCells";
 import { NoOpponent } from "./Matchup";
 import { WinTable } from "./WinTable";
 import { LockHistory } from "./LockHistory";
+import { WeekReview } from "./WeekReview";
 import { matchupView } from "@/lib/lockin/matchupView";
 import { slotTiles } from "@/lib/lockin/view";
 import { DecisionHero } from "./DecisionHero";
@@ -263,7 +264,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
             { id: "players", label: "Players", content: <PlayerFormList desk={desk} /> },
             ...(desk.whatIf ? [{ id: "options", label: "Win %", content: <WinTable desk={desk} /> }] : []),
             { id: "week", label: "Week", content: week },
-            { id: "history", label: "History", content: <div className="pt-1"><LockHistory history={desk.history} season={desk.season} inTab /></div> },
+            { id: "history", label: "History", content: <div className="pt-1"><WeekReview review={desk.review} /><LockHistory history={desk.history} season={desk.season} inTab /></div> },
           ]}
         />
         <MethodNote model={desk.model} record={desk.leanRecord} open={methodOpen} />

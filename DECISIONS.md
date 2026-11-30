@@ -8492,3 +8492,28 @@ check. Two agreeing reads are not proof (D142's 2025 replacement passed the lock
 sell), so the board no longer shrinks to the mean; each team's level is forecast as mean + slope x (its points
 per game - mean) and drawn once per simulated season with the residual uncertainty (19.1 points a week).
 `/odds` is public (focus mode) like the lock page.
+
+## D147. WHAT EACH CALL NEEDS; LAST WEEK, CALL BY CALL, FROM THE LIVE COPY
+
+**What you need.** Each lock-or-hold call's win-chance pair now says, per branch, what it takes to pass the
+opponent's projected total: "They're projected at 196 · if lock: need 129 more from slots projected for 133 ·
+if hold: need 162 more from slots projected for 160". Need = their mean total minus what that branch has banked
+(everything banked if he is held, plus his score if locked); projected = that branch's simulated mean minus the
+same. Same simulations as the two win chances (`lean.need`, `needView`). It explains the percentages; it does
+not replace them (need above projected is an underdog branch, not a lost one).
+**Weekly review.** The History tab leads with last week: the result, what the model's per-player rule would
+have banked instead, and each call where the rule and the manager parted (date, score on the table, games
+left, what holding was worth, who did what), biggest swing first (`lib/lockin/review.js`). The rule is replayed
+without hindsight: the player's model as of each game's date, r_k for the games left, and whether he played that
+night taken as known (the injury report at the deadline). It is the per-player rule, not the in-app call, which
+also weighs the lineup and the matchup and was not recorded at the time. Sleeper keeps only final lineups, so a
+slot is read as its final starter's for the whole week. D6 still holds in its wording: the card states what the
+rule would have banked and never calls a call a mistake (the e2e suite checks the words).
+**Data.** Sleeper re-serves a finished lock-in week with recomputed banked scores (D146): on 2026-11-30 it
+served roster 6's week 6 as 194 to 170 when the live result was 160 to 195.5. The review therefore reads the
+snapshot job's last live copy of the week (`snapshots/lineups/{season}/week-NN/latest.json` on the `data`
+branch; the job now keeps `latest.json` per week and back-fills the finished week's once the next starts), an
+hour's cache, optional and outside the request budget: no copy, no review, no gap banner. Week 6, roster 6:
+the rule banks +22.0 (SGA's 33.0 on Monday with two games left worth 31.3; Peterson's 20.5 and Suggs's 25.5
+with one left); 182 would still have lost to 195.5. Lock history (D134) still reads Sleeper's past weeks, so
+its figures are approximate until it moves to the live copies too.

@@ -10,9 +10,9 @@ import { DeckTrigger } from "./PlayerDeck";
  * beside the lean, never styled as the pick; greyed with "too close to call" when the
  * engine says the difference is inside its noise and calibration floor.
  */
-function Bar({ label, pctText, value, real }) {
+function Bar({ label, pctText, value, real, need = null }) {
   return (
-    <span className="flex min-w-0 flex-col gap-1">
+    <span className="flex min-w-0 flex-col gap-1" data-win-bar={label}>
       <span className="flex items-baseline justify-between gap-2">
         <span className="text-meta text-secondary">{label}</span>
         <span className={cn("figure text-body", real ? "font-bold text-ink" : "font-semibold text-secondary")}>{pctText}</span>
@@ -20,6 +20,7 @@ function Bar({ label, pctText, value, real }) {
       <span aria-hidden="true" className="relative block h-1.5 overflow-hidden rounded-full bg-elevated">
         <span className={cn("absolute inset-y-0 left-0 rounded-full", real ? "bg-muted" : "bg-border-strong")} style={{ width: `${Math.round(value * 100)}%` }} />
       </span>
+      {need && <span className="text-micro text-secondary" data-win-need>{need.text}</span>}
     </span>
   );
 }
@@ -31,10 +32,11 @@ export function WinPair({ win, className }) {
     <span className={cn("block border-t border-border pt-2.5", className)} data-win-compare data-win-real={String(real)}>
       <span className="block text-micro text-secondary">
         Rough win chance{!real && <span> · too close to call</span>}
+        {win.need && <span> · {win.need.theirsText}</span>}
       </span>
       <span className="mt-1 grid grid-cols-2 gap-4">
-        <Bar label="if lock" pctText={win.lockPct} value={win.lock} real={real} />
-        <Bar label="if hold" pctText={win.holdPct} value={win.hold} real={real} />
+        <Bar label="if lock" pctText={win.lockPct} value={win.lock} real={real} need={win.need?.lock} />
+        <Bar label="if hold" pctText={win.holdPct} value={win.hold} real={real} need={win.need?.hold} />
       </span>
     </span>
   );

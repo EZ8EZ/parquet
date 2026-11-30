@@ -94,11 +94,13 @@ export function validateState(json) {
   return { week, season, seasonType: json.season_type ?? null };
 }
 
-/** Most recent snapshot file in a week directory, or null. */
+const STAMPED = /^\d{8}T\d{6}Z\.json$/;
+
+/** Most recent snapshot file in a week directory, or null (`latest.json` is not a snapshot). */
 export function latestSnapshot(dir) {
   let names;
   try {
-    names = readdirSync(dir).filter((n) => n.endsWith(".json"));
+    names = readdirSync(dir).filter((n) => STAMPED.test(n));
   } catch {
     return null;
   }
@@ -123,6 +125,26 @@ export function writeSnapshot(path, record) {
   const tmp = `${path}.tmp-${process.pid}`;
   writeFileSync(tmp, JSON.stringify(record, null, 2) + "\n");
   renameSync(tmp, path);
+}
+
+/**
+ * D147: `latest.json` in a week's directory is a copy of its newest snapshot, so a reader can
+ * fetch one fixed URL (raw.githubusercontent.com/.../data/<root>/<season>/week-NN/latest.json)
+ * without listing the directory. Once the week is over it is the week as it stood live, before
+ * Sleeper re-serves past weeks with recomputed banked points. Returns true when it changed.
+ */
+export function refreshLatest(dir) {
+  const newest = latestSnapshot(dir);
+  if (!newest) return false;
+  const target = join(dir, "latest.json");
+  const body = readFileSync(newest, "utf8");
+  try {
+    if (readFileSync(target, "utf8") === body) return false;
+  } catch {
+    // no latest.json yet
+  }
+  writeSnapshot(target, JSON.parse(body));
+  return true;
 }
 
 async function getJson(fetchImpl, url) {
@@ -162,8 +184,13 @@ export async function snapshot({
   );
   if (!payload) return { status: "no-matchups", season: state.season, week };
   const dir = weekDir(root, state.season, week);
-  if (sameAsSnapshot(latestSnapshot(dir), payload))
+  // the week before keeps its last live copy as latest.json (back-fills a week that ended
+  // before latest.json existed)
+  if (week > 1) refreshLatest(weekDir(root, state.season, week - 1));
+  if (sameAsSnapshot(latestSnapshot(dir), payload)) {
+    refreshLatest(dir);
     return { status: "identical", season: state.season, week };
+  }
   mkdirSync(dir, { recursive: true });
   const fetchedAt = now();
   const path = snapshotPath(root, state.season, week, fetchedAt);
@@ -174,6 +201,7 @@ export async function snapshot({
     leagueId,
     payload,
   });
+  refreshLatest(dir);
   return { status: "written", path, season: state.season, week };
 }
 

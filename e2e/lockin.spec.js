@@ -269,10 +269,19 @@ test.describe("lock-or-hold board", () => {
     await expect(history).toContainText("Held past a bigger score");
     await expect(history).toContainText("How you play");
     await expect(history).not.toContainText(/mistake|too early|too long|should/i);
+    // D147: last week, call by call, from the live copy, above the lock history
+    const review = board.locator("[data-week-review]");
+    await expect(review.getByRole("heading", { name: "Week 3, call by call" })).toBeVisible();
+    await expect(review).toContainText(/Won|Lost|Tied/);
+    await expect(review).toContainText(/model's rule/);
+    await expect(review).not.toContainText(/mistake|should/i);
     await page.getByRole("tab", { name: /Calls/ }).click();
     const holden = board.locator("#lk-lk02");
     // win chances sit beside the lean (which rests on points) as information
     await expect(holden.locator("[data-win-compare]")).toContainText("Rough win chance");
+    // D147: and what each branch needs to pass their projection
+    await expect(holden.locator("[data-win-compare]")).toContainText(/They're projected at \d+/);
+    await expect(holden.locator("[data-win-need]")).toHaveCount(2);
     await expect(holden.locator("[data-win-compare]")).toContainText(/if lock\s*\d+%/);
     await expect(holden.locator("[data-win-compare]")).not.toContainText("model leans");
     await holden.getByRole("button", { name: /charts, record and method/ }).click();
