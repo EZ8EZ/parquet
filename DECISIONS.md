@@ -8649,3 +8649,22 @@ For roster 6 today: weeks 1-3 have no copy, weeks 4-5 were copied while games we
 before Sunday's games were taken as over, so 7 slots count and the card says "not enough yet". Certified weeks
 count in full from week 7, so it fills in after week 8. Sleeper's past weeks are still read (through the D134
 consensus) only for the opponent's empty and zero slots per week.
+
+## D158. THE OPPONENT'S ZERO SLOTS FROM LIVE COPIES; WEEKS 1-3 CANNOT BE REBUILT
+
+**Zero slots.** The opponent's "slots a week ending at 0" (one of intentOf's signals) came from Sleeper's past weeks,
+whose banked scores are recomputed: week 6 re-served showed 3 zero slots league-wide where the live copy had 7. It
+now comes only from the live copies (slots counted as lock history counts them, per 7 slots, at least 7 slots);
+without them the signal is left out. Empty slots still come from Sleeper's weeks (starters are not rewritten).
+**Filling in weeks 1-3: not possible, checked.** The oldest copies of weeks 1-3 anywhere in reach were read on
+2026-11-16, before week 4 ended; with that moment's standings, their summed points miss the season totals for 14 of
+14 rosters (by 17-93) and their results disagree with the standings' wins for 3 rosters, so they were already
+re-served. Nothing else holds the banked scores.
+**And the standings move too.** Sleeper's season points (fpts) were taken as stable (D145, D154). The change from
+the standings read 2026-11-25 (after week 5) to the one read 2026-11-30 22:51 UTC (after week 6) matches the live
+week-6 copy for 1 of 14 rosters; for 10 of the 14 every banked score in that copy is a final game score from the
+box scores (roster 6: 160, all final; the standings change says 165.5; roster 2: 151.5, all final, against 211).
+So fpts is not a ground truth either, and the aggregate rebuild it would allow (best possible minus season points
+over a run of weeks) is not shipped. D154's certification cannot certify a wrong copy (all 14 rosters must match
+to 0.05) but may never certify one; lock history then counts live slots by the "games over" rule. The odds keep
+using the standings (Sleeper seeds by them). Open: which of Sleeper's numbers its app shows as a past week's final.
