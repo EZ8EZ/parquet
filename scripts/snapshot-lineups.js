@@ -35,7 +35,7 @@
  * Timestamps are ISO 8601 basic format (20261116T014500Z): sortable, and free of the
  * colons that some filesystems refuse.
  */
-import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DEFAULT_SLEEPER_LEAGUE_ID } from "../lib/providers/defaults.js";
@@ -276,6 +276,11 @@ export async function snapshot({
       }
     }
     refreshLatest(prevDir, { totals });
+  }
+  // D157: every earlier week followed live gets its latest.json too (weeks before latest.json existed)
+  for (let w = 1; w < week - 1; w++) {
+    const d = weekDir(root, state.season, w);
+    if (!existsSync(join(d, "latest.json"))) refreshLatest(d, { totals: weekTotals(history, w) });
   }
   const dir = weekDir(root, state.season, week);
   if (sameAsSnapshot(latestSnapshot(dir), payload)) {

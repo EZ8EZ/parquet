@@ -8633,3 +8633,19 @@ and the as-of time ("Week 4 · Nov 9–15 · as of 12:00 PM ET", a red dot while
 readers. The refresh button moved into the menu as its first row ("Refresh · as of …"), shown only on a page that
 offers one: RefreshControl (inMenu) announces its state on window and listens for the menu's tap, and keeps its
 2-minute polling during live games and its "Updated … · win chance 27% → 31%" note on the page.
+
+## D157. LOCK HISTORY READS ONLY THE LIVE COPIES
+
+Lock history scored past weeks from Sleeper's own copies, whose banked scores Sleeper recomputes after a week ends
+(D146). On 2026-11-30 a copy of week 6 read after the week showed roster 6 at 176.5 (SGA's 33 and Peterson's 20.5
+"banked") where the live copy and the result say 160. So history now reads only the snapshot job's live copies
+(`latest.json` per week, D147/D154; the job back-fills it for every earlier week it followed):
+- a certified copy (it matches the week's totals from the standings) counts every slot;
+- an uncertified one counts a slot only if all of its player's games that week were over when the copy was taken
+  (a game dated D is taken as over by 09:00 UTC on D+1);
+- figures are per 7 slots, so a partly usable week weighs by the slots it gives; the figure needs 21 slots (three
+  weeks' worth) before it shows, and the card names the weeks with no live copy.
+For roster 6 today: weeks 1-3 have no copy, weeks 4-5 were copied while games were on and week 6's last copy came
+before Sunday's games were taken as over, so 7 slots count and the card says "not enough yet". Certified weeks
+count in full from week 7, so it fills in after week 8. Sleeper's past weeks are still read (through the D134
+consensus) only for the opponent's empty and zero slots per week.

@@ -5,7 +5,7 @@ import { historyView } from "@/lib/lockin/matchupView";
 import { Habits } from "./Habits";
 
 /**
- * "Your lock history": points a week between what you banked and the best game
+ * "Your lock history" (D157: from the live copies): points a week between what you banked and the best game
  * available to each player that week, split into scores locked before a bigger game and scores held past
  * a bigger one, with n weeks; then how you play, the same facts shown for an
  * opponent. Describes past weeks; never grades them (D6).
@@ -24,7 +24,9 @@ export function LockHistory({ history, season, inTab = false }) {
             <span className="figure text-display font-bold text-ink">{fmt(v.perWeek)}</span>
             <span className="text-note text-muted">points a week</span>
           </p>
-          <p className="text-meta text-secondary">Between what you banked and each player&apos;s best game that week · {v.nText}</p>
+          <p className="text-meta text-secondary">
+            Between what you banked and each player&apos;s best game that week{history.live ? ", per 7 slots" : ""} · {v.nText}
+          </p>
           {v.earlyPct != null && v.latePct != null && (
             <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
               <span style={{ width: `${v.earlyPct}%`, background: CHART_MARK }} />
@@ -67,6 +69,11 @@ export function LockHistory({ history, season, inTab = false }) {
           {history.note && (
             <Disclosure summary="How this is counted" className="mt-1">
               <p>{history.note}</p>
+              {history.live && (
+                <p className="mt-1">
+                  Read from the live copies taken during each week, because Sleeper later re-serves past lock-in weeks with different scores. A copy that matches the week&apos;s totals in the standings counts in full; otherwise a slot counts only once all of its player&apos;s games were over when the copy was taken.
+                </p>
+              )}
               {Number.isFinite(history.slotsCounted) && (
                 <p className="mt-1">
                   {history.slotsCounted} slots counted{history.slotsMissing ? `, ${history.slotsMissing} left out (data missing)` : ""}.
