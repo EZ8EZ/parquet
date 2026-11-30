@@ -29,6 +29,8 @@ import { Onward } from "@/components/Onward";
 import { Standings } from "@/components/league/Standings";
 import { TabIndex } from "@/components/TabIndex";
 import { standingsRows } from "@/lib/league/standings";
+import { MaxPfTable } from "@/components/league/MaxPfTable";
+import { MAXPF_BUILT, maxPfSeason, maxPfSeasons } from "@/lib/maxpf";
 export const dynamic = "force-dynamic";
 /**
  * THE LEAGUE. The first screen answers "where do I stand?": your place, points for and
@@ -325,6 +327,17 @@ export default async function LeaguePage() {
   const detailsById = Object.fromEntries(rankingRows.map((r) => [r.rosterId, r]));
   const mine = standings.me;
   const season = standings.season ?? h.currentLeague.season;
+  // D146: true max PF, this season (banked from the live standings when the table covers every
+  // week played) and each past season
+  const curSeason = h.currentLeague.season;
+  const played = Math.max(0, ...standings.rows.map((r) => (r.wins ?? 0) + (r.losses ?? 0)));
+  const maxCurrent = maxPfSeason(curSeason, { liveActual: new Map(standings.rows.map((r) => [r.rosterId, r.pointsFor])), gamesPlayed: played });
+  const maxPast = maxPfSeasons().filter((s) => s !== curSeason).map((s) => maxPfSeason(s));
+  const ownerNameOf = (row) => {
+    const u = row.ownerId ? h.usersById.get(row.ownerId) : null;
+    return u?.teamName ?? u?.displayName ?? "Former manager";
+  };
+  const meOwnerId = meId != null ? (h.rostersById.get(meId)?.ownerId ?? null) : null;
   return (
     <div>
       <PageHeader
@@ -418,6 +431,11 @@ export default async function LeaguePage() {
                     </Disclosure>
                   </>
                 ),
+              },
+              {
+                id: "maxpf",
+                label: "Max PF",
+                content: <MaxPfTable current={maxCurrent} past={maxPast} nameOf={ownerNameOf} meOwnerId={meOwnerId} builtAt={MAXPF_BUILT} />,
               },
               {
                 id: "windows",

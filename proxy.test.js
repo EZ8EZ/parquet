@@ -79,7 +79,7 @@ describe("focus mode (PARQUET_FULL_ACCESS_PASSWORD)", () => {
   });
   it("leaves the start-or-not pages open", async () => {
     await withPw(async () => {
-      for (const path of ["/lockin", "/lockin?tab=players", "/teams", "/unlock"]) {
+      for (const path of ["/lockin", "/lockin?tab=players", "/odds", "/teams", "/unlock"]) {
         const res = await proxy(request(path, "3"));
         expect(res.headers.get("location"), path).toBeNull();
       }
