@@ -1,11 +1,6 @@
 # Parquet
 
-Parquet is a phone-first companion for one real league: NSL Fantasy Hoops, a 14-team
-dynasty basketball league on Sleeper that plays in lock-in mode. It is built for the
-managers in that league, not for the dynasty market in general. A first visit asks whose
-team you are (`/teams`), then remembers it. Sleeper already does the matchup,
-the lineup screen and the news. Parquet adds numbers Sleeper does not show, computed from
-this league's own data.
+Lock or hold, by the numbers: a phone-first companion for one Sleeper lock-in dynasty basketball league. Box scores, the official NBA injury report, and nothing it cannot prove.
 
 ## Direction
 
