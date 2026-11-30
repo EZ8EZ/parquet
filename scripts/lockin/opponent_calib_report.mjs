@@ -1,5 +1,6 @@
 // Win-probability calibration on the backtest decision points, side coverage, and a widening
-// factor (my side c_m, their side c_t) fitted on 2025 and tested on 2026.
+// factor (my side c_m, their side c_t) fitted on 2025 and tested on 2026. CALIB_TEST=2025: test on that
+// season instead, fitting the widening on every other season in the run (D152).
 import fs from "node:fs";
 import path from "node:path";
 const mean = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
@@ -38,8 +39,10 @@ export function calibrationReport(recs, W, OUT) {
     const r = recs.filter((x) => x.nightsLeft >= lo && x.nightsLeft <= hi);
     lines.push(`  nights left ${lo === hi ? lo : `${lo}+`} (n=${r.length}): my side ${cov(r, "mine", "myFinal", 1).toFixed(3)}, opponent ${cov(r, "theirs", "oppFinal", 1).toFixed(3)}`);
   }
-  const train = recs.filter((r) => r.s === "2025");
-  const test = recs.filter((r) => r.s === "2026");
+  const TEST = process.env.CALIB_TEST || "2026";
+  const train = recs.filter((r) => (process.env.CALIB_TEST ? r.s !== TEST : r.s === "2025"));
+  const test = recs.filter((r) => r.s === TEST);
+  const trainName = process.env.CALIB_TEST ? [...new Set(train.map((r) => r.s))].join(", ") : "2025";
   table(recs, 1, 1, "Before: predicted P(win) at each decision point vs the week's result (points policy vs opponent's actual)");
   // fit widening on 2025
   let best = null;
@@ -47,10 +50,10 @@ export function calibrationReport(recs, W, OUT) {
     const b = mean(train.map((r) => (predOf(r, cm, ct) - won(r)) ** 2));
     if (!best || b < best.b) best = { cm, ct, b };
   }
-  lines.push(`\nWidening fitted on 2025 (n=${train.length}): my side x${best.cm}, opponent x${best.ct} (Brier ${best.b.toFixed(4)})`);
-  lines.push(`Side coverage after widening, 2026 (n=${test.length}): my side ${cov(test, "mine", "myFinal", best.cm).toFixed(3)}, opponent ${cov(test, "theirs", "oppFinal", best.ct).toFixed(3)}`);
-  table(test, 1, 1, "2026 before widening");
-  table(test, best.cm, best.ct, "2026 after widening (out of sample)");
+  lines.push(`\nWidening fitted on ${trainName} (n=${train.length}): my side x${best.cm}, opponent x${best.ct} (Brier ${best.b.toFixed(4)})`);
+  lines.push(`Side coverage after widening, ${TEST} (n=${test.length}): my side ${cov(test, "mine", "myFinal", best.cm).toFixed(3)}, opponent ${cov(test, "theirs", "oppFinal", best.ct).toFixed(3)}`);
+  table(test, 1, 1, `${TEST} before widening`);
+  table(test, best.cm, best.ct, `${TEST} after widening (out of sample)`);
   fs.writeFileSync(path.join(OUT, "calib_wp.txt"), lines.join("\n") + "\n");
   fs.writeFileSync(path.join(OUT, "calib_wp.json"), JSON.stringify(best));
   console.log(lines.join("\n"));

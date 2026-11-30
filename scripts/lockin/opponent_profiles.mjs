@@ -1,6 +1,9 @@
 // Manager lock-in profiles from every completed lock-in week (2022-2026 w1-5), keyed by owner
 // user_id; recency-weighted and credibility-shrunk to the league. Validated on 2026: does the
 // manager profile predict a team's final weekly total better than the league profile?
+// SEASONS=2022,2023,2024,2025: fit on those seasons only; the last one listed is the held-out season
+// (half-life choice and validation, fit on the ones before it). 2026's cached past weeks fail the
+// lock-in integrity check (D152), so the committed profiles use 2022-2025.
 // node profiles.mjs -> profiles.json, profiles.txt, slotfacts.json
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +17,9 @@ const EPS = 0.011;
 const mc = new Map();
 const modelAt = (pid, date) => { const k = pid + "|" + date; if (!mc.has(k)) mc.set(k, M.playerModel(logOf(pid), date)); return mc.get(k); };
 const dow = (d) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; // Mon=0
-const order = ["2022", "2023", "2024", "2025", "2026"];
+const order = (process.env.SEASONS || "2022,2023,2024,2025,2026").split(",");
+const HOLD = order[order.length - 1]; // held-out season: predicted from the seasons before it
+const PRIOR = order[order.length - 2];
 const tIndex = (s, w) => order.indexOf(s) * 23 + w;
 
 function weekGames(pid, s, w) {
@@ -116,11 +121,11 @@ function profilesUpTo(maxT, halfLife, K) {
   return { league, managers: out };
 }
 
-// ---- choose half-life out of sample: profiles from <=2025 predicting each manager's 2026 values
-const T25 = tIndex("2025", 23);
-const T26 = tIndex("2026", 5);
+// ---- choose half-life out of sample: profiles from <=PRIOR predicting each manager's HOLD values
+const T25 = tIndex(PRIOR, 23);
+const T26 = tIndex(HOLD, seasons[HOLD].weeks);
 const actual26 = {};
-for (const o of new Set(teamWeeks.filter((t) => t.s === "2026").map((t) => t.owner))) actual26[o] = fit(slots.filter((f) => f.owner === o && f.s === "2026"), teamWeeks.filter((t) => t.owner === o && t.s === "2026"), T26, Infinity);
+for (const o of new Set(teamWeeks.filter((t) => t.s === HOLD).map((t) => t.owner))) actual26[o] = fit(slots.filter((f) => f.owner === o && f.s === HOLD), teamWeeks.filter((t) => t.owner === o && t.s === HOLD), T26, Infinity);
 const lines = [];
 const hlRows = [];
 for (const hl of [12, 23, 46, Infinity]) {
@@ -140,12 +145,12 @@ for (const hl of [12, 23, 46, Infinity]) {
   }
 }
 hlRows.sort((a, b) => a.mse - b.mse);
-lines.push("Half-life and credibility K chosen by predicting each manager's 2026 values (weeks 1-5) from <=2025 data; standardised MSE over pointsVsRule, zeroRate, earlyShare, benchUse:");
+lines.push(`Half-life and credibility K chosen by predicting each manager's ${HOLD} values (weeks 1-${seasons[HOLD].weeks}) from <=${PRIOR} data; standardised MSE over pointsVsRule, zeroRate, earlyShare, benchUse:`);
 for (const r of hlRows) lines.push(`  half-life ${r.hl} weeks, K ${r.K}: ${r.mse.toFixed(3)} (n ${r.n})`);
 const best = hlRows[0];
 lines.push(`chosen: half-life ${best.hl}, K ${best.K}`);
 
-// ---- validation: weekly total from week start, manager vs league profile (fit <=2025), on 2026 team-weeks
+// ---- validation: weekly total from week start, manager vs league profile (fit <=PRIOR), on HOLD team-weeks
 const P25 = profilesUpTo(T25, best.hl, best.K);
 const L25 = P25.league;
 function weekStartSim(t, prof) {
@@ -167,7 +172,7 @@ function weekStartSim(t, prof) {
 }
 const res = { none: [], league: [], manager: [] };
 const cover = { none: 0, league: 0, manager: 0 };
-const tw26 = teamWeeks.filter((t) => t.s === "2026");
+const tw26 = teamWeeks.filter((t) => t.s === HOLD);
 for (const t of tw26) {
   for (const [k, prof] of [["none", null], ["league", L25], ["manager", P25.managers[t.owner] || L25]]) {
     const sm = weekStartSim(t, prof);
@@ -177,13 +182,23 @@ for (const t of tw26) {
 }
 const mae = (a) => a.reduce((s, x) => s + Math.abs(x), 0) / a.length;
 const bias = (a) => a.reduce((s, x) => s + x, 0) / a.length;
-lines.push(`\nValidation on 2026 weeks 1-5 (n=${tw26.length} team-weeks), weekly total predicted at week start, profiles fit on 2022-2025:`);
+lines.push(`\nValidation on ${HOLD} weeks 1-${seasons[HOLD].weeks} (n=${tw26.length} team-weeks), weekly total predicted at week start, profiles fit on ${order[0]}-${PRIOR}:`);
 for (const k of ["none", "league", "manager"]) lines.push(`  ${k === "none" ? "rule only (no behaviour shift)" : k + " profile"}: MAE ${mae(res[k]).toFixed(1)}, bias ${bias(res[k]) >= 0 ? "+" : ""}${bias(res[k]).toFixed(1)}, inside p10-p90 ${(cover[k] / tw26.length).toFixed(2)}`);
+// manager minus league absolute error, paired, cluster bootstrap by team-season (owner)
+const dAbs = tw26.map((t, i) => Math.abs(res.manager[i]) - Math.abs(res.league[i]));
+const byOwner = Object.values(tw26.reduce((g, t, i) => ((g[t.owner] ||= []).push(i), g), {}));
+let bs = 7;
+const rnd = () => { bs = (bs * 1103515245 + 12345) & 0x7fffffff; return bs / 0x7fffffff; };
+const bmeans = [];
+for (let b = 0; b < 2000; b++) { let tt = 0, nn = 0; for (let c = 0; c < byOwner.length; c++) for (const i of byOwner[Math.floor(rnd() * byOwner.length)]) { tt += dAbs[i]; nn++; } bmeans.push(tt / nn); }
+bmeans.sort((x, y) => x - y);
+const maeDiff = { mean: bias(dAbs), interval95: [bmeans[Math.floor(0.025 * 1999)], bmeans[Math.ceil(0.975 * 1999)]], clusters: byOwner.length };
+lines.push(`  manager minus league absolute error ${maeDiff.mean >= 0 ? "+" : ""}${maeDiff.mean.toFixed(2)} [${maeDiff.interval95[0].toFixed(2)}, ${maeDiff.interval95[1].toFixed(2)}] (${maeDiff.clusters} owner clusters)`);
 
 // ---- final fit on everything (for the desk), with chosen half-life and K
 const PALL = profilesUpTo(T26, best.hl, best.K);
 lines.push(`\nLeague (all weeks, n=${teamWeeks.length} team-weeks, ${slots.length} slot-weeks): ${JSON.stringify(Object.fromEntries(Object.entries(PALL.league).filter(([k]) => k !== "seasons")))}`);
-fs.writeFileSync(path.join(D, "profiles.json"), JSON.stringify({ chosen: best, league: PALL.league, managers: PALL.managers, validation: { n: tw26.length, mae: Object.fromEntries(Object.entries(res).map(([k, a]) => [k, mae(a)])), coverage: Object.fromEntries(Object.entries(cover).map(([k, c]) => [k, c / tw26.length])) } }, null, 1));
+fs.writeFileSync(path.join(D, "profiles.json"), JSON.stringify({ span: { seasons: order, holdout: HOLD, holdoutWeeks: seasons[HOLD].weeks }, chosen: best, league: PALL.league, managers: PALL.managers, validation: { n: tw26.length, mae: Object.fromEntries(Object.entries(res).map(([k, a]) => [k, mae(a)])), coverage: Object.fromEntries(Object.entries(cover).map(([k, c]) => [k, c / tw26.length])), maeDiff } }, null, 1));
 fs.writeFileSync(path.join(D, "slotfacts.json"), JSON.stringify({ teamWeeks: teamWeeks.map((t) => ({ ...t, slots: undefined })) }));
 fs.writeFileSync(path.join(D, "profiles.txt"), lines.join("\n") + "\n");
 console.log(lines.join("\n"));

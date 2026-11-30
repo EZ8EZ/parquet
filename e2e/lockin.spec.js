@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
+import { LEAN_RECORD } from "../lib/lockin/index.js";
+import { signedPts } from "../lib/lockin/view.js";
 
 /**
  * /lockin and Home's compact board on the fixture provider, which serves the engine's
@@ -68,7 +70,8 @@ test.describe("lock-or-hold board", () => {
     await page.getByRole("tab", { name: "Week" }).click();
     await expect(page.getByRole("table", { name: /games this week/ })).toBeVisible();
     await page.locator("#lockin-method summary").click();
-    await expect(page.locator("#lockin-method")).toContainText("+0.7 pts/team-week");
+    // the published record, as MethodNote formats it (signed, one decimal, a minus sign)
+    await expect(page.locator("#lockin-method")).toContainText(`${signedPts(LEAN_RECORD.gainPerTeamWeek)} pts/team-week`);
     expectNoConsoleErrors(guard);
   });
 
@@ -139,7 +142,9 @@ test.describe("lock-or-hold board", () => {
     await expect(sheet.getByText("How they play")).toBeVisible();
     await expect(sheet.getByText(/^Playing like/)).toBeVisible();
     await sheet.getByText("What the win chance assumes").click();
-    await expect(sheet).toContainText(/treated as locked \d+% of the time, the rate seen in past weeks/);
+    // D152: the opponent's unknown scores carry no lock share; the sheet says so, with the measured rate
+    await expect(sheet).toContainText(/not counted as locked/);
+    await expect(sheet).toContainText(/turned out locked \d+(\.\d)?% of the time/);
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     expectNoConsoleErrors(guard);

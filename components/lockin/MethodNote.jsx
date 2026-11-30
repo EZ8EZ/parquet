@@ -10,7 +10,7 @@ function Eq({ children }) {
 
 /**
  * "How these numbers are made": short and mathematical, one screen. Figures come from
- * MODEL_INFO and LEAN_RECORD; the opponent and calibration figures are D132, D137 and D142.
+ * MODEL_INFO and LEAN_RECORD; the opponent and calibration figures are D132, D137, D142 and D152.
  */
 export function MethodNote({ model, record, open = false }) {
   const c = model.calibration;
@@ -37,7 +37,7 @@ export function MethodNote({ model, record, open = false }) {
         <div>
           <p className="font-semibold text-ink">Win chance</p>
           <Eq>{`P(win) = P(T_you > T_opp) + ½·P(T_you = T_opp),  N = ${MATCHUP.sims.toLocaleString("en-US")} seeded draws`}</Eq>
-          <p className="mt-1">Each unlocked slot is a chain: keep x iff x ≥ C, C = E[slot&apos;s continuation] (his later games or the bench player assigned). The opponent locks with share w = 0.293 after every game (n=16,047), plus −1.55 per open slot. Brier 0.122 (n=1,442 decision points): rough in the middle.</p>
+          <p className="mt-1">Each unlocked slot is a chain: keep x iff x ≥ C, C = E[slot&apos;s continuation] (his later games or the bench player assigned). The opponent&apos;s unknown scores follow the same chain, with no lock share and no per-slot shift: counting this league&apos;s share (w = 0.319, n=14,959) made his projected total less accurate on 2022-2025. Brier 0.148 (n=5,125 decision points): rough in the middle.</p>
         </div>
         <div>
           <p className="font-semibold text-ink">Who could beat x</p>

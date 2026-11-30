@@ -1,5 +1,7 @@
 // (E) player-spread calibration by tercile, (4a) "a later game beats it" on real lock situations with
 // a season-split recalibration, (G) prior-season weight across the season boundary.
+// RECAL_TRAIN=2022,2023,2024 RECAL_TEST=2025: the seasons the recalibration is fitted and tested on
+// (default 2023-2025 / 2026; 2026's cached past weeks fail the lock-in integrity check, D152).
 // node measures.mjs -> measures.txt, recal.json
 import fs from "node:fs";
 import path from "node:path";
@@ -39,9 +41,11 @@ const modelAt = (pid, date) => { const k = pid + "|" + date; if (!mc.has(k)) mc.
 
 // ---- (4a) real situations: a starter holding a score with games left, not yet locked
 const sit = [];
+const TRAIN = (process.env.RECAL_TRAIN || "2023,2024,2025").split(",");
+const TEST = (process.env.RECAL_TEST || "2026").split(",");
 {
   const EPS = 0.011;
-  for (const s of ["2023", "2024", "2025", "2026"]) {
+  for (const s of [...TRAIN, ...TEST]) {
     const S = seasons[s];
     for (let w = 1; w <= S.weeks; w++) for (const m of S.matchups[w]) (m.starters || []).forEach((pid, i) => {
       if (!pid || pid === "0") return;
@@ -75,7 +79,7 @@ const sit = [];
       lines.push(`| ${b / 10}-${(b + 1) / 10} | ${a.length} | ${mean(a.map((r) => r.p)).toFixed(3)} | ${mean(a.map((r) => r.obs)).toFixed(3)} | ${((mean(a.map((r) => r.p)) - mean(a.map((r) => r.obs))) * 100).toFixed(1)} pts |`);
     }
   };
-  table(sit, "(4a) P(a later game is played and beats the score he holds), real unlocked situations of league starters, 2023-2026");
+  table(sit, `(4a) P(a later game is played and beats the score he holds), real unlocked situations of league starters, ${[...TRAIN, ...TEST].join(", ")}`);
   // by banked score relative to forecast and games left
   lines.push("\n| score vs forecast (SDs) | games left | n | predicted | observed | managers locked here |");
   for (const [zl, zh] of [[-9, -0.5], [-0.5, 0.5], [0.5, 1.5], [1.5, 9]]) for (const [kl, kh] of [[1, 1], [2, 2], [3, 9]]) {
@@ -83,10 +87,10 @@ const sit = [];
     if (a.length < 30) continue;
     lines.push(`| ${zl === -9 ? "<-0.5" : zh === 9 ? ">=1.5" : `${zl} to ${zh}`} | ${kl === kh ? kl : `${kl}+`} | ${a.length} | ${mean(a.map((r) => r.p)).toFixed(3)} | ${mean(a.map((r) => r.obs)).toFixed(3)} | ${mean(a.map((r) => r.locked)).toFixed(2)} |`);
   }
-  // recalibration: logistic on logit(p), fit 2023-2025, test 2026
+  // recalibration: logistic on logit(p), fit on TRAIN, test on TEST
   const lg = (p) => Math.log(Math.min(0.999, Math.max(0.001, p)) / (1 - Math.min(0.999, Math.max(0.001, p))));
-  const train = sit.filter((r) => r.s !== "2026");
-  const test = sit.filter((r) => r.s === "2026");
+  const train = sit.filter((r) => TRAIN.includes(r.s));
+  const test = sit.filter((r) => TEST.includes(r.s));
   let a = 0, b = 1;
   for (let it = 0; it < 300; it++) {
     let ga = 0, gb = 0, haa = 0, hab = 0, hbb = 0;
@@ -97,9 +101,9 @@ const sit = [];
   }
   const brier = (rows, f) => mean(rows.map((r) => (f(r.p) - r.obs) ** 2));
   const recal = (p) => 1 / (1 + Math.exp(-(a + b * lg(p))));
-  lines.push(`\nRecalibration logit(p') = ${a.toFixed(3)} + ${b.toFixed(3)} x logit(p), fit on 2023-2025 (n=${train.length}); 2026 out of sample (n=${test.length}): Brier ${brier(test, (p) => p).toFixed(4)} raw -> ${brier(test, recal).toFixed(4)} recalibrated`);
-  table(test.map((r) => ({ ...r, p: recal(r.p) })), "2026 after recalibration");
-  table(test, "2026 raw");
+  lines.push(`\nRecalibration logit(p') = ${a.toFixed(3)} + ${b.toFixed(3)} x logit(p), fit on ${TRAIN.join(", ")} (n=${train.length}); ${TEST.join(", ")} out of sample (n=${test.length}): Brier ${brier(test, (p) => p).toFixed(4)} raw -> ${brier(test, recal).toFixed(4)} recalibrated`);
+  table(test.map((r) => ({ ...r, p: recal(r.p) })), `${TEST.join(", ")} after recalibration`);
+  table(test, `${TEST.join(", ")} raw`);
   fs.writeFileSync(path.join(D, "recal.json"), JSON.stringify({ a, b, trainN: train.length, testN: test.length, brierRaw: brier(test, (p) => p), brierRecal: brier(test, recal) }));
 }
 

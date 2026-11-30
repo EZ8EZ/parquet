@@ -1,0 +1,87 @@
+{
+ "builtAt": "2026-11-30",
+ "trainN": 70483,
+ "rate": {
+  "Out": {
+   "value": 0.00025256777235224784,
+   "n": 11878
+  },
+  "Doubtful": {
+   "value": 0.024752475247524754,
+   "n": 404
+  },
+  "Questionable": {
+   "value": 0.5520231213872833,
+   "n": 3460
+  },
+  "Probable": {
+   "value": 0.9457956914523975,
+   "n": 1439
+  },
+  "Available": {
+   "value": 0.9410205434062293,
+   "n": 1509
+  }
+ },
+ "beta": [
+  1.125,
+  0.897,
+  -9.824,
+  -5.632,
+  -1.73,
+  1.236,
+  1.544
+ ],
+ "test": {
+  "2025-26": {
+   "n": 26577,
+   "listed": 7673,
+   "base": {
+    "brier": 0.1159,
+    "logloss": 0.3831
+   },
+   "override": {
+    "brier": 0.0663,
+    "logloss": 0.2317
+   },
+   "logistic": {
+    "brier": 0.0628,
+    "logloss": 0.2116
+   },
+   "hybrid": {
+    "brier": 0.0577,
+    "logloss": 0.1997
+   },
+   "listedOnly": {
+    "base": 0.2133,
+    "override": 0.0416,
+    "logistic": 0.0591
+   }
+  },
+  "2026-27": {
+   "n": 4330,
+   "listed": 1013,
+   "base": {
+    "brier": 0.1026,
+    "logloss": 0.3473
+   },
+   "override": {
+    "brier": 0.0596,
+    "logloss": 0.2177
+   },
+   "logistic": {
+    "brier": 0.0456,
+    "logloss": 0.1646
+   },
+   "hybrid": {
+    "brier": 0.0406,
+    "logloss": 0.1533
+   },
+   "listedOnly": {
+    "base": 0.228,
+    "override": 0.0442,
+    "logistic": 0.0658
+   }
+  }
+ }
+}

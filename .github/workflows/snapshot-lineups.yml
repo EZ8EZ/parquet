@@ -58,16 +58,22 @@ jobs:
             git commit -m "Start the data branch [skip ci]"
           fi
 
+      - name: Install pdftotext (the official injury report is a PDF, D151)
+        run: sudo apt-get install -y -qq poppler-utils >/dev/null
+
       - name: Snapshot every 10 minutes for almost 6 hours
         working-directory: app
         env:
           SNAPSHOT_DIR: ${{ github.workspace }}/data/snapshots/lineups
           SNAPSHOT_ROSTERS_DIR: ${{ github.workspace }}/data/snapshots/rosters
+          SNAPSHOT_INJURY_DIR: ${{ github.workspace }}/data/snapshots/injury
+          PLAYERS_CACHE: ${{ runner.temp }}/sleeper-players-nba.json
         run: |
           set -uo pipefail
           end=$(( $(date +%s) + 340 * 60 ))
           while :; do
             node scripts/snapshot-lineups.js || echo "snapshot failed; trying again next round"
+            node scripts/injury/snapshot-report.mjs || echo "injury report failed; trying again next round"
             (
               cd ../data
               git add -A snapshots

@@ -2,13 +2,15 @@
 // played game g, his slot was still open, and he has games left): did the manager lock that
 // score? Compared with what the engine assumes for an opponent (D137): lock with the league
 // share whatever the score, else lock by the reservation rule shifted -1.55.
+// SEASONS=2022,2023,2024,2025: those seasons only (2026's cached past weeks fail the lock-in integrity
+// check, D152). SHARE: the engine's share to compare with (default the fitted league share).
 // node scripts/lockin/lock_propensity.mjs [out.json]
 import fs from "node:fs";
 import { loadAll, WT } from "./opponent_data2.mjs";
 const M = await import(`${WT}/lib/lockin/model.js`);
 const { seasons, logOf } = loadAll();
 const EPS = 0.011;
-const order = ["2022", "2023", "2024", "2025", "2026"];
+const order = (process.env.SEASONS || "2022,2023,2024,2025,2026").split(",");
 const mc = new Map();
 const modelAt = (pid, date) => { const k = pid + "|" + date; if (!mc.has(k)) mc.set(k, M.playerModel(logOf(pid), date)); return mc.get(k); };
 const capK = (k) => Math.min(k, M.MODEL?.kMax ?? 6);
@@ -57,7 +59,8 @@ if (out) fs.writeFileSync(out, JSON.stringify(rows));
 for (const [k, [u, t, amb]] of Object.entries(match)) console.log(`${k}: starters ${t}, banked score matches none of his games ${(u / t * 100).toFixed(1)}%, matches two ${(amb / t * 100).toFixed(1)}%`);
 const n = rows.length, base = rows.reduce((t, r) => t + r.locked, 0) / n;
 console.log(`situations n=${n}, locked share ${base.toFixed(3)}`);
-const SHARE = 0.293, SHIFT = -1.55;
+const { FITTED_LEAGUE } = await import(`${WT}/lib/lockin/managerProfiles.js`);
+const SHARE = process.env.SHARE != null ? Number(process.env.SHARE) : FITTED_LEAGUE.unknownLockedShare, SHIFT = -1.55;
 const engine = (r) => SHARE + (1 - SHARE) * (r.x >= r.bar + SHIFT ? 1 : 0);
 const bins = [-Infinity, -1.5, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 1.5, Infinity];
 console.log("z=(x-bar)/sd bin      n    actual  engine");
