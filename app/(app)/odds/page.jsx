@@ -13,7 +13,6 @@ import { readLensRosterId } from "@/lib/auth/server";
 
 export const metadata = { title: "Odds board" };
 
-const pct = (x) => `${Math.round(x * 100)}%`;
 
 export default async function OddsPage() {
   const board = ODDS_BOARD;
@@ -29,7 +28,7 @@ export default async function OddsPage() {
       </div>
       <Disclosure summary="How these lines are set" className="mt-4" bodyClassName="space-y-2 text-note text-secondary">
         <p>
-          <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score is its average over the {m.weeksPlayed} weeks played, pulled {pct(m.shrinkToMean)} of the way to the league average, with a {m.weeklySigma}-point weekly spread. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
+          <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score starts from its points per game over the {m.weeksPlayed} weeks played. In this league early gaps widen rather than close (contenders buy, rebuilders sell), so the gap to the league average is carried forward ×{m.carrySlope}, fitted on {m.carryN} team-seasons from 2022-2025. Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
         </p>
         <p>
           <span className="font-semibold text-ink">Last to win a title.</span> Only managers who have never won the league are priced. Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). The last manager to win one takes the market.

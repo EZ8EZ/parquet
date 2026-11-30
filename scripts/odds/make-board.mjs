@@ -6,8 +6,9 @@
  *   node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs
  *
  * 1. Win the championship (this season). Each team's weekly score ~ Normal(mu, sigma):
- *    mu = its points-for per game from the official standings, shrunk toward the league mean by
- *    the empirical-Bayes weight tau^2 / (tau^2 + sigma^2 / n), sigma the within-team weekly
+ *    mu = league mean + slope x (its points-for per game from the official standings - mean),
+ *    the slope and the uncertainty of each team's level (drawn once per simulated season)
+ *    fitted on 2022-2025 at the same number of weeks played; sigma the within-team weekly
  *    spread measured on 2024. The rest of the regular season is played on Sleeper's own schedule; standings by
  *    wins, then points for; the top 8 play a fixed bracket (1v8 and 4v5, 2v7 and 3v6) over
  *    three single weeks.
@@ -101,9 +102,30 @@ const rec = new Map(rosters.map((r) => [r.roster_id, { w: (r.settings.wins ?? 0)
 const n = Math.max(1, Math.round(mean(teams.map((t) => rec.get(t.rosterId).g))));
 const avgs = teams.map((t) => rec.get(t.rosterId).pf / Math.max(1, rec.get(t.rosterId).g));
 const m = mean(avgs);
-const tau2 = Math.max(1, sd(avgs) ** 2 - (sigma * sigma) / n);
-const wOwn = tau2 / (tau2 + (sigma * sigma) / n);
-const mu = new Map(teams.map((t, i) => [t.rosterId, wOwn * avgs[i] + (1 - wOwn) * m]));
+// How early form carries into the rest of a season, fitted on 2022-2025 (lib/maxpf's banked
+// points, the copies that pass the lock-pattern check, D146): the rest-of-season average,
+// centred by season, regressed on the average after the same number of weeks. Gaps do not
+// shrink in this league, they widen (contenders buy, rebuilders sell): slope ~1.1 after 6
+// weeks. The residual, less the noise of the later average itself, is how uncertain a team's
+// true level still is; each simulated season draws it once per team.
+const { TRUE_MAX_PF } = await import(path.join(ROOT, "lib/maxpf/trueMaxPf.data.js"));
+function carryForward(K) {
+  const pts = [];
+  for (const [yr, d] of Object.entries(TRUE_MAX_PF.seasons)) {
+    if (yr === season) continue;
+    const by = {};
+    for (const [w, rs] of Object.entries(d.weeks)) for (const r of rs) if (r[3] != null && Number(w) <= d.regularWeeks) (by[r[0]] ||= []).push([Number(w), r[3]]);
+    const rows = Object.values(by).map((ws) => ({ e: mean(ws.filter(([w]) => w <= K).map(([, a]) => a)), l: mean(ws.filter(([w]) => w > K).map(([, a]) => a)), late: ws.filter(([w]) => w > K).length })).filter((r) => Number.isFinite(r.e) && Number.isFinite(r.l));
+    const me = mean(rows.map((r) => r.e)), ml = mean(rows.map((r) => r.l));
+    for (const r of rows) pts.push({ x: r.e - me, y: r.l - ml, late: r.late });
+  }
+  const b = pts.reduce((t, p) => t + p.x * p.y, 0) / pts.reduce((t, p) => t + p.x * p.x, 0);
+  const resid2 = mean(pts.map((p) => (p.y - b * p.x) ** 2));
+  const noise2 = (sigma * sigma) / mean(pts.map((p) => p.late));
+  return { b, strengthSd: Math.sqrt(Math.max(0, resid2 - noise2)), n: pts.length };
+}
+const carry = carryForward(n);
+const mu = new Map(teams.map((t, i) => [t.rosterId, m + carry.b * (avgs[i] - m)]));
 const remaining = Object.keys(weeks).map(Number).filter((w) => w >= curWeek).map((w) => {
   const byMid = {};
   for (const x of weeks[w]) (byMid[x.matchup_id] ||= []).push(x.roster_id);
@@ -119,14 +141,17 @@ const title = new Map(ids.map((id) => [id, 0]));
 const playoffs = new Map(ids.map((id) => [id, 0]));
 const contenders = ids.filter((id) => !wonOwners.has(teamOf(id).ownerId));
 const last = new Map(contenders.map((id) => [id, 0]));
-const play = (a, b) => (mu.get(a) + sigma * gauss() >= mu.get(b) + sigma * gauss() ? a : b);
+let muS = mu;
+const play = (a, b) => (muS.get(a) + sigma * gauss() >= muS.get(b) + sigma * gauss() ? a : b);
 let unresolved = 0;
 for (let s = 0; s < SIMS; s++) {
+  // this run's true level for each team: the forecast plus its uncertainty, drawn once
+  muS = new Map(ids.map((id) => [id, mu.get(id) + carry.strengthSd * gauss()]));
   const W = new Map(ids.map((id) => [id, rec.get(id).w]));
   const PF = new Map(ids.map((id) => [id, rec.get(id).pf]));
   for (const pairs of remaining) {
     for (const [a, b] of pairs) {
-      const xa = mu.get(a) + sigma * gauss(), xb = mu.get(b) + sigma * gauss();
+      const xa = muS.get(a) + sigma * gauss(), xb = muS.get(b) + sigma * gauss();
       PF.set(a, PF.get(a) + xa);
       PF.set(b, PF.get(b) + xb);
       W.set(xa > xb ? a : b, W.get(xa > xb ? a : b) + 1);
@@ -204,7 +229,9 @@ const board = {
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
     weeklySigma: Math.round(sigma * 10) / 10,
-    shrinkToMean: Math.round((1 - wOwn) * 1000) / 1000,
+    carrySlope: Math.round(carry.b * 100) / 100,
+    strengthSd: Math.round(carry.strengthSd * 10) / 10,
+    carryN: carry.n,
     weeksPlayed: n,
     playoffOdds: Object.fromEntries([...playoffs].map(([k, v]) => [k, Math.round((v / SIMS) * 1000) / 1000])),
     unresolvedRuns: unresolved,
@@ -219,4 +246,4 @@ for (const mk of board.markets) {
   console.log(`\n${mk.title} (book ${Math.round(mk.overround * 100)}%)`);
   for (const r of mk.rows) console.log(`  ${r.team.padEnd(24)} ${r.odds.padStart(7)}  fair ${(r.fair * 100).toFixed(1)}%`);
 }
-console.log(`\nsigma ${board.method.weeklySigma}, shrink ${board.method.shrinkToMean}, weeks ${n}, unresolved runs ${unresolved}. Wrote ${path.relative(ROOT, OUT)}`);
+console.log(`\nsigma ${board.method.weeklySigma}, carry slope ${board.method.carrySlope}, strength sd ${board.method.strengthSd} (n=${carry.n}), weeks ${n}, unresolved runs ${unresolved}. Wrote ${path.relative(ROOT, OUT)}`);

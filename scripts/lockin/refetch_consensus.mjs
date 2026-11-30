@@ -2,13 +2,23 @@
 // when the two reads agree (D134's consensus rule, applied to the study caches). Compares each
 // agreed week with the cached copies and writes it over them; weeks whose reads disagree are
 // listed in cache/unreliable_weeks.json for studies to leave out. Old files go to a backup dir.
-// node scripts/lockin/refetch_consensus.mjs 2024 2025 [--backup DIR]
+// node scripts/lockin/refetch_consensus.mjs 2024 2025 [--backup DIR] [--apply]
+//
+// SAFETY (D146): two reads agreeing does not make a copy right. Sleeper re-serves past lock-in
+// weeks with recomputed starters_points, and on 2026-11-30 both fresh reads of 2022 and 2023
+// were the bad version (lock rate flat across scores) while the cached copies were right.
+// Without --apply this only stages the fresh copies (cache/staged/) and reports the diff; run
+// scripts/lockin/lock_propensity.mjs on the staged copy and apply only a season whose lock
+// rate still rises with the score (about 2-7% far below the bar, 55-80% well above it).
 import fs from "node:fs";
 import path from "node:path";
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const D = process.env.LOCKIN_CACHE_DIR || path.join(HERE, "cache");
 const OPP = path.join(D, "opponent_responses");
 const args = process.argv.slice(2);
+const ai = args.indexOf("--apply");
+const APPLY = ai >= 0;
+if (APPLY) args.splice(ai, 1);
 const bi = args.indexOf("--backup");
 const BACKUP = bi >= 0 ? args.splice(bi, 2)[1] : path.join(D, `backup-${Date.now()}`);
 const seasons = args.length ? args : ["2024", "2025"];
@@ -44,11 +54,17 @@ for (const s of seasons) {
     if (sig(a) !== sig(b)) { unreliable[s].push(w); console.log(`${s} w${w}: the two reads DISAGREE (${rosterDiff(a, b)} rosters); left out`); continue; }
     const files = [path.join(OPP, key(url) + ".json"), path.join(D, key(url) + ".json")].filter((f) => fs.existsSync(f));
     const diffs = files.map((f) => rosterDiff(JSON.parse(fs.readFileSync(f, "utf8")), a));
-    for (const f of files) {
-      fs.copyFileSync(f, path.join(BACKUP, path.basename(path.dirname(f)) + "__" + path.basename(f)));
-      fs.writeFileSync(f, JSON.stringify(a));
+    if (APPLY) {
+      for (const f of files) {
+        fs.copyFileSync(f, path.join(BACKUP, path.basename(path.dirname(f)) + "__" + path.basename(f)));
+        fs.writeFileSync(f, JSON.stringify(a));
+      }
+      if (!files.length) fs.writeFileSync(path.join(OPP, key(url) + ".json"), JSON.stringify(a));
+    } else {
+      const STAGE = path.join(D, "staged");
+      fs.mkdirSync(STAGE, { recursive: true });
+      fs.writeFileSync(path.join(STAGE, key(url) + ".json"), JSON.stringify(a));
     }
-    if (!files.length) fs.writeFileSync(path.join(OPP, key(url) + ".json"), JSON.stringify(a));
     const d = Math.max(0, ...diffs);
     if (d) { changedWeeks++; changedRosters += d; }
     console.log(`${s} w${w}: agree; vs cached copies ${diffs.length ? diffs.map((x) => `${x} rosters differ`).join(", ") : "none cached"}`);
@@ -56,4 +72,4 @@ for (const s of seasons) {
   console.log(`${s}: ${changedWeeks} weeks changed against the cache (${changedRosters} roster-weeks); ${unreliable[s].length} weeks left out`);
 }
 fs.writeFileSync(unreliablePath, JSON.stringify(unreliable, null, 1));
-console.log(`backup: ${BACKUP}`);
+console.log(APPLY ? `applied; backup: ${BACKUP}` : `staged only (cache/staged/); check the lock pattern, then re-run with --apply`);

@@ -8465,3 +8465,30 @@ agrees); the roster objects' wins, losses and fpts agree read after read. The bo
 standings, never past matchup points, and takes its weekly spread from 2024, the last full season two reads
 confirmed (D142). Anything else that reads the current season's past matchups (lock history) inherits that
 instability; D134's two-read consensus already guards lock history.
+
+## D146. TRUE MAX PF; SLEEPER RE-SERVES PAST LOCK-IN WEEKS; THE ODDS CARRY EARLY GAPS FORWARD
+
+**True max PF.** Sleeper's max PF in lock-in mode re-scores only the players who were in the starting slots,
+each at his best game (our starters-only figure matches Sleeper's ppts for 12 of 14 rosters in 2026, the
+other two within 2 points). The true max is the whole roster: each week the best lineup of any rostered
+players in the seven slots, each player once in a slot he is eligible for, banking his best game of the week
+(maximum-weight assignment). `scripts/maxpf/true-max-pf.mjs` writes every team, week and season since 2022 to
+`lib/maxpf/trueMaxPf.data.js` (row: true max, starters-only max, banked); `lib/maxpf` totals a season; the
+League tab's "Max PF" view shows banked, Sleeper max, true max and kept (banked / true max), regular season.
+Per team and regular season: true max ~4,100-4,300, starters-only ~3,700-3,900, banked ~3,300-3,600. Box scores
+and rosters are stable across reads, so both maxima are; banked comes from the copies that pass the lock check.
+**Does it predict?** Not beyond points-for. Rest-of-season points per week on the first K weeks (56
+team-seasons, 2022-2025, one season held out at a time): K=6 RMSE 22.48 on points-for, 27.61 on true max,
+22.54 on both; K=4 25.82 / 27.22 / 25.36. It describes a roster's ceiling and how much of it a manager kept; the
+odds stay on points-for. The lock engine already counts the bench (each open slot's continuation can be a
+bench player, D135), so its calls do not change.
+**Sleeper re-serves past weeks.** Banked points (starters_points) of past lock-in weeks change between reads
+while rosters and starters do not: this season's weeks 1-5 differ between two reads a second apart, and on
+2026-11-30 two agreeing fresh reads of 2022 and 2023 differed from the cache in 248 and 314 roster-weeks and had
+a flat lock rate (20-42% at every score) where the cached copies rise from 2% to 76%. The cached 2022-2023 copies
+were restored; `refetch_consensus.mjs` now only stages fresh copies unless `--apply`, after the lock-pattern
+check. Two agreeing reads are not proof (D142's 2025 replacement passed the lock check, so it stands).
+**Odds.** The same study shows early gaps widen in this league (slope 1.10 at K=6: contenders buy, rebuilders
+sell), so the board no longer shrinks to the mean; each team's level is forecast as mean + slope x (its points
+per game - mean) and drawn once per simulated season with the residual uncertainty (19.1 points a week).
+`/odds` is public (focus mode) like the lock page.
