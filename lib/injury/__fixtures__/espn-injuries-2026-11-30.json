@@ -1,0 +1,1043 @@
+{
+ "timestamp": "2026-11-30T22:13:03Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026-27"
+ },
+ "injuries": [
+  {
+   "id": "1",
+   "displayName": "Atlanta Hawks",
+   "injuries": [
+    {
+     "id": "541412",
+     "shortComment": "Landale (toe) has been ruled out for Sunday's game against the Knicks.",
+     "status": "Out",
+     "date": "2026-11-29T02:13Z",
+     "athlete": {
+      "firstName": "Jock",
+      "lastName": "Landale",
+      "displayName": "Jock Landale",
+      "shortName": "J. Landale",
+      "position": {
+       "id": "9",
+       "name": "Center",
+       "displayName": "Center",
+       "abbreviation": "C",
+       "leaf": false
+      },
+      "team": {
+       "id": "1",
+       "uid": "s:40~l:46~t:1",
+       "slug": "atlanta-hawks",
+       "name": "Hawks",
+       "abbreviation": "ATL",
+       "displayName": "Atlanta Hawks"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Toe",
+      "location": "Leg",
+      "detail": "Sprain",
+      "side": "Right",
+      "returnDate": "2026-12-01"
+     }
+    },
+    {
+     "id": "539622",
+     "shortComment": "Newell underwent surgery Tuesday for a plantar plate tear in his left great toe, and he will be re-evaluated in approximately four months, Brad Rowland of the Locked On Podcast Network reports.",
+     "status": "Out",
+     "date": "2026-11-17T21:16Z",
+     "athlete": {
+      "firstName": "Asa",
+      "lastName": "Newell",
+      "displayName": "Asa Newell",
+      "shortName": "A. Newell",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "1",
+       "uid": "s:40~l:46~t:1",
+       "slug": "atlanta-hawks",
+       "name": "Hawks",
+       "abbreviation": "ATL",
+       "displayName": "Atlanta Hawks"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Toe",
+      "location": "Leg",
+      "side": "Left",
+      "returnDate": "2027-03-17"
+     }
+    },
+    {
+     "id": "539621",
+     "shortComment": "McCollum (calf) will miss at least four weeks, per Brad Rowland of the Locked On Podcast Network.",
+     "status": "Out",
+     "date": "2026-11-17T21:08Z",
+     "athlete": {
+      "firstName": "CJ",
+      "lastName": "McCollum",
+      "displayName": "CJ McCollum",
+      "shortName": "C. McCollum",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "1",
+       "uid": "s:40~l:46~t:1",
+       "slug": "atlanta-hawks",
+       "name": "Hawks",
+       "abbreviation": "ATL",
+       "displayName": "Atlanta Hawks"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Calf",
+      "location": "Leg",
+      "detail": "Strain",
+      "side": "Left",
+      "returnDate": "2026-12-19"
+     }
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "displayName": "Golden State Warriors",
+   "injuries": [
+    {
+     "id": "541727",
+     "shortComment": "Curry is expected to join the Warriors in full practices at the end of the week and could return as soon as next Monday against the Pelicans, Nick Friedell of The Athletic reports.",
+     "status": "Out",
+     "date": "2026-11-30T20:31Z",
+     "athlete": {
+      "firstName": "Stephen",
+      "lastName": "Curry",
+      "displayName": "Stephen Curry",
+      "shortName": "S. Curry",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "9",
+       "uid": "s:40~l:46~t:9",
+       "slug": "golden-state-warriors",
+       "name": "Warriors",
+       "abbreviation": "GS",
+       "displayName": "Golden State Warriors"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Abdomen",
+      "location": "Torso",
+      "side": "Right",
+      "returnDate": "2026-12-07"
+     }
+    },
+    {
+     "id": "537861",
+     "shortComment": "Porzingis announced on his social media that he's stepping away from basketball.",
+     "status": "Out",
+     "date": "2026-11-06T21:26Z",
+     "athlete": {
+      "firstName": "Kristaps",
+      "lastName": "Porzingis",
+      "displayName": "Kristaps Porzingis",
+      "shortName": "K. Porzingis",
+      "position": {
+       "id": "9",
+       "name": "Center",
+       "displayName": "Center",
+       "abbreviation": "C",
+       "leaf": false
+      },
+      "team": {
+       "id": "9",
+       "uid": "s:40~l:46~t:9",
+       "slug": "golden-state-warriors",
+       "name": "Warriors",
+       "abbreviation": "GS",
+       "displayName": "Golden State Warriors"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Illness",
+      "location": "Other",
+      "returnDate": "2027-01-02"
+     }
+    },
+    {
+     "id": "534700",
+     "shortComment": "Moody (knee) is progressing toward a potential return between December and January after rupturing his left patellar tendon in March, Anthony Slater of ESPN reports.",
+     "status": "Out",
+     "date": "2026-10-16T16:14Z",
+     "athlete": {
+      "firstName": "Moses",
+      "lastName": "Moody",
+      "displayName": "Moses Moody",
+      "shortName": "M. Moody",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "9",
+       "uid": "s:40~l:46~t:9",
+       "slug": "golden-state-warriors",
+       "name": "Warriors",
+       "abbreviation": "GS",
+       "displayName": "Golden State Warriors"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Surgery",
+      "side": "Left",
+      "returnDate": "2026-12-07"
+     }
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "displayName": "LA Clippers",
+   "injuries": [
+    {
+     "id": "-61628",
+     "shortComment": "Niederhauser (toe) has been ruled out for Sunday's game against the Warriors, Ohm Youngmisuk of ESPN.com reports.",
+     "status": "Day-To-Day",
+     "date": "2026-11-30T13:22Z",
+     "athlete": {
+      "firstName": "Yanic Konan",
+      "lastName": "Niederhauser",
+      "displayName": "Yanic Konan Niederhauser",
+      "shortName": "Y. Niederhauser",
+      "position": {
+       "id": "9",
+       "name": "Center",
+       "displayName": "Center",
+       "abbreviation": "C",
+       "leaf": false
+      },
+      "team": {
+       "id": "12",
+       "uid": "s:40~l:46~t:12",
+       "slug": "la-clippers",
+       "name": "Clippers",
+       "abbreviation": "LAC",
+       "displayName": "LA Clippers"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "6",
+      "name": "INJURY_STATUS_DAYTODAY",
+      "description": "day-to-day",
+      "abbreviation": "DD"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Toe",
+      "location": "Leg",
+      "detail": "Soreness",
+      "side": "Right",
+      "returnDate": "2026-12-01"
+     }
+    },
+    {
+     "id": "534472",
+     "shortComment": "Beal (knee) will not be ready for the start of the regular season, NBA writer Justin Russo reports.",
+     "status": "Out",
+     "date": "2026-10-15T01:03Z",
+     "athlete": {
+      "firstName": "Bradley",
+      "lastName": "Beal",
+      "displayName": "Bradley Beal",
+      "shortName": "B. Beal",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "12",
+       "uid": "s:40~l:46~t:12",
+       "slug": "la-clippers",
+       "name": "Clippers",
+       "abbreviation": "LAC",
+       "displayName": "LA Clippers"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Inflammation",
+      "side": "Right",
+      "returnDate": "2026-12-06"
+     }
+    },
+    {
+     "id": "532401",
+     "shortComment": "Miller underwent surgery Wednesday to repair a torn left rotator cuff and will be re-evaluated in six months, per Law Murray of The Athletic.",
+     "status": "Out",
+     "date": "2026-08-26T20:04Z",
+     "athlete": {
+      "firstName": "Jordan",
+      "lastName": "Miller",
+      "displayName": "Jordan Miller",
+      "shortName": "J. Miller",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "12",
+       "uid": "s:40~l:46~t:12",
+       "slug": "la-clippers",
+       "name": "Clippers",
+       "abbreviation": "LAC",
+       "displayName": "LA Clippers"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Shoulder",
+      "location": "Arm",
+      "detail": "Surgery",
+      "side": "Left",
+      "returnDate": "2027-03-02"
+     }
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "displayName": "New York Knicks",
+   "injuries": [
+    {
+     "id": "541742",
+     "shortComment": "Drummond (concussion) has been ruled out for Tuesday's game against Chicago.",
+     "status": "Out",
+     "date": "2026-11-30T21:51Z",
+     "athlete": {
+      "firstName": "Andre",
+      "lastName": "Drummond",
+      "displayName": "Andre Drummond",
+      "shortName": "A. Drummond",
+      "position": {
+       "id": "9",
+       "name": "Center",
+       "displayName": "Center",
+       "abbreviation": "C",
+       "leaf": false
+      },
+      "team": {
+       "id": "18",
+       "uid": "s:40~l:46~t:18",
+       "slug": "new-york-knicks",
+       "name": "Knicks",
+       "abbreviation": "NY",
+       "displayName": "New York Knicks"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Concussion",
+      "location": "Head",
+      "detail": "Not Specified",
+      "returnDate": "2026-12-02"
+     }
+    },
+    {
+     "id": "541741",
+     "shortComment": "Hart (calf) is questionable for Tuesday's game against the Bulls.",
+     "status": "Day-To-Day",
+     "date": "2026-11-30T21:49Z",
+     "athlete": {
+      "firstName": "Josh",
+      "lastName": "Hart",
+      "displayName": "Josh Hart",
+      "shortName": "J. Hart",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "18",
+       "uid": "s:40~l:46~t:18",
+       "slug": "new-york-knicks",
+       "name": "Knicks",
+       "abbreviation": "NY",
+       "displayName": "New York Knicks"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "6",
+      "name": "INJURY_STATUS_DAYTODAY",
+      "description": "day-to-day",
+      "abbreviation": "DD"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Calf",
+      "location": "Leg",
+      "side": "Left",
+      "returnDate": "2026-12-01"
+     }
+    }
+   ]
+  },
+  {
+   "id": "24",
+   "displayName": "San Antonio Spurs",
+   "injuries": [
+    {
+     "id": "541715",
+     "shortComment": "Johnson (knee) is questionable for Monday's game against Milwaukee due to left knee soreness.",
+     "status": "Day-To-Day",
+     "date": "2026-11-30T19:41Z",
+     "athlete": {
+      "firstName": "Keldon",
+      "lastName": "Johnson",
+      "displayName": "Keldon Johnson",
+      "shortName": "K. Johnson",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "24",
+       "uid": "s:40~l:46~t:24",
+       "slug": "san-antonio-spurs",
+       "name": "Spurs",
+       "abbreviation": "SA",
+       "displayName": "San Antonio Spurs"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "6",
+      "name": "INJURY_STATUS_DAYTODAY",
+      "description": "day-to-day",
+      "abbreviation": "DD"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Soreness",
+      "side": "Left",
+      "returnDate": "2026-11-30"
+     }
+    },
+    {
+     "id": "541710",
+     "shortComment": "Harper (hip) has been ruled out for Monday's game against Milwaukee due to left hip external rotator management.",
+     "status": "Out",
+     "date": "2026-11-30T19:27Z",
+     "athlete": {
+      "firstName": "Dylan",
+      "lastName": "Harper",
+      "displayName": "Dylan Harper",
+      "shortName": "D. Harper",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "24",
+       "uid": "s:40~l:46~t:24",
+       "slug": "san-antonio-spurs",
+       "name": "Spurs",
+       "abbreviation": "SA",
+       "displayName": "San Antonio Spurs"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Hip",
+      "location": "Torso",
+      "side": "Left",
+      "returnDate": "2026-12-02"
+     }
+    },
+    {
+     "id": "541709",
+     "shortComment": "Wembanyama (back) has been ruled out for Monday's game against Milwaukee.",
+     "status": "Out",
+     "date": "2026-11-30T19:27Z",
+     "athlete": {
+      "firstName": "Victor",
+      "lastName": "Wembanyama",
+      "displayName": "Victor Wembanyama",
+      "shortName": "V. Wembanyama",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "24",
+       "uid": "s:40~l:46~t:24",
+       "slug": "san-antonio-spurs",
+       "name": "Spurs",
+       "abbreviation": "SA",
+       "displayName": "San Antonio Spurs"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Back",
+      "location": "Torso",
+      "returnDate": "2026-12-02"
+     }
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "displayName": "Utah Jazz",
+   "injuries": [
+    {
+     "id": "-61620",
+     "shortComment": "Mykhailiuk (calf) won't play in Sunday's game against Phoenix.",
+     "status": "Day-To-Day",
+     "date": "2026-11-30T13:15Z",
+     "athlete": {
+      "firstName": "Svi",
+      "lastName": "Mykhailiuk",
+      "displayName": "Svi Mykhailiuk",
+      "shortName": "S. Mykhailiuk",
+      "position": {
+       "id": "3",
+       "name": "Guard",
+       "displayName": "Guard",
+       "abbreviation": "G",
+       "leaf": false
+      },
+      "team": {
+       "id": "26",
+       "uid": "s:40~l:46~t:26",
+       "slug": "utah-jazz",
+       "name": "Jazz",
+       "abbreviation": "UTAH",
+       "displayName": "Utah Jazz"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "6",
+      "name": "INJURY_STATUS_DAYTODAY",
+      "description": "day-to-day",
+      "abbreviation": "DD"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "GTD",
+       "abbreviation": "GTD"
+      },
+      "type": "Calf",
+      "location": "Leg",
+      "detail": "Strain",
+      "side": "Left",
+      "returnDate": "2026-12-01"
+     }
+    },
+    {
+     "id": "538611",
+     "shortComment": "Markkanen has been diagnosed with a non-displaced fracture in his right hand and will be sidelined for at least one month, Shams Charania of ESPN reports.",
+     "status": "Out",
+     "date": "2026-11-11T18:22Z",
+     "athlete": {
+      "firstName": "Lauri",
+      "lastName": "Markkanen",
+      "displayName": "Lauri Markkanen",
+      "shortName": "L. Markkanen",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "26",
+       "uid": "s:40~l:46~t:26",
+       "slug": "utah-jazz",
+       "name": "Jazz",
+       "abbreviation": "UTAH",
+       "displayName": "Utah Jazz"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Hand",
+      "location": "Arm",
+      "detail": "Fracture",
+      "side": "Right",
+      "returnDate": "2027-01-04"
+     }
+    },
+    {
+     "id": "536354",
+     "shortComment": "Jackson has been diagnosed with a torn MCL in his right knee and will be sidelined for 6-to-8 weeks, per Shams Charania of ESPN.",
+     "status": "Out",
+     "date": "2026-10-27T19:25Z",
+     "athlete": {
+      "firstName": "Jaren",
+      "lastName": "Jackson Jr.",
+      "displayName": "Jaren Jackson Jr.",
+      "shortName": "J. Jackson Jr.",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "26",
+       "uid": "s:40~l:46~t:26",
+       "slug": "utah-jazz",
+       "name": "Jazz",
+       "abbreviation": "UTAH",
+       "displayName": "Utah Jazz"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Not Specified",
+      "side": "Right",
+      "returnDate": "2026-12-14"
+     }
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "displayName": "Washington Wizards",
+   "injuries": [
+    {
+     "id": "-61606",
+     "shortComment": "Okpara (illness) is available for Friday's game against Toronto.",
+     "status": "Suspension",
+     "date": "2026-11-29T22:24Z",
+     "athlete": {
+      "firstName": "Felix",
+      "lastName": "Okpara",
+      "displayName": "Felix Okpara",
+      "shortName": "F. Okpara",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "27",
+       "uid": "s:40~l:46~t:27",
+       "slug": "washington-wizards",
+       "name": "Wizards",
+       "abbreviation": "WSH",
+       "displayName": "Washington Wizards"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "17",
+      "name": "INJURY_STATUS_SUSPENSION",
+      "description": "Suspension",
+      "abbreviation": "SUSP"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Suspension",
+      "location": "Other",
+      "returnDate": "2026-12-12"
+     }
+    },
+    {
+     "id": "540691",
+     "shortComment": "Vukcevic (hip) has been ruled out for Tuesday's game against Boston.",
+     "status": "Out",
+     "date": "2026-11-23T22:10Z",
+     "athlete": {
+      "firstName": "Tristan",
+      "lastName": "Vukcevic",
+      "displayName": "Tristan Vukcevic",
+      "shortName": "T. Vukcevic",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "27",
+       "uid": "s:40~l:46~t:27",
+       "slug": "washington-wizards",
+       "name": "Wizards",
+       "abbreviation": "WSH",
+       "displayName": "Washington Wizards"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Hip",
+      "location": "Torso",
+      "detail": "Pinched Nerve",
+      "side": "Left",
+      "returnDate": "2026-12-03"
+     }
+    },
+    {
+     "id": "536492",
+     "shortComment": "Champagnie (foot) is expected to miss several months, per Josh Robbins of The Athletic.",
+     "status": "Out",
+     "date": "2026-10-28T18:38Z",
+     "athlete": {
+      "firstName": "Justin",
+      "lastName": "Champagnie",
+      "displayName": "Justin Champagnie",
+      "shortName": "J. Champagnie",
+      "position": {
+       "id": "7",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": false
+      },
+      "team": {
+       "id": "27",
+       "uid": "s:40~l:46~t:27",
+       "slug": "washington-wizards",
+       "name": "Wizards",
+       "abbreviation": "WSH",
+       "displayName": "Washington Wizards"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT"
+      },
+      "type": "Foot",
+      "location": "Leg",
+      "detail": "Not Specified",
+      "side": "Right",
+      "returnDate": "2027-02-25"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -8541,6 +8541,55 @@ Re-running the simulation moved title chances by 0.1-0.5 points from D148's boar
 a run-length that depends on dynasty values read that day, which shifts the seeded random stream (simulation
 noise, not a model change).
 
+## D150. THE ODDS COUNT EACH ROSTER, AND THE SPREAD COMES FROM FOUR SEASONS
+
+**Spread.** The board's weekly spread was 2024 alone (29.8); seasons run 29.6, 36.9, 29.8 and 36.4, so it is now the
+pooled within-team spread of 2022-2025, 33.5 (`lib/odds/weeklySigma.js`). Early gaps do not shrink measurably
+(slope 1.10, 95% 0.89-1.31, n=56; by season 0.72-1.61), so /odds no longer says they widen.
+**Roster strength.** A roster projection (the lock engine's player value r_3 at his play chance, best seven in eligible
+slots; `scripts/odds/roster-strength.mjs`) adds a little to points so far in predicting the rest of a season.
+Leave-one-season-out RMSE, points vs points + roster: K=4 25.82/24.91, K=6 22.48/22.22, K=8 22.23/21.16, K=10
+24.71/23.55, K=12 24.38/24.90. Consistent but not significant (team-season bootstrap intervals cross zero), and it
+wins at the current K (6), so the board uses mu = mean + 0.968 (PF - mean) + 0.326 (R - mean R), level SD 18.4.
+Availability inside R: official-report Out listings with conditional absence curves by category (built from the other
+seasons) matched a log-only "current run of missed games" rule within 0.1 at every K; live, injured players miss
+games until ESPN's estimated return date (not testable: ESPN keeps no history), and the board falls back to the
+log-only rule if ESPN is down. Re-fit: `AVAIL=injury WRITE=1 node scripts/odds/roster_backtest.mjs`; `ROSTER=0` turns
+it off. Effect today: mjrooney20's playoff chance 46% -> 50% (roster ~18 points a week above their scoring), Jalen
+Squadron 42% -> 38%; champion favourites move under a point.
+
+## D151. THE OFFICIAL NBA INJURY REPORT IN THE LOCK ENGINE
+
+`scripts/injury/` fetched one 5 PM ET official report for every game day since 2022-10-18 (716 reports, 78,583 rows;
+names matched to Sleeper ids 56,909 of 56,910; `lib/injury/`). Among rostered players, the share who played by status:
+Out 0% (n=13,612), Doubtful 2%, Questionable 57%, Probable 95%, Available 96%, not listed 95%. Absence spells by
+category (Kaplan-Meier, `lib/injury/absenceSpells.data.js`): rest median 1 game, sprain 4, strain 6, fracture 16,
+surgery 21, tear 51.
+**Tested against the lock engine's play forecast** (PLAY_MODEL, history only): fitted on 2022-23 to 2024-25 (n=70,483
+team games of rostered players), next-game Brier on 2025-26 0.1159 -> 0.0577 (n=26,577) and on 2026-27 0.1026 ->
+0.0406 (n=4,330), with a listed player at his status's measured share and an unlisted one on a report covering his
+game lifted by a logistic on his history's chance (`scripts/injury/eval-availability.mjs`).
+**Live.** The snapshot job fetches the newest report every 10 minutes (`scripts/injury/snapshot-report.mjs`,
+`snapshots/injury/latest.json` on `data`); the app reads it (5-minute cache, optional: no report, no change, no gap).
+For a player whose team's next game the report covers, its status replaces Sleeper's listing (Questionable,
+Doubtful and Probable show on his card; Available and not listed show nothing and get the lift). The measured shares
+apply only to the official statuses, never to the same words from Sleeper's feed, which stay unmeasured.
+
+## D152. 2026'S CACHED WEEKS FAIL THE INTEGRITY CHECK; FITS REDONE ON 2022-2025
+
+For each roster the regular-season weekly points should add up to Sleeper's season total. 2026 weeks 1-5 miss for 14
+of 14 rosters (max 165, 6 win counts differ), so every fit or test that used them is redone on 2022-2025.
+LEAN_RECORD: -0.8 per team-week [-2.8, +1.3], n=948, 56 clusters (was +0.7, n=271); still no measurable gain.
+Manager profiles: unknown-lock share 0.319 (n=14,959; was 0.293), half-life 12 and K 24 re-chosen on 2025; the
+manager profile does not beat league values (-0.19 MAE [-1.25, 1.04]). A bug in `opponent_data2.mjs` (players file
+never found, so week-start simulations filled 2 of 7 slots) is fixed. BEAT_RECAL a=0.194, b=0.996 (fit 2022-2024;
+Brier on 2025 0.1693 -> 0.1666). WIN_DIFF_FLOOR 0.05 and the points lean stand. OPP_SHIFT 0 confirmed; D142's "watch
+it on 2026" is withdrawn.
+**Settled: the opponent's unknown scores carry no lock share** (OPP_LOCK_SHARE "none"). His total's CRPS 12.22 against
+12.69 with the share on held scores only and 13.31 with it after every game (no share minus held only -0.47 [-0.61,
+-0.32]); P(win) Brier 0.1483 / 0.1494 / 0.1506. This withdraws D137's share after every game. The lean stays on points
+(-1.32 pts of matchups [-2.56, -0.10]). Fixture: win 0.364 -> 0.307, opponent 197.8 -> 199.8.
+
 ## D153. THE PUBLIC VIEW: LOCK AND ODDS AS TWO ICONS; THE PASSWORD AT THE BOTTOM OF THE LOCK PAGE
 
 Focus mode (the public deployment) shows two bottom-bar tabs, icons only (a lock and a ticket; their names stay

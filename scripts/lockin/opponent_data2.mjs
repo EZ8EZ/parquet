@@ -30,7 +30,10 @@ export function loadAll() {
     const rosters = rd(`${V1}/league/${c.id}/rosters`) || [];
     seasons[c.season] = { id: c.id, season: c.season, league, scoring: league.scoring_settings, matchups, weeks, sched, tips, owner: new Map(rosters.map((r) => [r.roster_id, r.owner_id])), rosters, users: rd(`${V1}/league/${c.id}/users`) || [] };
   }
-  const players = rd(`${V1}/players/nba`) || {};
+  // players (positions) live in the study's cache, not opponent_responses; without them only UTIL
+  // slots were eligible and week-start simulations filled 2 of 7 slots (D152)
+  const pf = path.join(D, key(`${V1}/players/nba`) + ".json");
+  const players = rd(`${V1}/players/nba`) || (fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")) : {});
   const logCache = new Map();
   // full multi-season log for a player (2022-2026 where cached), each season scored with 2026 scoring
   const scoring = seasons["2026"].scoring;

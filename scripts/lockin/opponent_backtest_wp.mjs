@@ -4,7 +4,10 @@
 //   wait    = points policy, but each lock decided only at its deadline (the night before his next game)
 // Opponent at night d: his final lineup's players, the score each slot SHOWED after night d,
 // locked-certain only when the shown score differs from that player's latest game; unknown
-// slots locked with the league share 0.293; open slots play the rule shifted -1.55 a slot.
+// slots locked with the league share (lib/lockin/managerProfiles.js, 0.319 on 2022-2025; was 0.293);
+// open slots play the rule shifted -1.55 a slot (the app uses SHIFT=0 and ULOCKALL=1 since D142).
+// SEASONS=2022,2023,2024,2025: replay those seasons instead of 2025 + 2026 w1-3 (2026's cached past weeks
+// fail the lock-in integrity check, D152; 2022-2024 come from the opponent study's copies).
 // node backtest_wp.mjs -> backtest_wp.txt, backtest_wp_rows.json
 import fs from "node:fs";
 import path from "node:path";
@@ -15,10 +18,12 @@ const W = await import(`${WT}/lib/lockin/winprob.js`);
 const { maxWeightAssign } = await import(`${WT}/lib/lockin/assign.js`);
 const OUT = process.env.LOCKIN_CACHE_DIR || path.join(path.dirname(new URL(import.meta.url).pathname), "cache");
 const t0 = Date.now();
-const D = loadStudyData();
+const SEASONS = (process.env.SEASONS || "2025,2026").split(",");
+const D = loadStudyData({ seasons: SEASONS });
 const SLOTS = ["PG", "SG", "SF", "PF", "C", "UTIL", "UTIL"];
 const SIMS = 600;
-const UNKNOWN_LOCKED = process.env.ULOCK != null ? Number(process.env.ULOCK) : 0.293; // ULOCK: test another opponent unknown-lock share (D136)
+const { FITTED_LEAGUE } = await import(`${WT}/lib/lockin/managerProfiles.js`);
+const UNKNOWN_LOCKED = process.env.ULOCK != null ? Number(process.env.ULOCK) : FITTED_LEAGUE.unknownLockedShare; // ULOCK: test another opponent unknown-lock share (D136)
 const SHIFT = process.env.SHIFT != null ? Number(process.env.SHIFT) : -1.55;
 // MYSHIFT: points per undecided slot on my side too (the nightly re-pick a static fill misses, D142)
 const MYSHIFT = Number(process.env.MYSHIFT || 0);
@@ -29,7 +34,7 @@ const fpos = (pid) => D.players[pid]?.fantasy_positions || [];
 const WIDEN = (process.env.WIDEN || "1,1").split(",").map(Number);
 const widen = (a, c) => { if (c === 1) return a; let m = 0; for (const x of a) m += x; m /= a.length; return Float64Array.from(a, (x) => m + c * (x - m)); };
 const TG = {};
-for (const s of ["2025", "2026"]) for (const g of D.sched[s].games.values()) { if (g.status !== "complete") continue; for (const t of [g.home, g.away]) (TG[`${s}|${g.week}|${t}`] ||= []).push({ date: g.date, gameId: g.gameId }); }
+for (const s of SEASONS) for (const g of D.sched[s].games.values()) { if (g.status !== "complete") continue; for (const t of [g.home, g.away]) (TG[`${s}|${g.week}|${t}`] ||= []).push({ date: g.date, gameId: g.gameId }); }
 for (const k in TG) TG[k].sort((a, b) => (a.date < b.date ? -1 : 1));
 const mc = new Map();
 const modelAt = (pid, date) => { const k = pid + "|" + date; if (!mc.has(k)) mc.set(k, M.playerModel(D.logs[pid] || [], date)); return mc.get(k); };
@@ -180,11 +185,11 @@ function lineupAware(pws, mode, ctx) {
 }
 
 const startedSet = {};
-for (const s of ["2025", "2026"]) for (const w in D.matchups[s]) for (const m of D.matchups[s][w]) for (const pid of m.starters) if (pid !== "0") (startedSet[s + "|" + m.roster_id] ||= new Set()).add(pid);
+for (const s of SEASONS) for (const w in D.matchups[s]) for (const m of D.matchups[s][w]) for (const pid of m.starters) if (pid !== "0") (startedSet[s + "|" + m.roster_id] ||= new Set()).add(pid);
 const rows = [];
 const decisions = [];
 const calibAll = [];
-for (const s of ["2025", "2026"]) for (let w = 1; w <= (s === "2026" ? 3 : 23); w++) for (const m of D.matchups[s][w]) {
+for (const s of SEASONS) for (let w = 1; w <= (s === "2026" ? 3 : 23); w++) for (const m of D.matchups[s][w]) {
   const starters = m.starters.map((pid) => (pid === "0" ? null : pweek(pid, s, w)));
   const dead = m.starters.filter((pid, i) => !starters[i] || !starters[i].played.length).length;
   const zero = m.starters.filter((pid, i) => starters[i] && starters[i].played.length && m.starters_points[i] === 0).length;
@@ -207,7 +212,7 @@ function oppScore(t, y) {
   return { oppMean: a.reduce((s2, v) => s2 + v, 0) / n, oppFinal: y, oppCrps: e1 / n - e2 / (n * n), oppIn: y >= a[Math.floor(0.1 * (n - 1))] && y <= a[Math.ceil(0.9 * (n - 1))] ? 1 : 0 };
 }
 if (process.env.CALIB) {
-  const { calibrationReport } = await import(path.join(OUT, "opponent_calib_report.mjs"));
+  const { calibrationReport } = await import("./opponent_calib_report.mjs");
   if (process.env.CALIB_DUMP) fs.writeFileSync(process.env.CALIB_DUMP, JSON.stringify(calibAll.map((c) => ({ key: c.key, cluster: c.cluster, s: c.s, nightsLeft: c.nightsLeft, p: W.pWin(c.mine, c.theirs), y: c.myFinal > c.oppFinal ? 1 : c.myFinal === c.oppFinal ? 0.5 : 0, ...oppScore(c.theirs, c.oppFinal), myCrps: oppScore(c.mine, c.myFinal).oppCrps, myIn: oppScore(c.mine, c.myFinal).oppIn, myMean: c.mine.reduce((t, v) => t + v, 0) / c.mine.length, myFinal: c.myFinal }))));
   calibrationReport(calibAll, W, OUT);
   process.exit(0);
@@ -217,7 +222,7 @@ const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed
 const quant = (a, q) => { const x = [...a].sort((u, v) => u - v); const i = (x.length - 1) * q; const lo = Math.floor(i), hi = Math.ceil(i); return x[lo] + (x[hi] - x[lo]) * (i - lo); };
 const mean = (a) => a.reduce((t, x) => t + x, 0) / a.length;
 const clusters = Object.values(rows.reduce((a, r, i) => ((a[r.s + "|" + r.roster] ||= []).push(i), a), {}));
-const boot = (d) => { seed = 7; const out = []; for (let b = 0; b < 2000; b++) { let t = 0, n = 0; for (let c = 0; c < clusters.length; c++) for (const i of clusters[Math.floor(rnd() * clusters.length)]) { t += d[i]; n++; } out.push(t / n); } return [quant(out, 0.025), quant(out, 0.975)]; };
+const boot = (d, cl = clusters) => { seed = 7; const out = []; for (let b = 0; b < 2000; b++) { let t = 0, n = 0; for (let c = 0; c < cl.length; c++) for (const i of cl[Math.floor(rnd() * cl.length)]) { t += d[i]; n++; } out.push(t / n); } return [quant(out, 0.025), quant(out, 0.975)]; };
 const win = (x, o) => (x > o ? 1 : x === o ? 0.5 : 0);
 const lines = [`Active team-weeks n=${rows.length} (clusters ${clusters.length}); ${SIMS} sims per branch; wall ${((Date.now() - t0) / 1000).toFixed(0)} s`];
 lines.push("| policy | mean points | minus actual [95% CI] | matchups won vs opponent's actual | minus actual's wins [95% CI] |");
@@ -229,6 +234,16 @@ for (const k of ["actual", "points", "winprob", "wait"]) {
   const dW = wk.map((x, i) => x - wa[i]);
   const [p1, p2] = boot(dP), [w1, w2] = boot(dW);
   lines.push(`| ${k} | ${mean(pts).toFixed(1)} | ${k === "actual" ? "-" : `${mean(dP) >= 0 ? "+" : ""}${mean(dP).toFixed(2)} [${p1.toFixed(1)}, ${p2.toFixed(1)}]`} | ${mean(wk).toFixed(3)} (${wk.reduce((t, x) => t + x, 0)}) | ${k === "actual" ? "-" : `${(mean(dW) * 100).toFixed(1)} pts [${(w1 * 100).toFixed(1)}, ${(w2 * 100).toFixed(1)}]`} |`);
+}
+// by season: points policy minus actual, clusters within the season
+if (SEASONS.length > 1) for (const s of SEASONS) {
+  const cl = clusters.filter((c) => rows[c[0]].s === s);
+  const idx = cl.flat();
+  if (!idx.length) continue;
+  const dP = rows.map((r) => r.points - r.actual);
+  const [p1, p2] = boot(dP, cl);
+  const m = mean(idx.map((i) => dP[i]));
+  lines.push(`${s}: points minus actual ${m >= 0 ? "+" : ""}${m.toFixed(2)} [${p1.toFixed(1)}, ${p2.toFixed(1)}] (n=${idx.length}, clusters ${cl.length})`);
 }
 for (const [a, b] of [["winprob", "points"], ["wait", "points"]]) {
   const dP = rows.map((r) => r[a] - r[b]);

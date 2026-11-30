@@ -9,7 +9,12 @@
  *    mu = league mean + slope x (its points-for per game from the official standings - mean),
  *    the slope and the uncertainty of each team's level (drawn once per simulated season)
  *    fitted on 2022-2025 at the same number of weeks played; sigma the within-team weekly
- *    spread measured on 2024. The rest of the regular season is played on Sleeper's own schedule; standings by
+ *    spread of banked points, pooled over 2022-2025 (lib/odds/weeklySigma.js, D151). When the
+ *    roster-strength fit (lib/odds/rosterFit.data.js, scripts/odds/roster_backtest.mjs) beats
+ *    points-for alone at this many weeks, mu also carries each roster's projected banked points
+ *    (scripts/odds/live-roster.mjs: fresh logs, ESPN's injury feed; D150, D151):
+ *      mu = mean + b_pf x (PF - mean) + b_R x (R - mean R).
+ *    ROSTER=0 turns that off. The rest of the regular season is played on Sleeper's own schedule; standings by
  *    wins, then points for; the top 8 play a fixed bracket (1v8 and 4v5, 2v7 and 3v6) over
  *    three single weeks.
  * 2. Last franchise to win a championship (managers who have never won one). Each simulated
@@ -28,6 +33,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fairOdds, fmtOdds, impliedOf } from "../../lib/odds/price.js";
+import { weeklySigma } from "../../lib/odds/weeklySigma.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -36,9 +42,6 @@ const LEAGUE = process.env.SLEEPER_LEAGUE_ID || "1347007735815766016";
 const SIMS = Number(process.env.SIMS || 20000);
 const CFG = {
   bracket: [[1, 8], [4, 5], [2, 7], [3, 6]], // Sleeper's fixed 8-team bracket, no reseeding
-  // weekly score spread within a team: 2024 regular season, the last full season whose
-  // matchups two reads confirmed (D142); the current season's past weeks are unstable
-  weeklySigma: 29.8,
   rho: 0.6, // year-over-year persistence of team strength in a dynasty league
   alpha: 1.1, // title odds per unit of strength: a +1.5 sd team is ~4-5x a typical one
   blendNow: 0.5, // 2027 strength: half this season, half dynasty value
@@ -121,10 +124,16 @@ const ranking = leagueValueRanking(await getLeagueHistory({ meRosterId: teams[0]
 const valueOf = new Map(ranking.map((a) => [a.rosterId, a]));
 
 // ---------------------------------------------------------------- strength this season
+// The weekly spread within a team (D151): banked points per week, regular season, each
+// team-season centred on its own mean, pooled over the past lock-in seasons (lib/maxpf's verified
+// copies). It used to be 2024 alone (29.8); seasons run 29.6-36.9.
+const { TRUE_MAX_PF } = await import(path.join(ROOT, "lib/maxpf/trueMaxPf.data.js"));
+const SIGMA_SEASONS = Object.keys(TRUE_MAX_PF.seasons).filter((yr) => yr < season);
+const spread = weeklySigma(TRUE_MAX_PF, SIGMA_SEASONS);
+const sigma = Number(process.env.SIGMA || spread.sigma);
 // Sleeper re-serves the current season's past matchups in more than one version (two reads a
 // second apart disagree on weeks 1-5, D145), so the record and points-for come from the
 // official standings on the roster objects, which agree read after read.
-const sigma = Number(process.env.SIGMA || CFG.weeklySigma);
 const rec = new Map(rosters.map((r) => [r.roster_id, { w: (r.settings.wins ?? 0) + 0.5 * (r.settings.ties ?? 0), g: (r.settings.wins ?? 0) + (r.settings.losses ?? 0) + (r.settings.ties ?? 0), pf: (r.settings.fpts ?? 0) + (r.settings.fpts_decimal ?? 0) / 100 }]));
 const n = Math.max(1, Math.round(mean(teams.map((t) => rec.get(t.rosterId).g))));
 const avgs = teams.map((t) => rec.get(t.rosterId).pf / Math.max(1, rec.get(t.rosterId).g));
@@ -132,10 +141,9 @@ const m = mean(avgs);
 // How early form carries into the rest of a season, fitted on 2022-2025 (lib/maxpf's banked
 // points, the copies that pass the lock-pattern check, D146): the rest-of-season average,
 // centred by season, regressed on the average after the same number of weeks. Gaps do not
-// shrink in this league, they widen (contenders buy, rebuilders sell): slope ~1.1 after 6
-// weeks. The residual, less the noise of the later average itself, is how uncertain a team's
-// true level still is; each simulated season draws it once per team.
-const { TRUE_MAX_PF } = await import(path.join(ROOT, "lib/maxpf/trueMaxPf.data.js"));
+// shrink measurably: slope 1.10 after 6 weeks, but its 95% interval is 0.89-1.31 and by season it runs 0.72, 1.61, 0.84, 1.40, so "widen" overstates it (D151).
+// The residual, less the noise of the later average itself, is how uncertain a team's true
+// level still is; each simulated season draws it once per team.
 function carryForward(K) {
   const pts = [];
   for (const [yr, d] of Object.entries(TRUE_MAX_PF.seasons)) {
@@ -149,10 +157,32 @@ function carryForward(K) {
   const b = pts.reduce((t, p) => t + p.x * p.y, 0) / pts.reduce((t, p) => t + p.x * p.x, 0);
   const resid2 = mean(pts.map((p) => (p.y - b * p.x) ** 2));
   const noise2 = (sigma * sigma) / mean(pts.map((p) => p.late));
-  return { b, strengthSd: Math.sqrt(Math.max(0, resid2 - noise2)), n: pts.length };
+  // 95% interval for the slope: b +/- 1.96 standard errors (no-intercept OLS on the centred values)
+  const se = Math.sqrt(pts.reduce((t, p) => t + (p.y - b * p.x) ** 2, 0) / (pts.length - 1) / pts.reduce((t, p) => t + p.x * p.x, 0));
+  const ci = [b - 1.96 * se, b + 1.96 * se];
+  return { b, ci, strengthSd: Math.sqrt(Math.max(0, resid2 - noise2)), n: pts.length };
 }
 const carry = carryForward(n);
-const mu = new Map(teams.map((t, i) => [t.rosterId, m + carry.b * (avgs[i] - m)]));
+// Roster strength (D150): only when the backtest at this K says points + roster beats points alone
+// (leave-one-season-out RMSE). Coefficients and the level's uncertainty then come from that fit.
+const { ROSTER_FIT } = await import(path.join(ROOT, "lib/odds/rosterFit.data.js"));
+const fitK = ROSTER_FIT.byK[n];
+const useRoster = process.env.ROSTER !== "0" && !!fitK && fitK.both.rmse < fitK.points.rmse;
+let roster = null;
+if (useRoster) {
+  const { liveRosterStrength } = await import("./live-roster.mjs");
+  const lineups = weeks[curWeek] || rosters.map((r) => ({ roster_id: r.roster_id, players: r.players || [] }));
+  const live = await liveRosterStrength({ league, lineups, season, regEnd, streakTable: ROSTER_FIT.streakAvailability });
+  const R = teams.map((t) => live.byRoster.get(t.rosterId)?.total ?? NaN);
+  if (R.some((x) => !Number.isFinite(x))) throw new Error("roster strength missing for a roster");
+  roster = { R, meanR: mean(R), bPf: fitK.both.coef[0], bR: fitK.both.coef[1], strengthSd: fitK.both.strengthSd, live };
+  console.log("\nRoster strength (projected banked points a week):");
+  teams.map((t, i) => [t.team, R[i], avgs[i]]).sort((a, b) => b[1] - a[1]).forEach(([tm, r, pf]) => console.log(`  ${tm.padEnd(24)} R ${r.toFixed(1).padStart(6)}  PF/wk ${pf.toFixed(1)}`));
+  console.log(`ESPN-adjusted players (${live.availability.out.length}):`);
+  for (const x of live.availability.out.sort((a, b) => a.q - b.q)) console.log(`  ${x.name.padEnd(26)} ${String(x.status).padEnd(12)} back ${x.returnDate}  misses ${x.missesGames}/${x.gamesLeft}  q ${x.q} (streak rule ${x.streakQ})`);
+}
+const levelSd = roster ? roster.strengthSd : carry.strengthSd;
+const mu = new Map(teams.map((t, i) => [t.rosterId, roster ? m + roster.bPf * (avgs[i] - m) + roster.bR * (roster.R[i] - roster.meanR) : m + carry.b * (avgs[i] - m)]));
 const remaining = Object.keys(weeks).map(Number).filter((w) => w >= curWeek).map((w) => {
   const byMid = {};
   for (const x of weeks[w]) (byMid[x.matchup_id] ||= []).push(x.roster_id);
@@ -174,7 +204,7 @@ const play = (a, b) => (muS.get(a) + sigma * gauss() >= muS.get(b) + sigma * gau
 let unresolved = 0;
 for (let s = 0; s < SIMS; s++) {
   // this run's true level for each team: the forecast plus its uncertainty, drawn once
-  muS = new Map(ids.map((id) => [id, mu.get(id) + carry.strengthSd * gauss()]));
+  muS = new Map(ids.map((id) => [id, mu.get(id) + levelSd * gauss()]));
   const W = new Map(ids.map((id) => [id, rec.get(id).w]));
   const PF = new Map(ids.map((id) => [id, rec.get(id).pf]));
   for (const pairs of remaining) {
@@ -237,9 +267,27 @@ const board = {
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
     weeklySigma: Math.round(sigma * 10) / 10,
+    sigmaSeasons: SIGMA_SEASONS,
+    sigmaBySeason: Object.fromEntries(Object.entries(spread.bySeason).map(([k, v]) => [k, v.sd])),
     carrySlope: Math.round(carry.b * 100) / 100,
-    strengthSd: Math.round(carry.strengthSd * 10) / 10,
+    carrySlopeCi: carry.ci.map((x) => Math.round(x * 100) / 100),
+    strengthSd: Math.round(levelSd * 10) / 10,
     carryN: carry.n,
+    roster: roster
+      ? {
+          used: true,
+          k: n,
+          bPf: roster.bPf,
+          bR: roster.bR,
+          rmsePoints: fitK.points.rmse,
+          rmseBoth: fitK.both.rmse,
+          fitAvailability: ROSTER_FIT.availability,
+          availability: roster.live.availability.source,
+          availabilityNote: roster.live.availability.note,
+          asOf: roster.live.asOf,
+          R: Object.fromEntries(teams.map((t, i) => [t.rosterId, Math.round(roster.R[i] * 10) / 10])),
+        }
+      : { used: false, k: n, reason: !fitK ? `no fit at ${n} weeks` : process.env.ROSTER === "0" ? "turned off" : `points + roster ${fitK.both.rmse} did not beat points ${fitK.points.rmse}` },
     weeksPlayed: n,
     playoffOdds: Object.fromEntries([...playoffs].map(([k, v]) => [k, Math.round((v / SIMS) * 1000) / 1000])),
     unresolvedRuns: unresolved,
@@ -247,4 +295,5 @@ const board = {
   },
 };
 writeBoard(board);
-console.log(`\nsigma ${board.method.weeklySigma}, carry slope ${board.method.carrySlope}, strength sd ${board.method.strengthSd} (n=${carry.n}), weeks ${n}, unresolved runs ${unresolved}. Wrote ${path.relative(ROOT, OUT)}`);
+console.log(`\nroster strength: ${roster ? `used (b_pf ${roster.bPf}, b_R ${roster.bR}, ${roster.live.availability.source})` : `not used (${board.method.roster.reason})`}`);
+console.log(`sigma ${board.method.weeklySigma} (${SIGMA_SEASONS.join(", ")}: ${Object.values(board.method.sigmaBySeason).join(", ")}), carry slope ${board.method.carrySlope}, strength sd ${board.method.strengthSd} (n=${carry.n}), weeks ${n}, unresolved runs ${unresolved}. Wrote ${path.relative(ROOT, OUT)}`);

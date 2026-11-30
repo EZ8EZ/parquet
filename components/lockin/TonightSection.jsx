@@ -246,7 +246,9 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
   }
   // the caveat shows only when a player on tonight's open track is listed GTD or DTD
   const onTrack = [v.next, ...v.later].filter(Boolean).flatMap((n) => [...n.starting, ...n.actions.flatMap((a) => [a.playerId, a.earlyId, a.laterId])]);
-  const uncertain = onTrack.some((id) => id && v.players[id]?.listing?.assumed === "listed_uncertain");
+  // D151: a Questionable or Doubtful from the official report has a measured share; Sleeper's GTD/DTD does not
+  const uncertain = onTrack.some((id) => id && v.players[id]?.listing?.assumed === "listed_uncertain" && !v.players[id]?.listing?.measured);
+  const official = onTrack.some((id) => id && v.players[id]?.listing?.official && v.players[id]?.listing?.measured);
   return (
     <section aria-labelledby="tonight-title" data-tonight={v.next ? "open" : v.afterAhead?.length ? "after" : "passed"}>
       {heading}
@@ -280,7 +282,8 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
           <p className="rounded-card bg-surface px-4 py-3 text-body text-muted">Every decision point tonight has passed.</p>
         )
       )}
-      {uncertain && <p className="mt-1.5 text-meta text-secondary">For players listed GTD or DTD, expected values assume he plays: the play rate for listed players is not measured yet.</p>}
+      {uncertain && <p className="mt-1.5 text-meta text-secondary">For players listed GTD or DTD by Sleeper, expected values assume he plays: Sleeper&apos;s listings have no measured play rate.</p>}
+      {official && <p className="mt-1.5 text-meta text-secondary">Listings marked on the official NBA injury report count at the share of such players who played, 2022-2025: Questionable 55%, Doubtful 3%, Probable 95%.</p>}
       {/* Home: a later deadline with a move to make shows as a row; the rest are one link */}
       {compact && v.later.some((n) => n.actions.length) && (
         <List className="mt-2" aria-label="Later moves tonight">

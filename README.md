@@ -58,16 +58,19 @@ of the week, which is 0 if he does not play. For each starter `lib/lockin` compu
   and scores more than the score he could lock now.
 - **Win chance**: a 4,000-draw simulation of both lineups to Sunday. Each open slot
   keeps a score only if it beats what the slot is worth after it (which can be a bench
-  player); the opponent locks an unknown score with this league's share (0.293, n=16,047)
-  after each game. Brier 0.122 on 1,442 past decision points.
+  player); the opponent's unknown scores follow the same rule, with no lock share
+  (counting this league's 0.319, n=14,959, made his total less accurate on 2022-2025).
+  Brier 0.148 on 5,125 past decision points.
 - **Who could beat it**: for a score you might let go, each player who could still fill
   the slot, his chance of beating it at least once, and the chance any of them does.
 - **The lean**: lock, hold or none, labelled as the model's. It weighs the whole lineup
   (open slots, who still plays tonight and later), not one player alone. Its record in a
-  backtest against what managers actually banked: **+0.7 points per team-week, 95%
-  interval -2.6 to +4.6, n=271 active team-weeks** (2025 weeks 1-23 re-read 2026-11-25,
-  2026 weeks 1-3): no measurable gain. The +9.4 published before came from a 2025 copy
-  Sleeper now serves differently and a replay that knew later availability (D142).
+  backtest against what managers actually banked: **−0.8 points per team-week, 95%
+  interval −2.8 to +1.3, n=948 active team-weeks** (2022-2025 weeks 1-23; 2026's cached
+  weeks are left out because Sleeper re-serves them with recomputed scores, D152): no
+  measurable gain. It was published as +0.7 (n=271) with 2026 weeks 1-3 in the sample, and
+  before that as +9.4 from a 2025 copy Sleeper no longer serves and a replay that knew later
+  availability (D142).
 
 What they are not:
 
