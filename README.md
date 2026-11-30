@@ -1,129 +1,156 @@
-# Parquet
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Parquet: lock or hold, by the numbers" width="100%">
+</p>
 
-Parquet is a phone-first companion for one real league: NSL Fantasy Hoops, a 14-team
-dynasty basketball league on Sleeper that plays in lock-in mode. It is built for the
-managers in that league, not for the dynasty market in general. A first visit asks whose
-team you are (`/teams`), then remembers it. Sleeper already does the matchup,
-the lineup screen and the news. Parquet adds numbers Sleeper does not show, computed from
-this league's own data.
+<p align="center">
+  <a href="https://github.com/EZ8EZ/parquet/actions/workflows/ci.yml"><img src="https://github.com/EZ8EZ/parquet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://parquet-beige.vercel.app"><img src="https://img.shields.io/badge/live-parquet--beige.vercel.app-8b7dff" alt="Live"></a>
+  <img src="https://img.shields.io/badge/Next.js-16-0b0d10" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/tests-1,900%2B-15181d" alt="Tests">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15181d" alt="MIT"></a>
+</p>
 
-## Direction
+**Parquet is a phone-first companion for one real league:** NSL Fantasy Hoops, a 14-team dynasty
+basketball league on Sleeper that plays in **lock-in mode**. Each week every starting slot banks one
+game. After each game a manager either locks the score or lets it ride, hoping for a better one,
+knowing an unlocked player who sits out his last game scores zero. Sleeper shows the matchup.
+Parquet shows the decision: what holding is worth, who could still beat the score on the table, and
+what each choice does to your chance of winning the week.
 
-By owner decision on 2026-11-16, the spine of the app is **this week's decisions in
-lock-in mode**: bank a score now or hold the slot for a later game. The decision ledger,
-the revealed-vs-stated strategy read and the trade and valuation surfaces stay, but are
-no longer the centre.
+It is built for the people in one league, not the dynasty market. It names its sample size
+everywhere, and it refuses to say what the data cannot support.
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/assets/screen-lock.jpg" alt="The lock page: win chance, both lineups and tonight's deadlines"></td>
+    <td width="25%"><img src="docs/assets/screen-call.jpg" alt="One lock-or-hold call: the model's call, who could beat the score, and what each branch needs"></td>
+    <td width="25%"><img src="docs/assets/screen-odds.jpg" alt="The odds board at fair prices"></td>
+    <td width="25%"><img src="docs/assets/screen-menu.jpg" alt="The menu, dropped from the team chip"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The week as a scoreboard</sub></td>
+    <td align="center"><sub>One call, fully argued</sub></td>
+    <td align="center"><sub>Odds at fair prices</sub></td>
+    <td align="center"><sub>Everything else, one tap up</sub></td>
+  </tr>
+</table>
+
+<sub>Screens from the built-in sample league (`LEAGUE_PROVIDER=fixture`): invented players, real engine.</sub>
+
+---
+
+## Three kinds of data
+
+Every number in Parquet comes from one of three places. Each new source has to beat the current
+model on held-out seasons before it changes anything.
+
+| | What it is | What it feeds |
+|---|---|---|
+| **Sleeper's own** | Matchups, rosters and standings, the schedule, every player's game log, Sleeper's injury flags | Lineups, banked scores, schedules, form |
+| **Derived** | What Sleeper's data implies but never shows: each player's next-game distribution and play chance, the value of holding with *k* games left, true max PF (the best lineup the whole roster could have banked) | The lock-or-hold call, win chance, lock history, the League tab |
+| **Public NBA** | The official NBA injury report (every 5 PM ET report since 2022, 78,583 rows) and ESPN's estimated return dates | Who plays tonight; injured players in the odds |
+
+The official injury report earned its place. It **halved the error** of the next-game play forecast on
+seasons it never saw: Brier 0.116 → 0.058 on 2025-26 and 0.103 → 0.041 on 2026-27. Questionable players
+played 57% of the time, Doubtful 2%, Out never (13,612 times). A roster projection added under 1%
+to the odds at this point of the season, and ships because it won on held-out seasons. True max PF
+added nothing to the forecast, so it only describes.
+
+## The engine, in one breath
+
+For each starter, `lib/lockin` models his next game from recent form and the spread of his last 30
+games. His chance of playing comes from his history plus the official report's status for that game.
+The value of holding with *k* games left follows by backward induction (lock iff the score on the table
+≥ r<sub>k</sub>). Then 4,000 paired simulations of both lineups to Sunday give the win chance if you lock
+and if you hold, and what each branch needs: *"They're projected at 198 · if lock, need 65 more from slots
+projected for 60."*
+
+The model's call rests on points; the win chance sits beside it as information. In a replay of
+2022-2025 against what managers actually banked, the call gained **−0.8 points per team-week (95%
+interval −2.8 to +1.3, n=948)**: no measurable gain, and Parquet says so on the page.
+
+## When the data lies
+
+Sleeper **re-serves finished lock-in weeks with recomputed banked scores.** The starting lineups and
+the box scores stay put; the banked scores and the totals do not. Week 6, read live, shows roster 6 at
+160. Read again after the week, it shows 176.5. Sleeper's own season totals move too.
+
+So Parquet keeps its own record:
+
+- A GitHub Action loops all day, copying the week's matchups, the standings and the newest official
+  injury report every 10 minutes to an orphan [`data`](https://github.com/EZ8EZ/parquet/tree/data) branch.
+- A copy read *during* the week is the truth. A copy read after it never replaces it.
+- **Lock history and the weekly review read only these live copies.** A slot counts only if every one
+  of its player's games had finished when the copy was taken. Weeks that were never copied are named
+  on the page, not estimated.
+- Every model fitted on past weeks was re-checked, and those that touched a corrupted copy were refit
+  on the verified seasons ([D152](docs/DECISIONS.md)).
 
 ## What a manager sees
 
-Four tabs at the bottom (This Week, Team, Trade, League) and a Menu, over a status bar
-that reads like "Wk 5 · 3/7 scored · 2 to decide", or "first game tonight" before the
-week's first game. One dark design system throughout (`DESIGN.md`, `/design`).
+- **Lock or hold** (`/lockin`): the week as a scoreboard (both lineups, banked and projected, the win
+  chance), a *what if* panel to lock or type scores on either side, then **Tonight** (what to start and
+  lock before each tip), **Calls**, **Players**, **Win %**, **Week**, and **History** (last week call
+  by call against the model's rule, plus your lock history).
+- **The player sheet**: any slot, card or row opens one player's call, form and week, with previous
+  and next.
+- **Odds board** (`/odds`): this season's champion, No. 1 seed and playoffs, and the last manager to
+  win a title. Fair prices with no house margin, each shareable as text or a clean image.
+- **The menu**, dropped from the team chip: refresh, switch team, search, and the rest of the app
+  (Team, Trade, League with true max PF, the methodology).
 
-- **Home (This Week)**: the seven slots with each one's banked score and lock state
-  (locked, unknown until his next game, reset to 0, final score stands, empty), then the
-  most urgent decision as a card: the score on the table and the expected value if held
-  side by side, the chance a later game beats it if he plays, and the model's lean with
-  its confidence. Below it, other live decisions, who plays first, injured starters,
-  league deadlines and up to three to-dos.
-- **Lock or hold** (`/lockin`): the win chance against this week's opponent (both
-  lineups, banked and projected), a **What if** panel (mark any slot, yours or theirs,
-  locked or open, or type a hypothetical score), then six tabs: **Tonight** (what to
-  start and what to lock before each tip), **Calls** (every open lock-or-hold call, with
-  win chance if locked vs held and who on the bench could still beat the score),
-  **Players** (form and past games against the opponents left), **Win %**, **Week**
-  (who plays which night) and **History** (past lock calls against the model's).
-- **The player sheet**: tap a slot, card or row to open one player's numbers in three
-  tabs: **Call**, **Form** (last 15 games, next-game outcomes, minutes) and **Week** (his
-  nights, plus past games against each opponent left, marked as history), with previous
-  and next to compare players without closing it. "The lean's record" and "How these
-  numbers are made" (the formulas, one screen) sit one tap away.
-- **Refresh**: one tap re-reads only what can have changed (this week's matchups, the
-  NBA state, the schedule, and the game logs of players whose games have tipped), at
-  most once per team per 20 seconds. While one of your games is in progress and the tab
-  is visible, the board refreshes itself every 2 minutes.
-
-An earlier owner decision still holds (2026-08-19, D91): no AI and no subjective
-component. Every number is a statistical call from the league's own data.
-
-## The lock-in numbers
-
-Each of the 7 starting slots banks one game per week. A manager may lock a starter's
-score after a game and before his next tip. A starter never locked scores his last game
-of the week, which is 0 if he does not play. For each starter `lib/lockin` computes:
-
-- **Expected if held**: what holding is worth on average, given the games he has left. It
-  comes from a model of his next game (recent form, and the spread of his last 30 games).
-- **Chance a later game beats it**: the probability that a later game this week is played
-  and scores more than the score he could lock now.
-- **Win chance**: a 4,000-draw simulation of both lineups to Sunday. Each open slot
-  keeps a score only if it beats what the slot is worth after it (which can be a bench
-  player); the opponent's unknown scores follow the same rule, with no lock share
-  (counting this league's 0.319, n=14,959, made his total less accurate on 2022-2025).
-  Brier 0.148 on 5,125 past decision points.
-- **Who could beat it**: for a score you might let go, each player who could still fill
-  the slot, his chance of beating it at least once, and the chance any of them does.
-- **The lean**: lock, hold or none, labelled as the model's. It weighs the whole lineup
-  (open slots, who still plays tonight and later), not one player alone. Its record in a
-  backtest against what managers actually banked: **−0.8 points per team-week, 95%
-  interval −2.8 to +1.3, n=948 active team-weeks** (2022-2025 weeks 1-23; 2026's cached
-  weeks are left out because Sleeper re-serves them with recomputed scores, D152): no
-  measurable gain. It was published as +0.7 (n=271) with 2026 weeks 1-3 in the sample, and
-  before that as +9.4 from a 2025 copy Sleeper no longer serves and a replay that knew later
-  availability (D142).
-
-What they are not:
-
-- Not a reading of lock state, which Sleeper's API does not expose. A lock is certain only
-  when the banked score differs from his latest completed game and matches an earlier
-  one. Locks seen in the Sleeper app can be recorded by hand:
-  `node scripts/lockin/mark-locks.mjs --me <roster> <names>` (`--mine`, `--list`,
-  `--unmark`), then commit `lib/lockin/knownLocks.data.js` (D139).
-- Not free of assumptions. The backtest's replay knows only what a manager knew each
-  night; told in advance who would sit out a later game it gained +1.9 (-1.5 to +6.0).
-  Sleeper does not record mid-week lineup moves, so what managers banked is read from
-  their final lineups.
-- Not exact at the top: the chance a later game beats it overstates by up to 13 points
-  in the 0.6-0.8 band (n=731 of 4,109 games).
-- Opponent history (noise: partial rho 0.026, n=18,812 games) and per-player teammate
-  effects (+1.7 points on average when a teammate is out, n=6,432 games, but split-half
-  r 0.15 per player) are left out.
-
-Constants and sources: `MODEL_INFO` and `LEAN_RECORD` in `lib/lockin/index.js`.
-`/methodology` explains them for a manager.
+Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`) opens the lock page and the odds board to anyone. The
+password box sits at the bottom of the lock page.
 
 ## House rules
 
-1. **No grades or verdicts on a manager's past choices.** A forward-looking lean is
-   allowed and is labelled as the model's (D6, refined by D120). Known tension:
-   `/drafts/grades` and some awards still score past choices.
-2. **Never state what the data cannot support** (D19). A failed Sleeper request shows as a
-   named gap in a banner, not as a quiet week.
-3. **Every number carries its n**, plus method and caveats where it is a measurement.
-4. Plain JavaScript. Fits run offline in `scripts/` and are committed as constants in
-   `lib/`; nothing is fitted at request time.
+1. **No grades on a manager's past choices.** A forward-looking call is labelled as the model's.
+2. **Never state what the data cannot support.** A failed read is a named gap, not a quiet week.
+3. **Every number carries its n**, with method and caveats where it is a measurement.
+4. **No AI, no subjective input.** Fits run offline in `scripts/`, land as constants in `lib/`, and
+   nothing is fitted at request time.
+5. **Orthogonal is data, diagonal is refusal.** The mark is the Boston Garden's basket-weave parquet,
+   laid on a square grid. Nothing in the interface runs at 45° except the hatch that means "we will
+   not say" ([D96](docs/DECISIONS.md)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Sleeper API] --> C[lib/providers<br/>one cached client]
+  NBA[Official NBA<br/>injury report] --> GA
+  ESPN[ESPN return dates] --> OD
+  GA[GitHub Action<br/>every 10 min] --> D[(data branch<br/>live copies, standings,<br/>injury report)]
+  C --> E[lib/lockin<br/>models · policy · simulation]
+  D --> E
+  E --> UI[Next.js app<br/>/lockin · /odds · ...]
+  OD[scripts/odds<br/>20,000 seasons] --> B[lib/odds/board.data.js] --> UI
+  F[scripts/ offline fits] --> K[constants in lib/] --> E
+```
+
+`app/` pages · `components/` UI · `lib/` logic as pure functions (`lib/lockin` the weekly engine,
+`lib/injury` the public injury data, `lib/odds`, `lib/maxpf`, `lib/valuation`) · `scripts/` offline
+fits, backtests, the snapshot job and the odds pricer. Next.js 16, React 19, Tailwind 4, Zod 4,
+Vitest 4, Playwright; Prisma 7 only for the optional decision ledger.
 
 ## Run it
 
-Needs Node 22 (what CI uses) and pnpm.
+Node 22 and pnpm.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm db:generate     # Prisma client; no database needed
-pnpm dev             # http://localhost:3000, the real league, live from Sleeper
-LEAGUE_PROVIDER=fixture pnpm dev   # offline, a synthetic five-season league
+pnpm db:generate                    # Prisma client; no database needed
+pnpm dev                            # the real league, live from Sleeper
+LEAGUE_PROVIDER=fixture pnpm dev    # offline: a synthetic league, the screenshots above
 ```
-
-Checks (CI runs lint and test; run the build and the smoke test too):
 
 ```bash
 pnpm test && pnpm lint && pnpm build
-pnpm exec playwright test e2e/smoke.spec.js
+pnpm e2e                            # Playwright, against the sample league
 ```
 
-Playwright starts its own dev server on port 3199 with the fixture league; set `E2E_PORT`
-if that port is taken. `pnpm e2e` runs every spec. Environment variables, all optional
-(`.env.example` documents each):
+<details>
+<summary><b>Environment variables</b> (all optional; <code>.env.example</code> documents each)</summary>
 
 | Variable | Default | Effect |
 |---|---|---|
@@ -131,79 +158,47 @@ if that port is taken. `pnpm e2e` runs every spec. Environment variables, all op
 | `SLEEPER_LEAGUE_ID` | NSL Fantasy Hoops 2026 | League to read (`lib/providers/defaults.js`) |
 | `SLEEPER_USERNAME` | `EZ8` | Whose team is "you" by default |
 | `CSV_DIR` | unset | CSV export directory, with `LEAGUE_PROVIDER=csv` |
-| `DATABASE_URL` | unset | Postgres, used only by the decision ledger. Unset, Prisma is not loaded on the read path and a note is kept for the session only. `pnpm db:push` applies the schema |
-| `AUTH_SECRET` | unset | Unset is single-user mode. Set, ledger writes need a signed seat; `pnpm claim-links <origin>` prints one link per manager |
-| `NEXT_PUBLIC_USE_PLAYER_PHOTOS` | on | `false` turns Sleeper headshots off. A fork's Vercel deploy defaults to off (`lib/photos.js`) |
-| `PARQUET_DEBUG_TIMINGS` | unset | `1` logs load times of the two heaviest loaders |
-| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Focus mode for sharing: without the password a visitor sees the team picker and the lock-or-hold page only, everything else asks for it (D138). Unset, everything is open |
-| `LOCKIN_REPLAY_DIR` | unset | Development only: `?at=<id>` replays a recorded set of Sleeper responses from this directory. Ignored in production builds |
+| `DATABASE_URL` | unset | Postgres, only for the decision ledger; unset, Prisma is never loaded on the read path |
+| `AUTH_SECRET` | unset | Unset is single-user mode; set, ledger writes need a signed seat (`pnpm claim-links <origin>`) |
+| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: the team picker, lock page and odds board are open, everything else needs the password |
+| `PARQUET_SNAPSHOT_BASE` | the `data` branch | Where the live copies are read from |
+| `PARQUET_INJURY_REPORT_URL` | the `data` branch | Where the newest official injury report is read from |
+| `NEXT_PUBLIC_USE_PLAYER_PHOTOS` | on | `false` turns Sleeper headshots off |
+| `PARQUET_DEBUG_TIMINGS` | unset | `1` logs the two heaviest loaders' times |
+| `LOCKIN_REPLAY_DIR` | unset | Development only: `?at=<id>` replays recorded Sleeper responses |
 
-## Deploy (Vercel)
+</details>
 
-Connect the repository to Vercel; no environment variables are needed. Vercel builds a
-preview for each pushed branch and production from the default branch (its standard
-behaviour for a Git-connected project). `pnpm build` runs `prisma generate` first.
+<details>
+<summary><b>Operating it</b>: deploy, the data branch, re-pricing the odds</summary>
 
-To share the lock-or-hold helper with people outside the project: set
-`PARQUET_FULL_ACCESS_PASSWORD` (a new value applies from the next deploy, and changing it
-signs everyone out) and turn off Vercel Deployment Protection, which otherwise asks every
-visitor for a Vercel login. Focus mode hides pages; it does not secure data, and `/api/*`
-stays open.
+**Deploy.** Connect the repository to Vercel; no environment variables are required. To share the lock
+page, set `PARQUET_FULL_ACCESS_PASSWORD` and turn off Vercel Deployment Protection. Sharing mode hides
+pages; it does not secure data, and `/api/*` stays open.
 
-All Sleeper reads go through one client (`lib/providers/sleeper/client.js`): 5 s timeout
-per attempt, and one table of cache lifetimes, from forever for completed seasons to
-5 minutes for current rosters and matchups, kept in Next's data cache so it survives cold
-starts. A first load with an empty cache made 155 Sleeper requests in about 3 s (one local
-run, 2026-11-16).
-
-### Lineup snapshots and the `data` branch
-
-Sleeper keeps neither lock state nor mid-week lineup changes. To measure them later,
-`.github/workflows/snapshot-lineups.yml` runs `scripts/snapshot-lineups.js` every 10
-minutes (it started hourly; GitHub dropped most hourly runs). It copies the week's matchups to
-`snapshots/lineups/{season}/week-{NN}/{timestamp}.json` on an orphan `data` branch and
-commits only when the payload changed. The `data` branch carries a `vercel.json` that
-disables deployments, its commits say `[skip ci]`, and CI runs only on pull requests and
-pushes to `main`. Nothing in the app reads these files yet.
-
-An operator must:
-
-1. Merge the workflow to the default branch; GitHub runs scheduled workflows only from
-   there. The first run creates `data`. To start at once, run it by hand (Actions,
-   "Snapshot lineups", Run workflow).
-2. Let Actions push: the job asks for `contents: write`. If the push is refused, check
-   Settings, Actions, General, Workflow permissions.
-
-To try it locally without writing into the repository:
+**The data branch.** `.github/workflows/snapshot-lineups.yml` runs from `main` (start it by hand from
+Actions → *Snapshot lineups* → *Run workflow*). It needs `contents: write`. Locally:
 `SNAPSHOT_DIR=/tmp/lineups node scripts/snapshot-lineups.js`.
 
-## Odds board
-
-`/odds` posts sportsbook-style lines on this season's champion and on the last manager to win a
-title (D145). Lines are computed offline and only change when re-priced:
+**Re-pricing the odds.** Lines change only when re-priced:
 
 ```bash
-node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs
+node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs            # simulate and price
+node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs --reprice  # prices only
 ```
 
-That reads Sleeper and the app's dynasty values, simulates 20,000 seasons, and rewrites
-`lib/odds/board.data.js`; commit it to publish. Each market shares as text or as an image.
+**Recording a lock seen in the Sleeper app** (its API does not expose lock state):
+`node scripts/lockin/mark-locks.mjs --me <roster> <names>`, then commit `lib/lockin/knownLocks.data.js`.
 
-## Where things live
-
-`app/` pages, `components/` UI, `lib/` logic as pure functions: `lib/providers/`
-(Sleeper, CSV or fixture data into one model), `lib/lockin/` (the weekly engine),
-`lib/valuation/` (asset values; every weight in `config.js`), `lib/gameplan/` and
-`lib/trade*/` (plan and trade tools). `scripts/` holds offline fits, ingest, seed, the
-snapshot job and the lock-in study (`scripts/lockin/`, with its own README). Stack: Next.js 16, React 19, Tailwind 4, Zod 4, Prisma 7 (Postgres,
-optional), Vitest 4, Playwright.
+</details>
 
 ## Docs
 
-[DECISIONS.md](DECISIONS.md) (choices and what was rejected; index at the top),
-[API_NOTES.md](API_NOTES.md) (Sleeper as observed), [SHELVED.md](SHELVED.md) (what was
-removed and what would bring it back), [QUESTIONS.md](QUESTIONS.md) (owner decisions),
-[DESIGN.md](DESIGN.md), [TEAM.md](TEAM.md).
+Every choice, and what was rejected, is numbered in [**docs/DECISIONS.md**](docs/DECISIONS.md)
+(D1 to D158). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
+[API_NOTES.md](docs/API_NOTES.md) (Sleeper as observed), [SHELVED.md](docs/SHELVED.md) (what was cut
+and what would bring it back), [QUESTIONS.md](docs/QUESTIONS.md) (owner decisions) and
+[TEAM.md](docs/TEAM.md).
 
 ## License
 

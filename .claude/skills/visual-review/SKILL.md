@@ -5,7 +5,7 @@ description: Screenshot Parquet's pages at its 390px design viewport (one dark t
 
 # Visual review
 
-Parquet is mobile-first, has one dark theme (see DESIGN.md), and a team-scoped cookie
+Parquet is mobile-first, has one dark theme (see docs/DESIGN.md), and a team-scoped cookie
 (`parquet_roster`) that gates almost every page behind a first-run team picker.
 A naive `page.goto` + `page.screenshot` loop shows the team picker on every
 route instead of the actual page - this skill exists so that mistake isn't

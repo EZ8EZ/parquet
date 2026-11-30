@@ -1,7 +1,7 @@
 /**
  * WHOSE SEASON DECIDES THE PICKS YOU HOLD, AND WHO HOLDS THE PICKS YOUR SEASONS DECIDE.
  *
- * Three ledger rows and no chart (SHELVED.md S10, D98): the three quantities do not
+ * Three ledger rows and no chart (docs/SHELVED.md S10, D98): the three quantities do not
  * share a denominator. Rows one and two sum to what your own seasons decide; rows one
  * and three sum to what you hold. The labels are the encoding - "yours to set, theirs to
  * hold" - with "yours" always in accent text and "theirs" always secondary, so the words

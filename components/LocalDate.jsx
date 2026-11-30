@@ -21,7 +21,7 @@ function utcYmd(ts) {
 }
 /**
  * A `LocalTime` sibling of this component - the same trick to the minute - lived here
- * for /lab/startline's "read at HH:MM" stamp. That surface was shelved (SHELVED.md,
+ * for /lab/startline's "read at HH:MM" stamp. That surface was shelved (docs/SHELVED.md,
  * S1) and nothing else in Parquet goes stale while you read it, so the component went
  * with it rather than sitting here waiting for a caller.
  */

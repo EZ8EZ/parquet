@@ -47,7 +47,7 @@ export const NAV_ICONS = {
   "/drafts/grades": GraduationCap,
   "/values": BookText,
   "/rank": ListOrdered,
-  // "/analyst": MessageSquareText stood here. The surface is shelved (SHELVED.md,
+  // "/analyst": MessageSquareText stood here. The surface is shelved (docs/SHELVED.md,
   // S7); `iconForSurface` falls back rather than throwing, so a stale entry would
   // never have been noticed by anything - which is exactly why it goes now.
   "/odds": Ticket,

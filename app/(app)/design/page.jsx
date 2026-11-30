@@ -83,7 +83,7 @@ function Avatar({ initials }) {
 export default function DesignPage() {
   return (
     <div>
-      <PageHeader kicker="Menu" title="Design system" subtitle="Every primitive, in every variant. Spec: DESIGN.md." />
+      <PageHeader kicker="Menu" title="Design system" subtitle="Every primitive, in every variant. Spec: docs/DESIGN.md." />
 
       <Tabs
         label="Design system"

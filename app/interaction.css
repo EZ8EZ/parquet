@@ -453,7 +453,7 @@ details[open] .disclosure-body {
   }
 }
 
-/* The tier sheen is retired with the other materials (DESIGN.md, Removed). */
+/* The tier sheen is retired with the other materials (docs/DESIGN.md, Removed). */
 .tier-sheen {
   display: none;
 }

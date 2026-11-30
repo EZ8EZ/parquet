@@ -597,7 +597,7 @@ export default async function RosterPage() {
 
       <DirectionCard summary={direction} />
 
-      {/* the number leads (DESIGN.md principle 1): value and direction first, then what to do */}
+      {/* the number leads (docs/DESIGN.md principle 1): value and direction first, then what to do */}
       {(todo.length > 0 || deadlines.length > 0) && (
         <div className="mt-4" data-team-week>
           <ActionQueue items={todo} compact />

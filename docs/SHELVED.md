@@ -708,11 +708,11 @@ at 390px and its suspense wants about 2.5 s, past the brief.
 else first.
 
 **What would bring it back.** The owner asks for it. Revival is mechanical: move
-`shots/parked/chance-tiebreak/ChanceTip.jsx` to `components/lockin/`, append
-`shots/parked/chance-tiebreak/chance.css` to `app/interaction.css`, and render
+`docs/design-lab/parked/chance-tiebreak/ChanceTip.jsx` to `components/lockin/`, append
+`docs/design-lab/parked/chance-tiebreak/chance.css` to `app/interaction.css`, and render
 `<ChanceTip name=... />` under rows whose `callRows` entry has `chance: true` (CallList's
 `extra` slot; the lock board's call card). Concept frames:
-`shots/parked/chance-tiebreak/chance-concepts.png` (source `chance-concepts.html`).
+`docs/design-lab/parked/chance-tiebreak/chance-concepts.png` (source `chance-concepts.html`).
 
 ---
 

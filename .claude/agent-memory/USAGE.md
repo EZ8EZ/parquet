@@ -19,8 +19,8 @@ One row per task. Tokens are the subagent totals the harness reported at complet
 | 2026-10-01 | qa-engineer | sonnet | 47-route sweep x3 rosters, axe 390px review | 144,607 | 6.3 min | Caught pick/player scale mismatch. |
 | 2026-10-01 | docs-recorder | opus | D116 entry, API_NOTES, calibration scripts | 206,289 | 9.5 min | Merged. |
 | 2026-10-01 | docs-recorder | opus | D117 entry, D116 TODOs | 101,618 | 2.1 min | Merged. |
-| 2026-10-01 | docs-recorder | opus | Team definitions, TEAM.md, dashboard | 150,314 | 9.7 min | Merged. |
-| 2026-10-01 | docs-recorder | sonnet | Dashboard statuses + TEAM.md threads | 118,643 | 2.9 min | Merged. |
+| 2026-10-01 | docs-recorder | opus | Team definitions, docs/TEAM.md, dashboard | 150,314 | 9.7 min | Merged. |
+| 2026-10-01 | docs-recorder | sonnet | Dashboard statuses + docs/TEAM.md threads | 118,643 | 2.9 min | Merged. |
 | 2026-10-01 | scout | sonnet | 5 parallel codebase maps | 430,317 total (78-91k each) | ~30-50 s each | Cheap, fast, enough to plan. |
 | 2026-10-01 | fullstack-engineer | opus | Home action queue (lib/actions + ActionQueue) | 114,751 | 3.2 min | Merged. |
 | 2026-10-01 | fullstack-engineer | opus | Model vs market on /values (lib/marketgap) | 102,731 | 1.9 min | Merged after lead fixed deep-tail sort (relevant pool + log ratio). |
