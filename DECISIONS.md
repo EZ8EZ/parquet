@@ -8540,3 +8540,47 @@ last-to-win markets list everyone. The price ladder gained long favourites (-150
 Re-running the simulation moved title chances by 0.1-0.5 points from D148's board: the last-to-win runs consume
 a run-length that depends on dynasty values read that day, which shifts the seeded random stream (simulation
 noise, not a model change).
+
+## D153. THE PUBLIC VIEW: LOCK AND ODDS AS TWO ICONS; THE PASSWORD AT THE BOTTOM OF THE LOCK PAGE
+
+Focus mode (the public deployment) shows two bottom-bar tabs, icons only (a lock and a ticket; their names stay
+for screen readers): the lock page and the odds board, both open without the password. The "More" door to
+/unlock is gone; the password box sits at the bottom of the lock page instead (`components/UnlockBox.jsx`). The
+right password opens the rest of Parquet as before; a wrong one comes back to the lock page with the message
+(`unlockAction` takes a `back` path). /unlock still works for old links.
+
+## D154. LIVE COPIES THAT ARE CERTIFIED, AND CONTINUOUS
+
+The audit of 2026-11-30 found two holes in the live copies D147 reads. GitHub starts the "every 10 minutes"
+snapshot run only every 5-9 hours, so a week's last copy can predate its last games (week 4's only copy was taken
+while games were on). And nothing proved a copy final and genuine. Fixes:
+- Each scheduled run now loops for almost 6 hours, one snapshot every 10 minutes; a run that starts meanwhile
+  waits in the concurrency queue, so coverage is continuous (public repository: minutes are free).
+- Every run also keeps the standings (`snapshots/rosters/{season}/{timestamp}.json`: wins, losses, ties, fpts
+  per roster, written when they change). The standings agree read after read where past matchups do not, so
+  the change in fpts across a week is the week's true total per roster.
+- Once a week ends, the job keeps copying it (only a week it followed live) until a copy matches those totals;
+  that copy becomes its `latest.json` with `certified: true`. Without certified totals, `latest.json` is the
+  newest copy taken while it was the current week, never one read after it ended (which may already be
+  Sleeper's re-served version). Certification starts with week 7 (the standings archive starts now).
+The same check shows the cached 2026 weeks 1-5 are corrupt (all 14 rosters' weekly points miss their fpts, by up
+to 165); 2022-2025 miss by at most 17.5 on 1-4 rosters (D152).
+
+## D155. THE MENU MOVES TO THE TOP RIGHT; NO BOTTOM CHROME
+
+The bottom of the screen is the page now: the tab bar and the scorebug strip above it (team, record, standing)
+are gone, in both views. The team chip at the top right is the menu: it drops a panel holding the team you are
+viewing as (switch), then, in the public view, the lock page and the odds board; with the password, search, the
+four hubs (This Week, Team, Trade, League; This Week carries the open-calls count) and the utility pages, then
+"See it as a new visitor" and Sleeper. A dot on the chip marks open calls. The chip is fixed over the header's
+right end outside #app-content, so the page behind goes inert while the menu is open (a modal dialog: Escape,
+the scrim and the close button shut it, focus returns to the chip). This replaces D153's two icon tabs; the
+password box stays at the bottom of the lock page.
+
+## D156. REFRESH IN THE MENU; THE LOCK PAGE STARTS AT THE SCOREBOARD
+
+The lock page's title row (the "Lock or hold" heading beside the refresh button) is one small line now: the week
+and the as-of time ("Week 4 · Nov 9–15 · as of 12:00 PM ET", a red dot while live); the heading stays for screen
+readers. The refresh button moved into the menu as its first row ("Refresh · as of …"), shown only on a page that
+offers one: RefreshControl (inMenu) announces its state on window and listens for the menu's tap, and keeps its
+2-minute polling during live games and its "Updated … · win chance 27% → 31%" note on the page.

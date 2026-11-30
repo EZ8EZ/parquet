@@ -3,46 +3,36 @@ import { REDIRECTS, primarySurfaces, utilitySurfaces } from "../lib/nav";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
 /**
- * THE ALWAYS-VISIBLE NAVIGATION CONTRACT. Whatever `primarySurfaces()` returns must be
- * reachable from an arbitrary route without opening anything, and the Menu button
- * must open the utility menu.
+ * THE MENU CONTRACT (D155): the team chip at the top right opens the menu, which holds every
+ * tab hub (`primarySurfaces()`), search and every utility page. No bottom chrome.
  */
-test("the four tabs are visible on every route without opening anything", async ({
-  page,
-}) => {
+test("the menu opens from the top right with every tab hub, search and utility page", async ({ page }) => {
   const guard = watchConsole(page);
   await primeLens(page);
   await page.goto("/deals");
-  const row = page.getByRole("navigation", { name: "Primary" });
-  await expect(row).toBeVisible();
-  for (const s of primarySurfaces()) {
-    const link = row.getByRole("link", { name: s.short, exact: true });
-    await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", s.href);
-  }
-  // /deals is filed under League, so League is the lit tab.
-  await expect(row.getByRole("link", { name: "League", exact: true })).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  await expect(row.getByRole("button", { name: "Menu", exact: true })).toBeVisible();
-  expectNoConsoleErrors(guard);
-});
-
-test("the Menu opens search and every utility page", async ({ page }) => {
-  const guard = watchConsole(page);
-  await primeLens(page);
-  await page.goto("/");
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  await expect(nav).toBeVisible();
+  await nav.getByRole("button", { name: /^Menu/ }).click();
   const dialog = page.getByRole("dialog", { name: "Menu" });
   await expect(dialog).toBeVisible();
-  for (const s of utilitySurfaces()) {
-    const link = dialog.getByRole("link", { name: new RegExp(s.label) });
+  for (const s of primarySurfaces()) {
+    const link = dialog.getByRole("link", { name: new RegExp(`^${s.short}`) }).first();
+    await expect(link).toHaveAttribute("href", s.href);
+  }
+  // /deals is filed under League, so League is the lit row
+  await expect(dialog.getByRole("link", { name: /^League/ }).first()).toHaveAttribute("aria-current", "page");
+  for (const s of utilitySurfaces().filter((x) => x.href !== "/settings" && x.href !== "/teams")) {
+    const link = dialog.getByRole("link", { name: new RegExp(s.label) }).first();
     await link.scrollIntoViewIfNeeded();
     await expect(link).toBeVisible();
   }
+  // search and switching team are the menu's own box and team row
+  await expect(dialog.getByRole("searchbox").or(dialog.getByRole("textbox")).first()).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /Switch/ })).toHaveAttribute("href", "/teams");
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+  // no bottom chrome
+  await expect(page.locator(".desk-statusbar")).toHaveCount(0);
   expectNoConsoleErrors(guard);
 });
 

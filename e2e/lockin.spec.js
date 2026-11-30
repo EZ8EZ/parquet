@@ -114,7 +114,8 @@ test.describe("lock-or-hold board", () => {
     await expect(matchup).toContainText("banked");
     await expect(matchup).toContainText("Projected");
     // first screen: the week heading, the win chance, both rows, Tonight
-    await expect(page.getByRole("heading", { level: 1, name: "Lock or hold" })).toBeInViewport();
+    // D156: the heading is for screen readers; the visible line is the week and as-of time
+    await expect(page.getByRole("heading", { level: 1, name: "Lock or hold" })).toHaveCount(1);
     await expect(page.getByText(/^Week 4/).first()).toBeInViewport();
     await expect(matchup.locator("[data-win-prob]")).toBeInViewport();
     await expect(board.locator('ol[aria-label="Your starting slots this week"]')).toBeInViewport();
@@ -177,9 +178,11 @@ test.describe("lock-or-hold board", () => {
     await page.waitForFunction(() => !window.history.state?.parquetSheet);
     // from the lock page, the This Week tab keeps it, badge hidden
     await page.goto("/lockin?assume=t0O");
-    const weekTab = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^This Week/ });
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ }).click();
+    const weekTab = page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^This Week/ });
     await expect(weekTab).toHaveAttribute("href", "/?assume=t0O");
     await expect(weekTab).not.toContainText(/calls? open/);
+    await page.keyboard.press("Escape");
     // a hand-typed token the board cannot honour is dropped (their SG has no games left; leading zero)
     await page.goto("/?assume=t1O,m01L");
     await expect(board.locator("[data-whatif-bar]")).toHaveCount(0);

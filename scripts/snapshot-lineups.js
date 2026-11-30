@@ -18,6 +18,11 @@
  *     `fetchedAt`, `season`, `week`, `leagueId`, unless the payload is identical to the
  *     most recent snapshot for that week (quiet hours produce no file).
  *
+ * D154 also keeps the standings (`{rostersRoot}/{season}/{timestamp}.json`, slim: wins, losses,
+ * ties, fpts per roster, written when they change) and keeps copying the week before until a copy
+ * matches the week's totals from the standings; that copy becomes its `latest.json` with
+ * `certified: true` (Sleeper's later re-served copies never match).
+ *
  * Exit codes: 0 = wrote a file, skipped an identical payload, or out of season (no
  * matchups); 1 = HTTP failure or a payload that does not match the expected shape.
  * Writes go to a temp file and are renamed into place, so a failure never leaves a
@@ -133,18 +138,75 @@ export function writeSnapshot(path, record) {
  * without listing the directory. Once the week is over it is the week as it stood live, before
  * Sleeper re-serves past weeks with recomputed banked points. Returns true when it changed.
  */
-export function refreshLatest(dir) {
-  const newest = latestSnapshot(dir);
-  if (!newest) return false;
+export function refreshLatest(dir, { totals = null } = {}) {
+  const names = stampedIn(dir);
+  if (!names.length) return false;
+  // D154: with the week's certified totals, the newest copy that matches them; else the newest
+  // copy taken while it was the current week (a copy read after the week ended may already be
+  // Sleeper's re-served version, so it counts only once the totals certify it)
+  const read = (n) => JSON.parse(readFileSync(join(dir, n), "utf8"));
+  let pick = [...names].reverse().find((n) => read(n).live !== false) ?? null;
+  let certified = false;
+  if (totals) {
+    const match = [...names].reverse().find((n) => matchesTotals(JSON.parse(readFileSync(join(dir, n), "utf8")).payload, totals));
+    if (match) {
+      pick = match;
+      certified = true;
+    }
+  }
+  if (!pick) return false;
+  const record = { ...read(pick), certified };
   const target = join(dir, "latest.json");
-  const body = readFileSync(newest, "utf8");
   try {
-    if (readFileSync(target, "utf8") === body) return false;
+    if (readFileSync(target, "utf8") === JSON.stringify(record, null, 2) + "\n") return false;
   } catch {
     // no latest.json yet
   }
-  writeSnapshot(target, JSON.parse(body));
+  writeSnapshot(target, record);
   return true;
+}
+
+function stampedIn(dir) {
+  try {
+    return readdirSync(dir).filter((n) => STAMPED.test(n)).sort();
+  } catch {
+    return [];
+  }
+}
+
+/** The standings fields of the rosters payload: [{ roster_id, wins, losses, ties, fpts }]. */
+export function slimRosters(json) {
+  if (!Array.isArray(json) || !json.length) throw new SnapshotError("rosters payload is not a non-empty array");
+  return json
+    .map((r) => {
+      const st = r?.settings ?? {};
+      if (typeof r?.roster_id !== "number") throw new SnapshotError("rosters[].roster_id is not a number");
+      return { roster_id: r.roster_id, wins: st.wins ?? 0, losses: st.losses ?? 0, ties: st.ties ?? 0, fpts: Math.round(((st.fpts ?? 0) + (st.fpts_decimal ?? 0) / 100) * 100) / 100 };
+    })
+    .sort((a, b) => a.roster_id - b.roster_id);
+}
+
+const gamesOf = (rows) => Math.max(...rows.map((r) => r.wins + r.losses + r.ties));
+
+/**
+ * D154: each roster's points for week `week`, from two standings copies: the last one after
+ * week - 1 was scored and the last one after `week` was (games played tells them apart). The
+ * standings agree read after read where past matchups do not, so these totals certify a copy of
+ * the week as final and genuine. -> Map roster_id -> points, or null without both copies.
+ */
+export function weekTotals(standings, week) {
+  const at = (g) => [...standings].reverse().find((s) => gamesOf(s) === g) ?? null;
+  const before = week === 1 ? null : at(week - 1);
+  const after = at(week);
+  if (!after || (week > 1 && !before)) return null;
+  const prev = new Map((before ?? []).map((r) => [r.roster_id, r.fpts]));
+  return new Map(after.map((r) => [r.roster_id, Math.round((r.fpts - (prev.get(r.roster_id) ?? 0)) * 100) / 100]));
+}
+
+/** True when every roster's `points` in a matchups payload equals its certified total (to 0.05). */
+export function matchesTotals(payload, totals) {
+  if (!Array.isArray(payload) || !totals) return false;
+  return payload.every((m) => totals.has(m.roster_id) && Math.abs((m.points ?? 0) - totals.get(m.roster_id)) < 0.05);
 }
 
 async function getJson(fetchImpl, url) {
@@ -172,6 +234,7 @@ async function getJson(fetchImpl, url) {
 export async function snapshot({
   leagueId = process.env.SLEEPER_LEAGUE_ID || DEFAULT_SLEEPER_LEAGUE_ID,
   root = process.env.SNAPSHOT_DIR || "snapshots/lineups",
+  rostersRoot = process.env.SNAPSHOT_ROSTERS_DIR || join(root, "..", "rosters"),
   weekOverride = process.env.SNAPSHOT_WEEK,
   fetchImpl = globalThis.fetch,
   now = () => new Date(),
@@ -183,10 +246,38 @@ export async function snapshot({
     await getJson(fetchImpl, `${API}/league/${leagueId}/matchups/${week}`),
   );
   if (!payload) return { status: "no-matchups", season: state.season, week };
+  // D154: the standings with every run (written when they change), the record that certifies
+  // a week's copy; and the week before keeps being copied until a copy matches its totals
+  const standingsDir = join(rostersRoot, state.season);
+  const standings = slimRosters(await getJson(fetchImpl, `${API}/league/${leagueId}/rosters`));
+  const history = readStandings(standingsDir);
+  if (!history.length || JSON.stringify(history.at(-1)) !== JSON.stringify(standings)) {
+    mkdirSync(standingsDir, { recursive: true });
+    writeSnapshot(join(standingsDir, `${stampOf(now())}.json`), { fetchedAt: now().toISOString(), season: state.season, rosters: standings });
+    history.push(standings);
+  }
+  if (week > 1) {
+    const prevDir = weekDir(root, state.season, week - 1);
+    const totals = weekTotals(history, week - 1);
+    const prevLatest = (() => {
+      try {
+        return JSON.parse(readFileSync(join(prevDir, "latest.json"), "utf8"));
+      } catch {
+        return null;
+      }
+    })();
+    // only a week that was followed live, and only until a copy is certified
+    if (!prevLatest?.certified && latestSnapshot(prevDir)) {
+      const prev = validateMatchups(await getJson(fetchImpl, `${API}/league/${leagueId}/matchups/${week - 1}`));
+      if (prev && !sameAsSnapshot(latestSnapshot(prevDir), prev)) {
+        mkdirSync(prevDir, { recursive: true });
+        const at = now();
+        writeSnapshot(snapshotPath(root, state.season, week - 1, at), { fetchedAt: at.toISOString(), season: state.season, week: week - 1, leagueId, live: false, payload: prev });
+      }
+    }
+    refreshLatest(prevDir, { totals });
+  }
   const dir = weekDir(root, state.season, week);
-  // the week before keeps its last live copy as latest.json (back-fills a week that ended
-  // before latest.json existed)
-  if (week > 1) refreshLatest(weekDir(root, state.season, week - 1));
   if (sameAsSnapshot(latestSnapshot(dir), payload)) {
     refreshLatest(dir);
     return { status: "identical", season: state.season, week };
@@ -203,6 +294,11 @@ export async function snapshot({
   });
   refreshLatest(dir);
   return { status: "written", path, season: state.season, week };
+}
+
+/** Every standings copy for a season, oldest first, as slim rosters arrays. */
+export function readStandings(dir) {
+  return stampedIn(dir).map((n) => JSON.parse(readFileSync(join(dir, n), "utf8")).rosters);
 }
 
 const isMain = import.meta.url === pathToFileURL(process.argv[1] ?? "").href;

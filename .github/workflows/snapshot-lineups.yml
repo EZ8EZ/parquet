@@ -11,8 +11,10 @@ name: Snapshot lineups
 # Scheduled workflows run from the default branch: this starts once it is on main.
 on:
   schedule:
-    # Every 10 minutes. GitHub drops scheduled runs freely (the hourly schedule fired once
-    # in its first 16 hours), and identical payloads write nothing, so extra runs are free.
+    # GitHub starts scheduled runs far less often than asked (every 5-9 hours in Nov 2026 for a
+    # 10-minute schedule), so each run loops for almost 6 hours, one snapshot every 10 minutes
+    # (D154). A run that starts while another loops waits in the concurrency queue (at most one
+    # waits), so coverage is continuous. Public repository: Actions minutes are free.
     - cron: "3-59/10 * * * *"
   workflow_dispatch:
 
@@ -27,7 +29,7 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - name: Check out the script (default branch)
         uses: actions/checkout@v7
@@ -56,22 +58,25 @@ jobs:
             git commit -m "Start the data branch [skip ci]"
           fi
 
-      - name: Take a snapshot
+      - name: Snapshot every 10 minutes for almost 6 hours
         working-directory: app
         env:
           SNAPSHOT_DIR: ${{ github.workspace }}/data/snapshots/lineups
-        run: node scripts/snapshot-lineups.js
-
-      - name: Commit and push if a file was added
-        working-directory: data
+          SNAPSHOT_ROSTERS_DIR: ${{ github.workspace }}/data/snapshots/rosters
         run: |
-          set -euo pipefail
-          git add -A snapshots
-          if git diff --cached --quiet; then
-            echo "No new snapshot."
-            # A freshly created branch still has its first commit to publish.
-            if git ls-remote --exit-code --heads origin data >/dev/null; then exit 0; fi
-          else
-            git commit -m "Lineup snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
-          fi
-          git push origin data
+          set -uo pipefail
+          end=$(( $(date +%s) + 340 * 60 ))
+          while :; do
+            node scripts/snapshot-lineups.js || echo "snapshot failed; trying again next round"
+            (
+              cd ../data
+              git add -A snapshots
+              if ! git diff --cached --quiet; then
+                git commit -q -m "Lineup snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+              fi
+              # a freshly created branch still has its first commit to publish
+              git push -q origin data || echo "push failed; trying again next round"
+            )
+            [ "$(date +%s)" -ge "$end" ] && break
+            sleep 600
+          done
