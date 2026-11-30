@@ -172,6 +172,9 @@ test.describe("lock-or-hold board", () => {
     await expect(page.locator("dialog[open] [data-assume-sheet]").getByRole("button", { name: "Treat as playing on" })).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
+    // closing pops the history entry the sheet pushed, asynchronously: let it land before the
+    // next goto, or the goto is aborted (as in the axe test below)
+    await page.waitForFunction(() => !window.history.state?.parquetSheet);
     // from the lock page, the This Week tab keeps it, badge hidden
     await page.goto("/lockin?assume=t0O");
     const weekTab = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /^This Week/ });

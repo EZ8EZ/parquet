@@ -8441,3 +8441,27 @@ lock page, the links only with full access. A starter who has not played shows h
 ("5 PM", "7:30 PM") or the day of his next game, a clock in the opponent's row, and "—" in both sheets; the
 sheet header drops the positions when they repeat the slot ("PG · MIA", not "PG · MIA · PG"). Six e2e tests
 written against Home's compact board now check the lock page.
+
+## D145. THE ODDS BOARD - two futures markets priced like a sportsbook, re-priced on request
+
+**What.** `/odds` (Menu: "Odds board") shows bookmaker lines on two markets: this season's champion, and
+the last manager to win a title (only managers who have never won the league are priced; a manager with a
+ring cannot be last). `scripts/odds/make-board.mjs` prices them into `lib/odds/board.data.js`; the page only
+renders that file, so lines move when the owner asks for a re-price
+(`node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs`).
+**Champion.** 20,000 seasons: weekly score ~ Normal(mu, 29.8), mu = points-for per game from the official
+standings shrunk to the league mean by tau^2/(tau^2 + sigma^2/n) (0.195 on 2026-11-30, after week 6);
+Sleeper's schedule for the weeks left; standings by wins then points; the fixed 8-team bracket (1v8, 4v5,
+2v7, 3v6), one week a round. **Last to win.** The same runs play this season, then later seasons with title
+chance proportional to exp(1.1 s), s an AR(1) strength (persistence 0.6) starting from half this season's
+form and half log dynasty value (leagueValueRanking, age-aware); a run ends when every remaining manager
+has a title (64 of 20,000 runs needed more than 120 seasons; their remaining managers split the credit).
+**Prices.** A 124% target overround spread by the power method (long shots shaded more than favourites),
+American odds rounded to a standard ladder on the house's side (books land at 130-133%). The page shows the
+price, the chance it implies and the model's chance; each market shares as aligned text (clipboard, or the
+share sheet on a phone) or as a 1080-wide PNG drawn on a canvas (lib/odds/share.js, OddsMarket.jsx).
+**Data finding.** Two reads of this season's past matchups a second apart disagree for weeks 1-5 (week 6
+agrees); the roster objects' wins, losses and fpts agree read after read. The board therefore reads the
+standings, never past matchup points, and takes its weekly spread from 2024, the last full season two reads
+confirmed (D142). Anything else that reads the current season's past matchups (lock history) inherits that
+instability; D134's two-read consensus already guards lock history.
