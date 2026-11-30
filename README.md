@@ -10,8 +10,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15181d" alt="MIT"></a>
 </p>
 
-**Parquet is a phone-first companion for one real league:** NSL Fantasy Hoops, a 14-team dynasty
-basketball league on Sleeper that plays in **lock-in mode**. Each week every starting slot banks one
+**Lock or hold, by the numbers: a phone-first companion for one Sleeper lock-in dynasty basketball
+league. Box scores, the official NBA injury report, and nothing it cannot prove.**
+
+The league is NSL Fantasy Hoops, 14 dynasty teams on Sleeper playing in **lock-in mode**. Each week every starting slot banks one
 game. After each game a manager either locks the score or lets it ride, hoping for a better one,
 knowing an unlocked player who sits out his last game scores zero. Sleeper shows the matchup.
 Parquet shows the decision: what holding is worth, who could still beat the score on the table, and
