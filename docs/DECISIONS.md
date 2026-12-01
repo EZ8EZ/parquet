@@ -8706,3 +8706,33 @@ aria-hidden: a name that changes every second is noise. `@axe-core/playwright` i
 visible text (the monogram and the row's other text still break the match, and the label drifts from the
 face). Rendering monograms as CSS content to keep them out of axe's view (passes the scanner, fixes nothing).
 
+
+## D161. LAST TO WIN COVERS ALL 14 TEAMS; A FIRST-TO-TWO-TITLES MARKET
+
+By owner decision, "Last to win a title" prices all 14 teams, so it now counts from this season on: the last team
+to win a title from here takes it (it priced only the 10 managers who had never won). A new market, "First to two
+titles", counts past titles: the four past champions (Flick the Clint 2022, Giddler on the Roof 2023, Jalen
+Squadron 2024, mjrooney20 2025) need one more, everyone else two. Both come from the same simulated seasons as the
+others (this season, then later seasons with title chances by drifting strength, D145), at fair prices; the
+simulation runs up to 600 later seasons so every run settles (0 unresolved of 20,000 for both). First board: last
+to win, Boozer Cruise +1000 (9.1%) to 5-Year Plan +2200 (4.4%); first to two, Flick the Clint +275 (27.4%), Jalen
+Squadron +550, mjrooney20 +600, Giddler on the Roof +700, 5-Year Plan +1000. Re-simulating moved this season's
+markets by simulation noise only.
+
+## D162. LINES ONLY WHERE A BOOK WOULD POST THEM; BOTH LONG MARKETS COUNT PAST TITLES
+
+**No fixed top 10.** The owner's cap of 10 was standing in for what a real book does: it takes a team off the board
+when it is all but certain either way rather than pricing it at an absurd number. Every market now lists exactly
+the lines a book would post: a fair price between +10000 and -900 on the ladder, a chance from about 1% to 90%
+(`OFFER` in `lib/odds/price.js`). The low end: below about 1% the price claims precision the model lacks (0.5% of
+20,000 runs is 100), and +10000 is where a book stops posting long shots in a small pool (first set at 0.5%, then 1%,
+the same day). The high end: past -900 a book takes the line down as all but settled (first set at 98%, then
+-2500/96%, the same day). It binds only on the playoff market, where it falls in a 12-point gap (Giddler on the Roof
+82.3%, the four near-locks 94.6-97.1%), so no team flickers on and off; 95% would have sat among three teams. The page names the
+teams off the board ("all but certain" / "all but out of it"); the shares list only posted lines, American odds
+only. The playoff market is two-way: Yes and No for each team, as books offer it, and both sides must be in range
+(so its Yes runs from +900 to -900: the race itself).
+**Both long markets count past titles (owner, correcting D161).** "Last to win a title" is the last manager to win
+a first title, so the four past champions are out of it (back to D145's 10); "first to two titles" counts each
+past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 8, playoffs 7 (the four near-locks off), last
+to win 10, first to two 10.

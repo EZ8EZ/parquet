@@ -32,7 +32,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fairOdds, fmtOdds, impliedOf } from "../../lib/odds/price.js";
+import { fairOdds, fmtOdds, impliedOf, offered } from "../../lib/odds/price.js";
 import { weeklySigma } from "../../lib/odds/weeklySigma.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -46,15 +46,17 @@ const CFG = {
   alpha: 1.1, // title odds per unit of strength: a +1.5 sd team is ~4-5x a typical one
   blendNow: 0.5, // 2027 strength: half this season, half dynasty value
   pricing: "fair",
-  maxSeasons: 120,
+  maxSeasons: 600, // every run settles both long markets (D161)
 };
 
-/** One market's rows priced fair, favourites first. */
-const priceRows = (rows) =>
+/** One market's rows priced fair, favourites first; `offered` as a book would (D162), and a No price for a two-way market. */
+const priceRows = (rows, { twoWay = false } = {}) =>
   rows
     .map((r) => {
       const odds = fairOdds(r.fair);
-      return { ...r, odds: fmtOdds(odds), implied: Math.round(impliedOf(odds) * 1000) / 1000 };
+      const no = twoWay ? { no: fmtOdds(fairOdds(1 - r.fair)) } : {};
+      // two-way: both sides must be a line a book would post
+      return { ...r, odds: fmtOdds(odds), implied: Math.round(impliedOf(odds) * 1000) / 1000, offered: offered(r.fair) && (!twoWay || offered(1 - r.fair)), ...no };
     })
     .sort((a, b) => b.fair - a.fair || a.team.localeCompare(b.team));
 const writeBoard = (board) => {
@@ -69,7 +71,7 @@ export const ODDS_BOARD = ${JSON.stringify(board, null, 2)};
 if (process.argv.includes("--reprice")) {
   const { ODDS_BOARD: old } = await import(`${OUT}?t=${Date.now()}`);
   const { overround: _o, ...method } = old.method;
-  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, ...mk }) => ({ ...mk, rows: priceRows(mk.rows) })), method: { ...method, pricing: "fair" } });
+  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, show: _s, ...mk }) => ({ ...mk, rows: priceRows(mk.rows, { twoWay: !!mk.twoWay }) })), method: { ...method, pricing: "fair" } });
   console.log(`\nRe-priced ${path.relative(ROOT, OUT)} (chances unchanged)`);
   process.exit(0);
 }
@@ -197,8 +199,13 @@ const ids = teams.map((t) => t.rosterId);
 const title = new Map(ids.map((id) => [id, 0]));
 const playoffs = new Map(ids.map((id) => [id, 0]));
 const topSeed = new Map(ids.map((id) => [id, 0]));
+// D162: both count past titles: "last to win" is the last manager to win a first title (past champions
+// are out), "first to two" the first to a second
 const contenders = ids.filter((id) => !wonOwners.has(teamOf(id).ownerId));
 const last = new Map(contenders.map((id) => [id, 0]));
+const pastTitles = new Map(ids.map((id) => [id, champions.filter((c) => c.ownerId === teamOf(id).ownerId).length]));
+const firstTo2 = new Map(ids.map((id) => [id, 0]));
+let unresolved2 = 0;
 let muS = mu;
 const play = (a, b) => (muS.get(a) + sigma * gauss() >= muS.get(b) + sigma * gauss() ? a : b);
 let unresolved = 0;
@@ -222,34 +229,41 @@ for (let s = 0; s < SIMS; s++) {
   const qf = CFG.bracket.map(([a, b]) => play(at(a), at(b)));
   const champ = play(play(qf[0], qf[1]), play(qf[2], qf[3]));
   title.set(champ, title.get(champ) + 1);
-  // later seasons, for "last to win"
+  // later seasons, for "last to win" (from now) and "first to two" (counting past titles)
   const open = new Set(contenders);
   open.delete(champ);
+  const titles = new Map(pastTitles);
+  titles.set(champ, titles.get(champ) + 1);
+  let first2 = titles.get(champ) >= 2 ? champ : null;
   let str = new Map(ids.map((id) => [id, CFG.blendNow * zNow.get(id) + (1 - CFG.blendNow) * zDyn.get(id)]));
   let lastOne = open.size === 0 ? champ : null;
-  for (let y = 0; y < CFG.maxSeasons && open.size > 0; y++) {
+  for (let y = 0; y < CFG.maxSeasons && (open.size > 0 || first2 == null); y++) {
     const wts = ids.map((id) => Math.exp(CFG.alpha * str.get(id)));
     const tot = wts.reduce((a, b) => a + b, 0);
     let r = rnd() * tot, k = 0;
     while (r > wts[k]) r -= wts[k++];
     const winner = ids[Math.min(k, ids.length - 1)];
+    titles.set(winner, titles.get(winner) + 1);
+    if (first2 == null && titles.get(winner) >= 2) first2 = winner;
     if (open.has(winner)) {
       open.delete(winner);
       if (open.size === 0) lastOne = winner;
     }
     str = new Map(ids.map((id) => [id, CFG.rho * str.get(id) + Math.sqrt(1 - CFG.rho ** 2) * gauss()]));
   }
-  if (lastOne != null && last.has(lastOne)) last.set(lastOne, last.get(lastOne) + 1);
+  if (lastOne != null) last.set(lastOne, last.get(lastOne) + 1);
   else if (open.size) { unresolved++; for (const id of open) last.set(id, last.get(id) + 1 / open.size); }
+  if (first2 != null) firstTo2.set(first2, firstTo2.get(first2) + 1);
+  else unresolved2++;
 }
 
 // ---------------------------------------------------------------- price
-function market(id, title, subtitle, counts, total, { show = null } = {}) {
+function market(id, title, subtitle, counts, total, { twoWay = false } = {}) {
   const rows = [...counts.entries()].map(([rid, c]) => {
     const t = teamOf(rid);
     return { rosterId: rid, team: t.team, manager: t.manager, fair: Math.round((c / total) * 10000) / 10000 };
   });
-  return { id, title, subtitle, ...(show ? { show } : {}), rows: priceRows(rows) };
+  return { id, title, subtitle, ...(twoWay ? { twoWay: true } : {}), rows: priceRows(rows, { twoWay }) };
 }
 const board = {
   asOf: new Date().toISOString().slice(0, 10),
@@ -258,11 +272,12 @@ const board = {
   afterWeek: curWeek - 1,
   sims: SIMS,
   markets: [
-    // D149: this season's title and the 1 seed list the top 10; playoffs list everyone
-    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS, { show: 10 }),
-    market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS, { show: 10 }),
-    market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS),
-    market("last-to-win", "Last to win a title", "Of the managers who have never won the league, who is the last to win one", last, SIMS),
+    // D162: every market lists the lines a book would post (no fixed top 10); playoffs offer Yes and No
+    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS),
+    market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS),
+    market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS, { twoWay: true }),
+    market("last-to-win", "Last to win a title", "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
+    market("first-to-two", "First to two titles", `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
   ],
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
@@ -291,6 +306,7 @@ const board = {
     weeksPlayed: n,
     playoffOdds: Object.fromEntries([...playoffs].map(([k, v]) => [k, Math.round((v / SIMS) * 1000) / 1000])),
     unresolvedRuns: unresolved,
+    unresolvedFirstTo2: unresolved2,
     ...CFG,
   },
 };
