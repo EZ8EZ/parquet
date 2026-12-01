@@ -7,7 +7,33 @@ import { marketImageLayout, marketText, offTheBoard, shownRows } from "@/lib/odd
 // one decimal, so two chances that round to the same whole percent (12.4% and 11.7%) still read apart
 const pct = (x) => (x < 0.0005 ? "<0.1%" : `${(Math.round(x * 1000) / 10).toFixed(1)}%`);
 
-/** Draw the market on a canvas (dark card, 1080 wide) and return a PNG blob: kicker, title, rows. */
+/**
+ * The Parquet mark (D96: basket-weave block parquet, square grid, grain turned between neighbours)
+ * and wordmark, right-aligned at (right, top), in the brand violet.
+ */
+function drawMark(g, right, top, size, font) {
+  const grad = g.createLinearGradient(0, top, 0, top + size);
+  grad.addColorStop(0, "#a99fff");
+  grad.addColorStop(1, "#8b7dff");
+  g.fillStyle = grad;
+  const gap = size * 0.06, block = (size - gap) / 2, seam = block * 0.08, slat = (block - 2 * seam) / 3;
+  const left = right - size;
+  [[0, 0, true], [1, 0, false], [0, 1, false], [1, 1, true]].forEach(([i, j, flat]) => {
+    const bx = left + i * (block + gap), by = top + j * (block + gap);
+    for (let k = 0; k < 3; k++) {
+      const o = k * (slat + seam);
+      if (flat) g.fillRect(bx, by + o, block, slat);
+      else g.fillRect(bx + o, by, slat, block);
+    }
+  });
+  g.fillStyle = "#eef0f3";
+  g.font = font(800, size * 0.62);
+  g.textAlign = "right";
+  g.fillText("Parquet", left - size * 0.28, top + size * 0.78);
+  g.textAlign = "left";
+}
+
+/** Draw the market on a canvas (dark card, 1080 wide) and return a PNG blob: kicker, title, rows, the mark top right. */
 async function marketPng(layout) {
   const W = 1080, pad = 72, rowH = 68, top = 196;
   const H = top + layout.rows.length * rowH + 64;
@@ -22,9 +48,10 @@ async function marketPng(layout) {
   g.beginPath();
   g.roundRect(24, 24, W - 48, H - 48, 36);
   g.fill();
+  drawMark(g, W - pad, 64, 46, font);
   g.fillStyle = "#a99fff";
   g.font = font(700, 24);
-  g.fillText(layout.kicker.toUpperCase(), pad, 96, W - pad * 2);
+  g.fillText(layout.kicker.toUpperCase(), pad, 96, W - pad * 2 - 260);
   g.fillStyle = "#eef0f3";
   g.font = font(800, 52);
   g.fillText(layout.heading, pad, 156, W - pad * 2);
@@ -142,12 +169,11 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-micro text-muted">Fair prices: no house margin{showChance ? ". Each price is the chance beside it, rounded to the usual step" : ", each the model's chance rounded to the usual step"}.</p>
       {(() => {
         // D162: like a book, no line on a team all but certain either way
         const off = offTheBoard(market);
         const parts = [off.locks.length ? `${off.locks.join(", ")} (all but certain)` : null, off.out.length ? `${off.out.join(", ")} (all but out of it)` : null].filter(Boolean);
-        return parts.length ? <p className="mt-1 text-micro text-muted">Off the board: {parts.join("; ")}.</p> : null;
+        return parts.length ? <p className="mt-2 text-micro text-muted">Off the board: {parts.join("; ")}.</p> : null;
       })()}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={shareText} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
