@@ -8723,15 +8723,16 @@ markets by simulation noise only.
 
 **No fixed top 10.** The owner's cap of 10 was standing in for what a real book does: it takes a team off the board
 when it is all but certain either way rather than pricing it at an absurd number. Every market now lists exactly
-the lines a book would post: a fair price between +10000 and -2500 on the ladder, a chance from about 1% to 96%
+the lines a book would post: a fair price between +10000 and -900 on the ladder, a chance from about 1% to 90%
 (`OFFER` in `lib/odds/price.js`). The low end: below about 1% the price claims precision the model lacks (0.5% of
 20,000 runs is 100), and +10000 is where a book stops posting long shots in a small pool (first set at 0.5%, then 1%,
-the same day). The high end: past -2500 a book takes the line down as all but settled (first set at 98%). Both fall
-in gaps on today's board, so no team flickers on and off week to week. The page names the
+the same day). The high end: past -900 a book takes the line down as all but settled (first set at 98%, then
+-2500/96%, the same day). It binds only on the playoff market, where it falls in a 12-point gap (Giddler on the Roof
+82.3%, the four near-locks 94.6-97.1%), so no team flickers on and off; 95% would have sat among three teams. The page names the
 teams off the board ("all but certain" / "all but out of it"); the shares list only posted lines, American odds
 only. The playoff market is two-way: Yes and No for each team, as books offer it, and both sides must be in range
-(so its Yes runs from +2500 to -2500).
+(so its Yes runs from +900 to -900: the race itself).
 **Both long markets count past titles (owner, correcting D161).** "Last to win a title" is the last manager to win
 a first title, so the four past champions are out of it (back to D145's 10); "first to two titles" counts each
-past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 8, playoffs 10 (5-Year Plan off at 97.1%), last
+past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 8, playoffs 7 (the four near-locks off), last
 to win 10, first to two 10.
