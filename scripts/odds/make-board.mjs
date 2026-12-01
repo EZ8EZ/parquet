@@ -32,7 +32,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fairOdds, fmtOdds, impliedOf } from "../../lib/odds/price.js";
+import { fairOdds, fmtOdds, impliedOf, offered } from "../../lib/odds/price.js";
 import { weeklySigma } from "../../lib/odds/weeklySigma.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -46,15 +46,17 @@ const CFG = {
   alpha: 1.1, // title odds per unit of strength: a +1.5 sd team is ~4-5x a typical one
   blendNow: 0.5, // 2027 strength: half this season, half dynasty value
   pricing: "fair",
-  maxSeasons: 600, // D161: all 14 teams must win once before the last-to-win market settles
+  maxSeasons: 600, // every run settles both long markets (D161)
 };
 
-/** One market's rows priced fair, favourites first. */
-const priceRows = (rows) =>
+/** One market's rows priced fair, favourites first; `offered` as a book would (D162), and a No price for a two-way market. */
+const priceRows = (rows, { twoWay = false } = {}) =>
   rows
     .map((r) => {
       const odds = fairOdds(r.fair);
-      return { ...r, odds: fmtOdds(odds), implied: Math.round(impliedOf(odds) * 1000) / 1000 };
+      const no = twoWay ? { no: fmtOdds(fairOdds(1 - r.fair)) } : {};
+      // two-way: both sides must be a line a book would post
+      return { ...r, odds: fmtOdds(odds), implied: Math.round(impliedOf(odds) * 1000) / 1000, offered: offered(r.fair) && (!twoWay || offered(1 - r.fair)), ...no };
     })
     .sort((a, b) => b.fair - a.fair || a.team.localeCompare(b.team));
 const writeBoard = (board) => {
@@ -69,7 +71,7 @@ export const ODDS_BOARD = ${JSON.stringify(board, null, 2)};
 if (process.argv.includes("--reprice")) {
   const { ODDS_BOARD: old } = await import(`${OUT}?t=${Date.now()}`);
   const { overround: _o, ...method } = old.method;
-  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, ...mk }) => ({ ...mk, rows: priceRows(mk.rows) })), method: { ...method, pricing: "fair" } });
+  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, show: _s, ...mk }) => ({ ...mk, rows: priceRows(mk.rows, { twoWay: !!mk.twoWay }) })), method: { ...method, pricing: "fair" } });
   console.log(`\nRe-priced ${path.relative(ROOT, OUT)} (chances unchanged)`);
   process.exit(0);
 }
@@ -197,8 +199,9 @@ const ids = teams.map((t) => t.rosterId);
 const title = new Map(ids.map((id) => [id, 0]));
 const playoffs = new Map(ids.map((id) => [id, 0]));
 const topSeed = new Map(ids.map((id) => [id, 0]));
-// D161: "last to win" is over all 14 teams from this season on; "first to two" counts past titles
-const contenders = ids;
+// D162: both count past titles: "last to win" is the last manager to win a first title (past champions
+// are out), "first to two" the first to a second
+const contenders = ids.filter((id) => !wonOwners.has(teamOf(id).ownerId));
 const last = new Map(contenders.map((id) => [id, 0]));
 const pastTitles = new Map(ids.map((id) => [id, champions.filter((c) => c.ownerId === teamOf(id).ownerId).length]));
 const firstTo2 = new Map(ids.map((id) => [id, 0]));
@@ -255,12 +258,12 @@ for (let s = 0; s < SIMS; s++) {
 }
 
 // ---------------------------------------------------------------- price
-function market(id, title, subtitle, counts, total, { show = null } = {}) {
+function market(id, title, subtitle, counts, total, { twoWay = false } = {}) {
   const rows = [...counts.entries()].map(([rid, c]) => {
     const t = teamOf(rid);
     return { rosterId: rid, team: t.team, manager: t.manager, fair: Math.round((c / total) * 10000) / 10000 };
   });
-  return { id, title, subtitle, ...(show ? { show } : {}), rows: priceRows(rows) };
+  return { id, title, subtitle, ...(twoWay ? { twoWay: true } : {}), rows: priceRows(rows, { twoWay }) };
 }
 const board = {
   asOf: new Date().toISOString().slice(0, 10),
@@ -269,11 +272,11 @@ const board = {
   afterWeek: curWeek - 1,
   sims: SIMS,
   markets: [
-    // D149: this season's title and the 1 seed list the top 10; playoffs list everyone
-    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS, { show: 10 }),
-    market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS, { show: 10 }),
-    market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS),
-    market("last-to-win", "Last to win a title", "From this season on, the last of the 14 teams to win one", last, SIMS),
+    // D162: every market lists the lines a book would post (no fixed top 10); playoffs offer Yes and No
+    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS),
+    market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS),
+    market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS, { twoWay: true }),
+    market("last-to-win", "Last to win a title", "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
     market("first-to-two", "First to two titles", `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
   ],
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),

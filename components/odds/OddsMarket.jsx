@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Check, Copy, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/ui";
-import { marketImageLayout, marketText, shownRows } from "@/lib/odds/share";
+import { marketImageLayout, marketText, offTheBoard, shownRows } from "@/lib/odds/share";
 
 const pct = (x) => (x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
 
@@ -27,6 +27,14 @@ async function marketPng(layout) {
   g.fillStyle = "#eef0f3";
   g.font = font(800, 52);
   g.fillText(layout.heading, pad, 156, W - pad * 2);
+  if (layout.columns) {
+    g.textAlign = "right";
+    g.fillStyle = "#8b919c";
+    g.font = font(600, 22);
+    g.fillText(layout.columns[0], W - pad - 190, top - 12);
+    g.fillText(layout.columns[1], W - pad, top - 12);
+    g.textAlign = "left";
+  }
   layout.rows.forEach((r, i) => {
     const y = top + i * rowH;
     if (i % 2 === 0) {
@@ -38,10 +46,14 @@ async function marketPng(layout) {
     g.fillText(String(i + 1), pad, y + 44);
     g.fillStyle = "#eef0f3";
     g.font = font(600, 34);
-    g.fillText(r.team, pad + 56, y + 45, W - pad * 2 - 280);
+    g.fillText(r.team, pad + 56, y + 45, W - pad * 2 - (layout.columns ? 470 : 280));
     g.textAlign = "right";
     g.font = font(800, 36);
-    g.fillText(r.odds, W - pad, y + 46);
+    if (layout.columns) {
+      g.fillText(r.odds, W - pad - 190, y + 46);
+      g.fillStyle = "#c9cdd4";
+      g.fillText(r.no ?? "", W - pad, y + 46);
+    } else g.fillText(r.odds, W - pad, y + 46);
     g.textAlign = "left";
   });
   return new Promise((res) => c.toBlob(res, "image/png"));
@@ -54,7 +66,7 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g
  * text and Share image. On a phone both open the share sheet; on a
  * desktop text is copied and the image downloads.
  */
-export function OddsMarket({ board, market, meRosterId = null }) {
+export function OddsMarket({ board, market, meRosterId = null, showChance = true }) {
   const [done, setDone] = useState(null);
   const flash = (what) => {
     setDone(what);
@@ -103,13 +115,15 @@ export function OddsMarket({ board, market, meRosterId = null }) {
         </div>
       </div>
       <table className="mt-3 w-full text-note">
-        <caption className="sr-only">{market.title}: the model&apos;s chance and its fair price in American odds</caption>
+        <caption className="sr-only">{market.title}: {showChance ? "the model's chance and " : ""}its fair price in American odds</caption>
         <thead>
           <tr className="text-micro text-muted">
             <th scope="col" className="w-6 pb-1 text-left font-medium">#</th>
             <th scope="col" className="pb-1 text-left font-medium">Team</th>
-            <th scope="col" className="pb-1 pl-2 text-right font-medium">Chance</th>
-            <th scope="col" className="pb-1 pl-3 text-right font-medium">Odds</th>
+            {/* D162: the public view shows prices only; the chance column needs the password */}
+            {showChance && <th scope="col" className="pb-1 pl-2 text-right font-medium">Chance</th>}
+            <th scope="col" className="pb-1 pl-3 text-right font-medium">{market.twoWay ? "Yes" : "Odds"}</th>
+            {market.twoWay && <th scope="col" className="pb-1 pl-3 text-right font-medium">No</th>}
           </tr>
         </thead>
         <tbody>
@@ -120,13 +134,20 @@ export function OddsMarket({ board, market, meRosterId = null }) {
                 <span className="font-semibold text-ink">{r.team}</span>
                 {r.rosterId === meRosterId && <span className="ml-1.5 text-micro font-semibold text-accent-text">you</span>}
               </td>
-              <td className="py-2 pl-2 text-right figure text-secondary">{pct(r.fair)}</td>
+              {showChance && <td className="py-2 pl-2 text-right figure text-secondary">{pct(r.fair)}</td>}
               <td className="py-2 pl-3 text-right figure text-body font-bold text-ink">{r.odds}</td>
+              {market.twoWay && <td className="py-2 pl-3 text-right figure text-body font-semibold text-secondary">{r.no}</td>}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-micro text-muted">Fair prices: no house margin. Each price is the chance beside it, rounded to the usual step.</p>
+      <p className="mt-2 text-micro text-muted">Fair prices: no house margin{showChance ? ". Each price is the chance beside it, rounded to the usual step" : ", each the model's chance rounded to the usual step"}.</p>
+      {(() => {
+        // D162: like a book, no line on a team all but certain either way
+        const off = offTheBoard(market);
+        const parts = [off.locks.length ? `${off.locks.join(", ")} (all but certain)` : null, off.out.length ? `${off.out.join(", ")} (all but out of it)` : null].filter(Boolean);
+        return parts.length ? <p className="mt-1 text-micro text-muted">Off the board: {parts.join("; ")}.</p> : null;
+      })()}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={shareText} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
           {done === "text" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

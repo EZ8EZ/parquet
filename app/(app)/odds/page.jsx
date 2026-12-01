@@ -10,13 +10,14 @@ import { OddsMarket } from "@/components/odds/OddsMarket";
 import { ODDS_BOARD } from "@/lib/odds/board.data";
 import { asOfText } from "@/lib/odds/share";
 import { readLensRosterId } from "@/lib/auth/server";
+import { isFocusLocked } from "@/lib/auth/focusServer";
 
 export const metadata = { title: "Odds board" };
 
 
 export default async function OddsPage() {
   const board = ODDS_BOARD;
-  const me = await readLensRosterId().catch(() => null);
+  const [me, locked] = await Promise.all([readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
   const m = board.method;
   const roster = m.roster;
   return (
@@ -24,7 +25,7 @@ export default async function OddsPage() {
       <PageHeader kicker={board.league} title="Odds board" subtitle={`${asOfText(board)}. Re-priced on request.`} />
       <div className="space-y-4">
         {board.markets.map((mk) => (
-          <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} />
+          <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
         ))}
       </div>
       <Disclosure summary="How these lines are set" className="mt-4" bodyClassName="space-y-2 text-note text-secondary">
@@ -39,10 +40,10 @@ export default async function OddsPage() {
           Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread, the within-team weekly spread of {m.sigmaSeasons ? `${m.sigmaSeasons[0]}-${m.sigmaSeasons.at(-1)}` : "past seasons"} pooled. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
         </p>
         <p>
-          <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Champion and No. 1 seed list the top 10.
+          <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, no line is posted on a team all but certain either way (under 0.5% or over 98%); the playoff market prices both sides, and both must be in range.
         </p>
         <p>
-          <span className="font-semibold text-ink">Last to win a title, and first to two.</span> Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). Last to win counts all 14 teams from this season on; the last one to win a title takes it. First to two counts past titles, so the four past champions need one more and everyone else two.
+          <span className="font-semibold text-ink">Last to win a title, and first to two.</span> Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). Both count past titles: last to win is the last manager to win a first title (the four past champions are out of it), and first to two is the first to a second (they need one more, everyone else two).
         </p>
         <p>
           <span className="font-semibold text-ink">From chances to prices.</span> Fair prices: each price says the simulation&apos;s chance, with no house margin, rounded to the nearest usual sportsbook step. A team that never won in the simulations gets the longest step.

@@ -8718,3 +8718,16 @@ simulation runs up to 600 later seasons so every run settles (0 unresolved of 20
 to win, Boozer Cruise +1000 (9.1%) to 5-Year Plan +2200 (4.4%); first to two, Flick the Clint +275 (27.4%), Jalen
 Squadron +550, mjrooney20 +600, Giddler on the Roof +700, 5-Year Plan +1000. Re-simulating moved this season's
 markets by simulation noise only.
+
+## D162. LINES ONLY WHERE A BOOK WOULD POST THEM; BOTH LONG MARKETS COUNT PAST TITLES
+
+**No fixed top 10.** The owner's cap of 10 was standing in for what a real book does: it takes a team off the board
+when it is all but certain either way rather than pricing it at an absurd number. Every market now lists exactly
+the lines a book would post: a chance between 0.5% and 98% (`OFFER` in `lib/odds/price.js`). The page names the
+teams off the board ("all but certain" / "all but out of it"); the shares list only posted lines, American odds
+only. The playoff market is two-way: Yes and No for each team, as books offer it, and both sides must be in range
+(so a team needs at least a 2% chance to make it to get a line).
+**Both long markets count past titles (owner, correcting D161).** "Last to win a title" is the last manager to win
+a first title, so the four past champions are out of it (back to D145's 10); "first to two titles" counts each
+past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 9, playoffs 11, last to win 10,
+first to two 11.
