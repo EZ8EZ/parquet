@@ -36,6 +36,18 @@ test("the menu opens from the top right with every tab hub, search and utility p
   expectNoConsoleErrors(guard);
 });
 
+test("the menu chip names the page on Lock or Hold and EZ Bets, the team elsewhere (D163)", async ({ page }) => {
+  await primeLens(page);
+  const chip = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ });
+  for (const [path, name] of [["/lockin", "Lock or Hold"], ["/odds", "EZ Bets"]]) {
+    await page.goto(path);
+    await expect(chip).toHaveAccessibleName(new RegExp(`^Menu, ${name}, viewing as .+`));
+    await expect(chip).toContainText(name);
+  }
+  await page.goto("/league");
+  await expect(chip).toHaveAccessibleName(/^Menu, viewing as /);
+});
+
 for (const r of REDIRECTS) {
   test(`${r.source} redirects to ${r.destination}`, async ({ page }) => {
     await primeLens(page);
