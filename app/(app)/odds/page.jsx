@@ -42,7 +42,7 @@ export default async function OddsPage() {
           <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Champion and No. 1 seed list the top 10.
         </p>
         <p>
-          <span className="font-semibold text-ink">Last to win a title.</span> Only managers who have never won the league are priced. Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). The last manager to win one takes the market.
+          <span className="font-semibold text-ink">Last to win a title, and first to two.</span> Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). Last to win counts all 14 teams from this season on; the last one to win a title takes it. First to two counts past titles, so the four past champions need one more and everyone else two.
         </p>
         <p>
           <span className="font-semibold text-ink">From chances to prices.</span> Fair prices: each price says the simulation&apos;s chance, with no house margin, rounded to the nearest usual sportsbook step. A team that never won in the simulations gets the longest step.

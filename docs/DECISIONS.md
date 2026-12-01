@@ -8706,3 +8706,15 @@ aria-hidden: a name that changes every second is noise. `@axe-core/playwright` i
 visible text (the monogram and the row's other text still break the match, and the label drifts from the
 face). Rendering monograms as CSS content to keep them out of axe's view (passes the scanner, fixes nothing).
 
+
+## D161. LAST TO WIN COVERS ALL 14 TEAMS; A FIRST-TO-TWO-TITLES MARKET
+
+By owner decision, "Last to win a title" prices all 14 teams, so it now counts from this season on: the last team
+to win a title from here takes it (it priced only the 10 managers who had never won). A new market, "First to two
+titles", counts past titles: the four past champions (Flick the Clint 2022, Giddler on the Roof 2023, Jalen
+Squadron 2024, mjrooney20 2025) need one more, everyone else two. Both come from the same simulated seasons as the
+others (this season, then later seasons with title chances by drifting strength, D145), at fair prices; the
+simulation runs up to 600 later seasons so every run settles (0 unresolved of 20,000 for both). First board: last
+to win, Boozer Cruise +1000 (9.1%) to 5-Year Plan +2200 (4.4%); first to two, Flick the Clint +275 (27.4%), Jalen
+Squadron +550, mjrooney20 +600, Giddler on the Roof +700, 5-Year Plan +1000. Re-simulating moved this season's
+markets by simulation noise only.

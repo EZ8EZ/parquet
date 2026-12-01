@@ -121,7 +121,7 @@ export function Desk({ data }) {
   const pages = focus
     ? [
         { href: "/lockin", label: "Lock or hold", sub: "Every slot this week and the model's call", badge: toDecide },
-        { href: "/odds", label: "Odds board", sub: "Title, No. 1 seed, playoffs, last to win" },
+        { href: "/odds", label: "Odds board", sub: "Title, No. 1 seed, playoffs, last to win, first to two" },
       ]
     : null;
 

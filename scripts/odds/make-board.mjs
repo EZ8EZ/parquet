@@ -46,7 +46,7 @@ const CFG = {
   alpha: 1.1, // title odds per unit of strength: a +1.5 sd team is ~4-5x a typical one
   blendNow: 0.5, // 2027 strength: half this season, half dynasty value
   pricing: "fair",
-  maxSeasons: 120,
+  maxSeasons: 600, // D161: all 14 teams must win once before the last-to-win market settles
 };
 
 /** One market's rows priced fair, favourites first. */
@@ -197,8 +197,12 @@ const ids = teams.map((t) => t.rosterId);
 const title = new Map(ids.map((id) => [id, 0]));
 const playoffs = new Map(ids.map((id) => [id, 0]));
 const topSeed = new Map(ids.map((id) => [id, 0]));
-const contenders = ids.filter((id) => !wonOwners.has(teamOf(id).ownerId));
+// D161: "last to win" is over all 14 teams from this season on; "first to two" counts past titles
+const contenders = ids;
 const last = new Map(contenders.map((id) => [id, 0]));
+const pastTitles = new Map(ids.map((id) => [id, champions.filter((c) => c.ownerId === teamOf(id).ownerId).length]));
+const firstTo2 = new Map(ids.map((id) => [id, 0]));
+let unresolved2 = 0;
 let muS = mu;
 const play = (a, b) => (muS.get(a) + sigma * gauss() >= muS.get(b) + sigma * gauss() ? a : b);
 let unresolved = 0;
@@ -222,25 +226,32 @@ for (let s = 0; s < SIMS; s++) {
   const qf = CFG.bracket.map(([a, b]) => play(at(a), at(b)));
   const champ = play(play(qf[0], qf[1]), play(qf[2], qf[3]));
   title.set(champ, title.get(champ) + 1);
-  // later seasons, for "last to win"
+  // later seasons, for "last to win" (from now) and "first to two" (counting past titles)
   const open = new Set(contenders);
   open.delete(champ);
+  const titles = new Map(pastTitles);
+  titles.set(champ, titles.get(champ) + 1);
+  let first2 = titles.get(champ) >= 2 ? champ : null;
   let str = new Map(ids.map((id) => [id, CFG.blendNow * zNow.get(id) + (1 - CFG.blendNow) * zDyn.get(id)]));
   let lastOne = open.size === 0 ? champ : null;
-  for (let y = 0; y < CFG.maxSeasons && open.size > 0; y++) {
+  for (let y = 0; y < CFG.maxSeasons && (open.size > 0 || first2 == null); y++) {
     const wts = ids.map((id) => Math.exp(CFG.alpha * str.get(id)));
     const tot = wts.reduce((a, b) => a + b, 0);
     let r = rnd() * tot, k = 0;
     while (r > wts[k]) r -= wts[k++];
     const winner = ids[Math.min(k, ids.length - 1)];
+    titles.set(winner, titles.get(winner) + 1);
+    if (first2 == null && titles.get(winner) >= 2) first2 = winner;
     if (open.has(winner)) {
       open.delete(winner);
       if (open.size === 0) lastOne = winner;
     }
     str = new Map(ids.map((id) => [id, CFG.rho * str.get(id) + Math.sqrt(1 - CFG.rho ** 2) * gauss()]));
   }
-  if (lastOne != null && last.has(lastOne)) last.set(lastOne, last.get(lastOne) + 1);
+  if (lastOne != null) last.set(lastOne, last.get(lastOne) + 1);
   else if (open.size) { unresolved++; for (const id of open) last.set(id, last.get(id) + 1 / open.size); }
+  if (first2 != null) firstTo2.set(first2, firstTo2.get(first2) + 1);
+  else unresolved2++;
 }
 
 // ---------------------------------------------------------------- price
@@ -262,7 +273,8 @@ const board = {
     market("champion", `${season} champion`, "Who wins the league this season", title, SIMS, { show: 10 }),
     market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS, { show: 10 }),
     market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS),
-    market("last-to-win", "Last to win a title", "Of the managers who have never won the league, who is the last to win one", last, SIMS),
+    market("last-to-win", "Last to win a title", "From this season on, the last of the 14 teams to win one", last, SIMS),
+    market("first-to-two", "First to two titles", `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
   ],
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
@@ -291,6 +303,7 @@ const board = {
     weeksPlayed: n,
     playoffOdds: Object.fromEntries([...playoffs].map(([k, v]) => [k, Math.round((v / SIMS) * 1000) / 1000])),
     unresolvedRuns: unresolved,
+    unresolvedFirstTo2: unresolved2,
     ...CFG,
   },
 };
