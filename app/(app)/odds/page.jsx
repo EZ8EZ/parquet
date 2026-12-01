@@ -30,14 +30,14 @@ export default async function OddsPage() {
       </div>
       <Disclosure summary="How these lines are set" className="mt-4" bodyClassName="space-y-2 text-note text-secondary">
         <p>
-          <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score starts from its points per game over the {m.weeksPlayed} weeks played. Early gaps do not shrink measurably (slope {m.carrySlope.toFixed(2)}{m.carrySlopeCi ? `, 95% ${m.carrySlopeCi[0].toFixed(2)}-${m.carrySlopeCi[1].toFixed(2)}` : ""}, n={m.carryN} team-seasons, 2022-2025).
+          <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score starts from its points per game over the {m.weeksPlayed} weeks played. Early gaps do not shrink measurably (slope {m.carrySlope.toFixed(2)}{m.carrySlopeCi ? `, 95% ${m.carrySlopeCi[0].toFixed(2)}-${m.carrySlopeCi[1].toFixed(2)}` : ""}, n={m.carryN} team-seasons, 2022-23 to 2025-26).
           {roster?.used && (
             <>
-              {" "}It also counts each roster&apos;s projected points a week (the lock engine&apos;s player values, best seven in eligible slots), which added a little to points so far on 2022-2025 (×{roster.bPf} points, ×{roster.bR} roster).{" "}
+              {" "}It also counts each roster&apos;s projected points a week (the lock engine&apos;s player values, best seven in eligible slots), which added a little to points so far on 2022-23 to 2025-26 (×{roster.bPf} points, ×{roster.bR} roster).{" "}
               {roster.availability === "espn" ? "Injured players miss games until ESPN's estimated return date." : "ESPN's injury feed could not be read, so injured players count by their current run of missed games."}
             </>
           )}{" "}
-          Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread, the within-team weekly spread of {m.sigmaSeasons ? `${m.sigmaSeasons[0]}-${m.sigmaSeasons.at(-1)}` : "past seasons"} pooled. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
+          Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread, the within-team weekly spread of {m.sigmaSeasons ? `${seasonSpan(m.sigmaSeasons[0])} to ${seasonSpan(m.sigmaSeasons.at(-1))}` : "past seasons"} pooled. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
         </p>
         <p>
           <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%); the playoff market prices both sides, and both must be in range.

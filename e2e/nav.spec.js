@@ -41,7 +41,7 @@ test("the menu chip names the page on Lock or Hold and EZ Bets, the team elsewhe
   const chip = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ });
   for (const [path, name] of [["/lockin", "Lock or Hold"], ["/odds", "EZ Bets"]]) {
     await page.goto(path);
-    await expect(chip).toHaveAccessibleName(new RegExp(`^Menu, ${name}, viewing as .+`));
+    await expect(chip).toHaveAccessibleName(new RegExp(`^Menu, viewing as .+, on ${name}$`));
     await expect(chip).toContainText(name);
   }
   await page.goto("/league");

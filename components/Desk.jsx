@@ -144,13 +144,13 @@ export function Desk({ data }) {
             )}
             {/* the name wraps to a second line rather than truncating (D111) */}
             {/* D160 (WCAG 2.5.3): the name is what it shows, after an sr-only "Menu, viewing as" */}
-            {/* D163: on Lock or Hold and EZ Bets the chip names the page; the team stays in the avatar and the sr-only tail */}
+            {/* D163: on Lock or Hold and EZ Bets the chip names the page; the team stays in the avatar and the sr-only lead */}
             <span className="min-w-0 text-left text-meta font-semibold leading-[14px] text-ink">
               {pageName ? (
                 <>
-                  <span className="sr-only">Menu, </span>
+                  {/* the page name last, so the name reads cleanly: "Menu, viewing as <team>, on Lock or Hold" */}
+                  <span className="sr-only">Menu, viewing as {seat.label}, on </span>
                   {pageName}
-                  <span className="sr-only">, viewing as {seat.label}</span>
                 </>
               ) : seat ? (
                 <>
@@ -213,7 +213,7 @@ export function Desk({ data }) {
                   <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
                     {pages.map((s) => (
                       <li key={s.href}>
-                        <MenuRow {...s} Icon={iconForSurface(s.href)} active={pathname.startsWith(s.href)} />
+                        <MenuRow {...s} Icon={iconForSurface(s.href)} active={chipPageName(pathname) === s.label} />
                       </li>
                     ))}
                   </ul>

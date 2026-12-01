@@ -8749,6 +8749,6 @@ the NBA writes it (`seasonSpan`, lib/odds/share.js): the champion market, and th
 Clint and on). Re-pricing changed the five titles and nothing else.
 **Names and the chip.** The lock page is "Lock or Hold" and the odds board is "EZ Bets", in the menu and on the
 pages. Once a team is picked, the menu chip at the top right shows the page you are on, "Lock or Hold" or "EZ
-Bets", with the team's avatar beside it; its accessible name is "Menu, <page>, viewing as <team>", so the visible
+Bets", with the team's avatar beside it; its accessible name is "Menu, viewing as <team>, on <page>", so the visible
 words stay inside it (WCAG 2.5.3, D160). Elsewhere the chip still shows the team.
 
