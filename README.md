@@ -92,16 +92,16 @@ So Parquet keeps its own record:
 
 ## What a manager sees
 
-- **Lock or hold** (`/lockin`): the week as a scoreboard (both lineups, banked and projected, the win
+- **Lock or Hold** (`/lockin`): the week as a scoreboard (both lineups, banked and projected, the win
   chance), a *what if* panel to lock or type scores on either side, then **Tonight** (what to start and
   lock before each tip), **Calls**, **Players**, **Win %**, **Week**, and **History** (last week call
   by call against the model's rule, plus your lock history).
 - **The player sheet**: any slot, card or row opens one player's call, form and week, with previous
   and next.
-- **Odds board** (`/odds`): this season's champion, No. 1 seed and playoffs (Yes and No), the last
+- **EZ Bets** (`/odds`), the odds board: the 2026-27 champion, No. 1 seed and playoffs (Yes and No), the last
   manager to win a title and the first to two, counting past titles. Lines only where a book would post
   them. Fair prices with no house margin, each shareable as text or a clean image.
-- **The menu**, dropped from the team chip: refresh, switch team, search, and the rest of the app
+- **The menu**, dropped from the chip at the top right (it names the page you are on, Lock or Hold or EZ Bets): refresh, switch team, search, and the rest of the app
   (Team, Trade, League with true max PF, the methodology).
 
 Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`) opens the lock page and the odds board to anyone. The
@@ -200,7 +200,7 @@ node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs --repri
 ## Docs
 
 Every choice, and what was rejected, is numbered in [**docs/DECISIONS.md**](docs/DECISIONS.md)
-(D1 to D162). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
+(D1 to D163). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
 [API_NOTES.md](docs/API_NOTES.md) (Sleeper as observed), [SHELVED.md](docs/SHELVED.md) (what was cut
 and what would bring it back), [QUESTIONS.md](docs/QUESTIONS.md) (owner decisions) and
 [TEAM.md](docs/TEAM.md).

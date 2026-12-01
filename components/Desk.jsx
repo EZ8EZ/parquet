@@ -15,13 +15,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronRight, ExternalLink, Menu, RefreshCw, UserRound, X } from "lucide-react";
 import { REFRESH_EVENT, REFRESH_STATE_EVENT } from "./lockin/RefreshControl";
 import { startOverAction } from "@/lib/auth/startOver";
-import { primarySurfaces, tabOf, utilitySurfaces } from "@/lib/nav";
+import { PUBLIC_PAGES, chipPageName, primarySurfaces, tabOf, utilitySurfaces } from "@/lib/nav";
 import { cn } from "@/lib/ui";
 import { iconForSurface } from "./nav-icons";
 import { TeamAvatar } from "./TeamAvatar";
 import { SearchPanel } from "./SearchPanel";
 
 export const APP_CONTENT_ID = "app-content";
+
 const DESK_SEARCH_PARAM = "find";
 
 const subscribeRefresh = (cb) => {
@@ -118,12 +119,8 @@ export function Desk({ data }) {
   }, [expanded, close]);
 
   const activeTab = tabOf(pathname);
-  const pages = focus
-    ? [
-        { href: "/lockin", label: "Lock or hold", sub: "Every slot this week and the model's call", badge: toDecide },
-        { href: "/odds", label: "Odds board", sub: "Title, No. 1 seed, playoffs, last to win, first to two" },
-      ]
-    : null;
+  const pages = focus ? PUBLIC_PAGES.map(({ week, ...p }) => ({ ...p, badge: week ? toDecide : null })) : null;
+  const pageName = seat ? chipPageName(pathname) : null;
 
   return (
     <>
@@ -147,8 +144,15 @@ export function Desk({ data }) {
             )}
             {/* the name wraps to a second line rather than truncating (D111) */}
             {/* D160 (WCAG 2.5.3): the name is what it shows, after an sr-only "Menu, viewing as" */}
+            {/* D163: on Lock or Hold and EZ Bets the chip names the page; the team stays in the avatar and the sr-only lead */}
             <span className="min-w-0 text-left text-meta font-semibold leading-[14px] text-ink">
-              {seat ? (
+              {pageName ? (
+                <>
+                  {/* the page name last, so the name reads cleanly: "Menu, viewing as <team>, on Lock or Hold" */}
+                  <span className="sr-only">Menu, viewing as {seat.label}, on </span>
+                  {pageName}
+                </>
+              ) : seat ? (
                 <>
                   <span className="sr-only">Menu, viewing as </span>
                   {seat.label}
@@ -209,7 +213,7 @@ export function Desk({ data }) {
                   <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
                     {pages.map((s) => (
                       <li key={s.href}>
-                        <MenuRow {...s} Icon={iconForSurface(s.href)} active={pathname.startsWith(s.href)} />
+                        <MenuRow {...s} Icon={iconForSurface(s.href)} active={chipPageName(pathname) === s.label} />
                       </li>
                     ))}
                   </ul>

@@ -33,6 +33,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fairOdds, fmtOdds, impliedOf, offered } from "../../lib/odds/price.js";
+import { seasonSpan } from "../../lib/odds/share.js";
 import { weeklySigma } from "../../lib/odds/weeklySigma.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -47,6 +48,15 @@ const CFG = {
   blendNow: 0.5, // 2027 strength: half this season, half dynasty value
   pricing: "fair",
   maxSeasons: 600, // every run settles both long markets (D161)
+};
+
+/** Market titles in headline case (D163); the reprice path rewrites them too. */
+const TITLES = {
+  champion: (season) => `${seasonSpan(season)} Champion`,
+  "top-seed": () => "No. 1 Seed",
+  playoffs: () => "To Make the Playoffs",
+  "last-to-win": () => "Last to Win a Title",
+  "first-to-two": () => "First to Two Titles",
 };
 
 /** One market's rows priced fair, favourites first; `offered` as a book would (D162), and a No price for a two-way market. */
@@ -71,7 +81,7 @@ export const ODDS_BOARD = ${JSON.stringify(board, null, 2)};
 if (process.argv.includes("--reprice")) {
   const { ODDS_BOARD: old } = await import(`${OUT}?t=${Date.now()}`);
   const { overround: _o, ...method } = old.method;
-  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, show: _s, ...mk }) => ({ ...mk, rows: priceRows(mk.rows, { twoWay: !!mk.twoWay }) })), method: { ...method, pricing: "fair" } });
+  writeBoard({ ...old, markets: old.markets.map(({ overround: _x, show: _s, ...mk }) => ({ ...mk, title: TITLES[mk.id]?.(old.season) ?? mk.title, rows: priceRows(mk.rows, { twoWay: !!mk.twoWay }) })), method: { ...method, pricing: "fair" } });
   console.log(`\nRe-priced ${path.relative(ROOT, OUT)} (chances unchanged)`);
   process.exit(0);
 }
@@ -273,11 +283,11 @@ const board = {
   sims: SIMS,
   markets: [
     // D162: every market lists the lines a book would post (no fixed top 10); playoffs offer Yes and No
-    market("champion", `${season} champion`, "Who wins the league this season", title, SIMS),
-    market("top-seed", "No. 1 seed", "Who finishes the regular season first", topSeed, SIMS),
-    market("playoffs", "To make the playoffs", "Top 8 after the regular season", playoffs, SIMS, { twoWay: true }),
-    market("last-to-win", "Last to win a title", "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
-    market("first-to-two", "First to two titles", `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
+    market("champion", TITLES.champion(season), "Who wins the league this season", title, SIMS),
+    market("top-seed", TITLES["top-seed"](), "Who finishes the regular season first", topSeed, SIMS),
+    market("playoffs", TITLES.playoffs(), "Top 8 after the regular season", playoffs, SIMS, { twoWay: true }),
+    market("last-to-win", TITLES["last-to-win"](), "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
+    market("first-to-two", TITLES["first-to-two"](), `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
   ],
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {

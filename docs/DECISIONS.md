@@ -8736,3 +8736,19 @@ only. The playoff market is two-way: Yes and No for each team, as books offer it
 a first title, so the four past champions are out of it (back to D145's 10); "first to two titles" counts each
 past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 8, playoffs 7 (the four near-locks off), last
 to win 10, first to two 10.
+
+## D163. HEADLINE-CASE MARKET TITLES, THE SEASON AS 2026-27, AND A CHIP THAT NAMES THE PAGE
+
+**Titles.** The owner asked for the first letter of each word capitalized. The board uses headline case, the
+convention the owner's own "Lock or Hold" follows: short words inside a title stay lower case. The five markets
+read "2026-27 Champion", "No. 1 Seed", "To Make the Playoffs", "Last to Win a Title" and "First to Two Titles"
+(`TITLES` in `scripts/odds/make-board.mjs`; a re-price rewrites them, so the data file is never hand-edited).
+**The season.** Sleeper keys an NBA season by the year it tips off, so the league's "2026" is the 2026-27 season,
+and its title is won in 2027. "2026 champion" read as last season's. Every season shown on the board now reads as
+the NBA writes it (`seasonSpan`, lib/odds/share.js): the champion market, and the past champions (2022-23 Flick the
+Clint and on). Re-pricing changed the five titles and nothing else.
+**Names and the chip.** The lock page is "Lock or Hold" and the odds board is "EZ Bets", in the menu and on the
+pages. Once a team is picked, the menu chip at the top right shows the page you are on, "Lock or Hold" or "EZ
+Bets", with the team's avatar beside it; its accessible name is "Menu, viewing as <team>, on <page>", so the visible
+words stay inside it (WCAG 2.5.3, D160). Elsewhere the chip still shows the team.
+

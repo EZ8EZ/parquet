@@ -15,7 +15,7 @@ import { keepAssume } from "@/lib/lockin/assumeView";
 import { savedAssumeFor } from "@/lib/lockin/savedAssumeServer";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Lock or hold" };
+export const metadata = { title: "Lock or Hold" };
 
 const one = (v) => (Array.isArray(v) ? v[0] : v) ?? null;
 
@@ -27,7 +27,7 @@ export default async function LockInPage({ searchParams }) {
   if (rosterId == null) {
     return (
       <>
-        <PageHeader title="Lock or hold" />
+        <PageHeader title="Lock or Hold" />
         <p className="text-body text-muted">
           <Link href="/teams" className="font-semibold text-accent-text underline">
             Pick a team
@@ -49,7 +49,7 @@ export default async function LockInPage({ searchParams }) {
     <>
       {/* D156: one small line (the week and as-of time); refresh is in the menu, the title is for screen readers */}
       <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h1 className="sr-only">Lock or hold</h1>
+        <h1 className="sr-only">Lock or Hold</h1>
         <p className="figure text-meta text-secondary">
           {[hd.kicker, hd.asOf ? `as of ${hd.asOf}` : null].filter(Boolean).join(" · ")}
           {hd.live && <span aria-label="live" className="ml-1.5 inline-block size-1.5 rounded-full bg-negative align-middle" />}
