@@ -4,7 +4,8 @@ import { Check, Copy, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { marketImageLayout, marketText, offTheBoard, shownRows } from "@/lib/odds/share";
 
-const pct = (x) => (x < 0.005 ? "<1%" : `${Math.round(x * 100)}%`);
+// one decimal, so two chances that round to the same whole percent (12.4% and 11.7%) still read apart
+const pct = (x) => (x < 0.0005 ? "<0.1%" : `${(Math.round(x * 1000) / 10).toFixed(1)}%`);
 
 /** Draw the market on a canvas (dark card, 1080 wide) and return a PNG blob: kicker, title, rows. */
 async function marketPng(layout) {
