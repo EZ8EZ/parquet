@@ -8723,11 +8723,13 @@ markets by simulation noise only.
 
 **No fixed top 10.** The owner's cap of 10 was standing in for what a real book does: it takes a team off the board
 when it is all but certain either way rather than pricing it at an absurd number. Every market now lists exactly
-the lines a book would post: a chance between 0.5% and 98% (`OFFER` in `lib/odds/price.js`). The page names the
+the lines a book would post: a chance between 1% and 98% (`OFFER` in `lib/odds/price.js`; first set at 0.5%, raised
+to 1% the same day: below 1% the price claims precision the model lacks, 0.5% of 20,000 runs being 100, and it caps
+the board near +10000). The page names the
 teams off the board ("all but certain" / "all but out of it"); the shares list only posted lines, American odds
 only. The playoff market is two-way: Yes and No for each team, as books offer it, and both sides must be in range
 (so a team needs at least a 2% chance to make it to get a line).
 **Both long markets count past titles (owner, correcting D161).** "Last to win a title" is the last manager to win
 a first title, so the four past champions are out of it (back to D145's 10); "first to two titles" counts each
-past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 9, playoffs 11, last to win 10,
-first to two 11.
+past title (no one has two yet). First board offered: champion 11 teams, No. 1 seed 8, playoffs 11, last to win 10,
+first to two 10.
