@@ -8752,3 +8752,22 @@ pages. Once a team is picked, the menu chip at the top right shows the page you 
 Bets", with the team's avatar beside it; its accessible name is "Menu, viewing as <team>, on <page>", so the visible
 words stay inside it (WCAG 2.5.3, D160). Elsewhere the chip still shows the team.
 
+## D164. THE ODDS RE-PRICE THEMSELVES EVERY MONDAY, ON THE DATA BRANCH
+
+**The problem.** Lines moved only when someone ran the pricer and merged the result, so after each week the board
+everyone shares went stale. **Where the board lives.** main is protected by required checks, and a pull request
+opened by a workflow's own token never starts them, so a bot can neither push to main nor merge its own PR. The
+board therefore goes where the lineup copies and the injury report already live: `.github/workflows/reprice-odds.yml`
+runs Monday and Tuesday mornings (US Eastern; Tuesday in case Sleeper settles the week late, and a run on an
+unchanged week changes nothing but the date), simulates the season (`make-board.mjs --json`, about 10 seconds, no
+local cache needed: the players list is fetched when missing), checks it, and commits `odds/board.json` and a dated
+copy in `odds/history/` to the `data` branch. **The page** (`lib/odds/board.js`) reads that file (15-minute cache)
+and shows it when it is well formed and at least as new as the board bundled with the app, which stays as the
+fallback; the same rule (`boardProblem`: five markets in order, chances in range, American odds, Yes and No on the
+playoff market, one-winner markets adding to 1 within 0.02) gates the job, so a bad board never publishes and could
+not show if it did. The owner chose live-on-Monday over a review step: only prices change, the method does not.
+**Two jobs, one branch.** The snapshot loop pushed without catching up, so the first odds push would have stalled its
+pushes for the rest of a 6-hour run; it now rebases before each push, and both jobs fetch `data` in full (a shallow
+copy cannot rebase onto a newer push, which a rehearsal against a local remote showed). They write different folders,
+so a rebase never conflicts.
+

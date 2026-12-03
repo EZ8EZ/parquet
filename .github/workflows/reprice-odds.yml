@@ -1,0 +1,81 @@
+name: Re-price odds
+
+# EZ Bets every Monday (D164): re-simulate the season after the week closes and keep the board on
+# the orphan `data` branch as odds/board.json, beside the lineup snapshots. The app reads it
+# (lib/odds/board.js) and shows the newer of it and the board bundled with the app, so new lines
+# go live without a deploy or a pull request. main is protected by required checks, and a pull
+# request opened by this workflow's token would never start them, so main is never written here.
+#  - The board must pass the same check the page applies (scripts/odds/check-board.mjs) or nothing
+#    is published; the page also rejects a malformed file and falls back.
+#  - Pushes to `data` trigger no workflows and no Vercel build (see snapshot-lineups.yml).
+#  - Each board is also kept dated (odds/history/<asOf>.json), so past lines stay on record.
+on:
+  schedule:
+    # Monday and, should Sleeper be slow to settle the week, Tuesday mornings (US Eastern).
+    # GitHub may start a scheduled run hours late; any time Monday is fine.
+    - cron: "17 15 * * 1,2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reprice-odds
+  cancel-in-progress: false
+
+jobs:
+  reprice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          fetch-depth: 1
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: Simulate and price
+        working-directory: app
+        run: node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs --json "$RUNNER_TEMP/board.json"
+
+      - name: Check the board
+        working-directory: app
+        run: node scripts/odds/check-board.mjs "$RUNNER_TEMP/board.json"
+
+      - name: Keep it on the data branch
+        working-directory: app
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin data:refs/remotes/origin/data  # full history: a shallow copy cannot rebase onto a newer push (D164)
+          git worktree add -B data ../data origin/data
+          cd ../data
+          as_of=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).asOf' "$RUNNER_TEMP/board.json")
+          mkdir -p odds/history
+          cp "$RUNNER_TEMP/board.json" odds/board.json
+          cp "$RUNNER_TEMP/board.json" "odds/history/$as_of.json"
+          git add odds
+          if git diff --cached --quiet; then echo "board unchanged"; exit 0; fi
+          git commit -q -m "Odds board $as_of [skip ci]"
+          # the snapshot job pushes to data every 10 minutes; the two write different folders,
+          # so a rebase onto its latest commit never conflicts
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin data && git push -q origin data && exit 0
+            sleep $((i * 10))
+          done
+          echo "could not push the board" >&2
+          exit 1

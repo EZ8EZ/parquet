@@ -48,7 +48,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin data >/dev/null; then
-            git fetch --depth 1 origin data:refs/remotes/origin/data
+            git fetch origin data:refs/remotes/origin/data  # full history: a shallow copy cannot rebase onto a newer push (D164)
             git worktree add -B data ../data origin/data
           else
             git worktree add --orphan -b data ../data
@@ -79,6 +79,11 @@ jobs:
               git add -A snapshots
               if ! git diff --cached --quiet; then
                 git commit -q -m "Lineup snapshot $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+              fi
+              # the weekly odds job (reprice-odds.yml) also pushes to data, into odds/ only, so
+              # catch up first; a rebase never conflicts (D164). A brand-new branch has no remote yet.
+              if git ls-remote --exit-code --heads origin data >/dev/null; then
+                git pull -q --rebase origin data || { git rebase --abort 2>/dev/null; echo "catch-up failed; trying again next round"; }
               fi
               # a freshly created branch still has its first commit to publish
               git push -q origin data || echo "push failed; trying again next round"

@@ -28,6 +28,7 @@
  * every team look likelier than the model thinks.
  *
  *   ... make-board.mjs --reprice   re-prices the board already written, without re-simulating
+ *   ... make-board.mjs --json f    also writes the board to f as JSON (the weekly job, D164)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -69,10 +70,13 @@ const priceRows = (rows, { twoWay = false } = {}) =>
       return { ...r, odds: fmtOdds(odds), implied: Math.round(impliedOf(odds) * 1000) / 1000, offered: offered(r.fair) && (!twoWay || offered(1 - r.fair)), ...no };
     })
     .sort((a, b) => b.fair - a.fair || a.team.localeCompare(b.team));
+// --json <file>: also write the board as JSON, the file the weekly job keeps on the data branch (D164)
+const JSON_OUT = process.argv.includes("--json") ? process.argv[process.argv.indexOf("--json") + 1] : null;
 const writeBoard = (board) => {
   fs.writeFileSync(OUT, `// The odds board: written by scripts/odds/make-board.mjs (D145, D148). Do not edit by hand; re-run it.
 export const ODDS_BOARD = ${JSON.stringify(board, null, 2)};
 `);
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, `${JSON.stringify(board)}\n`);
   for (const mk of board.markets) {
     console.log(`\n${mk.title}`);
     for (const r of mk.rows) console.log(`  ${r.team.padEnd(24)} ${r.odds.padStart(7)}  model ${(r.fair * 100).toFixed(1)}%`);
