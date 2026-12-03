@@ -11,6 +11,7 @@ import { SlotRivals } from "./SlotRivals";
 import { ProfileBar } from "./ProfileBar";
 import { AvailabilityDots } from "./AvailabilityDots";
 import { WinPair } from "./CallList";
+import { LockLines } from "./LockLines";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
 function TriggerGauge({ t }) {
@@ -132,6 +133,8 @@ export function DecisionHero({ card, row, winProb = null }) {
           <Tile label="Next game, 8 in 10" value={n.range ? `${fmt(n.range.p10)}–${fmt(n.range.p90)}` : "unknown"} sub={`n=${n.n} games`} />
         </div>
       )}
+
+      <LockLines card={card} className="mt-3" />
 
       <SlotRivals card={card} className="mt-4 rounded-control bg-surface-2 p-3" />
 

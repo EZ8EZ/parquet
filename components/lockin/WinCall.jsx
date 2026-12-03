@@ -20,6 +20,11 @@ export function WinFigures({ card, winProb, showReason = true }) {
         Rough win chance: if lock <span className={fig}>{w.lockPct}</span> <span className="text-secondary">·</span> if hold <span className={fig}>{w.holdPct}</span>
         {!w.real && <span className="text-secondary"> · too close to call</span>}
       </p>
+      {w.situation && (
+        <p className="mt-0.5 text-note text-ink" data-situation={w.situation.kind}>
+          {w.situation.text} <span className="text-secondary">({w.gainText})</span>
+        </p>
+      )}
       {showReason && w.disagree && <p className="mt-1 text-note text-ink">{w.disagree}</p>}
     </div>
   );
