@@ -8795,3 +8795,25 @@ matchups in this league's backtest). New: `lean.lead` (projected final margin, o
 "Behind by N: holding keeps the upside"; ahead by 15 or more with locking higher, "Ahead by N: locking protects
 the lead"; each with its gain in points of win chance. Information only; the call is unchanged. The study puts the
 gain at under 1 point of win chance on the 4-8% of calls it would change.
+
+## D166. NUMBERS, A PUBLIC BETA TAB: THREE TOOLS, EACH TIED TO A DECISION
+
+**The ask.** A third public section for the data-minded, with the app's own metrics, as a beta to try ideas on;
+data only matters if it changes a decision. **The rule.** Every tool opens with "Use it for:" and the decision it
+serves, and each figure is the lock engine's own, not a box-score stat. **Lock Value** (`lockValueRows`): what an
+empty slot banks from each rostered player this week (the engine's empty-slot value over his games, at his play
+chance, as `policy.js slotWeight`; 0 with no game), over a standard 3-game week (comparable whatever the
+schedule), his lock edge (r_3 if he plays, minus his mean: what choosing the game adds, from his spread) and his
+ceiling (p90). Sort and position filters, your team only, top 25 or 100. **Weeks Ahead** (`weeksAhead`): every
+team's best seven in eligible slots, summed, for this week (games still to play) and the next two, ranked within
+the week, with your players' games and banked values week by week: when to push, when to stream. **Buy / Sell**
+(`buySell`): among rostered players with 5+ games, the rank by our dynasty value (lib/valuation) against the rank
+by 3-game banking; 30+ places apart in the top 100 of either is a bargain (banks now, cheap) or a stash (valued,
+not banking: usually young or hurt), with your roster tagged. **Data.** `scripts/numbers/make-numbers.mjs` builds
+one file for all 14 rosters from the odds job's own fresh logs and availability (ESPN return dates, else the
+absence-streak rule; `live-roster.mjs` now returns its context for this), about 5 seconds.
+`.github/workflows/numbers.yml` runs it every morning and keeps `numbers/latest.json` (and dated copies) on the
+`data` branch; the page (`lib/numbers/load.js`) shows it when valid and at least as new as the bundled copy, and
+the job keeps nothing that fails the same check. A daily job, not the Monday odds run, so "this week" counts only
+games still to play. **Public.** In the sharing-mode menu and open to focused visitors (`FOCUS_OPEN`), the chip
+names it. **Not yet.** Free agents (not in the data), and anything shown here does not change a lock call.

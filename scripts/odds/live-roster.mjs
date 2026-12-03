@@ -121,5 +121,6 @@ export async function liveRosterStrength({ league, lineups, season, regEnd, stre
 
   const byRoster = new Map();
   for (const m of lineups) byRoster.set(m.roster_id, rosterStrength(E, { roster: [...(m.players || [])], asOf, labels, logOf, positions, availability }));
-  return { asOf, byRoster, availability: { source, note, out } };
+  // ctx: what the Numbers tab's builder reuses (scripts/numbers/make-numbers.mjs, D166)
+  return { asOf, byRoster, availability: { source, note, out }, ctx: { E, logOf, positions, availability, sched, labels, PLAYERS, teamOf } };
 }

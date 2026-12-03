@@ -27,7 +27,7 @@ import {
   Target,
   Trophy,
   Users,
-  ArrowLeftRight, LockKeyhole, Ticket } from "lucide-react";
+  ArrowLeftRight, LockKeyhole, Ticket, Sigma } from "lucide-react";
 export const NAV_ICONS = {
   "/": CalendarDays,
   "/lockin": LockKeyhole,
@@ -51,6 +51,7 @@ export const NAV_ICONS = {
   // S7); `iconForSurface` falls back rather than throwing, so a stale entry would
   // never have been noticed by anything - which is exactly why it goes now.
   "/odds": Ticket,
+  "/numbers": Sigma,
   "/about": Info,
   "/methodology": FlaskConical,
   "/settings": Search,

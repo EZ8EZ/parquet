@@ -101,7 +101,11 @@ So Parquet keeps its own record:
 - **EZ Bets** (`/odds`), the odds board: the 2026-27 champion, No. 1 seed and playoffs (Yes and No), the last
   manager to win a title and the first to two, counting past titles. Lines only where a book would post
   them. Fair prices with no house margin, re-priced every Monday, each shareable as text or a clean image.
-- **The menu**, dropped from the chip at the top right (it names the page you are on, Lock or Hold or EZ Bets): refresh, switch team, search, and the rest of the app
+- **Numbers** (`/numbers`, beta): the app's own lock-in measures, each tool tied to a decision. Lock Value (what a
+  slot banks from each player this week, over a standard week, his lock edge and ceiling), Weeks Ahead (every
+  team's projected banked points for the next three weeks, from game counts) and Buy / Sell (dynasty value against
+  weekly banking: bargains and stashes). Rebuilt every morning.
+- **The menu**, dropped from the chip at the top right (it names the page you are on: Lock or Hold, EZ Bets or Numbers): refresh, switch team, search, and the rest of the app
   (Team, Trade, League with true max PF, the methodology).
 
 Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`) opens the lock page and the odds board to anyone. The
@@ -170,6 +174,7 @@ pnpm e2e                            # Playwright, against the sample league
 | `PARQUET_SNAPSHOT_BASE` | the `data` branch | Where the live copies are read from |
 | `PARQUET_INJURY_REPORT_URL` | the `data` branch | Where the newest official injury report is read from |
 | `PARQUET_ODDS_BOARD_URL` | the `data` branch | Where the weekly re-priced odds board is read from |
+| `PARQUET_NUMBERS_URL` | the `data` branch | Where the daily Numbers data is read from |
 | `NEXT_PUBLIC_USE_PLAYER_PHOTOS` | on | `false` turns Sleeper headshots off |
 | `PARQUET_DEBUG_TIMINGS` | unset | `1` logs the two heaviest loaders' times |
 | `LOCKIN_REPLAY_DIR` | unset | Development only: `?at=<id>` replays recorded Sleeper responses |
@@ -186,6 +191,12 @@ pages; it does not secure data, and `/api/*` stays open.
 **The data branch.** `.github/workflows/snapshot-lineups.yml` runs from `main` (start it by hand from
 Actions → *Snapshot lineups* → *Run workflow*). It needs `contents: write`. Locally:
 `SNAPSHOT_DIR=/tmp/lineups node scripts/snapshot-lineups.js`.
+
+**Numbers.** `.github/workflows/numbers.yml` rebuilds the Numbers data every morning
+(`scripts/numbers/make-numbers.mjs`, about 5 seconds) and keeps it on the `data` branch as `numbers/latest.json`,
+dated copies in `numbers/history/`; the page shows the newer of that and the bundled copy, and a file that fails
+`scripts/numbers/check-numbers.mjs` is never kept ([D166](docs/DECISIONS.md)). Run it by hand from Actions →
+*Numbers* → *Run workflow*.
 
 **Re-pricing the odds.** `.github/workflows/reprice-odds.yml` re-simulates every Monday (and Tuesday, in case
 Sleeper settles the week late) and keeps the board on the `data` branch as `odds/board.json`, dated copies in
