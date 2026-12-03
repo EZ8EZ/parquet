@@ -13,6 +13,7 @@ import { BEAT_NOTE, roughen } from "@/lib/lockin/matchupView";
 import { decideBy } from "@/lib/lockin/time";
 import { ProfileBar } from "./ProfileBar";
 import { AvailabilityDots } from "./AvailabilityDots";
+import { LockLines } from "./LockLines";
 
 function Block({ title, sub, children }) {
   return (
@@ -64,6 +65,7 @@ export function PlayerPanel({ card, today, record, methodHref, winProb = null, t
         <Hazards card={card} />
         <ModelCall card={card} tz={tz} today={today} nowMs={nowMs} />
         <DecisionFigures card={card} />
+        <LockLines card={card} />
         <SlotRivals card={card} headingLevel={3} className="rounded-control bg-surface-2 p-3" />
         <WhenLine card={card} tipAt={tipAt} tz={tz} nowMs={nowMs} />
         {card.lean.value !== "none" ? (

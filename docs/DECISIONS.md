@@ -8771,3 +8771,27 @@ pushes for the rest of a 6-hour run; it now rebases before each push, and both j
 copy cannot rebase onto a newer push, which a rehearsal against a local remote showed). They write different folders,
 so a rebase never conflicts.
 
+
+## D165. LOCK LINES ON EVERY CARD, AND A BEHIND / AHEAD LABEL BESIDE THE WIN CHANCES
+
+**The ask.** The owner wanted to know whether the call under-weights holding for a better game later ("Shai
+averages about 30, I want 33-35 before locking"; Cooper Flagg boomed the game after the model said lock). **The
+study** (35,334 lock decisions, 2023-24 to now, bootstrap by player-week) refuted it: stars beat a locked score
+*less* often than predicted (-0.037 [-0.067, -0.006], n=1,147; -0.073 in the lock zone, n=381), stars' p90 is
+calibrated (0.097 against 0.10), and no more-patient rule wins on held-out seasons (everyone +2: -0.11 [-0.17,
+-0.05] points per player-week). The model's own hold values for a star are already mean +0 / +3.2 / +4.9 with
+1 / 2 / 3 games left, the owner's 30-35. So the thresholds are unchanged and the gap is made visible instead.
+**Lock lines.** Every starter in an open slot gets `card.lockLines` (`lockLines` in `lib/lockin/model.js`): after
+each remaining game, the score that game must reach for locking it to beat holding through the games after it,
+from his own games and his chance of playing them (the hold value `holdValue(m, after, null)`); the last game has
+no line (the score stands) and a game he is listed Out for has none (`out`). The card and the player sheet show
+them ("Worth locking at"), with today's line against the score on the table on a lock-or-hold card. They are this
+slot alone; the call also weighs the other open slots, and the note says so. With one game after, the line is his
+mean weighted by his play chance, so it can sit below his mean; the note does not claim otherwise.
+**Behind / ahead.** The win chance if lock and if hold already sat on every card, and the engine already says when
+it disagrees with the points call (`WIN_LEAN.minGap` stays null: acting on win chance alone did not win more
+matchups in this league's backtest). New: `lean.lead` (projected final margin, opponent minus mine) and
+`situationLabel` in `lib/lockin/matchupView.js`: behind by 15 or more with holding the higher win chance reads
+"Behind by N: holding keeps the upside"; ahead by 15 or more with locking higher, "Ahead by N: locking protects
+the lead"; each with its gain in points of win chance. Information only; the call is unchanged. The study puts the
+gain at under 1 point of win chance on the 4-8% of calls it would change.

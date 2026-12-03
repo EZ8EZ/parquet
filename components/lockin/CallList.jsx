@@ -38,6 +38,11 @@ export function WinPair({ win, className }) {
         <Bar label="if lock" pctText={win.lockPct} value={win.lock} real={real} need={win.need?.lock} />
         <Bar label="if hold" pctText={win.holdPct} value={win.hold} real={real} need={win.need?.hold} />
       </span>
+      {win.situation && (
+        <span className="mt-1.5 block text-meta text-ink" data-situation={win.situation.kind}>
+          {win.situation.text} <span className="text-secondary">({win.gainText})</span>
+        </span>
+      )}
     </span>
   );
 }

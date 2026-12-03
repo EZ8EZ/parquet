@@ -243,6 +243,11 @@ test.describe("lock-or-hold board", () => {
     await expect(rivals).toContainText(/If you let [\d.]+ go, who could beat it at/);
     await expect(rivals).toContainText(/his own games/);
     await expect(rivals).toContainText(/At least one of them beats [\d.]+: \d+%/);
+    // D165: the score each remaining game must reach to be worth locking
+    const lines = page.locator("[data-lock-lines]:visible").first();
+    await expect(lines).toContainText("Worth locking at");
+    await expect(lines).toContainText(/Now: [\d.]+ on the table against a line of [\d.]+/);
+    await expect(lines).toContainText(/any score|listed out|[\d.]+\+/);
     await page.getByRole("tab", { name: "Players" }).click();
     const first = page.getByRole("button", { name: /Charts and past games$/ }).first();
     await expect(first).toBeVisible();
