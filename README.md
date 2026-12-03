@@ -100,7 +100,7 @@ So Parquet keeps its own record:
   and next.
 - **EZ Bets** (`/odds`), the odds board: the 2026-27 champion, No. 1 seed and playoffs (Yes and No), the last
   manager to win a title and the first to two, counting past titles. Lines only where a book would post
-  them. Fair prices with no house margin, each shareable as text or a clean image.
+  them. Fair prices with no house margin, re-priced every Monday, each shareable as text or a clean image.
 - **The menu**, dropped from the chip at the top right (it names the page you are on, Lock or Hold or EZ Bets): refresh, switch team, search, and the rest of the app
   (Team, Trade, League with true max PF, the methodology).
 
@@ -125,11 +125,12 @@ flowchart LR
   S[Sleeper API] --> C[lib/providers<br/>one cached client]
   NBA[Official NBA<br/>injury report] --> GA
   ESPN[ESPN return dates] --> OD
-  GA[GitHub Action<br/>every 10 min] --> D[(data branch<br/>live copies, standings,<br/>injury report)]
+  GA[GitHub Action<br/>every 10 min] --> D[(data branch<br/>live copies, standings,<br/>injury report, odds)]
   C --> E[lib/lockin<br/>models · policy · simulation]
   D --> E
   E --> UI[Next.js app<br/>/lockin · /odds · ...]
-  OD[scripts/odds<br/>20,000 seasons] --> B[lib/odds/board.data.js] --> UI
+  OD[scripts/odds<br/>20,000 seasons<br/>every Monday] --> D
+  OD --> B[lib/odds/board.data.js<br/>fallback] --> UI
   F[scripts/ offline fits] --> K[constants in lib/] --> E
 ```
 
@@ -168,6 +169,7 @@ pnpm e2e                            # Playwright, against the sample league
 | `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: the team picker, lock page and odds board are open, everything else needs the password |
 | `PARQUET_SNAPSHOT_BASE` | the `data` branch | Where the live copies are read from |
 | `PARQUET_INJURY_REPORT_URL` | the `data` branch | Where the newest official injury report is read from |
+| `PARQUET_ODDS_BOARD_URL` | the `data` branch | Where the weekly re-priced odds board is read from |
 | `NEXT_PUBLIC_USE_PLAYER_PHOTOS` | on | `false` turns Sleeper headshots off |
 | `PARQUET_DEBUG_TIMINGS` | unset | `1` logs the two heaviest loaders' times |
 | `LOCKIN_REPLAY_DIR` | unset | Development only: `?at=<id>` replays recorded Sleeper responses |
@@ -185,7 +187,10 @@ pages; it does not secure data, and `/api/*` stays open.
 Actions → *Snapshot lineups* → *Run workflow*). It needs `contents: write`. Locally:
 `SNAPSHOT_DIR=/tmp/lineups node scripts/snapshot-lineups.js`.
 
-**Re-pricing the odds.** Lines change only when re-priced:
+**Re-pricing the odds.** `.github/workflows/reprice-odds.yml` re-simulates every Monday (and Tuesday, in case
+Sleeper settles the week late) and keeps the board on the `data` branch as `odds/board.json`, dated copies in
+`odds/history/`. The page shows the newer of that and the bundled board, and a file that fails the check never
+publishes ([D164](docs/DECISIONS.md)). Start it by hand from Actions → *Re-price odds* → *Run workflow*. Locally:
 
 ```bash
 node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs            # simulate and price
@@ -200,7 +205,7 @@ node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs --repri
 ## Docs
 
 Every choice, and what was rejected, is numbered in [**docs/DECISIONS.md**](docs/DECISIONS.md)
-(D1 to D163). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
+(D1 to D164). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
 [API_NOTES.md](docs/API_NOTES.md) (Sleeper as observed), [SHELVED.md](docs/SHELVED.md) (what was cut
 and what would bring it back), [QUESTIONS.md](docs/QUESTIONS.md) (owner decisions) and
 [TEAM.md](docs/TEAM.md).

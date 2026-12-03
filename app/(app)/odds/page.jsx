@@ -1,13 +1,13 @@
 /**
  * THE ODDS BOARD, "EZ Bets" in the menu (D145, D148-D151, D163): fair lines on five futures markets, this
  * season's champion, No. 1 seed, playoffs, the last manager to win a title and the first to two. Priced offline by scripts/odds/make-board.mjs into
- * lib/odds/board.data.js and only rendered here, so the lines move when the owner asks for a
- * re-price, not on every visit.
+ * lib/odds/board.data.js; every Monday a job re-prices it onto the data branch, and the page shows
+ * the newer of the two (lib/odds/board.js, D164).
  */
 import { Disclosure, PageHeader } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { OddsMarket } from "@/components/odds/OddsMarket";
-import { ODDS_BOARD } from "@/lib/odds/board.data";
+import { loadBoard } from "@/lib/odds/board";
 import { asOfText, seasonSpan } from "@/lib/odds/share";
 import { readLensRosterId } from "@/lib/auth/server";
 import { isFocusLocked } from "@/lib/auth/focusServer";
@@ -16,13 +16,12 @@ export const metadata = { title: "EZ Bets" };
 
 
 export default async function OddsPage() {
-  const board = ODDS_BOARD;
-  const [me, locked] = await Promise.all([readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
+  const [board, me, locked] = await Promise.all([loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
   const m = board.method;
   const roster = m.roster;
   return (
     <div>
-      <PageHeader kicker={board.league} title="EZ Bets" subtitle={`${asOfText(board)}. Re-priced on request.`} />
+      <PageHeader kicker={board.league} title="EZ Bets" subtitle={`${asOfText(board)}. Re-priced every Monday.`} />
       <div className="space-y-4">
         {board.markets.map((mk) => (
           <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />

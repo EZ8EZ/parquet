@@ -58,7 +58,13 @@ export const todayET = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Ameri
 export async function liveRosterStrength({ league, lineups, season, regEnd, streakTable, asOf = todayET(), log = console.log }) {
   const E = await loadEngine(ROOT);
   const N = await import(path.join(ROOT, "lib/lockin/normalize.js"));
-  const PLAYERS = JSON.parse(fs.readFileSync(path.join(CACHE, "api.sleeper.app_v1_players_nba.json"), "utf8"));
+  // the players list: the local cache when there is one, else Sleeper (a clean checkout, the weekly re-price job, D164)
+  const playersFile = path.join(CACHE, "api.sleeper.app_v1_players_nba.json");
+  if (!fs.existsSync(playersFile)) {
+    fs.mkdirSync(CACHE, { recursive: true });
+    fs.writeFileSync(playersFile, JSON.stringify(await getJson("https://api.sleeper.app/v1/players/nba")));
+  }
+  const PLAYERS = JSON.parse(fs.readFileSync(playersFile, "utf8"));
   const positions = (p) => PLAYERS[p]?.fantasy_positions || [];
   const scoring = league.scoring_settings;
   const prior = String(Number(season) - 1);
