@@ -1,0 +1,78 @@
+name: Numbers
+
+# The Numbers tab (D166, beta): every morning, rebuild the lock-in figures for every rostered player
+# and team (scripts/numbers/make-numbers.mjs) and keep them on the orphan `data` branch as
+# numbers/latest.json, beside the odds board and the lineup snapshots. The page (lib/numbers/load.js)
+# shows the newer of it and the copy bundled with the app, so "this week" counts only the games
+# still to play, without a deploy. Same pattern as reprice-odds.yml (D164).
+#  - The file must pass the page's own check (scripts/numbers/check-numbers.mjs) or nothing is kept.
+#  - Pushes to `data` trigger no workflows and no Vercel build.
+on:
+  schedule:
+    # every morning, US Eastern, before the day's games
+    - cron: "43 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: numbers
+  cancel-in-progress: false
+
+jobs:
+  numbers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          fetch-depth: 1
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: app
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the figures
+        working-directory: app
+        run: node --import ./scripts/odds/next-loader.mjs scripts/numbers/make-numbers.mjs --json "$RUNNER_TEMP/numbers.json"
+
+      - name: Check them
+        working-directory: app
+        run: node scripts/numbers/check-numbers.mjs "$RUNNER_TEMP/numbers.json"
+
+      - name: Keep them on the data branch
+        working-directory: app
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin data:refs/remotes/origin/data  # full history: a shallow copy cannot rebase onto a newer push (D164)
+          git worktree add -B data ../data origin/data
+          cd ../data
+          as_of=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).asOf' "$RUNNER_TEMP/numbers.json")
+          mkdir -p numbers/history
+          cp "$RUNNER_TEMP/numbers.json" numbers/latest.json
+          cp "$RUNNER_TEMP/numbers.json" "numbers/history/$as_of.json"
+          git add numbers
+          if git diff --cached --quiet; then echo "numbers unchanged"; exit 0; fi
+          git commit -q -m "Numbers $as_of [skip ci]"
+          # the snapshot job pushes to data every 10 minutes; the jobs write different folders,
+          # so a rebase onto its latest commit never conflicts
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin data && git push -q origin data && exit 0
+            sleep $((i * 10))
+          done
+          echo "could not push the numbers" >&2
+          exit 1
