@@ -8817,3 +8817,20 @@ absence-streak rule; `live-roster.mjs` now returns its context for this), about 
 the job keeps nothing that fails the same check. A daily job, not the Monday odds run, so "this week" counts only
 games still to play. **Public.** In the sharing-mode menu and open to focused visitors (`FOCUS_OPEN`), the chip
 names it. **Not yet.** Free agents (not in the data), and anything shown here does not change a lock call.
+
+## D167. NUMBERS: TIER BREAKS AND STYLE TAGS ON LOCK VALUE; BUY / SELL DROPPED
+
+**The ask.** Take inspiration, not a copy, from a dynasty rankings board the owner liked; keep tier breaks; Buy /
+Sell is not needed. **Tiers.** The Lock Value board is drawn in tiers (`tierBreaks`, `lib/numbers/view.js`). Walking
+down the sorted board a tier may hold two players, then one more per tier, up to ten; it ends early at a cliff, the
+biggest drop in its reach when that is at least 1.5 times the usual step there (lower median of the drops over the
+next two reaches) and at least 2.5% of the tier's top value. Each tier head shows its range and the drop to the next.
+Tiers are league-wide at the chosen position, so "My team" shows where your players sit. The decision: inside a tier
+let the schedule or the matchup choose; a cliff is where a swap really costs. On the 4 Dec data the "This week" board
+puts Wembanyama alone in tier 1 (4.3 clear) and Jokic alone in tier 2. **Style tags.** Lock edge against average,
+fitted on logs across players with 5+ games: the top quarter above the line are "Boom-or-bust", the bottom quarter
+"Steady". Lock-in rewards spread, so at the same average the boom-or-bust player banks more. **Rows** gain the player's
+photo with his NBA team mark. **Dropped.** Buy / Sell and the dynasty value it read (the daily job no longer loads the
+valuation corpus). Not taken from the inspiration: checkboxes and compare, paywalled filters, and a header tall
+enough to push the first row below the fold on a phone.
+

@@ -1,7 +1,9 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { Disclosure } from "@/components/ui";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
-import { BUY_SELL_GAP, BUY_SELL_MIN_GP, POSITIONS, SORTS, fmt1, pctText } from "@/lib/numbers/view";
+import { POSITIONS, SORTS, STYLES, fmt1 } from "@/lib/numbers/view";
 
 /** "Use it for: ..." - every tool opens with the decision it serves. */
 function UseFor({ children }) {
@@ -40,12 +42,29 @@ const href = (q) => {
   return `/numbers?${sp.toString()}`;
 };
 
-/** Lock Value: who banks the most in a slot (D166). */
+/** The line above a tier: its number, its range, and how far the board falls after it. */
+function TierHead({ t, next }) {
+  const range = t.size > 1 && fmt1(t.hi) !== fmt1(t.lo) ? `${fmt1(t.hi)}–${fmt1(t.lo)}` : fmt1(t.hi);
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 bg-surface-2 px-3 pb-1.5 pt-3" data-tier-head={t.n}>
+      <span className="text-micro font-semibold uppercase tracking-wide text-ink">Tier {t.n}</span>
+      <span className="figure text-micro text-secondary">{range}</span>
+      {t.drop != null && (
+        <span className={cn("ml-auto text-micro", t.cliff ? "font-semibold text-accent-text" : "text-faint")}>
+          {t.cliff ? `drops ${fmt1(t.drop)} to tier ${next}` : `no cliff to tier ${next}`}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** Lock Value: who banks the most in a slot, in tiers of players worth about the same (D166, D167). */
 export function LockValueTool({ v, query, me }) {
   const base = { tab: "value", sort: query.sort, pos: query.pos, mine: query.mine, all: query.all };
+  const tierBy = new Map(v.tiers.map((t) => [t.n, t]));
   return (
     <div className="space-y-3 pt-3" data-numbers-tool="value">
-      <UseFor>who to start, stream or trade for. Lock-in pays for a player&apos;s best game of the week, not his average, so more games, more spread and a sure spot in the lineup all bank more.</UseFor>
+      <UseFor>who to start, stream or trade for. Players in one tier bank about the same in a slot, so inside a tier let the schedule or the matchup decide; a cliff is where swapping one player for another really costs you.</UseFor>
       <Pills label="Sort by" items={Object.entries(SORTS).map(([k, s]) => ({ label: s.label, href: href({ ...base, sort: k }), on: v.sort === k }))} />
       <Pills
         label="Filter"
@@ -55,21 +74,32 @@ export function LockValueTool({ v, query, me }) {
           ...(me != null ? [{ label: query.mine ? "My team ✓" : "My team", href: href({ ...base, mine: query.mine ? null : "1" }), on: !!query.mine }] : []),
         ]}
       />
-      <p className="text-meta text-secondary">{SORTS[v.sort].sub}, best first.</p>
+      <p className="text-meta text-secondary">{SORTS[v.sort].sub}, best first{query.mine ? "; tiers are league-wide" : ""}.</p>
       {v.rows.length ? (
-        <ol className="divide-y divide-border rounded-card bg-surface">
-          {v.rows.map((r) => (
-            <li key={r.pid} className={cn("flex items-center gap-3 px-3 py-2.5", r.rosterId === me && "bg-accent-wash")} data-player-row>
-              <span className="figure w-6 shrink-0 text-right text-meta text-secondary">{r.rank}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-ink">
-                  {r.name} <span className="text-meta font-normal text-secondary">{r.pos} · {r.nba ?? "FA"}</span>
+        <ol className="overflow-hidden rounded-card bg-surface">
+          {v.rows.map((r, i) => (
+            <Fragment key={r.pid}>
+              {(i === 0 || v.rows[i - 1].tier !== r.tier) && tierBy.has(r.tier) && <TierHead t={tierBy.get(r.tier)} next={r.tier + 1} />}
+              <li className={cn("flex items-center gap-3 border-t border-border px-3 py-2.5", r.rosterId === me && "bg-accent-wash")} data-player-row data-tier={r.tier}>
+                <span className="figure w-6 shrink-0 text-right text-meta text-secondary">{r.rank}</span>
+                <PlayerAvatar name={r.name} team={r.nba} playerId={r.pid} size="sm" decorative />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink">{r.name}</span>
+                  <span className="block text-micro text-secondary">
+                    <span className="font-semibold text-accent-text">{r.pos}</span> · {r.nba ?? "FA"}
+                    {r.style && (
+                      <span className={cn("ml-1.5 rounded-full px-1.5 py-px font-medium", r.style === "swing" ? "bg-warn-wash text-ink" : "bg-surface-2 text-secondary ring-1 ring-inset ring-border")} data-style={r.style}>
+                        {STYLES[r.style].label}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-micro text-faint">
+                    {r.rosterId === me ? "Your team" : r.team} · {r.sub}
+                  </span>
                 </span>
-                <span className="block text-micro text-secondary">{r.rosterId === me ? "Your team" : r.team}</span>
-                <span className="block text-micro text-faint">{r.sub}</span>
-              </span>
-              <span className="figure shrink-0 text-lede font-bold text-ink">{r.valueText}</span>
-            </li>
+                <span className="figure shrink-0 text-lede font-bold text-ink">{r.valueText}</span>
+              </li>
+            </Fragment>
           ))}
         </ol>
       ) : (
@@ -86,6 +116,12 @@ export function LockValueTool({ v, query, me }) {
         </p>
         <p>
           <span className="font-semibold text-ink">Lock edge</span> is what choosing the game adds to his average over three games, if he plays them: the wider his spread, the more it adds. <span className="font-semibold text-ink">Ceiling</span> is his 90th-percentile game. All from his own games (half-life 5 games, last season at half weight) and his play chance (ESPN return dates, else his recent run of missed games).
+        </p>
+        <p>
+          <span className="font-semibold text-ink">Tiers</span> walk down the board: the first may hold two players and each later one a player more, up to ten. A tier ends early at a cliff, the biggest drop in its reach when it is at least 1.5 times the usual step between neighbours there and at least 2.5% of the tier&apos;s top value. Change the sort or the position and the tiers are drawn again.
+        </p>
+        <p>
+          <span className="font-semibold text-ink">{STYLES.swing.label}</span> and <span className="font-semibold text-ink">{STYLES.steady.label}</span> compare his lock edge with players of the same average: the top quarter ({STYLES.swing.note}) and the bottom quarter ({STYLES.steady.note}). Lock-in rewards spread, so at the same average the boom-or-bust player banks more; the steady one is the safer early lock.
         </p>
       </Disclosure>
     </div>
@@ -148,67 +184,3 @@ export function WeeksAheadTool({ v }) {
     </div>
   );
 }
-
-function BuySellList({ title, sub, rows, me, kind }) {
-  return (
-    <section aria-label={title} className="rounded-card bg-surface p-3" data-buysell={kind}>
-      <h2 className="text-body font-semibold text-ink">{title}</h2>
-      <p className="text-micro text-secondary">{sub}</p>
-      {rows.length ? (
-        <ul className="mt-2 divide-y divide-border">
-          {rows.map((r) => (
-            <li key={r.pid} className={cn("flex items-center gap-3 py-2", r.rosterId === me && "-mx-3 bg-accent-wash px-3")}>
-              <span className="min-w-0 flex-1">
-                <span className="block text-note font-semibold text-ink">
-                  {r.name} <span className="font-normal text-secondary">{r.pos}{r.age ? ` · ${r.age}` : ""}</span>
-                </span>
-                <span className="block text-micro text-secondary">
-                  {r.rosterId === me ? "Your team" : r.team}
-                  {r.out ? ` · ${r.out.status}` : ""}
-                </span>
-              </span>
-              <span className="shrink-0 text-right">
-                <span className="figure block text-micro text-secondary">banks #{r.bankRank} · valued #{r.valueRank}</span>
-                <span className="figure block text-note font-bold text-ink">{fmt1(r.r3)} a week</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-2 text-note text-muted">None right now.</p>
-      )}
-    </section>
-  );
-}
-
-const TAG = { bargain: "Bargain", stash: "Stash" };
-
-/** Buy / Sell: dynasty value against weekly banking (D166). */
-export function BuySellTool({ v, me }) {
-  return (
-    <div className="space-y-3 pt-3" data-numbers-tool="trade">
-      <UseFor>trades. Our dynasty value prices a player for the long run (age, injuries, role); what he banks a week is what he is worth to you now. Where the two disagree by {BUY_SELL_GAP}+ places, one side of a trade is getting it wrong for the other&apos;s purposes.</UseFor>
-      {v.mine && v.mine.length > 0 && (
-        <section aria-label="Your players" className="rounded-card bg-surface p-3">
-          <h2 className="text-body font-semibold text-ink">Your roster through this lens</h2>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {v.mine.map((r) => (
-              <li key={r.pid} className={cn("rounded-full px-2.5 py-1 text-micro", r.tag === "bargain" ? "bg-positive-wash text-ink" : r.tag === "stash" ? "bg-warn-wash text-ink" : "bg-surface-2 text-secondary")}>
-                {r.name}
-                {r.tag ? ` · ${TAG[r.tag]}` : ""}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-micro text-secondary">Contending: your stashes are the trade chips, and bargains on other rosters are the targets. Rebuilding: the reverse.</p>
-        </section>
-      )}
-      <BuySellList kind="bargain" title="Bargains: bank now, cheap to buy" sub="Win-now targets for a contender; sell-high chips for a rebuild" rows={v.bargains.slice(0, 12)} me={me} />
-      <BuySellList kind="stash" title="Stashes: valued, not banking yet" sub="Usually young or hurt: hold to rebuild, or what a contender sells" rows={v.stashes.slice(0, 12)} me={me} />
-      <p className="text-meta text-secondary">
-        Ranked among {v.n} rostered players with {BUY_SELL_MIN_GP}+ games this season. &ldquo;Banks&rdquo; is a standard 3-game week, at his chance of playing.
-      </p>
-    </div>
-  );
-}
-
-export { pctText };
