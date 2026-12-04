@@ -102,9 +102,9 @@ So Parquet keeps its own record:
   manager to win a title and the first to two, counting past titles. Lines only where a book would post
   them. Fair prices with no house margin, re-priced every Monday, each shareable as text or a clean image.
 - **Numbers** (`/numbers`, beta): the app's own lock-in measures, each tool tied to a decision. Lock Value (what a
-  slot banks from each player this week, over a standard week, his lock edge and ceiling), Weeks Ahead (every
-  team's projected banked points for the next three weeks, from game counts) and Buy / Sell (dynasty value against
-  weekly banking: bargains and stashes). Rebuilt every morning.
+  slot banks from each player this week, over a standard week, his lock edge and ceiling, in tiers of players worth
+  about the same, with boom-or-bust and steady tags) and Weeks Ahead (every team's projected banked points for the
+  next three weeks, from game counts). Rebuilt every morning.
 - **The menu**, dropped from the chip at the top right (it names the page you are on: Lock or Hold, EZ Bets or Numbers): refresh, switch team, search, and the rest of the app
   (Team, Trade, League with true max PF, the methodology).
 

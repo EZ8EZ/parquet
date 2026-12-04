@@ -2,9 +2,9 @@ import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
-// The Numbers beta (D166): three tools, each opening with the decision it serves.
+// The Numbers beta (D166, D167): two tools, each opening with the decision it serves.
 test.describe("Numbers (beta)", () => {
-  test("Lock Value sorts and filters, Weeks Ahead marks your team, Buy / Sell lists both sides", async ({ page }) => {
+  test("Lock Value sorts, filters and draws tiers; Weeks Ahead marks your team", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/numbers");
@@ -13,6 +13,9 @@ test.describe("Numbers (beta)", () => {
     const value = page.locator('[data-numbers-tool="value"]');
     await expect(value).toContainText("Use it for:");
     await expect(value.locator("[data-player-row]")).toHaveCount(25);
+    await expect(value.locator('[data-tier-head="1"]')).toContainText("Tier 1");
+    expect(await value.locator("[data-tier-head]").count()).toBeGreaterThan(2);
+    await expect(page.getByRole("tab", { name: "Buy / Sell" })).toHaveCount(0);
     await value.getByRole("link", { name: "C", exact: true }).click();
     await expect(page).toHaveURL(/pos=C/);
     await expect(page.locator('[data-numbers-tool="value"] [data-player-row]').first()).toContainText(/C/);
@@ -24,15 +27,12 @@ test.describe("Numbers (beta)", () => {
     await expect(weeks.getByRole("table")).toBeVisible();
     await expect(weeks.locator('[data-team-row="mine"]')).toHaveCount(1);
 
-    await page.getByRole("tab", { name: "Buy / Sell" }).click();
-    await expect(page.locator('[data-buysell="bargain"]')).toContainText(/banks #\d+ · valued #\d+/);
-    await expect(page.locator('[data-buysell="stash"]')).toContainText(/banks #\d+ · valued #\d+/);
     expectNoConsoleErrors(guard);
   });
 
   test("each tool has no automated accessibility violations", async ({ page }) => {
     await primeLens(page);
-    for (const tab of ["value", "weeks", "trade"]) {
+    for (const tab of ["value", "weeks"]) {
       await page.goto(`/numbers?tab=${tab}`);
       await expect(page.getByRole("heading", { level: 1, name: "Numbers" })).toBeVisible();
       const results = await new AxeBuilder({ page }).analyze();

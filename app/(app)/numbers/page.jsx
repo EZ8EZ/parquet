@@ -1,20 +1,20 @@
 /**
- * NUMBERS (D166, beta): the app's own lock-in measures for the data-minded, each tool tied to a
- * decision. Lock Value (who banks the most in a slot), Weeks Ahead (every team's projected banked
- * points by week) and Buy / Sell (dynasty value against weekly banking). Public, like the lock page
+ * NUMBERS (D166, D167; beta): the app's own lock-in measures for the data-minded, each tool tied to
+ * a decision. Lock Value (who banks the most in a slot, in tiers) and Weeks Ahead (every team's
+ * projected banked points by week). Buy / Sell was dropped in D167. Public, like the lock page
  * and EZ Bets; the data is rebuilt every morning (.github/workflows/numbers.yml, lib/numbers/load.js), so the page
  * computes nothing heavy itself.
  */
 import { Chip, PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
-import { BuySellTool, LockValueTool, WeeksAheadTool } from "@/components/numbers/NumbersTools";
+import { LockValueTool, WeeksAheadTool } from "@/components/numbers/NumbersTools";
 import { loadNumbers } from "@/lib/numbers/load";
-import { POSITIONS, SORTS, asOfLabel, buySell, lockValueRows, weeksAhead } from "@/lib/numbers/view";
+import { POSITIONS, SORTS, asOfLabel, lockValueRows, weeksAhead } from "@/lib/numbers/view";
 import { readLensRosterId } from "@/lib/auth/server";
 
 export const metadata = { title: "Numbers" };
 
-const TABS = ["value", "weeks", "trade"];
+const TABS = ["value", "weeks"];
 const one = (v) => (Array.isArray(v) ? v[0] : v) ?? null;
 
 export default async function NumbersPage({ searchParams }) {
@@ -45,7 +45,6 @@ export default async function NumbersPage({ searchParams }) {
         items={[
           { id: "value", label: "Lock Value", content: <LockValueTool v={value} query={query} me={me} /> },
           { id: "weeks", label: "Weeks Ahead", content: <WeeksAheadTool v={weeksAhead(d, me)} /> },
-          { id: "trade", label: "Buy / Sell", content: <BuySellTool v={buySell(d, me)} me={me} /> },
         ]}
       />
       <p className="mt-5 text-meta text-secondary">Beta: tell us what you would change, add or drop. Rostered players only; free agents are not in the data yet.</p>

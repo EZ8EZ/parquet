@@ -16,7 +16,6 @@
  *   - r3: the same over a standard 3-game week, comparable across players. edge = r_3 - mean (if
  *     he plays): what the lock format adds to his average from his spread alone.
  *   - p10 / p90 and boom / bust rates (lib/lockin/profile.js).
- *   - value: the app's dynasty value (lib/valuation), for the buy / sell view.
  *   - teamWeeks: each roster's best seven in eligible slots, summed, week by week.
  */
 import fs from "node:fs";
@@ -58,11 +57,6 @@ const { MODEL, playerModel } = await import(path.join(ROOT, "lib/lockin/model.js
 const { boomBustProfile } = await import(path.join(ROOT, "lib/lockin/profile.js"));
 const outById = new Map(live.availability.out.map((x) => [x.pid, x]));
 
-// the app's dynasty values (the same corpus the odds board reads)
-const { getLeagueHistory } = await import(path.join(ROOT, "lib/history.js"));
-const { cachedValuePlayers } = await import(path.join(ROOT, "lib/valuation/index.js"));
-const values = cachedValuePlayers(await getLeagueHistory({ meRosterId: rosters[0].roster_id }));
-
 const weeks = Array.from({ length: WEEKS_AHEAD }, (_, i) => curWeek + i).filter((w) => w <= regEnd);
 const gamesIn = (team, w, from) => (sched.teamGames.get(team) || []).filter((g) => g.week === w && g.date >= from);
 
@@ -83,7 +77,7 @@ for (const r of rosters) {
     const log = logOf(pid);
     const meta = PLAYERS[pid] || {};
     const played = log.filter((g) => g.season === season && g.complete && g.sp > 0 && g.date < asOf);
-    const base = { pid, name: meta.full_name || `${meta.first_name ?? ""} ${meta.last_name ?? ""}`.trim() || pid, nba: teamOf(pid), pos: positions(pid), rosterId: r.roster_id, age: meta.age ?? null, gp: played.length, avg: played.length ? r1(played.reduce((s, g) => s + g.fp, 0) / played.length) : null, value: r1(values.get(pid)?.value ?? null) };
+    const base = { pid, name: meta.full_name || `${meta.first_name ?? ""} ${meta.last_name ?? ""}`.trim() || pid, nba: teamOf(pid), pos: positions(pid), rosterId: r.roster_id, age: meta.age ?? null, gp: played.length, avg: played.length ? r1(played.reduce((s, g) => s + g.fp, 0) / played.length) : null };
     if (!log.some((g) => g.date < asOf && g.sp > 0)) {
       players.push({ ...base, mean: null, q: 0, p10: null, p90: null, boom: null, bust: null, r3: 0, edge: null, games: weeks.map(() => 0), bank: weeks.map(() => 0) });
       continue;
