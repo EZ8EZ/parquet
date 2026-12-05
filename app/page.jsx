@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { getPrincipals } from "@/lib/principals";
@@ -18,6 +17,7 @@ import { HomeWeek } from "@/components/week/HomeWeek";
 import { SlotPreview } from "@/components/week/SlotPreview";
 import { isFocusLocked } from "@/lib/auth/focusServer";
 import { savedAssumeFor } from "@/lib/lockin/savedAssumeServer";
+import LockInPage from "./lockin/page";
 
 export const dynamic = "force-dynamic";
 
@@ -34,8 +34,9 @@ export default async function ThisWeekPage({ searchParams }) {
   const rosterId = h.me.rosterId;
   const ctx = weekContext(h);
   // D144: in season, This Week is the lock-or-hold page (one screen for everyone; the two said
-  // the same thing). The what-if in the URL goes along; the offseason keeps this page.
-  if (!ctx.offseason && rosterId != null && !replay) redirect(assumeInUrl != null ? `/lockin?assume=${encodeURIComponent(assumeInUrl).replace(/%2C/gi, ",")}` : "/lockin");
+  // the same thing); the offseason keeps this page. D169: rendered here, not redirected: the
+  // redirect cost a full round trip (0.8-1.3 s in production) before the board even started.
+  if (!ctx.offseason && rosterId != null && !replay) return <LockInPage searchParams={searchParams} />;
   const assumeParam = assumeInUrl ?? (await savedAssumeFor(rosterId));
   const [principals, forms, digest, preview] = await Promise.all([
     getPrincipals(h),

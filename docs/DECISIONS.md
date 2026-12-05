@@ -8859,3 +8859,17 @@ own marks now draw as locks (the lock wash and glyph with a ring for "you marked
 kept for typed scores and the opponent's slots, and the own-slot sheet says "I locked him at X". **Not done.**
 Opponent style in the simulation stays off: the measured manager profiles did not beat the league average
 (`USE_MANAGER_IN_SIM`), so locking a player changes the projection and calls, not a model of the opponent.
+
+## D169. FASTER TAPS: NO REDIRECT AT HOME, TABS IN THE URL, A 30-SECOND CLIENT CACHE, A BOARD-SHAPED LOADING STATE
+
+**The ask.** "Things feel a little slow like clicking on things." **Measured** (production, 5 Dec, roster cookie
+set): `/` answered with a 307 to `/lockin` after loading the league history, 0.8-1.3 s before the board began;
+`/lockin` took 6.4 s cold and 0.5 s warm; the page is 921 KB raw but 78 KB over the wire (brotli), most of it the
+player sheets, which mount only when opened. **Changes.** `/` renders the lock page itself in season (no redirect,
+D144 unchanged in substance). The lock board's tabs keep the open tab in `?tab=` with the History API
+(`Tabs param`), so a reload, a shared link or Back lands on it with no server round trip. `staleTimes.dynamic` 30:
+a page seen in the last 30 seconds comes back from the phone (the desk memo is 30 seconds too). `/` and `/lockin` get
+a loading state shaped like the board (`BoardSkeleton`) instead of a blank screen. The snapshot job pings the
+production board every 5 minutes to keep it warm. **Not done, on purpose.** Loading player sheets on demand: the
+download is already small compressed and sheets do not render until opened, so it would trade a fast open for
+a server wait on every sheet.
