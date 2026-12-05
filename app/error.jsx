@@ -31,7 +31,7 @@ export default function Error({ error, reset }) {
             </Button>
             <ButtonLink href="/" variant="secondary">
               <Home size={16} aria-hidden="true" />
-              This Week
+              Lock or Hold
             </ButtonLink>
           </>
         }

@@ -2,59 +2,63 @@
 @import "./interaction.css";
 
 /*
- * PARQUET - clean sports app, dark only. Spec and usage: docs/DESIGN.md.
- * Surfaces separate by tone, not by borders. One brand accent (violet = yours),
- * info blue = the field. Every ink below clears 4.5:1 on every surface step,
- * so no ground needs to restate a token. Ratios measured against #15181d
- * (surface) unless noted; full table in docs/DESIGN.md.
+ * PARQUET - a Sleeper lock-in companion, dark only. Spec and usage: docs/DESIGN.md.
+ * Surfaces separate by tone, not by borders, on a navy ground close to Sleeper's own so
+ * switching between the two apps is not a jolt (D170). Colour carries meaning: violet =
+ * yours and locked, teal = the opponent, info blue = the field. Every ink below clears
+ * 4.5:1 on every surface step, so no ground needs to restate a token. Ratios measured
+ * against #151a25 (surface) unless noted; full table in docs/DESIGN.md.
  */
 @theme {
   /* Surfaces: base, then three tonal steps. */
-  --color-bg: #0b0d10;
-  --color-surface: #15181d;
-  --color-surface-2: #1e2229;
-  --color-elevated: #282d36;
+  --color-bg: #0b0e16;
+  --color-surface: #151a25;
+  --color-surface-2: #1d2331;
+  --color-elevated: #272e3f;
   /* Below-ground plate for title cards. */
-  --color-poster: #08090b;
+  --color-poster: #070910;
 
   /* Hairlines only: dividers inside a list, an input's edge. Never a card frame. */
-  --color-border: #252930;
-  --color-border-strong: #3a414c;
+  --color-border: #232a3a;
+  --color-border-strong: #39425a;
 
-  /* Ink. On elevated (the lightest ground): 12.7 / 6.7 / 5.9 / 5.0. */
-  --color-ink: #f3f5f8;
-  --color-muted: #adb5c1;
-  --color-secondary: #a2aab7;
-  --color-faint: #939cab;
+  /* Ink, cool to sit on navy. On elevated (the lightest ground): 12.4 / 6.8 / 6.1 / 5.2. */
+  --color-ink: #f3f5fa;
+  --color-muted: #b0b8c8;
+  --color-secondary: #a5aec0;
+  --color-faint: #96a0b4;
 
-  /* Brand: violet. `accent` fills, `accent-text` is read (7.7:1), `accent-ink`
-   * sits on an accent fill (6.0:1). wash/edge are opaque composites over surface. */
+  /* Brand: violet. `accent` fills, `accent-text` is read (7.5:1), `accent-ink`
+   * sits on an accent fill (6.0:1). wash/edge are opaque composites over surface; the
+   * wash is a step stronger than before (20%, accent-text on it 5.6:1) so a lock reads at a glance. */
   --color-accent: #8b7dff;
   --color-accent-strong: #7a6bf0;
   --color-accent-dim: #7166d8;
   --color-accent-text: #a99fff;
-  --color-accent-ink: #0b0d10;
-  --color-accent-wash: #282841;
-  --color-accent-edge: #444077;
+  --color-accent-ink: #0b0e16;
+  --color-accent-wash: #2d2e51;
+  --color-accent-edge: #4a4789;
 
   /* Semantic. Fill value doubles as text value (all >= 7.3:1 on surface);
    * text on its own wash: positive 7.6, negative 5.9, info 6.4, warn 8.1. */
   --color-positive: #4ade9e;
-  --color-positive-wash: #1a3631;
-  --color-positive-edge: #21634f;
+  --color-positive-wash: #1d3938;
+  --color-positive-edge: #226652;
   --color-negative: #ff8080;
-  --color-negative-wash: #3a2529;
-  --color-negative-edge: #73393c;
+  --color-negative-wash: #3a2a34;
+  --color-negative-edge: #733c45;
   --color-info: #7cb5fb;
-  --color-info-wash: #212f40;
-  --color-info-edge: #335075;
+  --color-info-wash: #253347;
+  --color-info-edge: #355379;
   --color-warn: #fbc94a;
-  --color-warn-wash: #3a331e;
-  --color-warn-edge: #715b20;
+  --color-warn-wash: #3a362b;
+  --color-warn-edge: #715d25;
 
-  /* The opponent in charts and tiles: info blue, quieter (fills only, never text). */
-  --color-them: #4f78b3;
-  --color-them-wash: #1c2738;
+  /* The opponent: teal, its own hue (it was a quiet blue that read as info). `them` and
+   * `them-wash` are fills; `them-text` is read (10.0:1 on surface, 7.6:1 on its wash). */
+  --color-them: #2fb8b3;
+  --color-them-wash: #19333c;
+  --color-them-text: #5fd6d0;
 
   /* TCI heat ramp (CoherenceFragilityQuadrant only). Lightness carries order. */
   --tci-1: #d9483f;

@@ -14,9 +14,9 @@ const inter = localFont({
 });
 
 export const metadata = {
-  title: "Parquet - Dynasty Memory",
+  title: "Parquet - Lock or Hold",
   description:
-    "A dynasty fantasy basketball companion that remembers your decisions, audits your strategy, and scouts your leaguemates.",
+    "A Sleeper companion for lock-in dynasty basketball: what to lock, what to hold, and what your players are worth.",
   manifest: "/manifest.webmanifest",
   applicationName: "Parquet",
   appleWebApp: {
@@ -35,7 +35,7 @@ export const metadata = {
 
 export const viewport = {
   // color-bg (app/globals.css); metadata needs a literal, not a custom property.
-  themeColor: "#0b0d10",
+  themeColor: "#0b0e16",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

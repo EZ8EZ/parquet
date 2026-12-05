@@ -16,23 +16,25 @@ colour-coded chips, rounded cards. Closest reference: Sleeper. Reference pages:
    Long pages become tabs. Explanation sits behind a Disclosure. The default state of a
    screen is short.
 4. **Colour always has a partner.** Every colour that means something comes with text, an
-   icon, a shape or a position that says the same thing. Violet means "yours"; info blue
-   means "the field"; green/red/amber are status, never a grade (D6).
+   icon, a shape or a position that says the same thing. Violet means "yours" (and locked);
+   teal means the opponent; info blue means "the field"; green/red/amber are status, never a
+   grade (D6). The ground is navy, close to Sleeper's own, so moving between the two apps is
+   not a jolt; extra colour goes on meaning (states, sides, tiers), never on chrome (D170).
 
 ## Tokens (`app/globals.css` `@theme`)
 
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#0b0d10` | page |
-| `surface` | `#15181d` | cards, list groups, tab bar |
-| `surface-2` | `#1e2229` | a tile inside a card, sheet sub-panels, selected row |
-| `elevated` | `#282d36` | neutral chips, bar tracks, active segment |
-| `border` / `border-strong` | `#252930` / `#3a414c` | list dividers / input edges |
-| `ink` `muted` `secondary` `faint` | `#f3f5f8` `#adb5c1` `#a2aab7` `#939cab` | text; all >= 4.99:1 on `elevated`, the lightest ground |
-| `accent` / `accent-text` / `accent-ink` | `#8b7dff` / `#a99fff` / `#0b0d10` | brand fill / brand text (7.7:1) / text on fill (6.0:1) |
-| `accent-wash` / `accent-edge` / `accent-strong` / `accent-dim` | `#282841` `#444077` `#7a6bf0` `#7166d8` | your row / its edge / hover fill / quiet line (3.9:1) |
-| `positive` `negative` `info` `warn` | `#4ade9e` `#ff8080` `#7cb5fb` `#fbc94a` | status; each also has `-wash` and `-edge`. Text on own wash: 7.6 / 5.9 / 6.4 / 8.1 |
-| `them` / `them-wash` | `#4f78b3` / `#1c2738` | the opponent in charts and tiles (fills only, never text) |
+| `bg` | `#0b0e16` | page |
+| `surface` | `#151a25` | cards, list groups, tab bar |
+| `surface-2` | `#1d2331` | a tile inside a card, sheet sub-panels, selected row |
+| `elevated` | `#272e3f` | neutral chips, bar tracks, active segment |
+| `border` / `border-strong` | `#232a3a` / `#39425a` | list dividers / input edges |
+| `ink` `muted` `secondary` `faint` | `#f3f5fa` `#b0b8c8` `#a5aec0` `#96a0b4` | text; all >= 5.15:1 on `elevated`, the lightest ground |
+| `accent` / `accent-text` / `accent-ink` | `#8b7dff` / `#a99fff` / `#0b0e16` | brand fill / brand text (7.5:1) / text on fill (6.0:1) |
+| `accent-wash` / `accent-edge` / `accent-strong` / `accent-dim` | `#2d2e51` `#4a4789` `#7a6bf0` `#7166d8` | your row and a lock (accent-text on it 5.6:1) / its edge / hover fill / quiet line (3.9:1) |
+| `positive` `negative` `info` `warn` | `#4ade9e` `#ff8080` `#7cb5fb` `#fbc94a` | status; each also has `-wash` and `-edge`. Text on own wash: 7.2 / 5.5 / 6.0 / 7.8 |
+| `them` / `them-wash` / `them-text` | `#2fb8b3` / `#19333c` / `#5fd6d0` | the opponent: fills, and its text (10.0:1 on surface, 7.6:1 on its wash) |
 | `poster`, `tci-1..4` | unchanged roles | title cards; TCI ramp (quadrant only) |
 
 **Type** (Inter, self-hosted variable, `app/fonts/`; tabular numerals on `body`, `figure`

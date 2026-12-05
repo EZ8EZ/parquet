@@ -19,7 +19,7 @@ export default function NotFound() {
           <>
             <ButtonLink href="/">
               <Home size={16} aria-hidden="true" />
-              This Week
+              Lock or Hold
             </ButtonLink>
             <ButtonLink href="/settings" variant="secondary">
               <Search size={16} aria-hidden="true" />

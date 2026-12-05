@@ -17,11 +17,11 @@ import { ButtonLink, Disclosure, List, ListRow, PageHeader, SectionHeader } from
 import { Onward } from "@/components/Onward";
 
 const IDEAS = [
+  { href: "/methodology#lockin", icon: Timer, title: "Lock-in numbers", meta: "Expected if held, chance a later game beats it" },
   { href: "/methodology#formula", icon: BarChart3, title: "How a value is priced", meta: "Market rank, bent by age, injury, role, position" },
   { href: "/methodology#timelines", icon: Clock, title: "TCI, timeline coherence", meta: "Do a roster's assets agree about when? 0-100" },
   { href: "/methodology#fragility", icon: Gauge, title: "RFI, roster fragility", meta: "What breaks if one player goes down. 0-100" },
   { href: "/methodology#picks", icon: Trophy, title: "Pick prices", meta: "By overall slot, spread over the lottery" },
-  { href: "/methodology#lockin", icon: Timer, title: "Lock-in numbers", meta: "Expected if held, chance a later game beats it" },
 ];
 
 export default function AboutPage() {
@@ -29,12 +29,23 @@ export default function AboutPage() {
     <div>
       <PageHeader
         kicker="Parquet"
-        title="A memory, not a stat site"
-        subtitle="Your league's record and your reasoning, side by side."
+        title="Your lock-in companion for Sleeper"
+        subtitle="Lock or hold, every slot, every night, for dynasty basketball in Sleeper's lock-in mode. Your players are valued the way this format pays them."
       />
       <ButtonLink href="/teams" block>
         Pick your team
       </ButtonLink>
+
+      {/* D170: the rules the whole app is built on, stated as rules */}
+      <SectionHeader title="How lock-in works" />
+      <ul className="space-y-2 rounded-card bg-surface p-4 text-body text-ink" data-lockin-rules>
+        <li>Each starting slot shows the score of its player&apos;s latest game.</li>
+        <li><span className="font-semibold">Lock</span> it before his next tip and it stays for the week.</li>
+        <li><span className="font-semibold">Hold</span>, and his next game replaces it, better or worse; a game he sits out scores 0.</li>
+        <li>Benching him drops a lock; the score stays until his next game.</li>
+        <li className="text-muted">Sleeper does not show locks to other apps, so Parquet works them out from the scores, and you can tap &ldquo;I already locked him&rdquo; to say what you did. Locks and lineup moves are made in Sleeper.</li>
+      </ul>
+      <p className="mt-2 text-meta text-secondary">Parquet is an independent companion, not made by or affiliated with Sleeper. It reads your league&apos;s public data and never changes anything in it.</p>
 
       <SectionHeader title="The numbers" href="/methodology" cta="Methodology" />
       <List>

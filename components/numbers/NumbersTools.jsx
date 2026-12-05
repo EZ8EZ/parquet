@@ -42,12 +42,23 @@ const href = (q) => {
   return `/numbers?${sp.toString()}`;
 };
 
+/**
+ * Tier colours (D170): a ramp from warm to cool down the board, so the top tiers stand out at a
+ * glance; past the fourth every tier is plain. Text tokens, each over 5:1 on surface-2.
+ */
+const TIER_TONE = ["text-warn", "text-positive", "text-accent-text", "text-info"];
+const tierTone = (n) => TIER_TONE[n - 1] ?? "text-secondary";
+const TIER_BAR = ["bg-warn", "bg-positive", "bg-accent", "bg-info"];
+
 /** The line above a tier: its number, its range, and how far the board falls after it. */
 function TierHead({ t, next }) {
   const range = t.size > 1 && fmt1(t.hi) !== fmt1(t.lo) ? `${fmt1(t.hi)}–${fmt1(t.lo)}` : fmt1(t.hi);
   return (
     <li className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 bg-surface-2 px-3 pb-1.5 pt-3" data-tier-head={t.n}>
-      <span className="text-micro font-semibold uppercase tracking-wide text-ink">Tier {t.n}</span>
+      <span className={cn("flex items-center gap-1.5 text-micro font-semibold uppercase tracking-wide", tierTone(t.n))}>
+        <span aria-hidden="true" className={cn("h-2.5 w-1 rounded-full", TIER_BAR[t.n - 1] ?? "bg-border-strong")} />
+        Tier {t.n}
+      </span>
       <span className="figure text-micro text-secondary">{range}</span>
       {t.drop != null && (
         <span className={cn("ml-auto text-micro", t.cliff ? "font-semibold text-accent-text" : "text-faint")}>
@@ -88,7 +99,7 @@ export function LockValueTool({ v, query, me }) {
                   <span className="block text-micro text-secondary">
                     <span className="font-semibold text-accent-text">{r.pos}</span> · {r.nba ?? "FA"}
                     {r.style && (
-                      <span className={cn("ml-1.5 rounded-full px-1.5 py-px font-medium", r.style === "swing" ? "bg-warn-wash text-ink" : "bg-surface-2 text-secondary ring-1 ring-inset ring-border")} data-style={r.style}>
+                      <span className={cn("ml-1.5 rounded-full px-1.5 py-px font-medium", r.style === "swing" ? "bg-warn-wash text-warn" : "bg-info-wash text-info")} data-style={r.style}>
                         {STYLES[r.style].label}
                       </span>
                     )}
