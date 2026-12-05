@@ -131,7 +131,13 @@ html {
 
 body {
   min-height: 100%;
-  background: var(--color-bg);
+  /* D172: a low violet glow top-left and a teal one top-right (yours and theirs), fixed behind
+   * everything; the ground itself stays navy, so every ink keeps its ratio */
+  background:
+    radial-gradient(1100px 520px at -10% -12%, rgb(139 125 255 / 0.17), transparent 62%),
+    radial-gradient(900px 460px at 110% -8%, rgb(47 184 179 / 0.11), transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--text-body);
@@ -385,3 +391,44 @@ html:has(.sheet[open]) {
   border: 3px solid var(--color-accent-ink);
   cursor: pointer;
 }
+
+/* D172: the scoreboard carries both sides' colours: a violet wash from your corner, a teal one
+ * from theirs, over surface. Text on it stays above 4.5:1 (secondary 6.3:1 at the strongest point). */
+.board-glow {
+  background:
+    linear-gradient(135deg, rgb(139 125 255 / 0.18), rgb(21 26 37 / 0) 46%),
+    linear-gradient(315deg, rgb(47 184 179 / 0.15), rgb(21 26 37 / 0) 46%),
+    var(--color-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* D172: a locked tile is lit from above, so locks read first across the row */
+.tile-locked {
+  background: linear-gradient(180deg, #3b3a6f, var(--color-accent-wash));
+  box-shadow: inset 0 1px 0 rgb(169 159 255 / 0.25);
+}
+/* D172: the wordmark and section marks share the violet-to-teal run of the win bar */
+.brand-text {
+  background: linear-gradient(90deg, #c4bcff, var(--color-accent-text) 45%, var(--color-them-text));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.section-mark::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 0.95em;
+  margin-right: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-them));
+  vertical-align: -0.08em;
+}
+/* D172: hero cards lit from the top-left in violet (Card tone="glow") */
+.card-glow {
+  background: linear-gradient(140deg, rgb(139 125 255 / 0.16), rgb(21 26 37 / 0) 55%), var(--color-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+/* D172: a call card's left edge says the call: violet to lock, amber to decide at the deadline, blue to hold */
+.call-card[data-call="lock_now"] { box-shadow: inset 3px 0 0 var(--color-accent); }
+.call-card[data-call="wait"] { box-shadow: inset 3px 0 0 var(--color-warn); }
+.call-card[data-call="hold"] { box-shadow: inset 3px 0 0 var(--color-info); }

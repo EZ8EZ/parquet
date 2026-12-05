@@ -111,6 +111,21 @@ Week, Team, Trade, League, Menu; icon + label, active = violet pill behind the i
 `aria-current`). Menu is a panel above the bar: modal, focus-trapped, Escape closes,
 page behind inert. `main` pads for header, status bar, tab bar and safe areas.
 
+## Colour moments (D172)
+
+Colour still means something; these are the only places it is used as atmosphere, all in `app/globals.css`:
+- **Ground glow**: violet top-left, teal top-right, fixed behind the page (yours and theirs). The header is
+  translucent (`bg-bg/80` + blur) so the glow runs under it.
+- **`.board-glow`**: the scoreboard, violet from your corner and teal from theirs. **`.card-glow`** (`Card
+  tone="glow"`): a hero card lit violet from the top-left. One per screen.
+- **`.tile-locked`**: a locked slot tile lit from above. A final score sits in the positive wash with a green
+  check; a slot before its game has an info outline and its tip time in info blue.
+- **`.call-card`**: a call card's left edge is the call (violet lock, amber decide at the deadline, blue hold);
+  the model's call box and the lean chip follow (hold is info, never grey).
+- **Win %**: green at 55% or more, red at 45% or less, ink between.
+- **`.section-mark`**: every section title has a short violet-to-teal bar; the wordmark (`.brand-text`) uses the
+  same run. Active tabs read in `accent-text`; the segmented control's active pill is the accent wash.
+
 ## Do / don't (from the exemplars)
 
 - Do lead with figures: /roster opens with Total value (hero) then Direction as three

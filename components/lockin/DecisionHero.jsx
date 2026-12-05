@@ -59,7 +59,7 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
   const lockLean = card.lean?.value === "lock";
   const Icon = row?.action === "lock_now" ? Lock : Hourglass;
   return (
-    <article id={`lk-${card.playerId}`} className="scroll-mt-20 rounded-card bg-surface p-3.5" data-call={row?.action ?? "none"}>
+    <article id={`lk-${card.playerId}`} className="call-card scroll-mt-20 rounded-card bg-surface p-3.5" data-call={row?.action ?? "none"}>
       <div className="flex items-start gap-3">
         <PlayerAvatar name={card.name} team={card.team} playerId={card.playerId} size="md" decorative />
         <div className="min-w-0 flex-1">
@@ -84,10 +84,10 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
       </div>
 
       {row && (
-        <div className={cn("mt-3 rounded-control p-3", lockLean ? "bg-accent-wash ring-1 ring-inset ring-accent-edge" : "bg-surface-2 ring-1 ring-inset ring-border-strong")} data-model-call={row.action}>
+        <div className={cn("mt-3 rounded-control p-3", lockLean ? "bg-accent-wash ring-1 ring-inset ring-accent-edge" : row.lean?.value === "hold" ? "bg-info-wash ring-1 ring-inset ring-info-edge" : "bg-surface-2 ring-1 ring-inset ring-border-strong")} data-model-call={row.action}>
           <p className="text-micro text-secondary">{row.conditional ? "The model's call, if not already locked" : "The model's call"}</p>
           <p className={cn("mt-0.5 flex items-start gap-1.5 text-lede font-bold", row.urgent ? "text-warn" : "text-ink")}>
-            <Icon size={18} aria-hidden="true" className={cn("mt-0.5 shrink-0", row.urgent ? "text-warn" : lockLean ? "text-accent-text" : "text-secondary")} />
+            <Icon size={18} aria-hidden="true" className={cn("mt-0.5 shrink-0", row.urgent ? "text-warn" : lockLean ? "text-accent-text" : row.lean?.value === "hold" ? "text-info" : "text-secondary")} />
             <span>{row.title}</span>
           </p>
           {row.lean && (

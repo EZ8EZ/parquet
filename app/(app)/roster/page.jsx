@@ -581,7 +581,7 @@ export default async function RosterPage() {
         }
       />
 
-      <Card className="mb-3">
+      <Card tone="glow" className="mb-3">
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-meta font-medium text-secondary">Total value</p>

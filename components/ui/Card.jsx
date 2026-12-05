@@ -4,6 +4,8 @@ const TONES = {
   default: "bg-surface",
   raised: "bg-surface-2",
   accent: "bg-accent-wash",
+  // D172: a hero card lit from its top-left corner in violet
+  glow: "card-glow",
   sunken: "bg-bg",
 };
 const PADS = { none: "", sm: "p-3", md: "p-4" };

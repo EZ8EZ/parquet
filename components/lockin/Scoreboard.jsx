@@ -119,7 +119,7 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
   const pctNum = win == null ? null : Math.round(win * 100);
   const bar = whatIfBar(desk);
   return (
-    <section aria-label="This week's matchup" data-scoreboard data-matchup={v.state} className="rounded-card bg-surface p-3.5">
+    <section aria-label="This week's matchup" data-scoreboard data-matchup={v.state} className="board-glow rounded-card p-3.5">
       {bar && (
         <div role="status" className="-mx-3.5 -mt-3.5 mb-3 rounded-t-card border-b border-dashed border-border-strong bg-surface-2 px-3.5 py-2.5" data-whatif-bar>
           <div className="flex items-start justify-between gap-3">
@@ -146,7 +146,7 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
         <div className="pt-1 text-center">
           {pctNum != null ? (
             <>
-              <p className="figure text-hero font-extrabold leading-none tracking-tight text-ink" data-win-prob>
+              <p className={cn("figure text-hero font-extrabold leading-none tracking-tight", pctNum >= 55 ? "text-positive" : pctNum <= 45 ? "text-negative" : "text-ink")} data-win-prob>
                 {pctNum}
                 <span className="text-display font-bold">%</span>
               </p>
