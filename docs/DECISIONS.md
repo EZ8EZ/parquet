@@ -8890,4 +8890,6 @@ title and description say what it is ("A Sleeper companion for lock-in dynasty b
 Sleeper" link beside its as-of line, since locks are made there; How it works leads with the lock-in rules as rules
 (lock before the next tip, hold and the next game replaces it, benching drops a lock, Sleeper does not show locks so
 the app infers them and "I already locked him" says what you did) and states that Parquet is independent of Sleeper
-and read-only. Dynasty values, Team, Trade and League stay, behind the lock board.
+and read-only. Dynasty values, Team, Trade and League stay, behind the lock board. **Home in sharing mode.** Production runs
+in sharing mode, where the proxy sent `/` to `/lockin` with a redirect (D169 only removed the page's own); it now
+serves the lock page at `/` with a rewrite, so opening the app is one request.

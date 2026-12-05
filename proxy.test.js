@@ -85,9 +85,11 @@ describe("focus mode (PARQUET_FULL_ACCESS_PASSWORD)", () => {
       }
     });
   });
-  it("sends a focused visitor from Home to the lock page, what-if kept; you keep Home", async () => {
+  it("serves a focused visitor the lock page at Home (a rewrite, no round trip), what-if kept; you keep Home", async () => {
     await withPw(async () => {
-      const loc = new URL((await proxy(request("/?assume=t2L", "3"))).headers.get("location"));
+      const res = await proxy(request("/?assume=t2L", "3"));
+      expect(res.headers.get("location")).toBeNull();
+      const loc = new URL(res.headers.get("x-middleware-rewrite"));
       expect(loc.pathname + loc.search).toBe("/lockin?assume=t2L");
       // a fresh browser still picks a team first
       expect(new URL((await proxy(request("/"))).headers.get("location")).pathname).toBe("/teams");

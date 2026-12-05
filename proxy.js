@@ -24,7 +24,10 @@ export async function proxy(req) {
   // Home and the lock page say the same thing, so a focused visitor gets the lock page only.
   const focused = (pathname === "/" || !isFocusOpen(pathname)) && !(await hasFullAccess(req.cookies.get(FULL_ACCESS_COOKIE)?.value));
   if (focused && pathname === "/" && hasLens) {
-    return NextResponse.redirect(new URL(`/lockin${search || ""}`, req.url));
+    // D170: served in place (a rewrite), not redirected: the redirect was a round trip on every open
+    const headers = new Headers(req.headers);
+    headers.set(PATH_HEADER, `/lockin${search || ""}`);
+    return NextResponse.rewrite(new URL(`/lockin${search || ""}`, req.url), { request: { headers } });
   }
   if (focused && !isFocusOpen(pathname)) {
     return NextResponse.redirect(new URL(unlockTarget(pathname, search), req.url));
