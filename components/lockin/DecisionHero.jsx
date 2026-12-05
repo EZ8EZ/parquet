@@ -12,6 +12,7 @@ import { ProfileBar } from "./ProfileBar";
 import { AvailabilityDots } from "./AvailabilityDots";
 import { WinPair } from "./CallList";
 import { LockLines } from "./LockLines";
+import { AlreadyLocked } from "./AssumeTile";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
 function TriggerGauge({ t }) {
@@ -51,7 +52,7 @@ function Tile({ label, value, sub }) {
  * table), three figures, the rough win chances, boom/bust and his chance to play, and
  * the player's sheet one tap away. `row` is this card's callRows entry.
  */
-export function DecisionHero({ card, row, winProb = null }) {
+export function DecisionHero({ card, row, winProb = null, applied = null }) {
   void winProb;
   const n = decisionNumbers(card);
   const dist = distChart(card);
@@ -113,6 +114,7 @@ export function DecisionHero({ card, row, winProb = null }) {
               ))}
             </ul>
           )}
+          {row.markable && <AlreadyLocked slotIndex={row.slotIndex} score={row.banked} name={card.name} applied={applied} className="mt-3" />}
         </div>
       )}
 

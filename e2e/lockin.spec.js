@@ -220,6 +220,22 @@ test.describe("lock-or-hold board", () => {
     expectNoConsoleErrors(guard);
   });
 
+  test("one tap on a call says you already locked him: the slot reads as locked and the call goes (D168)", async ({ page }) => {
+    const guard = watchConsole(page);
+    await primeLens(page);
+    await page.goto("/lockin?tab=calls");
+    const tap = page.getByRole("button", { name: "I already locked Cal at 35.0" });
+    await expect(tap).toBeVisible();
+    await tap.click();
+    await page.waitForURL(/assume=m2L/, { waitUntil: "commit" });
+    // your own mark is a lock, not a what-if: lock wash with a ring, no pencil
+    await expect(page.locator('[data-marked][data-slot-state="locked"]')).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "I already locked Cal at 35.0" })).toHaveCount(0);
+    await page.locator("[data-whatif-bar]").first().getByRole("button", { name: "Reset" }).click();
+    await page.waitForURL((u) => !u.search.includes("assume"), { waitUntil: "commit" });
+    expectNoConsoleErrors(guard);
+  });
+
   test("what-if panel: lock a slot at a typed score, see it on the tile and in the bar; Players tab and past games vs each opponent", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);

@@ -8834,3 +8834,28 @@ photo with his NBA team mark. **Dropped.** Buy / Sell and the dynasty value it r
 valuation corpus). Not taken from the inspiration: checkboxes and compare, paywalled filters, and a header tall
 enough to push the first row below the fold on a phone.
 
+
+## D168. LOCK STATES THAT HOLD STILL: A MAJORITY READ, THE BENCH-RETURN RULE, AND "I ALREADY LOCKED HIM"
+
+**The ask.** A lock-in screenshot had Gilgeous-Alexander and Cooper as unknown though the owner had locked them, and
+Jabari Smith Jr. as a certain lock though he was not: "That dynamic needs work, it [is] anti smooth". **Unknown is
+still right for a real lock.** Sleeper's API has no lock flag, so a lock is invisible until the player's next game
+shows the score did not move (D141's what-if marks were the only way to say it). **Steady reads**
+(`lib/lockin/steady.js`). The lineup snapshots of 3-4 Dec showed the matchups endpoint giving a stray
+starters_points value on about 7% of daytime reads (30 of the league's 100 slots, e.g. 24 on 26 reads, 9 on 2), so a
+board could show or hide a lock until the next refresh. The live week is now read three times (the plain read plus
+`STEADY_READS` = 2 reads past the cache) and each slot keeps the value most reads agree on, voting only across reads
+with the same lineup for that roster; a tie keeps the plain read. Past weeks are unchanged. **Bench return**
+(`lib/lockin/stints.js`). Sleeper drops a lock when the player leaves the lineup but keeps his score: Jabari scored 26
+on 30 Nov and 14 on 1 Dec, his slot held 26, he was benched 2-4 Dec and put back, and the Sleeper app showed 26 with
+no lock (owner, 5 Dec). The API keeps no lineup history, so the snapshot job now writes each week's starter stints
+(`snapshots/lineups/<season>/week-NN/stints.json`, stray stints and gaps under 25 minutes ignored), and a slot read
+as a certain lock (`banked_matches_earlier_game`) whose occupant's current stint began on a later Eastern date than
+the matching game becomes unknown until his next tip (`returned_from_bench`). Without stints, or when the copy is
+behind the live lineup, nothing changes. **One tap** (`AlreadyLocked`). A call that reads "if not already locked"
+(its slot unknown, scored above 0, no game in progress) carries "I already locked Cal at 35.0" on the lock board and
+Home; the tap sets the same lock mark as the slot sheet, kept until changed (D141), and every number follows. Your
+own marks now draw as locks (the lock wash and glyph with a ring for "you marked it"); the dashed what-if outline is
+kept for typed scores and the opponent's slots, and the own-slot sheet says "I locked him at X". **Not done.**
+Opponent style in the simulation stays off: the measured manager profiles did not beat the league average
+(`USE_MANAGER_IN_SIM`), so locking a player changes the projection and calls, not a model of the opponent.
