@@ -39,6 +39,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DEFAULT_SLEEPER_LEAGUE_ID } from "../lib/providers/defaults.js";
+import { buildStints } from "../lib/lockin/stints.js";
 
 const API = "https://api.sleeper.app/v1";
 const TIMEOUT_MS = 15_000;
@@ -289,6 +290,7 @@ export async function snapshot({
   const dir = weekDir(root, state.season, week);
   if (sameAsSnapshot(latestSnapshot(dir), payload)) {
     refreshLatest(dir);
+    refreshStints(dir);
     return { status: "identical", season: state.season, week };
   }
   mkdirSync(dir, { recursive: true });
@@ -302,7 +304,27 @@ export async function snapshot({
     payload,
   });
   refreshLatest(dir);
+  refreshStints(dir);
   return { status: "written", path, season: state.season, week };
+}
+
+/**
+ * D168: `stints.json` in a week's directory: each roster's starter stints this week, from every
+ * copy (lib/lockin/stints.js), so the app can tell a player who left the lineup and came back
+ * (Sleeper drops his lock then and keeps his score). Returns true when it changed.
+ */
+export function refreshStints(dir) {
+  const names = stampedIn(dir);
+  if (!names.length) return false;
+  const snaps = names.map((n) => {
+    try {
+      const j = JSON.parse(readFileSync(join(dir, n), "utf8"));
+      return j.live === false ? null : j;
+    } catch {
+      return null;
+    }
+  });
+  return writeIfChanged(join(dir, "stints.json"), buildStints(snaps.filter(Boolean)));
 }
 
 /** Write `record` as JSON unless the file already holds exactly that. */

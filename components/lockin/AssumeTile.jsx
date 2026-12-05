@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronRight, RotateCcw } from "lucide-react";
+import { Check, ChevronRight, Lock, RotateCcw } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { assumeFromSearch, assumeHref, parseTypedScore, withAssume } from "@/lib/lockin/assumeView";
@@ -196,6 +196,34 @@ export function ResetAssume({ className }) {
     <button type="button" onClick={() => go([])} disabled={pending} className={cn("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink transition-colors hover:bg-border-strong disabled:opacity-60", className)}>
       <RotateCcw size={15} aria-hidden="true" className={cn("shrink-0", pending && "animate-spin motion-reduce:animate-none")} />
       Reset
+    </button>
+  );
+}
+
+/**
+ * "I already locked him at 26.0": one tap on a call whose slot's lock state is unknown marks it
+ * locked (the same mark as the slot tile's sheet, kept until changed, D141), and every number
+ * on the page follows. Sleeper's API does not show locks (D168), so this is how the viewer says
+ * what they did. `applied`: the marks the board honoured (desk.assumptions.list), so a tap keeps
+ * the others even when they came from the saved cookie rather than the URL.
+ */
+export function AlreadyLocked({ slotIndex, score, name = null, applied = null, className }) {
+  const { go, pending, list } = useAssumeNav();
+  if (slotIndex == null || !(score > 0)) return null;
+  const label = `I already locked ${name ? name.split(" ")[0] : "him"} at ${(Math.round(score * 10) / 10).toFixed(1)}`;
+  return (
+    <button
+      type="button"
+      onClick={() => go(withAssume(applied ?? list, "mine", slotIndex, "locked"))}
+      disabled={pending}
+      data-already-locked
+      className={cn(
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink transition-[background-color,transform] duration-300 select-none hover:bg-border-strong active:scale-[0.98] active:duration-0 disabled:opacity-60 motion-reduce:active:scale-100",
+        className,
+      )}
+    >
+      <Lock size={15} aria-hidden="true" className={cn("shrink-0 text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} />
+      {pending ? "Marking…" : label}
     </button>
   );
 }

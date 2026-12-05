@@ -24,6 +24,7 @@ import { displayTz } from "@/lib/lockin/time";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
 import { withChoices } from "@/lib/lockin/assumeView";
 import { CallList } from "./CallList";
+import { AlreadyLocked } from "./AssumeTile";
 import { PlayerFormList } from "./PlayerFormList";
 
 function Gaps({ desk }) {
@@ -177,7 +178,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
             <section aria-labelledby="calls-title">
               <SectionHeader id="calls-title" title={`Your calls · ${rows.length}`} className="mt-5" href={desk.whatIf ? `${fullHref}${sep}tab=options` : null} cta={desk.whatIf ? "Win % table" : null} />
               <p className="-mt-1 mb-2.5 text-meta text-secondary">Leans rest on expected points{anyConditional ? " · if not already locked" : ""}</p>
-              <CallList rows={rows} />
+              <CallList rows={rows} extra={(r) => (r.markable ? <div className="px-3.5 pb-3"><AlreadyLocked slotIndex={r.slotIndex} score={r.banked} name={r.name} applied={desk.assumptions?.list ?? []} /></div> : null)} />
             </section>
           ) : tonightGames ? null : (
             <FirstUp fu={fu} tappable moreHref={fullHref} className="mt-5" />
@@ -216,7 +217,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
         r.kind === "start" ? (
           <CallList key={`start-${r.playerId}`} rows={[r]} />
         ) : (
-          <DecisionHero key={r.playerId} card={heroById.get(r.playerId)} row={rowsById.get(r.playerId)} winProb={winProb} />
+          <DecisionHero key={r.playerId} card={heroById.get(r.playerId)} row={rowsById.get(r.playerId)} winProb={winProb} applied={desk.assumptions?.list ?? []} />
         ),
       )}
       {!groups.live.length && !starts.length && (fu ? <FirstUp fu={fu} tappable className="mt-2" /> : <EmptyState icon={<CalendarDays size={28} aria-hidden="true" />} title="Nothing to decide">No score is waiting on a lock-or-hold call.</EmptyState>)}

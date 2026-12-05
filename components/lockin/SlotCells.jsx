@@ -42,21 +42,25 @@ export function SlotCells({ tiles, className }) {
   return (
     <ol aria-label="Your starting slots this week" className={cn("grid gap-1.5", className)} style={{ gridTemplateColumns: `repeat(${tiles.length || 7}, minmax(0, 1fr))` }}>
       {tiles.map((t) => {
-        const aside = t.assumed ? `${t.name ?? "empty"}, you assumed ${t.assumed === "locked" ? "locked" : "playing on"}` : t.aside;
+        // your own lock mark (no typed score) is something you did, not a what-if: it reads as a lock
+        // with a solid ring for "you marked it"; typed scores and their slots keep the dashed what-if
+        const marked = t.side === "mine" && t.assumed === "locked" && t.typedScore == null;
+        const what = marked ? null : t.assumed;
+        const aside = marked ? `${t.name ?? "empty"}, locked (you marked it)` : t.assumed ? `${t.name ?? "empty"}, you assumed ${t.assumed === "locked" ? "locked" : "playing on"}` : t.aside;
         const face = (
           <span className="flex flex-col items-center gap-1">
             <span className="text-micro font-semibold text-secondary">
               {t.label}
             </span>
-            <span data-slot-state={t.key} data-assumed={t.assumed ?? undefined} className={cn("relative flex h-[58px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-control", t.assumed ? "bg-surface-2 text-ink outline-1 -outline-offset-1 outline-dashed outline-secondary" : FACE[t.key] ?? "bg-surface-2 text-ink")}>
+            <span data-slot-state={marked ? "locked" : t.key} data-assumed={t.assumed ?? undefined} data-marked={marked ? "" : undefined} className={cn("relative flex h-[58px] w-full min-w-0 flex-col items-center justify-center gap-1 rounded-control", marked ? `${FACE.locked} ring-1 ring-inset ring-accent-edge` : what ? "bg-surface-2 text-ink outline-1 -outline-offset-1 outline-dashed outline-secondary" : FACE[t.key] ?? "bg-surface-2 text-ink")}>
               {t.flag && (
                 <span aria-hidden="true" className={cn("absolute right-0.5 top-0.5 rounded px-[3px] text-[10px] font-extrabold leading-[13px]", t.flag === "out" ? "bg-negative-wash text-negative" : "bg-warn-wash text-warn")}>
                   {t.flag === "out" ? "O" : "Q"}
                 </span>
               )}
               {t.playerId ? <PlayerAvatar name={t.name ?? t.playerId} team={t.team} playerId={t.playerId} size="xs" decorative className={t.key === "yet" ? "opacity-60" : undefined} /> : <span aria-hidden="true" className="size-6" />}
-              <span className={cn("flex items-center gap-px figure font-bold leading-none", t.key === "yet" ? "text-micro" : t.assumed ? "text-meta tracking-tight" : "text-note", t.key === "reset" && "text-faint")}>
-                <Glyph k={t.key} assumed={t.assumed} />
+              <span className={cn("flex items-center gap-px figure font-bold leading-none", t.key === "yet" ? "text-micro" : what ? "text-meta tracking-tight" : "text-note", t.key === "reset" && "text-faint")}>
+                <Glyph k={marked ? "locked" : t.key} assumed={what} />
                 {t.text}
                 {aside && <span className="sr-only">, {aside}</span>}
               </span>
