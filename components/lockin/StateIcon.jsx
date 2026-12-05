@@ -34,6 +34,8 @@ const PATHS = {
   ),
   unresolved: <path d="M7 2.2l5 9.3H2z" fill="none" stroke="currentColor" strokeWidth="1.3" />,
 };
+// D173: back from the bench reads like a reset (the slot plays on from his next game)
+PATHS.benched = PATHS.reset;
 
 export function StateIcon({ state, className = "" }) {
   return (
