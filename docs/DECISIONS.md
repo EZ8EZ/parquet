@@ -8931,3 +8931,19 @@ pre-game slots outlined in info blue with the tip time in blue; call cards with 
 accent text and the segmented control's active pill in the accent wash; the team page's total value card lit
 violet. **Kept.** The navy ground and every token from D170; the axe colour-contrast checks pass on every page in
 the e2e suite (96 tests); the largest wash leaves secondary text at about 6:1.
+
+## D173. A SCORE KEPT AFTER A BENCH RETURN CANNOT BE LOCKED
+
+**The report.** "It thinks Jabari's 26 is still lockable and it isn't." D168 read a starter who sat on the bench
+and came back as "lock state unknown until his next tip", so the board still offered his 26.0 as a lock-or-hold
+call ("wait until Sun 3:20 PM, then lock").
+**The rule now.** Benching drops the lock. Sleeper keeps the score on show, but it cannot be locked again: his next
+game replaces it. So `withBenchReturn` (lib/lockin/stints.js) returns state `reset`, reason `returned_from_bench`,
+with the banked score kept. The engine plans that slot as open for his next game (noneCode `score_not_lockable`,
+kind `lineup`, the policy's x = 0, like a reset slot), offers no "I locked him" mark, and counts the kept score only
+when he has no game left (then it stands). The tile reads "Back from bench, can't lock" with the reset glyph.
+**Effect.** In the fixture, a 40.0 kept after a bench return stops counting as banked: the projected total falls
+from 193.3 to 187.4 and the win chance from 31% to 26%, which is the honest reading.
+**Assumption.** His next game's score, whatever it is (a DNP included), replaces the kept one; from there it can be
+locked or held as normal. If Sleeper turns out to keep the old score through a DNP, only the DNP case is wrong.
+**Tests.** lib/lockin/desk.test.js (with and without the stints), lib/lockin/stints.test.js.
