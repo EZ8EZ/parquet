@@ -8917,3 +8917,17 @@ unset means no alerts), tapping opens the board; what was sent is kept in `snaps
 run of the job never repeats one. **Known limits.** The job polls every 10 minutes, so an alert can land up to 10
 minutes after the board changes; the data branch is public, as the lineup snapshots and the open lock board already
 are.
+
+## D172. COLOUR PASS 2: MORE COLOUR, MORE CHANGE, STILL CLOSE TO SLEEPER
+
+**The ask.** The navy redesign (D170) "is good, you can even go slightly more color and more change too".
+**What changed.** Colour as atmosphere in a few fixed places, colour as meaning everywhere else (docs/DESIGN.md
+"Colour moments"): a low violet and teal glow behind every page (fixed; the header is now translucent so it runs
+under it); the scoreboard washed violet from your corner and teal from theirs; the win chance in green at 55% or
+more and red at 45% or less; locked tiles lit from above, final scores in the positive wash with a green check,
+pre-game slots outlined in info blue with the tip time in blue; call cards with a left edge that says the call
+(violet lock, amber decide at the deadline, blue hold), the model's call box and the lean chip in blue for a hold
+(it was grey); a violet-to-teal mark on every section title and the same run on the wordmark; active tabs in
+accent text and the segmented control's active pill in the accent wash; the team page's total value card lit
+violet. **Kept.** The navy ground and every token from D170; the axe colour-contrast checks pass on every page in
+the e2e suite (96 tests); the largest wash leaves secondary text at about 6:1.

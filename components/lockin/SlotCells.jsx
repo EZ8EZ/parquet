@@ -6,9 +6,10 @@ import { DeckTrigger } from "./PlayerDeck";
 import { AssumeTile } from "./AssumeTile";
 
 const FACE = {
-  locked: "bg-accent-wash text-accent-text",
-  final: "bg-elevated text-ink",
-  yet: "bg-transparent text-muted ring-1 ring-inset ring-border-strong",
+  locked: "tile-locked text-accent-text",
+  // D172: a score that stands is done, in the positive wash; before his game, an info outline
+  final: "bg-positive-wash text-ink",
+  yet: "bg-transparent text-info ring-1 ring-inset ring-info-edge",
   // sunken, no outline: the dashed outline belongs to assumed tiles alone
   empty: "bg-bg text-faint",
 };
@@ -17,7 +18,7 @@ const FACE = {
 function Glyph({ k, assumed = null }) {
   if (assumed) return <PencilLine size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />;
   if (k === "locked") return <Lock size={11} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />;
-  if (k === "final") return <Check size={11} strokeWidth={3} aria-hidden="true" className="shrink-0" />;
+  if (k === "final") return <Check size={11} strokeWidth={3} aria-hidden="true" className="shrink-0 text-positive" />;
   if (k === "reset") return <RotateCcw size={11} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-faint" />;
   if (k === "live" || k === "unresolved") return <StateIcon state={k} className="size-[11px]" />;
   return null;

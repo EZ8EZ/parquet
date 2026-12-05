@@ -80,10 +80,10 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
               className={cn(
                 "inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-note font-semibold transition-colors",
                 seg
-                  ? cn("flex-[1_0_0%] rounded-full px-3", selected ? "bg-elevated text-ink" : "text-secondary hover:text-ink")
+                  ? cn("flex-[1_0_0%] rounded-full px-3", selected ? "bg-accent-wash text-accent-text" : "text-secondary hover:text-ink")
                   : cn(
                       "-mb-px shrink-0 border-b-2 px-0.5",
-                      selected ? "border-accent text-ink" : "border-transparent text-secondary hover:text-ink",
+                      selected ? "border-accent text-accent-text" : "border-transparent text-secondary hover:text-ink",
                     ),
               )}
             >

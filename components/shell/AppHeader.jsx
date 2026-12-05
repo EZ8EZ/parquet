@@ -8,15 +8,15 @@ import { BrandMark } from "@/components/Brand";
  */
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-30 bg-bg pt-[env(safe-area-inset-top)]">
+    <header className="sticky top-0 z-30 bg-bg/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="flex h-[var(--header-h)] items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          aria-label="Parquet, This Week"
+          aria-label="Parquet, Lock or Hold"
           className="-ml-1.5 flex min-h-11 items-center gap-2 px-1.5"
         >
           <BrandMark size={26} gradientId="header-mark" />
-          <span className="text-lede font-bold tracking-tight text-ink">Parquet</span>
+          <span className="brand-text text-lede font-bold tracking-tight">Parquet</span>
         </Link>
         {/* the team chip on the right is the menu (components/Desk.jsx, D155), fixed over this spot */}
       </div>
