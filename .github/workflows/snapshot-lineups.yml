@@ -68,12 +68,16 @@ jobs:
           SNAPSHOT_ROSTERS_DIR: ${{ github.workspace }}/data/snapshots/rosters
           SNAPSHOT_INJURY_DIR: ${{ github.workspace }}/data/snapshots/injury
           PLAYERS_CACHE: ${{ runner.temp }}/sleeper-players-nba.json
+          # D171: the app's own calls, and lock alerts to the owner's phone when the secret is set
+          SNAPSHOT_CALLS_DIR: ${{ github.workspace }}/data/snapshots/calls
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           set -uo pipefail
           end=$(( $(date +%s) + 340 * 60 ))
           while :; do
             node scripts/snapshot-lineups.js || echo "snapshot failed; trying again next round"
             node scripts/injury/snapshot-report.mjs || echo "injury report failed; trying again next round"
+            CALLS_ROSTER="${WARM_ROSTER:-6}" node scripts/lockin/calls-and-alerts.mjs || echo "call log failed; trying again next round"
             (
               cd ../data
               git add -A snapshots
