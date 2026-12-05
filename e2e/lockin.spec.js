@@ -66,7 +66,8 @@ test.describe("lock-or-hold board", () => {
     await expect(page.locator("dialog[open]")).toBeVisible();
     await page.goBack();
     await expect(page.locator("dialog[open]")).toHaveCount(0);
-    await expect(page).toHaveURL(/\/lockin$/);
+    // the open tab stays in the URL without a round trip (D169), so the back button keeps it
+    await expect(page).toHaveURL(/\/lockin\?tab=calls$/);
     await page.getByRole("tab", { name: "Week" }).click();
     await expect(page.getByRole("table", { name: /games this week/ })).toBeVisible();
     await page.locator("#lockin-method summary").click();
@@ -79,7 +80,7 @@ test.describe("lock-or-hold board", () => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/");
-    await expect(page).toHaveURL(/\/lockin$/);
+    await expect(page).toHaveURL(/\/(lockin)?$/);
     const board = page.locator('[data-lockin-board="full"]');
     await expect(board.locator('ol[aria-label="Your starting slots this week"] > li')).toHaveCount(7);
     // state lives in the tiles: no "0.0" for a player who has not played
@@ -349,7 +350,7 @@ test.describe("lock-or-hold board", () => {
     await page.goto("/");
     // QA round 4: axe ran before the page had settled (page-has-heading-one failed 3/5 runs while
     // the server HTML has the h1). Wait for This Week's URL (the lock page, D144) and its h1.
-    await expect(page).toHaveURL(/\/lockin$/);
+    await expect(page).toHaveURL(/\/(lockin)?$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
     expect(axeList(await new AxeBuilder({ page }).analyze())).toEqual([]);

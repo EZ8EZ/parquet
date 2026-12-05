@@ -9,14 +9,27 @@ import { useRail } from "./useRail";
  * and no layout. Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern).
  * `variant="segmented"` draws the pill control; the default is an underline bar.
  * `onChange(id)` reports a switch (for a URL or a parent); `value` makes it
- * controlled. A tab's `count` is printed in a small pill beside its label.
+ * controlled. A tab's `count` is printed in a small pill beside its label. `param` keeps the
+ * open tab in that query parameter with the History API (no server round trip, D169), so a
+ * reload, a shared link or the back button lands on the same tab.
  */
-export function Tabs({ items, label, defaultId, value, onChange, variant = "underline", className, panelClassName }) {
+export function Tabs({ items, label, defaultId, value, onChange, param = null, variant = "underline", className, panelClassName }) {
   const [inner, setInner] = useState(defaultId ?? items[0]?.id);
   const active = value ?? inner;
   const setActive = (id) => {
     setInner(id);
     onChange?.(id);
+    if (param && typeof window !== "undefined") {
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get(param) !== id) {
+          u.searchParams.set(param, id);
+          window.history.replaceState(null, "", `${u.pathname}${u.search.replace(/%2C/gi, ",")}${u.hash}`);
+        }
+      } catch {
+        // a URL the browser will not take: the tab still switches
+      }
+    }
   };
   const base = useId();
   const tabRefs = useRef([]);

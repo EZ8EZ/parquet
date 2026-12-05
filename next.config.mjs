@@ -1,6 +1,12 @@
 import { REDIRECTS } from "./lib/redirects.mjs";
 const nextConfig = {
   /**
+   * D169: keep a visited dynamic page in the client cache for 30 seconds, so going back to it,
+   * or re-tapping a page just seen, renders from the phone with no server round trip. The lock
+   * board's own desk memo is 30 seconds too, so nothing shown is older than a refresh would be.
+   */
+  experimental: { staleTimes: { dynamic: 30 } },
+  /**
    * /web is gone and its readers are not. The trade web shipped with a URL that four
    * other surfaces were linking (`/web?trade=<id>`), plus whatever anyone bookmarked
    * or pasted into league chat, so it redirects rather than 404s.

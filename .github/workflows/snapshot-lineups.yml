@@ -89,5 +89,9 @@ jobs:
               git push -q origin data || echo "push failed; trying again next round"
             )
             [ "$(date +%s)" -ge "$end" ] && break
-            sleep 600
+            # D169: keep the production lock board warm (a cold start took 6 s); a miss never fails the job
+            for half in 1 2; do
+              sleep 300
+              curl -s -o /dev/null --max-time 40 -H "Cookie: parquet_roster=${WARM_ROSTER:-6}" "${WARM_URL:-https://parquet-beige.vercel.app/lockin}" || true
+            done
           done

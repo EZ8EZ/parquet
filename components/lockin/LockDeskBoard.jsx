@@ -259,6 +259,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           className="mt-4"
           label="Lock-in views"
           defaultId={start}
+          param="tab"
           items={[
             ...(tv ? [{ id: "tonight", label: "Tonight", count: tv.toDecide || undefined, content: <div className="pt-1">{tonightFull}</div> }] : []),
             { id: "calls", label: "Calls", count: groups.live.length + starts.length, content: calls },
