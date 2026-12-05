@@ -8893,3 +8893,27 @@ the app infers them and "I already locked him" says what you did) and states tha
 and read-only. Dynasty values, Team, Trade and League stay, behind the lock board. **Home in sharing mode.** Production runs
 in sharing mode, where the proxy sent `/` to `/lockin` with a redirect (D169 only removed the page's own); it now
 serves the lock page at `/` with a rewrite, so opening the app is one request.
+
+## D171. A SCORECARD FOR PARQUET'S OWN CALLS, AND LOCK ALERTS TO THE OWNER'S PHONE
+
+**The ask.** The owner chose both scorecards (the app's real calls, and the replayed rule now) and lock alerts by
+ntfy to their phone only. **The gap.** Nothing recorded the calls the board showed (D147 said so), so a true hit
+rate can only start counting now. **The log.** `GET /api/lockin/calls?roster=N` returns the board's calls as plain
+data (`lib/lockin/callLog.js` `callSnapshot`: player, slot, score on the table, action, lean, confidence, tip). The
+snapshot job reads it every 10 minutes and appends each changed set to
+`snapshots/calls/<season>/week-NN/roster-<id>.jsonl` on the data branch (`scripts/lockin/calls-and-alerts.mjs`).
+Recording began 5 Dec 2026, week 7. **The grade.** Per player and tip-off, the call standing at the last record
+before the tip: lock (lock now, or wait with a lock lean) is right when the score on the table was at least what
+holding went on to bank, hold when holding banked more; what holding banked is the model's per-player rule replayed
+over the rest of his week (D147's rule and semantics), so a hold is not judged by the manager's later choices. Not
+graded until his games are final, nor without his game log. The History tab's Scorecard shows a count until 15
+calls are decided, then "Right on X of N (P%)" with the points against the other choice and the latest misses.
+**The replay.** Beside it, apart and labelled: D147's weekly replay summed over every finished week with a live copy
+(rule against the manager's calls, weeks each was ahead). Two numbers for two questions, never merged. **Alerts.**
+`lib/lockin/alerts.js`: one "Lock X at Y by <decide-by> (tips <time>)" per player and tip-off, inside 90 minutes of
+the tip; a marginal lock says "Close call" at lower priority; a reversal to hold is sent once, only when it is not
+marginal and more than 15 minutes remain; a hold never alerts. Sent to `ntfy.sh/<NTFY_TOPIC>` (a repository secret;
+unset means no alerts), tapping opens the board; what was sent is kept in `snapshots/calls/alerts-sent.json` so a new
+run of the job never repeats one. **Known limits.** The job polls every 10 minutes, so an alert can land up to 10
+minutes after the board changes; the data branch is public, as the lineup snapshots and the open lock board already
+are.

@@ -305,6 +305,11 @@ test.describe("lock-or-hold board", () => {
     await expect(review).toContainText(/Won|Lost|Tied/);
     await expect(review).toContainText(/model's rule/);
     await expect(review).not.toContainText(/mistake|should/i);
+    // D171: the scorecard, the app's own calls apart from the replayed rule
+    const card = board.locator("[data-scorecard]");
+    await expect(card.getByRole("heading", { name: "Scorecard" })).toBeVisible();
+    await expect(card.locator("[data-scorecard-calls]")).toContainText(/Recording since/);
+    await expect(card.locator("[data-scorecard-season]")).toContainText(/Across 3 finished weeks/);
     await page.getByRole("tab", { name: /Calls/ }).click();
     const holden = board.locator("#lk-lk02");
     // win chances sit beside the lean (which rests on points) as information
