@@ -1,22 +1,64 @@
 {
   "id": "/",
-  "name": "Parquet - Dynasty Memory",
+  "name": "Parquet - Lock or Hold",
   "short_name": "Parquet",
-  "description": "Your dynasty basketball week: who to start, what to lock, and the numbers behind it.",
+  "description": "A Sleeper companion for lock-in dynasty basketball: what to lock, what to hold, and what your players are worth.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0d10",
-  "theme_color": "#0b0d10",
+  "background_color": "#0b0e16",
+  "theme_color": "#0b0e16",
   "orientation": "portrait",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "This week", "short_name": "This week", "description": "Your seven slots and tonight's decisions", "url": "/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Lock or hold", "short_name": "Lock or hold", "description": "Every player this week, with charts", "url": "/lockin", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Lock or Hold",
+      "short_name": "Lock or Hold",
+      "description": "Your seven slots and tonight's calls",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Numbers",
+      "short_name": "Numbers",
+      "description": "Lock value tiers and the weeks ahead",
+      "url": "/numbers",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -16,7 +16,7 @@ function Face({ s, label = false }) {
       data-assumed={s.assumed ?? undefined}
       className={cn(
         "flex h-7 min-w-0 items-center justify-center gap-px rounded-control figure text-meta font-semibold",
-        s.assumed ? "bg-surface-2 text-ink outline-1 -outline-offset-1 outline-dashed outline-secondary" : s.key === "locked" ? "bg-them-wash text-info" : s.key === "final" ? "bg-elevated text-ink" : s.key === "empty" ? "bg-bg text-faint" : "text-muted",
+        s.assumed ? "bg-surface-2 text-ink outline-1 -outline-offset-1 outline-dashed outline-secondary" : s.key === "locked" ? "bg-them-wash text-them-text" : s.key === "final" ? "bg-elevated text-ink" : s.key === "empty" ? "bg-bg text-faint" : "text-muted",
       )}
     >
       {s.assumed && <PencilLine size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />}

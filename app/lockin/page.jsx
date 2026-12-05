@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { DigestBeacon } from "@/components/DigestBeacon";
 import { UnlockBox } from "@/components/UnlockBox";
 import { loadDigest } from "@/lib/digest";
@@ -13,6 +13,7 @@ import { boardHeader, winPctOf } from "@/lib/lockin/view";
 import { teamIdentity } from "@/lib/lockin/matchupView";
 import { keepAssume } from "@/lib/lockin/assumeView";
 import { savedAssumeFor } from "@/lib/lockin/savedAssumeServer";
+import { sleeperTeamUrl } from "@/lib/sleeperLinks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lock or Hold" };
@@ -44,6 +45,7 @@ export default async function LockInPage({ searchParams }) {
   const assumeParam = assumeInUrl ?? (await savedAssumeFor(rosterId));
   const [desk, digest, focusLocked] = await Promise.all([loadLockDesk({ rosterId, replay, players: h.players, assumeParam }), loadDigest(h), isFocusLocked()]);
   const hd = boardHeader(desk);
+  const sleeperHref = sleeperTeamUrl(h.currentLeague?.leagueId, rosterId);
   const fullHref = keepAssume(replay ? `/lockin?at=${encodeURIComponent(replay)}` : "/lockin", desk.assumptions?.list ?? []);
   return (
     <>
@@ -55,6 +57,13 @@ export default async function LockInPage({ searchParams }) {
           {hd.live && <span aria-label="live" className="ml-1.5 inline-block size-1.5 rounded-full bg-negative align-middle" />}
         </p>
         {isFixtureDesk(desk) && <Chip size="sm">Sample week, invented players</Chip>}
+        {/* D170: a companion, one tap from where the lock is actually made */}
+        {sleeperHref && !isFixtureDesk(desk) && (
+          <a href={sleeperHref} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex min-h-8 items-center gap-1 rounded-full bg-surface px-2.5 text-meta font-semibold text-ink transition-colors hover:bg-surface-2" data-open-sleeper>
+            Open Sleeper
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        )}
         <RefreshControl inMenu asOf={desk.generatedAt} asOfText={hd.asOf} winPct={winPctOf(desk)} live={hd.live} updating={hd.updating} disabled={!!replay || isFixtureDesk(desk)} />
       </div>
       <LockDeskBoard

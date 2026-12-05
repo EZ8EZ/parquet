@@ -224,7 +224,7 @@ export function Desk({ data }) {
                     </Suspense>
                     <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
                       {primarySurfaces().map((s) => {
-                        const row = { href: s.href, label: s.short, sub: s.sub, Icon: iconForSurface(s.href), active: activeTab === s.tab, badge: s.tab === "week" ? toDecide : null };
+                        const row = { href: s.href, label: s.label, sub: s.sub, Icon: iconForSurface(s.href), active: activeTab === s.tab, badge: s.tab === "week" ? toDecide : null };
                         return <li key={s.href}>{s.tab === "week" ? <Suspense fallback={<MenuRow {...row} />}><WeekRow pathname={pathname} {...row} /></Suspense> : <MenuRow {...row} />}</li>;
                       })}
                     </ul>

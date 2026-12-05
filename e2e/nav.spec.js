@@ -16,7 +16,7 @@ test("the menu opens from the top right with every tab hub, search and utility p
   const dialog = page.getByRole("dialog", { name: "Menu" });
   await expect(dialog).toBeVisible();
   for (const s of primarySurfaces()) {
-    const link = dialog.getByRole("link", { name: new RegExp(`^${s.short}`) }).first();
+    const link = dialog.getByRole("link", { name: new RegExp(`^${s.label}`) }).first();
     await expect(link).toHaveAttribute("href", s.href);
   }
   // /deals is filed under League, so League is the lit row

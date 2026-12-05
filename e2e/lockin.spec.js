@@ -185,7 +185,7 @@ test.describe("lock-or-hold board", () => {
     // from the lock page, the This Week tab keeps it, badge hidden
     await page.goto("/lockin?assume=t0O");
     await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ }).click();
-    const weekTab = page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^This Week/ });
+    const weekTab = page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Lock or Hold/ });
     await expect(weekTab).toHaveAttribute("href", "/?assume=t0O");
     await expect(weekTab).not.toContainText(/calls? open/);
     await page.keyboard.press("Escape");

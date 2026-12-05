@@ -8873,3 +8873,21 @@ a loading state shaped like the board (`BoardSkeleton`) instead of a blank scree
 production board every 5 minutes to keep it warm. **Not done, on purpose.** Loading player sheets on demand: the
 download is already small compressed and sheets do not render until opened, so it would trade a fast open for
 a server wait on every sheet.
+
+## D170. A SLEEPER LOCK-IN COMPANION: NAVY GROUND, COLOUR ON MEANING, LOCK OR HOLD AT THE CENTRE
+
+**The ask.** "We are a companion app to this lock-in mode, this dynasty basketball view of things... center around
+that"; and "maybe 30% more colorful", not distracting, not jarring when switching back to Sleeper. **Colour.** The
+ground moves from neutral grey-black to navy (bg `#0b0e16`, surface `#151a25`, surface-2 `#1d2331`, elevated
+`#272e3f`, tinted borders), close to Sleeper's own, so moving between the two apps is not a jolt and every screen
+carries a little colour without any element shouting. The extra colour goes on meaning, never chrome: the lock wash
+is a step stronger (20%), the opponent is teal (`them` `#2fb8b3`, `them-text` `#5fd6d0`; it was a quiet blue that
+read as info), so the win bar runs violet into teal and their locked tiles read as theirs; the Numbers tiers get a
+warm-to-cool ramp on their heads (tiers 1-4) and the style tags their own colours (boom-or-bust amber, steady blue).
+Every ink still clears 4.5:1 on every surface step (faint on elevated 5.15:1); docs/DESIGN.md has the table.
+**Positioning.** "This Week" is now "Lock or Hold" across the menu, error pages and the install shortcuts; the app's
+title and description say what it is ("A Sleeper companion for lock-in dynasty basketball"); the board has an "Open
+Sleeper" link beside its as-of line, since locks are made there; How it works leads with the lock-in rules as rules
+(lock before the next tip, hold and the next game replaces it, benching drops a lock, Sleeper does not show locks so
+the app infers them and "I already locked him" says what you did) and states that Parquet is independent of Sleeper
+and read-only. Dynasty values, Team, Trade and League stay, behind the lock board.

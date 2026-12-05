@@ -44,7 +44,7 @@ async function marketPng(layout) {
   const font = (w, px) => `${w} ${px}px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
   g.fillStyle = "#0d0f12";
   g.fillRect(0, 0, W, H);
-  g.fillStyle = "#15181d";
+  g.fillStyle = "#151a25";
   g.beginPath();
   g.roundRect(24, 24, W - 48, H - 48, 36);
   g.fill();
