@@ -21,9 +21,9 @@ test.describe("EZ Bets", () => {
     await page.getByRole("tab", { name: "Season futures" }).click();
     await expect(page).toHaveURL(/\/odds\?tab=futures$/);
     await expect(page.locator("[data-odds-market]")).not.toHaveCount(0);
-    const jump = page.getByRole("navigation", { name: "Futures markets" });
-    await jump.getByRole("link", { name: "Playoffs" }).click();
-    await expect(page).toHaveURL(/#odds-playoffs$/);
+    // no jump pills above the markets (owner's call); deep links to a market still land on it
+    await expect(page.getByRole("navigation", { name: "Futures markets" })).toHaveCount(0);
+    await page.goto("/odds?tab=futures#odds-playoffs");
     await expect(page.locator("#odds-playoffs")).toBeInViewport();
 
     await page.reload();
@@ -36,10 +36,9 @@ test.describe("EZ Bets", () => {
     const guard = watchConsole(page);
     await primeLens(page, 6);
     await page.goto("/odds?tab=futures");
-    await page.getByRole("navigation", { name: "Futures markets" }).getByRole("link", { name: "Schedule" }).click();
-    await expect(page).toHaveURL(/#odds-schedule$/);
     const section = page.locator("[data-odds-sos]");
-    await expect(section.getByRole("heading", { level: 2, name: "Schedule" })).toBeInViewport();
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.getByRole("heading", { level: 2, name: "Schedule" })).toBeVisible();
     // no caption under the heading (owner: no explanatory subtext); the method lives in "How these lines are set"
     await expect(section).not.toContainText("luck in the record so far");
     await expect(page.locator("[data-odds-sos-method]")).toHaveCount(1);
