@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Check, Copy, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/ui";
-import { marketImageLayout, marketText, offTheBoard, shownRows } from "@/lib/odds/share";
+import { marketImageLayout, marketText, shownRows } from "@/lib/odds/share";
 
 // one decimal, so two chances that round to the same whole percent (12.4% and 11.7%) still read apart
 const pct = (x) => (x < 0.0005 ? "<0.1%" : `${(Math.round(x * 1000) / 10).toFixed(1)}%`);
@@ -169,12 +169,6 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
           ))}
         </tbody>
       </table>
-      {(() => {
-        // D162: like a book, no line on a team all but certain either way
-        const off = offTheBoard(market);
-        const parts = [off.locks.length ? `${off.locks.join(", ")} (all but certain)` : null, off.out.length ? `${off.out.join(", ")} (all but out of it)` : null].filter(Boolean);
-        return parts.length ? <p className="mt-2 text-micro text-muted">Off the board: {parts.join("; ")}.</p> : null;
-      })()}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={shareText} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
           {done === "text" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}

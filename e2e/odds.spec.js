@@ -40,8 +40,9 @@ test.describe("EZ Bets", () => {
     await expect(page).toHaveURL(/#odds-schedule$/);
     const section = page.locator("[data-odds-sos]");
     await expect(section.getByRole("heading", { level: 2, name: "Schedule" })).toBeInViewport();
-    await expect(section).toContainText("already play Sleeper's real schedule");
-    await expect(section).toContainText("luck in the record so far");
+    // no caption under the heading (owner: no explanatory subtext); the method lives in "How these lines are set"
+    await expect(section).not.toContainText("luck in the record so far");
+    await expect(page.locator("[data-odds-sos-method]")).toHaveCount(1);
     const rows = section.locator("[data-sos-row]");
     await expect(rows).toHaveCount(14);
     const mine = section.locator("[data-sos-row][data-mine]");
