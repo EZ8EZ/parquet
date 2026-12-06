@@ -15,14 +15,16 @@ import {
   parseLens,
   PATH_HEADER,
 } from "@/lib/auth/entry";
-import { FULL_ACCESS_COOKIE, hasFullAccess, isFocusOpen, unlockTarget } from "@/lib/auth/focus";
+import { FULL_ACCESS_COOKIE, PREVIEW_COOKIE, accessView, isFocusOpen, unlockTarget } from "@/lib/auth/focus";
 export async function proxy(req) {
   const hasLens = parseLens(req.cookies.get(LENS_COOKIE)?.value) != null;
   const { pathname, search } = req.nextUrl;
-  // Focus mode (PARQUET_FULL_ACCESS_PASSWORD set): only the start-or-not pages without the
-  // access cookie; everything else asks for the password first.
+  // Focus mode (PARQUET_FULL_ACCESS_PASSWORD set): only the public pages (lib/publicPages.js)
+  // without the access cookie; everything else goes to the team picker, whose password field
+  // opens it (D188), with the page kept as ?next=.
   // Home and the lock page say the same thing, so a focused visitor gets the lock page only.
-  const focused = (pathname === "/" || !isFocusOpen(pathname)) && !(await hasFullAccess(req.cookies.get(FULL_ACCESS_COOKIE)?.value));
+  // A full-access visitor previewing the public view (D188) is treated exactly as public here.
+  const focused = (pathname === "/" || !isFocusOpen(pathname)) && (await accessView(req.cookies.get(FULL_ACCESS_COOKIE)?.value, req.cookies.get(PREVIEW_COOKIE)?.value)).locked;
   if (focused && pathname === "/" && hasLens) {
     // D170: served in place (a rewrite), not redirected: the redirect was a round trip on every open
     const headers = new Headers(req.headers);

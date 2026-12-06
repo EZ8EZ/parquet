@@ -4,16 +4,20 @@ import { surfacesIn } from "@/lib/nav";
 import { iconForSurface } from "./nav-icons";
 import { cn } from "@/lib/ui";
 
-/** The pages filed under a tab, as compact link rows. `section` narrows to one group. */
-export function TabIndex({ tab, section, title, className, exclude = [] }) {
-  const items = surfacesIn(tab).filter(
+/**
+ * The pages filed under a tab, as compact link rows. `section` narrows to one group; `items`
+ * (registry entries) replaces the lookup, as on the Beta hub; `subs={false}` drops the sub-lines
+ * (DESIGN.md principle 6: the hub is labels only).
+ */
+export function TabIndex({ tab, section, title, className, exclude = [], items: given = null, headingId, subs = true }) {
+  const items = (given ?? surfacesIn(tab)).filter(
     (s) => (!section || s.section === section) && !exclude.includes(s.href),
   );
   if (!items.length) return null;
   return (
-    <section className={cn("mt-5", className)} aria-label={title}>
+    <section className={cn("mt-5", className)} aria-label={headingId ? undefined : title} aria-labelledby={headingId}>
       {title && (
-        <h2 className="mb-2 text-lede font-semibold tracking-tight text-ink">
+        <h2 id={headingId} className="mb-2 text-lede font-semibold tracking-tight text-ink">
           {title}
         </h2>
       )}
@@ -31,9 +35,11 @@ export function TabIndex({ tab, section, title, className, exclude = [] }) {
                   <span className="block text-body font-semibold leading-tight text-ink">
                     {s.label}
                   </span>
-                  <span className="block text-meta leading-snug text-secondary">
-                    {s.sub}
-                  </span>
+                  {subs && (
+                    <span className="block text-meta leading-snug text-secondary">
+                      {s.sub}
+                    </span>
+                  )}
                 </span>
                 <ChevronRight size={14} aria-hidden="true" className="shrink-0 text-faint" />
               </Link>

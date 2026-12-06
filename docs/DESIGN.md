@@ -127,11 +127,13 @@ Server components unless marked (client).
 
 ## Shell
 
-`components/shell/AppHeader.jsx` (brand, team switcher; sticky, safe-area top) and
-`components/Desk.jsx`: status bar (scorebug -> standings) above a five-slot tab bar (This
-Week, Team, Trade, League, Menu; icon + label, active = violet pill behind the icon plus
-`aria-current`). Menu is a panel above the bar: modal, focus-trapped, Escape closes,
-page behind inert. `main` pads for header, status bar, tab bar and safe areas.
+`components/shell/AppHeader.jsx` (brand home link; sticky, safe-area top) and `components/Desk.jsx`: the team chip
+at the top right is the menu (D155, no bottom chrome). It names the page you are on; on an older page it shows a
+beaker and "Beta" (D188). The menu is a modal panel dropping from the chip (focus-trapped, Escape and the scrim
+close it, page behind inert): refresh when the page has one, the team row, then one row per public page (Lock or
+Hold, EZ Bets, Numbers; `lib/publicPages.js`) and, with the password, Beta. Rows are an icon and a short label
+(D186). `/beta` holds every other page: New first, then Team, Trade, League and More. While a full-access visitor
+previews the public view, a pill at the bottom (eye, "Public view", Exit) stays on screen.
 
 ## Colour moments (D172)
 

@@ -1,5 +1,5 @@
 /**
- * SETTINGS AND SEARCH - the Menu's utility page.
+ * SETTINGS AND SEARCH - a utility page in the Beta hub's More section (D188).
  *
  * The theme toggle that first justified a settings page was retired with the light
  * theme, so what is left is the thing people come here for: search across every
@@ -16,11 +16,11 @@ export const metadata = {
 export default function SettingsPage() {
   return (
     <div>
-      <PageHeader kicker="Menu" title="Search" />
+      <PageHeader kicker="Beta" title="Search" />
       <Suspense fallback={<div className="skeleton h-12 rounded-full" aria-hidden="true" />}>
         <SearchPanel basePath="/settings" />
       </Suspense>
-      <TabIndex tab="utility" title="Also in the menu" className="mt-6" exclude={["/settings"]} />
+      <TabIndex tab="more" title="More in Beta" className="mt-6" exclude={["/settings"]} />
     </div>
   );
 }

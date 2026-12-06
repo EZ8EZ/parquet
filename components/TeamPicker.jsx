@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, LockKeyhole, X } from "lucide-react";
+import { unlockWithPassword } from "@/lib/auth/unlock";
 import { Chip, Disclosure, List, ListRow } from "@/components/ui";
 import { TeamAvatar } from "@/components/TeamAvatar";
 
@@ -11,11 +12,19 @@ import { TeamAvatar } from "@/components/TeamAvatar";
  * username path is kept as a secondary route behind a Disclosure: most people
  * recognise their team faster than they type their handle.
  */
-export function TeamPicker({ teams, currentRosterId, username = "", nextHref = "/" }) {
+export function TeamPicker({ teams, currentRosterId, username = "", nextHref = "/", access = null }) {
   const [pending, setPending] = useState(null);
   const [name, setName] = useState(username);
   const [resolving, setResolving] = useState(false);
   const [error, setError] = useState(null);
+  // D188: the optional password at the bottom; checked when a team is tapped
+  const [pw, setPw] = useState("");
+  const [pwWrong, setPwWrong] = useState(false);
+  const [saved, setSaved] = useState(null);
+  const [hint, setHint] = useState(null);
+  const ask = !!access?.ask;
+  // without the password a page that needs it would only send them back here
+  const openHref = access?.nextLocked ? "/" : nextHref;
 
   // A full load, not router.push: before a team was picked the router prefetched the
   // tab links (Home among them) while the proxy still redirected them to this picker,
@@ -26,16 +35,33 @@ export function TeamPicker({ teams, currentRosterId, username = "", nextHref = "
 
   async function choose(rosterId) {
     setPending(rosterId);
+    setHint(null);
     try {
+      // the password first (it sets the full-access cookie when right), then the team, which is
+      // saved either way: a wrong password never costs the pick
+      const unlocked = ask && pw ? (await unlockWithPassword(pw)).ok : false;
       await fetch("/api/viewing-as", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ rosterId }),
       });
-      go(nextHref);
+      if (ask && pw && !unlocked) {
+        setPwWrong(true);
+        setSaved(rosterId);
+        return;
+      }
+      go(unlocked ? nextHref : openHref);
     } finally {
       setPending(null);
     }
+  }
+
+  function submitPassword(e) {
+    e.preventDefault();
+    const team = saved ?? currentRosterId;
+    if (!pw) return;
+    if (team != null) choose(team);
+    else setHint("Now tap your team.");
   }
 
   async function resolveUsername(e) {
@@ -54,7 +80,7 @@ export function TeamPicker({ teams, currentRosterId, username = "", nextHref = "
         setError(data.error ?? "Couldn't find that username.");
         return;
       }
-      go(nextHref);
+      go(openHref);
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
@@ -66,7 +92,7 @@ export function TeamPicker({ teams, currentRosterId, username = "", nextHref = "
     <div>
       <List aria-label="Teams in this league">
         {teams.map((t) => {
-          const active = t.rosterId === currentRosterId;
+          const active = t.rosterId === (saved ?? currentRosterId);
           return (
             <li key={t.rosterId}>
               <button
@@ -144,6 +170,57 @@ export function TeamPicker({ teams, currentRosterId, username = "", nextHref = "
           )}
         </form>
       </Disclosure>
+
+      {ask && (
+        <form onSubmit={submitPassword} className="mt-6 border-t border-border pt-4" data-password-box>
+          <label htmlFor="team-password" className="flex items-center gap-1.5 text-meta font-semibold text-muted">
+            <LockKeyhole size={13} aria-hidden="true" />
+            Password
+          </label>
+          <div className="mt-1.5 flex gap-2">
+            <input
+              id="team-password"
+              type="password"
+              value={pw}
+              onChange={(e) => {
+                setPw(e.target.value);
+                setPwWrong(false);
+                setHint(null);
+              }}
+              autoComplete="current-password"
+              placeholder={access?.nextLocked ? "Needed for that page" : "Optional"}
+              aria-invalid={pwWrong ? "true" : undefined}
+              aria-describedby={pwWrong ? "team-password-error" : undefined}
+              className="min-h-11 w-full min-w-0 flex-1 rounded-full border border-border-strong bg-surface px-4 text-body text-ink placeholder:text-secondary focus:border-accent focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!pw || pending !== null}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-surface-2 px-4 text-body font-semibold text-ink disabled:text-secondary"
+            >
+              Unlock
+            </button>
+          </div>
+          {pwWrong && (
+            <p id="team-password-error" role="alert" className="mt-2 text-note text-negative">
+              <X size={14} aria-hidden="true" className="mr-1 inline-block align-[-2px]" />
+              Wrong password. Team saved.{" "}
+              <a href={openHref} className="font-semibold text-accent-text underline">Continue</a>
+            </p>
+          )}
+          {hint && (
+            <p role="status" className="mt-2 text-note text-secondary">
+              {hint}
+            </p>
+          )}
+        </form>
+      )}
+      {access?.full && (
+        <p className="mt-6 flex items-center justify-center gap-1 text-meta text-secondary" data-full-access>
+          <Check size={14} aria-hidden="true" className="text-positive" />
+          Full access
+        </p>
+      )}
     </div>
   );
 }

@@ -30,3 +30,10 @@ export const E2E_PORT = Number(process.env.E2E_PORT) || 3199;
 // already uses for `next dev`, so this is the more realistic choice anyway, not
 // only the one that happens to work.
 export const BASE_URL = `http://localhost:${E2E_PORT}`;
+
+/**
+ * The full-access password the e2e dev server runs with (playwright.config.mjs), so the suite
+ * covers focus mode as production runs it (D188). primeLens gives every spec the full-access
+ * cookie for it by default; `primeLens(page, id, { full: false })` is a public visitor.
+ */
+export const E2E_PASSWORD = "hunter2-test";

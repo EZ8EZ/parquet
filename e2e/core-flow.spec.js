@@ -47,9 +47,15 @@ test("ledger annotate affordance, then the audit-log deep link into the deal rec
   // ---- Half one: This Week -> League -> Record -> Decision ledger ----
   await page.goto("/");
   await expectStableChrome(page);
-  // The ledger lives in League's Record group; League is in the menu (D155).
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ }).click();
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^League/ }).first().click();
+  // The ledger lives in League's Record group; League is in the Beta hub, Beta in the menu (D155, D188).
+  const dialog = page.getByRole("dialog", { name: "Menu" });
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ }).click();
+    await expect(dialog).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
+  await dialog.getByRole("link", { name: /^Beta/ }).click();
+  await expect(page).toHaveURL(/\/beta$/);
+  await page.getByRole("region", { name: "League" }).getByRole("link", { name: /^League/ }).first().click();
   await expect(page).toHaveURL(/\/league$/);
   await page
     .getByRole("region", { name: "Record" })
