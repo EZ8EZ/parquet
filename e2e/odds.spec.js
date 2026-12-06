@@ -31,6 +31,54 @@ test.describe("EZ Bets", () => {
     expectNoConsoleErrors(guard);
   });
 
+  // D187: who each team has played and has left, on the futures side (the bundled board carries it)
+  test("schedule: one row per team, yours marked; a row opens its games, results and the opponents left", async ({ page }) => {
+    const guard = watchConsole(page);
+    await primeLens(page, 6);
+    await page.goto("/odds?tab=futures");
+    await page.getByRole("navigation", { name: "Futures markets" }).getByRole("link", { name: "Schedule" }).click();
+    await expect(page).toHaveURL(/#odds-schedule$/);
+    const section = page.locator("[data-odds-sos]");
+    await expect(section.getByRole("heading", { level: 2, name: "Schedule" })).toBeInViewport();
+    await expect(section).toContainText("already play Sleeper's real schedule");
+    await expect(section).toContainText("luck in the record so far");
+    const rows = section.locator("[data-sos-row]");
+    await expect(rows).toHaveCount(14);
+    const mine = section.locator("[data-sos-row][data-mine]");
+    await expect(mine).toHaveCount(1);
+    await expect(mine).toHaveAttribute("data-sos-row", "6");
+    // the row reads: name, you, record, then two ranks and a signed figure
+    const trigger = mine.getByRole("button");
+    await expect(trigger).toHaveAccessibleName(/you.*\d–\d.*faced #\d+.*left #\d+.*wins vs expected [+−]?\d\.\d.*Show details/);
+
+    await trigger.click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    const body = sheet.locator("[data-sos-sheet='6']");
+    const played = body.locator("[data-sos-played] li");
+    expect(await played.count()).toBeGreaterThan(0);
+    await expect(played.first()).toContainText(/^W1/);
+    // every game left is listed by opponent; a team met twice more says ×2
+    const left = body.locator("[data-sos-left] li");
+    expect(await left.count()).toBeGreaterThan(0);
+    for (const li of await body.locator("[data-sos-left] li[data-sos-twice]").all()) await expect(li).toContainText("×2");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+
+    await page.getByText("How these lines are set").click();
+    await expect(page.locator("[data-odds-sos-method]")).toContainText(/\d+ of \d+ games settled/);
+    expectNoConsoleErrors(guard);
+  });
+
+  test("schedule sheet has no automated accessibility violations", async ({ page }) => {
+    await primeLens(page, 6);
+    await page.goto("/odds?tab=futures");
+    await page.locator("[data-sos-row][data-mine] button[aria-haspopup=dialog]").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
+  });
+
   test("both views have no automated accessibility violations", async ({ page }) => {
     await primeLens(page);
     for (const tab of ["games", "futures"]) {

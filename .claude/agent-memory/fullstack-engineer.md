@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (EZ Bets schedule transparency, D187)
+- Per-week results can come from the standings alone: copies after weeks 3, 5 and 6 bracket spans, and an exhaustive split of each span's official wins over its pairings settled 42 of 42 games. Try the constraint before reaching for a dirtier source; Sleeper's re-served scores disagreed on 7 of 42.
+- "No pricing change" is cheap to prove: copy the base script beside the new one (it imports by relative path, so it must live in scripts/odds), run both with --json on the same minute's data, diff everything but timestamps. Delete the copy before committing.
+- New code in a seeded simulation script goes after the simulation and must not draw random numbers, or every price moves.
+- An optional board section shows only when the newest board has it; the weekly job's kept board (from main) wins after Monday. Pinning e2e's PARQUET_ODDS_BOARD_URL to an unreachable address makes the specs test the bundled board.
+- Sheet triggers concatenate their spans into the accessible name with no spaces ("you5–1faced"); add sr-only ", " separators. A locator `button` inside a row also matches the sheet's Close button once open: use `button[aria-haspopup=dialog]`.
+- `ss` is not installed here; kill my own dev server by the PID next prints, or `pkill -f "next dev -p <myport>"`.
+
 ## 2026-12-06 (true max PF record, D182)
 - Check the calendar before you promise "weeks added": the brief expected new 2026 weeks, but week 7 was still in play (7 of 40 games left on the schedule). Sleeper's `/schedule/nba/regular/<season>` statuses per week answer this in one call.
 - Matchups' `points` for a finished lock-in week are not the banked total (roster 6 week 6 reads 178 against the official 165.5). Banked comes from the change in standings fpts (`lib/lockin/standings.js`), never from matchups.

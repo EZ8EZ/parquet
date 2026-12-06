@@ -9278,3 +9278,45 @@ wherever they carry utility. The rules are DESIGN.md principle 5:
 
 Applies to all new UI from this point and to the pages already rebuilt. D183-D185 are held by branches in flight.
 
+## D187. WHO YOU'VE PLAYED, WHO'S LEFT - the schedule the odds already price, shown on EZ Bets
+
+**Why.** The owner wants the odds to account for an unbalanced schedule and to show who each team has played.
+2026 has 20 regular-season weeks, all published by Sleeper: of the 91 opponent pairs, 49 meet twice and 42 once
+(two reads of every week's pairings agree). The futures already play the rest of the season on Sleeper's real
+remaining matchups (D145, D179), and a team's level comes from its points per game plus its roster (D150), neither
+of which depends on whom it played. So the schedule is priced in; what was missing is seeing it. **Nothing about
+pricing changes:** re-running the script with and without this change on the same data gives identical markets,
+lines and chances (the new code runs after the simulation and draws no random numbers).
+**What.** `scripts/odds/make-board.mjs` adds an optional `sos` section to the board (old boards still render;
+`lib/odds/board.js` rejects a malformed one, so the weekly job will not publish it). `lib/odds/sos.js` computes it:
+- **Schedule so far / left:** the average model level (mu, the figure the simulation draws each team's weeks from)
+  of the opponents faced in weeks 1-6, and of those still to meet in weeks 7-20, each game counted (an opponent met
+  twice counts twice). The week in play counts as left, as in the futures. Ranked across 14, #1 the hardest.
+- **Wins vs expected:** official wins minus the sum, over the weeks played, of the model's chance of beating that
+  week's actual opponent: Phi((mu_a - mu_b) / (sd sqrt 2)) with sd 38.2, the 33.5-point weekly spread and the 18.4
+  uncertainty of a team's level together, which is the draw the simulation makes for one game. Chosen over all-play
+  win rate x games because past weekly scores are not reliable (D146, D157) and only weeks with a one-week standings
+  span have exact totals. A points-only version (points per game, weekly spread alone) moves no team by more than
+  0.21 wins (n = 14 teams). The sheet also shows sqrt(sum p(1-p)), the ordinary spread of wins around the expectation (about 1.0-1.2
+  over six games), so a gap of a win is within it.
+- **Results:** from the official standings only (D159), never Sleeper's re-served scores. Consecutive standings copies
+  (the seed's after weeks 3 and 5, the snapshot job's after week 6, today's roster objects) bracket spans of weeks;
+  a game is settled when every way of splitting a span's official wins among its pairings gives it the same winner
+  (exhaustive search, `settleSpan`). On 2026-12-06 that settles 42 of 42 games (weeks 1-3 21/21, 4-5 14/14, 6 7/7);
+  a score is shown only for a one-week span (week 6). Sleeper's re-served scores pick a different winner in 7 of the
+  42, including week 6's roster 1 v 10, where the standings are exact: more evidence for D146.
+- **Head to head:** each team's games list every week, so the page counts meetings per opponent (1 or 2) and those left.
+**Page.** `/odds`, futures tab: a "Schedule" section after the markets (and a jump chip). One row per team in
+standings order: faced rank, left rank, wins vs expected (signed, green from +0.5, red from -0.5, ink between), your
+team in the accent wash. A row opens a sheet: three tiles, the games faced with results (W/L chip with icon, "?"
+when not settled, "again W15" when they meet again), and the opponents left with ×2 and each one's strength rank.
+One caption says the odds already play the real schedule and that wins vs expected is the luck in the record so far;
+the method sits in "How these lines are set". e2e now points EZ Bets at the bundled board (an unreachable kept-board
+address), so its specs test the tree, not whatever the weekly job last published.
+**Numbers (board of 2026-12-06, after week 6, n = 6 games a team).** Roster 6 (5-Year Plan): faced 168.3, #12;
+left 174.9, #11 (14 games, 13 opponents; roster 12 twice); 5 wins against 4.41 expected, +0.59 (±1.02). Largest
+gaps: Flick the Clint +1.63 (5-1, faced #2, left #14); Sweet Home Wembanyama -1.11 and Jalen Squadron -1.11
+(3-3 and 2-4). League average level 177.3.
+**Caveats.** Strength is today's (a team that has since traded up or down is rated as it is now); a team never meets
+itself, so a strong team's schedule reads slightly easier; expected wins carry the model's own error; with 6 games,
+any figure under about one win is within ordinary spread.
