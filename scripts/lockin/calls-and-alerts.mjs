@@ -12,9 +12,9 @@
  *    https://ntfy.sh/<topic>, and keeps what it sent in {dir}/alerts-sent.json so a new run of the
  *    job never repeats one.
  *
- * Env: CALLS_URL (default production), CALLS_ROSTER (default 6), SNAPSHOT_CALLS_DIR (default
+ * Env: APP_URL (the app's address, from the repository variable; unset = skip the call log), CALLS_URL (default APP_URL/api/lockin/calls), CALLS_ROSTER (default 6), SNAPSHOT_CALLS_DIR (default
  * snapshots/calls), NTFY_TOPIC (secret; unset = no alerts), NTFY_SERVER (default https://ntfy.sh),
- * BOARD_URL (the alert's tap target). Exit 0 on every soft failure: the loop must go on.
+ * BOARD_URL (the alert's tap target, default APP_URL/lockin). Exit 0 on every soft failure: the loop must go on.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,11 +22,12 @@ import { sameCalls } from "../../lib/lockin/callLog.js";
 import { pickAlerts } from "../../lib/lockin/alerts.js";
 
 const ROSTER = Number(process.env.CALLS_ROSTER || 6);
-const CALLS_URL = process.env.CALLS_URL || "https://parquet-beige.vercel.app/api/lockin/calls";
+const APP_URL = (process.env.APP_URL || "").replace(/\/$/, "");
+const CALLS_URL = process.env.CALLS_URL || (APP_URL ? `${APP_URL}/api/lockin/calls` : "");
 const DIR = process.env.SNAPSHOT_CALLS_DIR || "snapshots/calls";
 const NTFY_SERVER = (process.env.NTFY_SERVER || "https://ntfy.sh").replace(/\/$/, "");
 const TOPIC = process.env.NTFY_TOPIC || "";
-const BOARD_URL = process.env.BOARD_URL || "https://parquet-beige.vercel.app/lockin";
+const BOARD_URL = process.env.BOARD_URL || (APP_URL ? `${APP_URL}/lockin` : "");
 
 /** The last JSON line of a file, or null. */
 export function lastLine(file) {
@@ -40,6 +41,7 @@ export function lastLine(file) {
 }
 
 async function main() {
+  if (!CALLS_URL) return console.log("calls: APP_URL is not set (repository variable); skipped");
   let snap;
   try {
     const res = await fetch(`${CALLS_URL}?roster=${ROSTER}`, { signal: AbortSignal.timeout(45_000), headers: { Cookie: `parquet_roster=${ROSTER}` } });

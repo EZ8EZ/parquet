@@ -9253,3 +9253,16 @@ row by row. 2022's record holds weeks 21-23 although Sleeper's last scored week 
 as written. Next season, `make-board.mjs` will read 2026's banked values with weeks 1-5 null; `weeklySigma` skips
 nulls, but check `carryForward` before it uses 2026. On 2026-12-06 week 7 was still being played (7 of 40 games
 left), so no 2026 week was added. The job appends week 7 on its first run after the week ends.
+
+## D184. THE APP'S ADDRESS LIVES IN A REPOSITORY VARIABLE, NOT IN THE CODE
+
+The owner moved production to a new Vercel address so earlier viewers lose the link, and the old
+address now returns 404. The repository is public, so writing the new address into a workflow, a
+script or the README would publish it. The snapshot job therefore reads `APP_URL` from the GitHub
+Actions repository variable (`vars.APP_URL`).
+- `scripts/lockin/calls-and-alerts.mjs` builds the calls endpoint and the alert's tap target from it,
+  and skips the call log, saying so, when it is unset.
+- The board warm-up (D169) only runs when it is set.
+- The README's "live" badge is gone.
+
+No production address is left in the code. D183 is held for the trade tracker.
