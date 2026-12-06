@@ -29,4 +29,16 @@ test.describe("Report card", () => {
     await expect(page.getByRole("heading", { name: "League, week 1" })).toBeVisible();
     await expect(page.getByTestId("report-table").locator(":scope > li")).toHaveCount(14);
   });
+
+  test("an official week grades both parts and marks only its fallback row", async ({ page }) => {
+    await primeLens(page);
+    // week 3 has no official total: one note above the table, no row chips
+    await page.goto("/report-card");
+    await expect(page.getByTestId("copy-note")).toContainText("No official total for week 3 alone");
+    await expect(page.getByTestId("report-table")).not.toContainText("finished slots only");
+    // week 2 has official totals; roster 14 alone falls back
+    await page.goto("/report-card?week=2");
+    await expect(page.getByTestId("copy-note")).toHaveCount(0);
+    await expect(page.getByTestId("report-table").getByText("No official total: finished slots only")).toHaveCount(1);
+  });
 });

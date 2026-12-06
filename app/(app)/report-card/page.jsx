@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, ClipboardCheck } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { loadReportCardForApp } from "@/lib/reportcard/source";
+import { MIN_SLOTS } from "@/lib/reportcard/week";
 import { bandCounts, reportView } from "@/lib/reportcard/view";
 import { Card, Chip, Disclosure, EmptyState, List, ListRow, PageHeader, SectionHeader } from "@/components/ui";
 import { SeasonLinks } from "@/components/league/SeasonLinks";
@@ -75,11 +76,11 @@ export default async function ReportCardPage({ searchParams }) {
   };
   const header = (subtitle) => <PageHeader kicker={h.me.teamName ?? h.me.displayName} title="Report card" subtitle={subtitle} />;
 
-  if (data.status !== "ok") {
+  if (data.status !== "ok" && data.status !== "too_few") {
     return (
       <div>
         {header("Each finished week, graded against the league")}
-        <EmptyState icon={<ClipboardCheck size={28} />} title={data.status === "unavailable" ? "League not loaded" : "No week to grade yet"}>
+        <EmptyState as="h2" icon={<ClipboardCheck size={28} />} title={data.status === "unavailable" ? "League not loaded" : "No week to grade yet"}>
           {data.status === "unavailable"
             ? "The league could not be read just now, so nothing is graded."
             : "A week is graded once it is finished and a copy of its lineups was kept."}
@@ -89,23 +90,40 @@ export default async function ReportCardPage({ searchParams }) {
     );
   }
 
-  const v = reportView(data, { meRosterId: h.me.rosterId, nameOf });
   const gradable = data.weeks.filter((w) => w.lock || w.bench).map((w) => w.week);
   const ungraded = data.weeks.filter((w) => !w.lock && !w.bench).map((w) => w.week);
   const span = (ws) => (ws.length > 2 && ws[ws.length - 1] - ws[0] === ws.length - 1 ? `${ws[0]}-${ws[ws.length - 1]}` : ws.join(", "));
   const asOf = etTime(data.asOf);
+  const picker = (
+    <SeasonLinks
+      className="mb-3"
+      label="Week"
+      seasons={gradable.map((w) => `Week ${w}`)}
+      active={`Week ${data.week}`}
+      hrefFor={(s) => `/report-card?week=${s.split(" ")[1]}`}
+    />
+  );
+
+  if (data.status === "too_few") {
+    return (
+      <div>
+        {header(`Week ${data.week}`)}
+        {picker}
+        <EmptyState as="h2" icon={<ClipboardCheck size={28} />} title={`Week ${data.week} is not graded`}>
+          {`Only ${data.gradedCount} of ${data.components.length} rosters could be graded, and a week needs half. The standings give no total for week ${data.week} alone, so lock calls count only the slots that were final when the lineup copy was taken${asOf ? ` (${asOf} ET)` : ""}, and most rosters had fewer than ${MIN_SLOTS}.`}
+        </EmptyState>
+        <Onward from="/report-card" />
+      </div>
+    );
+  }
+
+  const v = reportView(data, { meRosterId: h.me.rosterId, nameOf });
   const c = v.counts;
 
   return (
     <div>
       {header(`Week ${v.week}, graded against the league that week`)}
-      <SeasonLinks
-        className="mb-3"
-        label="Week"
-        seasons={gradable.map((w) => `Week ${w}`)}
-        active={`Week ${v.week}`}
-        hrefFor={(s) => `/report-card?week=${s.split(" ")[1]}`}
-      />
+      {picker}
       {data.sample && (
         <p className="-mt-1 mb-3">
           <Chip size="sm">Sample league, invented teams and players</Chip>
@@ -130,6 +148,15 @@ export default async function ReportCardPage({ searchParams }) {
       <p className="-mt-1 mb-2 text-meta text-secondary">
         {v.n} rosters ranked this week · {bandCounts(v.n)}
       </p>
+      {c.source === "live" && (
+        <p className="mb-2 flex gap-1.5 text-meta text-secondary" data-testid="copy-note">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-warn" />
+          <span>
+            No official total for week {v.week} alone, so this week is graded on lock calls only, from the slots that
+            were final when the lineup copy was taken{asOf ? ` (${asOf} ET)` : ""}: {c.liveSlots} of {c.livePlayed}.
+          </span>
+        </p>
+      )}
       <List aria-label={`Grades for week ${v.week}`} data-testid="report-table">
         {v.rows.map((r) => (
           <li key={r.rosterId}>
@@ -144,9 +171,9 @@ export default async function ReportCardPage({ searchParams }) {
                       You
                     </Chip>
                   )}
-                  {r.copyGap && (
+                  {r.fallback && (
                     <Chip size="sm" tone="warn" icon={AlertTriangle}>
-                      {r.copyGap}
+                      {r.fallback}
                     </Chip>
                   )}
                 </>
@@ -196,12 +223,28 @@ export default async function ReportCardPage({ searchParams }) {
           <li>
             True max is hindsight: it assumes you knew each player&apos;s best game of the week. Reaching 100% is rare.
           </li>
+          {c.source === "official" ? (
+            <li>
+              Banked is the week&apos;s official total from Sleeper&apos;s standings, for both parts. The lineup copy
+              kept during the week{asOf ? ` (${asOf} ET)` : ""} gives only who started: the rule&apos;s replay needs
+              nothing else from it.
+              {c.copyChecked > 0 &&
+                ` Its own totals match ${c.copyExact} of ${c.copyChecked} official ones (widest gap ${c.copyMaxGap.toFixed(1)}), so they are not used.`}
+              {c.fallbacks > 0 &&
+                ` ${c.fallbacks} roster${c.fallbacks === 1 ? " has" : "s have"} no official total: lock calls from the copy's finished slots only, no bench grade.`}
+            </li>
+          ) : (
+            <li>
+              With no official total for the week, banked comes from the lineup copy{asOf ? ` (${asOf} ET)` : ""}, and only
+              for slots whose games were all over when it was taken: {c.liveSlots} of {c.livePlayed} slots this week. The
+              lock figure is scaled to 7 slots. A roster needs {MIN_SLOTS} final slots
+              {c.fewSlots > 0 ? `; ${c.fewSlots} had fewer` : ""}. There is no bench grade, since the copy&apos;s total can
+              miss games.
+            </li>
+          )}
           <li>
-            The replay reads the last lineup copy kept during the week{asOf ? ` (${asOf} ET)` : ""}. Games still going
-            then are read as they stood.
-            {c.copyChecked > 0 &&
-              ` Against the official week totals, ${c.copyExact} of ${c.copyChecked} copies match; the widest gap is ${c.copyMaxGap.toFixed(1)} points, flagged on that row.`}
-            {c.benchOfficial ? " Bench left uses the official totals." : " Bench left uses the copy's totals; no official week total is on record."}
+            Sleeper&apos;s own past-week scores are not used: Sleeper recomputes a finished lock-in week&apos;s banked
+            scores, and they match the official totals for few rosters.
           </li>
           {ungraded.length > 0 && <li>Week{ungraded.length === 1 ? "" : "s"} {span(ungraded)}: no lineup copy was kept, so no grade.</li>}
           <li>
@@ -210,8 +253,8 @@ export default async function ReportCardPage({ searchParams }) {
             progress.
           </li>
           <li>
-            Read for this week: {data.players} starters&apos; game logs, {data.requests.length} requests
-            {data.gaps.length ? `, ${data.gaps.length} of them failed` : ""}.
+            Grading this week read {data.players} starters&apos; game logs in {data.requests.length} requests
+            {data.gaps.length ? `, ${data.gaps.length} of them failed` : ""}. A finished week is kept for a day once read.
           </li>
         </ul>
       </Disclosure>

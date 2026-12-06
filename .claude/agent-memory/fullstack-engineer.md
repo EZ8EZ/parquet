@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (report card follow-up: banked source, D181 revised)
+- A coordinator instruction can rest on a wrong premise. "Sleeper's matchups endpoint has the final banked scores" was false (D146/D157), and a 4-second double read plus a comparison with the standings totals showed it in one script (0/14, 0/14, 3/14). Measure before switching data sources, and cite the decision that already settled it. The coordinator withdrew the instruction minutes later.
+- Before applying a decision's rule (D157 slot filter), measure what it leaves. On week 6 it left 0-4 of 7 slots per roster. Lock history itself skips that filter for weeks the standings total exactly (D159 runs), so mirroring the real code, not the one-line summary of the rule, was the right reading.
+- The lock rule's banked depends only on starters and box scores, never on the copy's banked scores. So official total minus rule is exact wherever an official week total exists. Look for which inputs a derived number actually depends on before deciding a data gap blocks it.
+- Split a loader into a cheap index step and a costly grade step, and key the costly step on a fingerprint of everything that can still change. Then "cache finished weeks for a day" is safe without guessing when to invalidate.
+- The shared scratchpad can be written by other agents: my handcheck.mjs was overwritten mid-task. Use distinctive filenames (rc-*.mjs) for scripts I rely on.
+- A broad `pkill -f "next dev"` is refused by auto mode; find the PID with ps and kill only my own server.
+
 ## 2026-12-06 (weekly report card, D181)
 - Check a brief's premises against the data before building on them: "all 12 managers" was 14 (every season in trueMaxPf.data.js). I kept the owner's bands as shares of the field (exact at 12) and flagged it instead of picking silently.
 - The snapshot job's `latest.json` for a past week is NOT a final copy: week 6's was taken Sun 11:32 PM ET, before the late games, and 13 of 14 totals differ from the official standings (up to 59.5). Compare any live copy against `officialTotal` (lib/lockin/standings.js) before treating it as the week's result.

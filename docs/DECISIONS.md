@@ -9126,7 +9126,8 @@ injected fetchers).
   - Lock calls: points banked minus what the per-player lock rule would have banked from the same games. This is
     `lib/lockin/review.js` `weekReview`, the replay the History tab's scorecard sums (`seasonReplay`), run for every
     roster. The rule is reused, not re-implemented.
-  - Bench left: points banked as a share of the week's true max PF (`lib/maxpf/trueMaxPf.data.js`).
+  - Bench left: points banked as a share of the week's true max PF (`lib/maxpf/trueMaxPf.data.js`), banked being
+    the official week total.
 - Each part becomes a within-week z-score (population SD; an SD of 0 gives every z 0). The overall score is the mean
   of the z-scores a roster has. A roster without data for one part gets "—" for it, is graded on the other, and the
   page says so.
@@ -9139,35 +9140,64 @@ injected fetchers).
   - The owner should confirm this choice.
 - Each part gets its own letter the same way. Letters are plain, with no + or -. A modifier taken from the z-score
   would put a second scale on a rank-based letter, and no split of it is cleaner than the rank itself.
-**Data, and what it cannot do.** Measured 2026-12-06, current season, finished weeks 1-6.
-- The lock part needs the snapshot job's live copy of the week. Sleeper re-serves past lock-in weeks with
-  recomputed scores (D146, D157). Copies exist for weeks 4-7 only, so weeks 1-3 have no lock part.
-  - Weeks 1-3 have no single-week official total either: the standings copies sit at games 3, 5 and 6. So those
-    weeks have no bench part and no grade, and the page says so. Gradable now: weeks 4, 5 and 6.
-- The last live copy of each week was taken before the late Sunday games ended (week 6: Sun 11:32 PM ET).
-  - Against the official week-6 totals (D159), 1 of 14 copies matches. The gaps run up to 59.5 points (copy minus
-    final, from -59.5 to +32.0).
-  - Week 4 and 5 copies, summed, differ from the official two-week totals by up to 59.0.
-  - No later copy agrees. After the week, Sleeper serves erratic versions: in 30 copies kept from 30 Nov to 6 Dec,
-    0-4 of 14 totals matched.
-  - So the lock replay reads slots as they stood at the copy. Each roster's gap is printed on its row, and the
-    method note gives the count.
-  - Bench left uses the official week total when two standings copies bracket the week (week 6 now), and otherwise
-    the copy's total.
+**Where banked comes from.** It is never taken from Sleeper's own past weeks. Sleeper recomputes a finished lock-in
+week's banked scores after it ends (D146, D157).
+- Measured 2026-12-06, the public matchups endpoint against the official totals from the standings (D159):
+  - 0 of 14 rosters match over weeks 1-3 (gaps up to 76.5).
+  - 0 of 14 match over weeks 4-5 (gaps up to 72).
+  - 3 of 14 match in week 6. Roster 6 reads 178 there, against an official 165.5; the live copy reads 160.
+  - Two week-6 rows changed between two reads four seconds apart.
+- The page follows lock history (`lib/lockin/history.js`). Starters come from the snapshot job's live copy:
+  Sleeper does not rewrite starters (D158).
+- **A week with its own official total:** two standings copies bracket it, which is week 6 now. Both parts bank
+  that total.
+  - The rule's replay needs only the starters and the box scores, never the copy's banked scores. So the lock edge
+    is the official total minus the rule, over every slot.
+  - This is how `managerHistory` treats a week the standings total exactly: it takes that week's figure from the
+    total, and the D157 slot filter does not apply.
+  - The copy's own totals are not used. Against the week-6 totals, 1 of 14 matches: the copy was taken at 11:32 PM
+    ET Sunday, before the late games settled. That gap no longer marks any row.
+- **A week without one** (weeks 4 and 5): D157's rule, as lock history applies it.
+  - A certified copy counts every slot. An uncertified one counts a slot only if all of its player's games that
+    week were over when the copy was taken, a game dated D being over by 09:00 UTC on D+1.
+  - The test is `slotFinalAt`, which lock history now uses as well.
+  - The lock edge is scaled to 7 slots, and a roster needs at least 4 final slots (`MIN_SLOTS`).
+  - There is no bench part, since the copy's total can miss games.
+  - A week is graded only when at least half its rosters get a letter.
+  - Week 5: 48 of 97 slots final (copy taken 9:43 PM ET Sunday), so 7 of 14 rosters are graded, on lock calls only.
+  - Week 4: the copy was taken at 8:58 PM ET Sunday. Only 2 of 14 rosters have 4 final slots, so the week is not
+    graded, and the page says why.
+  - Applied to week 6 instead of the official total, D157 alone would count 0-4 of 7 slots per roster. Only 3 rosters
+    would reach 4 slots.
+- Weeks 1-3 have no live copy, so there is no lock part. They have no single-week official total either: the
+  standings copies sit at games 3, 5 and 6. They stay ungraded, and the page says so.
+- A roster with no official total in a week that has one falls back to the finished-slot lock part, with no bench
+  part. Only that row carries a chip.
 - Caveats on the page:
   - The replay treats whether a player would play that night as known at the deadline, which gives the rule a small
     head start.
+  - The replay assumes each slot's final starter held it all week; mid-week moves are invisible, as in lock history.
   - True max is hindsight. Reaching 100% is rare, not impossible: roster 8 banked its full 203 in week 6.
-- Cost of a cold week: 297 requests (state, league, schedule, then three seasons of game logs for 98 starters). It
-  took 2.5 s offline and 5.5 s for a cold page with the corpus, and 0.23 s warm. A graded week is kept for ten
-  minutes in-process.
-- Hand-checked, week 6. These are the same figures the page shows.
-  - Roster 6: banked 160.0 against the rule's 182.0, so -22.0. Bench: official 165.5 of a 210 true max, 78.8%.
-  - Roster 8: banked 196.5 against 186.0, so +10.5. Bench: 203 of 203, 100%.
-  - The rule's call at each deadline was recomputed from `holdValue`.
+- **Cost and caching.**
+  - A cold week takes 297 requests: state, league, schedule, then three seasons of game logs for 98 starters. That
+    was 1.3-1.4 s offline per week, and 5.5 s for a cold page with the corpus.
+  - The loader has two steps. `readWeekIndex` makes the cheap reads and is cached for five minutes.
+    `gradeIndexedWeek` makes the costly ones.
+  - A graded week is cached under `weekFingerprint`: the copy's time, whether an official total exists, and the
+    true max row count. A new standings copy or live copy therefore starts a fresh grade.
+  - A finished week read without failures is kept for a day; box scores of a finished week do not change.
+  - The newest finished week is kept for ten minutes, since late corrections land soon after a week ends. A week
+    with a failed read is kept for one minute.
+- **Hand-checked, week 6** (n = 2 rosters). The rule's call at each deadline was recomputed from `holdValue`. These
+  are the same figures the page shows.
+  - Roster 6: official 165.5 against the rule's 182.0, so -16.5. Bench: 165.5 of a 210 true max, 78.8%. Letter D,
+    10th of 14.
+  - Roster 8: 203 against 186, so +17.0. Bench: 203 of 203, 100%. Letter A, 1st.
 **Follow-ups.**
-- The snapshot job should take one copy after the week's last game ends, before the week rolls over. Until it does,
-  every lock grade rests on a copy that misses the late Sunday games.
+- The snapshot job should take one copy after the week's last game ends, before the week rolls over. Then a week with
+  no single-week official total could count every slot.
+- The snapshot job now keeps every standings copy (D159), so each new week should get its own official total and be
+  graded on both parts.
 - `scripts/maxpf/true-max-pf.mjs` has to be re-run each week, or a new week has no bench grade. Week 7 will have
   none until then.
 - Earlier seasons are not graded. They have no live copies, so there is no lock part. Their true max rows do carry
