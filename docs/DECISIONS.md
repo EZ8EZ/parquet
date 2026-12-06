@@ -8981,3 +8981,28 @@ and added to a season record shown under the games. The chance column follows th
 **Known gap.** The weekly model is each team's level plus noise; it does not yet count how many games each roster
 plays that week, which matters in lock-in (more games, more chances to bank a big score). Said on the page.
 **Tests.** lib/odds/matchups.test.js; the board check rejects a malformed section.
+
+## D176. HIS LATEST GAME'S SCORE BEATS A STALE EARLIER ONE ONCE ANY COPY HAS SHOWN IT
+
+**The ask.** Sleeper's public feed flips some slots between a player's latest game score and an earlier one (Jabari
+Smith Jr., week 7: 26 on most reads, 14 on a few; the Sleeper app showed 14). The majority vote (D168) picked the
+stale 26. Owner, 6 Dec 2026: "probably latest". **What.** The lineup snapshot job's `stints.json` now also keeps
+`seen`: every banked score a copy showed for a player while he started, with the last copy that showed it
+(lib/lockin/stints.js buildStints; about 80 KB for week 7). When a slot's score matches an earlier game this week
+and a copy has shown his latest finished game's score on or after that game's date (or this request's own reads
+did), that latest score counts (latestSeenScore), on both sides, before the lock inference. Week 7 live data:
+Jabari reads 14, lock-ineligible (D174). **Risk accepted.** A slot really locked at the earlier score reads as
+open; the viewer's own lock mark (D177) overrides it. **Tests.** stints.test.js, desk.test.js (D176 block).
+
+## D177. A LOCK MARK STAYS UNTIL THE VIEWER CLEARS IT
+
+**The ask.** Owner, 6 Dec 2026: a player marked locked, on his team or the opponent's, stays locked through any
+refresh; the only way to unlock is to deselect it. **What was dropping marks.** (1) A manual refresh stripped
+?assume=; the cookie (D141) restored lock and play-on marks but not a lock at a typed score. (2) A lock was set
+aside whenever the player's next game was on, though a lock is exactly the claim that game does not count. (3) A
+mark set aside for the moment (a score of 0 between reads) was erased by the next tap on any other slot, because
+taps were built on the marks the board honoured. **Now.** A refresh keeps the URL; the cookie keeps typed lock
+scores too; a lock holds while his next game is on and the slot still shows the finished score (a slot tracking a
+partial score from a game in progress still cannot carry an untyped lock); taps build on every mark the viewer set
+(desk.assumeKept, keptAssume). Marks still end with Reset, another team, or the week's end (Monday 16:00 UTC), and
+live in this browser's cookie only. **Tests.** assumeView.test.js, savedAssume.test.js.

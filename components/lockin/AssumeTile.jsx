@@ -69,7 +69,7 @@ export function AssumeTile({ tile, hint, children, className, detailsId = null }
       triggerHint={hint}
       triggerClassName={cn("block w-full rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent", className)}
       title={`${tile.side === "mine" ? "Your" : "Their"} ${tile.label}${tile.name ? ` · ${tile.name}` : ""}`}
-      subtitle="What if? Locked and playing-on stay until you change them; typed scores are for this visit."
+      subtitle="What if? A mark stays, through refreshes and his next game, until you change it here."
     >
       <div className="space-y-3" data-assume-sheet>
         {tile.contradiction && <p className="rounded-control bg-warn-wash px-3 py-2 text-note text-ink">{tile.contradiction}</p>}
@@ -204,7 +204,7 @@ export function ResetAssume({ className }) {
  * "I already locked him at 26.0": one tap on a call whose slot's lock state is unknown marks it
  * locked (the same mark as the slot tile's sheet, kept until changed, D141), and every number
  * on the page follows. Sleeper's API does not show locks (D168), so this is how the viewer says
- * what they did. `applied`: the marks the board honoured (desk.assumptions.list), so a tap keeps
+ * what they did. `applied`: every mark the viewer has set (keptAssume, D177), so a tap keeps
  * the others even when they came from the saved cookie rather than the URL.
  */
 export function AlreadyLocked({ slotIndex, score, name = null, applied = null, className }) {
