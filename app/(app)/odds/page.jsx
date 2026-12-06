@@ -16,6 +16,25 @@ import { isFocusLocked } from "@/lib/auth/focusServer";
 export const metadata = { title: "EZ Bets" };
 
 
+/**
+ * How the weekly lines count each roster's games (D179), with the fit's n, interval and
+ * out-of-sample check, and its gaps. Says so plainly when this board does not count them.
+ */
+function ScheduleMethod({ schedule: s, sigma }) {
+  if (!s?.used) {
+    return (
+      <p data-odds-schedule-method="not-counted">
+        <span className="font-semibold text-ink">Games per roster.</span> These lines do not count how many games each roster plays that week{s?.reason ? ` (${s.reason})` : ""}, which matters in lock-in: more games, more chances to bank a big score, and a player with no game banks nothing.
+      </p>
+    );
+  }
+  return (
+    <p data-odds-schedule-method="counted">
+      <span className="font-semibold text-ink">Games per roster.</span> In lock-in a slot banks one score a week from its player&apos;s games, so more games mean more chances at a big one. Each roster&apos;s best seven are valued by the lock engine over their games that week (from Sleeper&apos;s NBA schedule; an injured player only from ESPN&apos;s return date), against the same roster&apos;s average over the weeks left; each team&apos;s weekly level moves by {s.b.toFixed(2)} points per projected point of that gap (95% {s.ci[0].toFixed(2)}-{s.ci[1].toFixed(2)}, n={s.n.toLocaleString("en-US")} team-weeks, 2022-23 to 2025-26{s.fitAvailability === "streak" ? ", fitted with play chances from each player's run of missed games, as past injury dates are not kept" : ""}). Out of sample it cut the error on a team&apos;s week from {s.rmseNone.toFixed(1)} to {s.rmseFit.toFixed(1)} points{Number.isInteger(s.seasonsTested) ? `, in ${s.seasonsHelped} of ${s.seasonsTested} past seasons` : ""}: real, but small beside the {sigma != null ? `${sigma}-point` : "usual"} spread of a team&apos;s week. The games shown under each team are those of the seven players the projection starts. Not counted: knockout games the NBA adds to the schedule after the lines are set, lineup moves during the week, and whether light weeks swing less (the weekly spread stays the same). The futures use the same shift for every week not yet started.
+    </p>
+  );
+}
+
 export default async function OddsPage() {
   const [board, me, locked] = await Promise.all([loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
   const m = board.method;
@@ -42,9 +61,10 @@ export default async function OddsPage() {
         </p>
         {board.matchups && (
           <p>
-            <span className="font-semibold text-ink">Week {board.matchups.week} games.</span> The same simulated seasons, read for the coming week alone (the first week not yet started, so a run mid-week posts next week&apos;s lines): the moneyline is how often each side wins, the spread is the favourite&apos;s median margin and the total the median combined score, both to the nearest half point. Each week once played is graded on Sleeper&apos;s final scores: how often the favourite won, covered and the total went over, and the Brier score of the chances. The model does not yet count how many games each roster plays that week, which matters in lock-in: more games, more chances to bank a big score.
+            <span className="font-semibold text-ink">Week {board.matchups.week} games.</span> The same simulated seasons, read for the coming week alone (the first week not yet started, so a run mid-week posts next week&apos;s lines): the moneyline is how often each side wins, the spread is the favourite&apos;s median margin and the total the median combined score, both to the nearest half point. Each week once played is graded on Sleeper&apos;s final scores: how often the favourite won, covered and the total went over, and the Brier score of the chances.
           </p>
         )}
+        {board.matchups && <ScheduleMethod schedule={board.matchups.schedule} sigma={m.weeklySigma} />}
         <p>
           <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%); the playoff market prices both sides, and both must be in range.
         </p>
