@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (true max PF record, D182)
+- Check the calendar before you promise "weeks added": the brief expected new 2026 weeks, but week 7 was still in play (7 of 40 games left on the schedule). Sleeper's `/schedule/nba/regular/<season>` statuses per week answer this in one call.
+- Matchups' `points` for a finished lock-in week are not the banked total (roster 6 week 6 reads 178 against the official 165.5). Banked comes from the change in standings fpts (`lib/lockin/standings.js`), never from matchups.
+- A recompute (`--verify`) that matches every frozen row is the cheapest proof a rewritten script is right: 84 of 84 current-season rows, and a 3-minute full public rebuild reproduced all 1,288 past rows.
+- Validate legacy data before tightening a validator: the "true max >= starters max" row check failed on 27 frozen past rows (positions are today's), so it could only be a season-level check.
+- Lists other branches also edit (PUBLIC_PAGES, FOCUS_OPEN): one added line each. Use `menu: false` to keep a registry entry (smoke and a11y coverage) out of the capped full menu.
+- A wrapped pill row beats a scrolling one when the selected pill sits last: the newest season was off screen at 390px until the order flipped to newest first.
+
 ## 2026-12-06
 - A fresh worktree has no node_modules: `pnpm install --offline --frozen-lockfile` takes 4 s, then `prisma generate` (with a placeholder DATABASE_URL) or 20 history/ledger unit tests fail on a missing `.prisma/client`. Not a code failure.
 - The study cache lives only in the main checkout (`scripts/lockin/cache`, gitignored); point `LOCKIN_CACHE_DIR` at it and offline studies run in seconds (1,078 team-weeks in 7 s).

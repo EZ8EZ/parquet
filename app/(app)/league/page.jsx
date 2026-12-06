@@ -30,7 +30,8 @@ import { Standings } from "@/components/league/Standings";
 import { TabIndex } from "@/components/TabIndex";
 import { standingsRows } from "@/lib/league/standings";
 import { MaxPfTable } from "@/components/league/MaxPfTable";
-import { MAXPF_BUILT, maxPfSeason, maxPfSeasons } from "@/lib/maxpf";
+import { maxPfSeason, maxPfSeasons } from "@/lib/maxpf";
+import { loadMaxPf } from "@/lib/maxpf/load";
 export const dynamic = "force-dynamic";
 /**
  * THE LEAGUE. The first screen answers "where do I stand?": your place, points for and
@@ -41,7 +42,7 @@ export const dynamic = "force-dynamic";
  * census that once led this page stays retired (docs/SHELVED.md S12).
  */
 export default async function LeaguePage() {
-  const h = await getLeagueHistory();
+  const [h, maxData] = await Promise.all([getLeagueHistory(), loadMaxPf()]);
   const ranked = leagueValueRanking(h);
   const timelines = cachedLeagueTimelines(h);
   // Same two numbers the deleted duration scatter plotted, read as calendar seasons -
@@ -331,8 +332,8 @@ export default async function LeaguePage() {
   // week played) and each past season
   const curSeason = h.currentLeague.season;
   const played = Math.max(0, ...standings.rows.map((r) => (r.wins ?? 0) + (r.losses ?? 0)));
-  const maxCurrent = maxPfSeason(curSeason, { liveActual: new Map(standings.rows.map((r) => [r.rosterId, r.pointsFor])), gamesPlayed: played });
-  const maxPast = maxPfSeasons().filter((s) => s !== curSeason).map((s) => maxPfSeason(s));
+  const maxCurrent = maxPfSeason(curSeason, { liveActual: new Map(standings.rows.map((r) => [r.rosterId, r.pointsFor])), gamesPlayed: played, data: maxData });
+  const maxPast = maxPfSeasons(maxData).filter((s) => s !== curSeason).map((s) => maxPfSeason(s, { data: maxData }));
   const ownerNameOf = (row) => {
     const u = row.ownerId ? h.usersById.get(row.ownerId) : null;
     return u?.teamName ?? u?.displayName ?? "Former manager";
@@ -435,7 +436,7 @@ export default async function LeaguePage() {
               {
                 id: "maxpf",
                 label: "Max PF",
-                content: <MaxPfTable current={maxCurrent} past={maxPast} nameOf={ownerNameOf} meOwnerId={meOwnerId} builtAt={MAXPF_BUILT} />,
+                content: <MaxPfTable current={maxCurrent} past={maxPast} nameOf={ownerNameOf} meOwnerId={meOwnerId} builtAt={maxData.builtAt} />,
               },
               {
                 id: "windows",

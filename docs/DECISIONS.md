@@ -9110,3 +9110,54 @@ realized banked points per week, each week replayed under the engine's per-playe
 `node scripts/calibration/lockin-value/fetch.mjs && node scripts/calibration/lockin-value/study.mjs`. Even pooled
 with 2025 (about n = 510), the test has only about 42% power at a gain of 0.071, so a re-run checks that the sign
 holds. It will not settle the question.
+
+## D182. TRUE MAX PF IS A WEEKLY RECORD - append-only, written by a job, back to genesis, public
+
+**What it is.** D146's true max PF file (`lib/maxpf/trueMaxPf.data.js`) is now a record that only grows. Each week,
+for every team: the true max (the best lineup of the whole roster in the seven slots, each player once in a slot he
+is eligible for, at his best finished game of the week), Sleeper's starters-only max, and the banked points. The
+row shape and the `TRUE_MAX_PF` export are unchanged; new optional keys sit beside them: `genesis`, `epoch`, and per
+season `teams` (team names), `written[w]` (the date week w was written) and `actualAt[w]` (the date its banked
+values were filled). Weeks carried over from D146's file take that file's build date, 2026-11-30.
+**Genesis.** The public `previous_league_id` chain from league 1347007735815766016 ends at 2022 (league
+882658029521240064, `previous_league_id` null; read 2026-12-06). Every lock-in season, 2022-23 to 2026-27, was already
+in the file, so no older season was added. The script now walks the chain live, so it needs no local cache.
+**The freeze rule.** A week is written once it is over: an earlier season, or a week before Sleeper's current week
+with every NBA game of that week final. A written week's rows never change. One exception: a banked value that is
+still null may be filled once. `--rebuild` rewrites written weeks by hand, keeps banked values already recorded, and
+moves `epoch`. `--verify` recomputes the current season's written weeks and reports drift without writing.
+`lib/maxpf/record.js` holds the merge, union and check logic, with unit tests.
+**Banked.** Matchups are never read for banked points, because Sleeper re-serves finished lock-in weeks with
+recomputed scores (D146). On 2026-12-06, matchups served roster 6's week 6 as 178 against an official 165.5. Past
+seasons keep the lock-checked values already recorded. For the current season, the banked value is the change in
+official season points across the week (D154/D159: the seed's copies plus the snapshot job's `by-games.json`).
+Today that fills 2026 week 6 for all 14 rosters (roster 6 165.5 and roster 4 213, as D159 records). Weeks 1-5
+stay null, because only totals over weeks 1-3 and 4-5 were kept.
+**Weekly job.** `.github/workflows/maxpf.yml` runs at 17:41 UTC on Monday, Tuesday and Wednesday, and on
+`workflow_dispatch`. Lock-in weeks end Sunday night; the later runs catch a late game or late standings, and a run
+with nothing new writes nothing. It runs plain node with no install and no secrets, using public Sleeper REST only.
+It unions the data branch's `maxpf/trueMaxPf.json` with the bundled copy, appends, gates the result with
+`scripts/maxpf/check-record.mjs` (a well-formed record and no frozen week changed), and pushes to `data` with
+`[skip ci]`. This is the same pattern as reprice-odds and numbers. Like them, it starts once it is on `main`.
+**Fallback.** `lib/maxpf/load.js` serves the union of the data branch copy and the bundled copy. Weeks only the
+kept copy has show without a deploy, and a backfill committed to main shows before the job next runs. A missing
+or malformed copy falls back to the bundled one, and the loader never throws. League > Max PF reads through it.
+The odds scripts (`make-board.mjs`, `roster_backtest.mjs`) still read the bundled file. They use past seasons
+only, so the data branch adds nothing they need. The report card reads the bundled file, whose shape is unchanged.
+**Public page.** `/max-pf` shows every team's true max PF week by week: season pills (newest first), a week grid
+(regular season, then playoffs and later), that week's table with the date it was written, and the season's
+regular-season totals. This season's banked total comes from the official season points after the record's last
+week. The page is open in sharing mode (`PUBLIC_PAGES`, `FOCUS_OPEN`), while `/league` stays locked. It is in the
+registry for smoke and a11y coverage but hidden from the full menu (`menu: false`); with the password it opens from
+League > Max PF ("Week by week"). Its only onward links are the public lock page and EZ Bets.
+**Measured.** A recompute of 2026 weeks 1-6 from fresh public box scores matched all 84 written roster-weeks to
+0.05. A full `--rebuild` from public data, written to a scratch file only, matched every written week in 2022-2025
+(1,288 roster-weeks). Hand check, 2026 week 6, roster 6, from Sleeper's matchups and box scores, scored by hand
+and brute-forced: true max 210.0 (SGA PG 33, Braun SG 23, Castle SF 34, Reid PF 24.5, Okongwu C 21.5, Suggs and
+Flagg UTIL 25.5 and 48.5), starters max 207.5, banked 165.5 (1,220.5 - 1,055). All three match the record.
+**Caveats.** Eligibility uses each player's positions today. As a result, 27 of 1,288 past roster-weeks show a true
+max below the starters-only max, all in 2022-2025. The check therefore does not require true max >= starters max
+row by row. 2022's record holds weeks 21-23 although Sleeper's last scored week that season is 20; they are frozen
+as written. Next season, `make-board.mjs` will read 2026's banked values with weeks 1-5 null; `weeklySigma` skips
+nulls, but check `carryForward` before it uses 2026. On 2026-12-06 week 7 was still being played (7 of 40 games
+left), so no 2026 week was added. The job appends week 7 on its first run after the week ends.

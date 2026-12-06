@@ -27,7 +27,7 @@ import {
   Target,
   Trophy,
   Users,
-  ArrowLeftRight, LockKeyhole, Ticket, Sigma } from "lucide-react";
+  ArrowLeftRight, LockKeyhole, Ticket, Sigma, ChartColumnIncreasing } from "lucide-react";
 export const NAV_ICONS = {
   "/": CalendarDays,
   "/lockin": LockKeyhole,
@@ -52,6 +52,7 @@ export const NAV_ICONS = {
   // never have been noticed by anything - which is exactly why it goes now.
   "/odds": Ticket,
   "/numbers": Sigma,
+  "/max-pf": ChartColumnIncreasing,
   "/about": Info,
   "/methodology": FlaskConical,
   "/settings": Search,

@@ -1,0 +1,84 @@
+name: True max PF
+
+# The week-by-week true max PF record (D182). After each lock-in week ends, append the finished week
+# (scripts/maxpf/true-max-pf.mjs) and keep the record on the orphan `data` branch as
+# maxpf/trueMaxPf.json, beside the odds board, the Numbers file and the lineup snapshots. The app
+# (lib/maxpf/load.js) shows the union of it and the copy bundled with the app, so a new week shows
+# on /max-pf and League > Max PF without a deploy. Same pattern as reprice-odds.yml and numbers.yml.
+#  - Append-only: a written week is frozen (only a null banked value may be filled, from the official
+#    standings the snapshot job keeps); the gate (scripts/maxpf/check-record.mjs) refuses any file
+#    that changed a frozen week, so nothing reaches the data branch. A rebuild is run by hand only.
+#  - Public Sleeper REST only (league chain, matchups, box scores, schedule, players); no secrets.
+#  - Pushes to `data` trigger no workflows and no Vercel build (see snapshot-lineups.yml).
+on:
+  schedule:
+    # Lock-in weeks end Sunday night (US). Monday, then Tuesday and Wednesday in case a game or the
+    # standings settle late; a run with nothing new writes nothing. GitHub may start a run hours late.
+    - cron: "41 17 * * 1,2,3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maxpf
+  cancel-in-progress: false
+
+jobs:
+  maxpf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check out the data branch
+        working-directory: app
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin data:refs/remotes/origin/data  # full history: a shallow copy cannot rebase onto a newer push (D164)
+          git worktree add -B data ../data origin/data
+
+      # plain node 22, no install: the script and lib/maxpf, lib/lockin import nothing from node_modules
+      - name: Append finished weeks
+        working-directory: app
+        env:
+          PLAYERS_CACHE: ${{ runner.temp }}/sleeper-players-nba.json
+        run: >-
+          node scripts/maxpf/true-max-pf.mjs
+          --from ../data/maxpf/trueMaxPf.json
+          --standings ../data/snapshots/rosters
+          --out "$RUNNER_TEMP/trueMaxPf.data.js"
+          --json "$RUNNER_TEMP/trueMaxPf.json"
+
+      - name: Check the record
+        working-directory: app
+        run: node scripts/maxpf/check-record.mjs "$RUNNER_TEMP/trueMaxPf.json" ../data/maxpf/trueMaxPf.json
+
+      - name: Keep it on the data branch
+        working-directory: app
+        run: |
+          set -euo pipefail
+          cd ../data
+          mkdir -p maxpf
+          cp "$RUNNER_TEMP/trueMaxPf.json" maxpf/trueMaxPf.json
+          git add maxpf
+          if git diff --cached --quiet; then echo "record unchanged"; exit 0; fi
+          built=$(node -p 'JSON.parse(require("fs").readFileSync("maxpf/trueMaxPf.json", "utf8")).builtAt')
+          git commit -q -m "True max PF $built [skip ci]"
+          # the snapshot job pushes to data every 10 minutes; the jobs write different folders,
+          # so a rebase onto its latest commit never conflicts
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin data && git push -q origin data && exit 0
+            sleep $((i * 10))
+          done
+          echo "could not push the record" >&2
+          exit 1

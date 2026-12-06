@@ -1,10 +1,17 @@
+import Link from "next/link";
 import { Disclosure } from "@/components/ui";
 import { cn } from "@/lib/ui";
 
 const f0 = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-US"));
+const f1 = (x) => (x == null ? "–" : (Math.round(x * 10) / 10).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 
-function Table({ data, nameOf, meOwnerId, caption }) {
+/**
+ * The true max PF rows (D146): Team, Banked, Sleeper max, True max, Kept. A season's totals print
+ * whole points; one week prints tenths (`precise`). "–" is unknown, never zero. Names wrap (D111).
+ */
+export function MaxPfRows({ data, nameOf, meOwnerId, caption, precise = false }) {
+  const f = precise ? f1 : f0;
   return (
     <table className="w-full text-note">
       <caption className="sr-only">{caption}</caption>
@@ -19,11 +26,11 @@ function Table({ data, nameOf, meOwnerId, caption }) {
       </thead>
       <tbody>
         {data.rows.map((r) => (
-          <tr key={r.rosterId} className={cn("border-t border-border", r.ownerId && r.ownerId === meOwnerId && "bg-accent-wash")}>
+          <tr key={r.rosterId} data-maxpf-roster={r.rosterId} className={cn("border-t border-border", r.ownerId && r.ownerId === meOwnerId && "bg-accent-wash")}>
             <td className="py-2 pr-1 font-semibold text-ink">{nameOf(r)}</td>
-            <td className="py-2 pl-2 text-right figure text-secondary">{f0(r.actual)}</td>
-            <td className="py-2 pl-2 text-right figure text-secondary">{f0(r.starterMax)}</td>
-            <td className="py-2 pl-2 text-right figure font-semibold text-ink">{f0(r.trueMax)}</td>
+            <td className="py-2 pl-2 text-right figure text-secondary">{f(r.actual)}</td>
+            <td className="py-2 pl-2 text-right figure text-secondary">{f(r.starterMax)}</td>
+            <td className="py-2 pl-2 text-right figure font-semibold text-ink">{f(r.trueMax)}</td>
             <td className="py-2 pl-2 text-right figure text-ink">{pct(r.kept)}</td>
           </tr>
         ))}
@@ -36,16 +43,19 @@ function Table({ data, nameOf, meOwnerId, caption }) {
  * True max PF on the League tab (D146): this season first, then each past season. "Sleeper max"
  * is Sleeper's lock-in max PF (only the players who were in the starting slots, each at his best
  * game); "True max" is the best lineup the whole roster could have banked; "Kept" is banked over
- * true max. Regular season only.
+ * true max. Regular season only. The week-by-week record is the public /max-pf page (D182).
  */
 export function MaxPfTable({ current, past, nameOf, meOwnerId, builtAt }) {
   return (
     <div className="space-y-3">
       {current && (
         <div className="rounded-card bg-surface p-3">
-          <Table data={current} nameOf={nameOf} meOwnerId={meOwnerId} caption={`${current.season} true max PF`} />
+          <MaxPfRows data={current} nameOf={nameOf} meOwnerId={meOwnerId} caption={`${current.season} true max PF`} />
           <p className="mt-2 text-meta text-secondary">
-            {current.season} through week {current.weeks} (as of {builtAt}){current.stale ? "; banked shows once the table is rebuilt for the latest week" : ""}.
+            {current.season} through week {current.weeks} (as of {builtAt}){current.stale ? "; banked shows once the table is rebuilt for the latest week" : ""}.{" "}
+            <Link href="/max-pf" className="font-semibold text-accent-text hover:underline">
+              Week by week
+            </Link>
           </p>
         </div>
       )}
@@ -54,7 +64,7 @@ export function MaxPfTable({ current, past, nameOf, meOwnerId, builtAt }) {
       </p>
       {past.map((d) => (
         <Disclosure key={d.season} summary={`${d.season} season`}>
-          <Table data={d} nameOf={nameOf} meOwnerId={meOwnerId} caption={`${d.season} true max PF`} />
+          <MaxPfRows data={d} nameOf={nameOf} meOwnerId={meOwnerId} caption={`${d.season} true max PF`} />
         </Disclosure>
       ))}
     </div>
