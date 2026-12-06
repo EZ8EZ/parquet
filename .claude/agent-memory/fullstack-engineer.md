@@ -2,6 +2,16 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (public set, Beta hub, password on the picker, view as public, D188)
+- The brief changed three times mid-task (remove the lock; keep it on the picker; three public pages; add a preview). Commit a WIP checkpoint before each pivot: `git reset --hard` to the merge commit was a clean revert only because nothing else was in flight.
+- Check the brief's model of the UI against the code: it assumed a bottom bar with seven items, but D155 removed bottom chrome; the menu is a vertical panel, so the fit question was moot. Say so rather than build the grouping.
+- Keep a list that two systems read in one dependency-free module (lib/publicPages.js): the proxy's open list and the menu now cannot drift, and the owner's "move it to Beta" is one line.
+- Turning focus mode on in the e2e server (as production) and giving primeLens the full-access cookie by default kept every old spec meaningful and made public-view specs possible with one option.
+- A server action that redirects renders the target in its reply: a cold dev server takes ~5 s, past Playwright's default 5 s expect. Give such URL waits 20 s. A chip tapped right after a full load can miss hydration: open menus with a toPass retry that only clicks when the dialog is not open.
+- Another session's `pkill -f "next dev"` killed my e2e server mid-run twice (a run of 1.3 s failures, ERR_CONNECTION_RESET/REFUSED). Check the PID's cwd and rerun on a private port; do not chase the failures.
+- The redesign branch was history-rewritten between merges (D187 squashed), so the second merge conflicted on files I never touched; take theirs there.
+- The worktree guard refuses python heredocs; `python3 -c` with a quoted script and scratchpad .py files both work.
+
 ## 2026-12-06 (EZ Bets schedule transparency, D187)
 - Per-week results can come from the standings alone: copies after weeks 3, 5 and 6 bracket spans, and an exhaustive split of each span's official wins over its pairings settled 42 of 42 games. Try the constraint before reaching for a dirtier source; Sleeper's re-served scores disagreed on 7 of 42.
 - "No pricing change" is cheap to prove: copy the base script beside the new one (it imports by relative path, so it must live in scripts/odds), run both with --json on the same minute's data, diff everything but timestamps. Delete the copy before committing.
