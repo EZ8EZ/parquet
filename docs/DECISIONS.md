@@ -8947,3 +8947,21 @@ from 193.3 to 187.4 and the win chance from 31% to 26%, which is the honest read
 **Assumption.** His next game's score, whatever it is (a DNP included), replaces the kept one; from there it can be
 locked or held as normal. If Sleeper turns out to keep the old score through a DNP, only the DNP case is wrong.
 **Tests.** lib/lockin/desk.test.js (with and without the stints), lib/lockin/stints.test.js.
+
+## D174. ANY SCORE FROM BEFORE HIS CURRENT LINEUP STINT IS LOCK-INELIGIBLE; THE FEED'S 26 WAS STALE
+
+**What the owner saw.** The Sleeper app shows Jabari Smith Jr.'s UTIL slot at 14.0, his latest game (1 Dec),
+marked lock-in ineligible. Sleeper's public matchups feed served 26.0 (his 30 Nov game) on 164 of 176 snapshot
+reads since 2 Dec and 14.0 on 12, with the team total moving by the same 12 points. The D168 vote takes the
+majority, so the board read the stale 26 as his score.
+**The rule now.** D173 made a bench-returned score unlockable only when the board had read it as a lock (the
+feed's 26). With the true 14 the board would have offered a lock-or-hold call. `withBenchReturn` now also covers
+an open score that matches his latest game: whenever his current lineup stint began after the game his score is
+from, the score is lock-ineligible (state `reset`, reason `returned_from_bench`) whichever value the feed serves.
+The tile reads "Lock-ineligible".
+**Not fixed: which copy the feed's flip-flops land on.** In week 7, 30 slots league-wide flip between the
+latest game's score and an earlier one; the majority is the latest game in 19 and the earlier one in 11. A vote
+cannot tell a real lock (earlier score, true) from a stale copy (earlier score, false, as for Jabari). Choosing the
+latest game's score whenever it is ever seen would trade hidden decisions for false calls on real locks; that is an
+owner's call (open question, 6 Dec 2026).
+**Tests.** lib/lockin/stints.test.js, lib/lockin/desk.test.js (lk02, an open latest-game score after a bench return).
