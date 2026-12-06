@@ -9254,15 +9254,14 @@ as written. Next season, `make-board.mjs` will read 2026's banked values with we
 nulls, but check `carryForward` before it uses 2026. On 2026-12-06 week 7 was still being played (7 of 40 games
 left), so no 2026 week was added. The job appends week 7 on its first run after the week ends.
 
-## D184. THE APP'S ADDRESS LIVES IN A REPOSITORY VARIABLE, NOT IN THE CODE
+## D184. PRODUCTION MOVED TO parquet-ez.vercel.app
 
-The owner moved production to a new Vercel address so earlier viewers lose the link, and the old
-address now returns 404. The repository is public, so writing the new address into a workflow, a
-script or the README would publish it. The snapshot job therefore reads `APP_URL` from the GitHub
-Actions repository variable (`vars.APP_URL`).
-- `scripts/lockin/calls-and-alerts.mjs` builds the calls endpoint and the alert's tap target from it,
-  and skips the call log, saying so, when it is unset.
-- The board warm-up (D169) only runs when it is set.
-- The README's "live" badge is gone.
+The owner moved production to `https://parquet-ez.vercel.app`; the old address now returns 404, which
+broke the call log, the lock alerts and the board warm-up (they all called it). Everything that names
+production now uses the new address:
+- the snapshot job's `APP_URL`, which a repository variable of the same name can override;
+- `scripts/lockin/calls-and-alerts.mjs`, which builds the calls endpoint and the alert's tap target from `APP_URL`;
+- the board warm-up (D169);
+- the README's "live" badge.
 
-No production address is left in the code. D183 is held for the trade tracker.
+The owner chose to publish the address, since the password lock is going away. D183 is held for the trade tracker.
