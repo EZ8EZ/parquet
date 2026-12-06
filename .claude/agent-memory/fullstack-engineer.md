@@ -2,6 +2,16 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (trade tracker, D183)
+- The snapshot job's Sunday-evening copies leave every Sunday-game slot not final under D157. In the hand check the copy held plausible values (8, 8.5, 15.5) that the rule correctly refused. Check copy timing against the last game date before assuming a copy covers a week; that timing, not missing data, was most of the live gaps (4 of 8).
+- Most players moved in trades in this league sit on the bench, so "banked since" is mostly 0 vs 0. Measure the distribution (86 of 98 slots bench) before designing hero figures around it.
+- Verdict-word tests must blank team and player names first: the league has a team called "Win Now".
+- `notFound()` answers 200 under `next dev` behind a loading boundary; assert the rendered not-found heading, as depth.spec.js does.
+- Plain node cannot import modules that pull `next/cache`; a temporary vitest file is the cheapest live probe. Delete it before committing.
+- My own ensure-server on 3200 blocks the e2e webserver (Next refuses a second `next dev` in one directory). Stop it by PID before `pnpm e2e`.
+- The drafts list lacks `slot_to_roster_id`; it is only on `/v1/draft/{id}`.
+- A mid-task design rule (D186: symbols where just as clear) was cheap to apply because every string came from view.js and pages only laid them out.
+
 ## 2026-12-06 (true max PF record, D182)
 - Check the calendar before you promise "weeks added": the brief expected new 2026 weeks, but week 7 was still in play (7 of 40 games left on the schedule). Sleeper's `/schedule/nba/regular/<season>` statuses per week answer this in one call.
 - Matchups' `points` for a finished lock-in week are not the banked total (roster 6 week 6 reads 178 against the official 165.5). Banked comes from the change in standings fpts (`lib/lockin/standings.js`), never from matchups.
