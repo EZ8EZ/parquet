@@ -7,6 +7,7 @@
 import { Disclosure, PageHeader } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { OddsMarket } from "@/components/odds/OddsMarket";
+import { MatchupLines } from "@/components/odds/MatchupLines";
 import { loadBoard } from "@/lib/odds/board";
 import { asOfText, seasonSpan } from "@/lib/odds/share";
 import { readLensRosterId } from "@/lib/auth/server";
@@ -23,6 +24,7 @@ export default async function OddsPage() {
     <div>
       <PageHeader kicker={board.league} title="EZ Bets" subtitle={`${asOfText(board)}. Re-priced every Monday.`} />
       <div className="space-y-4">
+        {board.matchups && <MatchupLines matchups={board.matchups} meRosterId={me} showChance={!locked} />}
         {board.markets.map((mk) => (
           <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
         ))}
@@ -38,6 +40,11 @@ export default async function OddsPage() {
           )}{" "}
           Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread, the within-team weekly spread of {m.sigmaSeasons ? `${seasonSpan(m.sigmaSeasons[0])} to ${seasonSpan(m.sigmaSeasons.at(-1))}` : "past seasons"} pooled. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
         </p>
+        {board.matchups && (
+          <p>
+            <span className="font-semibold text-ink">Week {board.matchups.week} games.</span> The same simulated seasons, read for the coming week alone (the first week not yet started, so a run mid-week posts next week&apos;s lines): the moneyline is how often each side wins, the spread is the favourite&apos;s median margin and the total the median combined score, both to the nearest half point. Each week once played is graded on Sleeper&apos;s final scores: how often the favourite won, covered and the total went over, and the Brier score of the chances. The model does not yet count how many games each roster plays that week, which matters in lock-in: more games, more chances to bank a big score.
+          </p>
+        )}
         <p>
           <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%); the playoff market prices both sides, and both must be in range.
         </p>
