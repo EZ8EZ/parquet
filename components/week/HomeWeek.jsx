@@ -7,7 +7,7 @@ import { isFixtureDesk } from "@/lib/lockin/source";
 import { boardHeader, winPctOf } from "@/lib/lockin/view";
 import { teamIdentity } from "@/lib/lockin/matchupView";
 import { loadWeek } from "@/lib/week/load";
-import { keepAssume } from "@/lib/lockin/assumeView";
+import { keepAssume, keptAssume } from "@/lib/lockin/assumeView";
 import { soonDeadline } from "@/lib/week";
 import { InjuredStarters } from "./InjuredStarters";
 
@@ -34,7 +34,7 @@ export async function HomeWeek({ h, rosterId, replay = null, record = null, assu
   const desk = week.desk;
   const bh = desk ? boardHeader(desk) : null;
   // links to the lock board keep the viewer's what-if assumptions while they are set
-  const fullHref = keepAssume(replay ? `/lockin?at=${encodeURIComponent(replay)}` : "/lockin", desk?.assumptions?.list ?? []);
+  const fullHref = keepAssume(replay ? `/lockin?at=${encodeURIComponent(replay)}` : "/lockin", keptAssume(desk));
   return (
     <>
       <div className="mb-3 flex min-h-11 items-center justify-between gap-3">

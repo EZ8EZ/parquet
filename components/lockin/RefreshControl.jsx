@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { assumeHref } from "@/lib/lockin/assumeView";
+import { useRouter } from "next/navigation";
 import { Check, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { refreshLockDesk } from "@/lib/lockin/refresh";
@@ -31,8 +30,6 @@ function announce(state) {
 
 export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, disabled = false, inMenu = false }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const search = useSearchParams();
   const [pending, start] = useTransition();
   const [note, setNote] = useState(null);
   const [done, setDone] = useState(null);
@@ -60,9 +57,8 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
       if (r.ok) {
         setNote(null);
         if (!auto) manual.current = { asOf, winPct };
-        // a manual refresh also clears any what-if assumptions (?assume=)
-        if (!auto && search?.has("assume")) router.replace(assumeHref(pathname, search.toString(), []), { scroll: false });
-        else router.refresh();
+        // D177: a refresh keeps every lock mark; only the viewer clears one
+        router.refresh();
       } else if (!auto) {
         setNote(r.reason === "rate_limited" ? `Just refreshed; again in ${Math.ceil(r.retryInMs / 1000)} s` : "Refresh failed; showing the last load");
       }

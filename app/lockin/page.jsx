@@ -11,7 +11,7 @@ import { getLeagueHistory } from "@/lib/history";
 import { isFixtureDesk, loadLockDesk, replayAllowed } from "@/lib/lockin/source";
 import { boardHeader, winPctOf } from "@/lib/lockin/view";
 import { teamIdentity } from "@/lib/lockin/matchupView";
-import { keepAssume } from "@/lib/lockin/assumeView";
+import { keepAssume, keptAssume } from "@/lib/lockin/assumeView";
 import { savedAssumeFor } from "@/lib/lockin/savedAssumeServer";
 import { sleeperTeamUrl } from "@/lib/sleeperLinks";
 
@@ -46,7 +46,7 @@ export default async function LockInPage({ searchParams }) {
   const [desk, digest, focusLocked] = await Promise.all([loadLockDesk({ rosterId, replay, players: h.players, assumeParam }), loadDigest(h), isFocusLocked()]);
   const hd = boardHeader(desk);
   const sleeperHref = sleeperTeamUrl(h.currentLeague?.leagueId, rosterId);
-  const fullHref = keepAssume(replay ? `/lockin?at=${encodeURIComponent(replay)}` : "/lockin", desk.assumptions?.list ?? []);
+  const fullHref = keepAssume(replay ? `/lockin?at=${encodeURIComponent(replay)}` : "/lockin", keptAssume(desk));
   return (
     <>
       {/* D156: one small line (the week and as-of time); refresh is in the menu, the title is for screen readers */}
