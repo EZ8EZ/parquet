@@ -9254,6 +9254,72 @@ as written. Next season, `make-board.mjs` will read 2026's banked values with we
 nulls, but check `carryForward` before it uses 2026. On 2026-12-06 week 7 was still being played (7 of 40 games
 left), so no 2026 week was added. The job appends week 7 on its first run after the week ends.
 
+## D183. TRADE TRACKER - points banked since each trade, value now beside it, public
+**Decision.** A new public surface, separate from /deals: `/trades` lists every trade in the league, newest first,
+and `/trades/[id]` opens one. For each side it shows the points its received players banked for it since the trade,
+who is ahead on those points, the value now of what it received, and how much of the time since is counted. Who is
+ahead is decided on banked points alone. Value now (lib/valuation, D116/D117, picks included) sits beside it and
+never decides anything. When the two point different ways the page says so in one sentence with no verdict
+("Banked: Team A +84.0. Value now: Team B ahead."). The copy is figures only (D6): "ahead by N banked", "Level on
+banked"; the unit tests check every sentence the rows produce for verdict words, with team and player names
+blanked first (the league has a team called "Win Now"). The page is in `PUBLIC_PAGES`, `FOCUS_OPEN` (trade pages
+too, by prefix) and `ALL_SURFACES` (tab "trade"). Its onward links are public pages only (/report-card, /odds); it
+does not link to /deals, which stays locked. The "My trades" filter (shown as "Mine") uses the my-roster cookie.
+**How banked is counted.** The code is `lib/tradetracker/` (pure modules with Vitest tests, a loader with injected
+fetchers, and a sample league for fixture mode).
+- A player's points count for the receiving roster only when they were banked in one of its starter slots. Bench
+  weeks and missed weeks count 0. Starters are read from Sleeper's matchups, which do not rewrite them (D158).
+  Sleeper's scores for finished weeks are never read, because it recomputes finished lock-in weeks (D146, D157).
+- Each starter slot is known, in this order: (1) the snapshot job's live copy (`snapshots/lineups/{season}/
+  week-NN/latest.json` on `data`) when the slot is final in it, the D157 test lock history uses (`slotFinalAt`: a
+  game dated D is over at 09:00 UTC on D+1; a certified copy counts every slot); (2) no game played that week, 0;
+  (3) one game, or games that all scored the same, that score; (4) when the standings give the roster's exact total
+  over a span of weeks (D159) and his is the only unknown slot in it, the total minus the rest, kept only if it
+  equals one of his games. Anything else is unknown, never estimated. When every slot in a span is known but they do
+  not add up to the official total, the span's copy and one-game slots drop to unknown.
+- Counting starts the week after the trade's week. A trade made (Eastern date) before its week's first game day
+  counts from that week, which covers offseason trades, which Sleeper files as leg 1. It stops at the first later
+  complete transaction that drops the player from the receiving roster; that week is the last counted.
+- A pick banks 0 until it becomes a player. If the receiving roster made the pick (lib/lineage), that player is
+  followed from the draft's start; if the pick moved on first, it banks nothing for this side ("Pick moved on before
+  the draft"); otherwise "Pick, not yet a player".
+- A week is counted for a trade only when every tracked player-week on both sides is known. "Ahead by" is over
+  counted weeks only, and every card says how many: "Banked counted for 4 of 6 weeks since the trade".
+**Coverage.** Measured on the live league on 2026-12-06 (finished weeks 1-6; copies for weeks 4, 5 and 6, none
+certified; official totals for weeks 1-3, 4-5 and 6): 9 trades in 2026-27, 45 of 52 trade-weeks counted. Of the 98
+tracked player-week slots, 86 were bench, 2 came from a copy, 1 from one game, 1 from no games, and 8 were unknown
+(4 "no copy of the week", 4 "slot not final in the copy"). The official-total checks did not fire on live data:
+no span had every slot of a touched roster known or exactly one unknown. Earlier seasons (2022-23 to 2025-26, 88
+trades) are not counted: no copy of what each slot banked exists at runtime (the lock-checked caches are offline
+and uncommitted), so those trades show value now and "Banked not counted for trades before 2026-27".
+**Cost.** A cold read is about 122 requests (state, league, standings copies, each finished week's matchups, the
+schedule, and the season's game logs for every starter of the rosters that traded) at a fan-out of 10, about 1.1 s,
+with a budget of 320. The season index is kept 5 minutes; the resolved slots are kept a day, keyed on the finished
+weeks, each copy's time, the standings counts and the rosters in question (a minute when a read failed). Finished
+weeks' matchups use the settled-week lifetime (a day); the newest finished week an hour.
+**Hand check.** Trade 1408259317710295040 (2026, filed as leg 1, before the season): roster 9 received player 2309;
+roster 3 received the 2026 1st (originally roster 5) and two later picks. Draft 1347007735828324352 (started
+2026-09-21) shows roster 3 used that pick at no. 13 on player 4880. From the public matchups, neither player started
+in weeks 1-3, and 4880 did not start in week 4: 0 each. Week 5: the copy at 2026-11-23T02:43Z holds 4880 at 31 and
+2309 at 14.5; both players' last game that week was Nov 20, final by Nov 21 09:00Z, and each value equals one of his
+games (31 on Nov 20; 14.5 on Nov 20). Week 4 (copy 2026-11-16T01:58Z) and week 6 (copy 2026-11-30T04:32Z) were taken
+before the Sunday games counted as over (2309 played Nov 15; both played Nov 29), so those slots are unknown,
+although the copies hold 8, 8.5 and 15.5. Counted weeks 1, 2, 3 and 5: roster 3 31.0, roster 9 14.5, so roster 3
+is ahead by 16.5 banked, 4 of 6 weeks. The page computes the same.
+**Fixture.** Under `LEAGUE_PROVIDER=fixture` a deterministic sample league (`lib/tradetracker/fixture.js`) is built
+from the corpus's own trades and rosters, with copies (Sunday-evening, Monday-noon, certified), standings totals
+and Sleeper matchups whose scores are 1.5 over the truth. The unit test checks every known banked slot against the
+truth (never Sleeper's figure), that the official-total check runs, and that some slots stay unknown.
+**Caveats.** Most traded players in this league sit on the bench, so most counted weeks are 0 and 0. A copy taken
+on Sunday evening leaves that week's Sunday-game slots unknown; the copy's value is not used even when it equals an
+early game, because D157 cannot tell a lock from a held score before the games are over. A roster's own lineup
+moves after the copy are not visible, which is what the official-total check is for. Value now is today's value,
+not the value at the trade.
+**Follow-ups.** (1) Count earlier seasons: bake the lock-checked 2022-2025 slot values offline into committed
+constants (a script in `scripts/`, n and date in the comment), validated per roster-season against the standings,
+then let `trackTrade` count every season. (2) A snapshot run after 09:00 UTC Monday, or a certified copy, would make
+the Sunday-game slots final and close most of today's gaps.
+
 ## D184. PRODUCTION MOVED TO parquet-ez.vercel.app
 
 The owner moved production to `https://parquet-ez.vercel.app`; the old address now returns 404, which
