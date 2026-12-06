@@ -14,7 +14,11 @@
  *    points-for alone at this many weeks, mu also carries each roster's projected banked points
  *    (scripts/odds/live-roster.mjs: fresh logs, ESPN's injury feed; D150, D151):
  *      mu = mean + b_pf x (PF - mean) + b_R x (R - mean R).
- *    ROSTER=0 turns that off. The rest of the regular season is played on Sleeper's own schedule; standings by
+ *    ROSTER=0 turns that off.
+ *    Every week not yet started also carries its schedule (D179, lib/odds/schedule.js): each
+ *    roster's projected banked points from its players' games that week against its average week,
+ *    times the fitted coefficient (lib/odds/scheduleFit.data.js, scripts/odds/schedule_backtest.mjs).
+ *    SCHEDULE=0 turns that off. The rest of the regular season is played on Sleeper's own schedule; standings by
  *    wins, then points for; the top 8 play a fixed bracket (1v8 and 4v5, 2v7 and 3v6) over
  *    three single weeks.
  * 2. Last franchise to win a championship (managers who have never won one). Each simulated
@@ -37,6 +41,7 @@ import { fairOdds, fmtOdds, impliedOf, offered } from "../../lib/odds/price.js";
 import { seasonSpan } from "../../lib/odds/share.js";
 import { weeklySigma } from "../../lib/odds/weeklySigma.js";
 import { addToRecord, gradeWeek, lineWeek, priceGame } from "../../lib/odds/matchups.js";
+import { scheduleShift, scheduleWeeks } from "../../lib/odds/schedule.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -185,11 +190,16 @@ const carry = carryForward(n);
 const { ROSTER_FIT } = await import(path.join(ROOT, "lib/odds/rosterFit.data.js"));
 const fitK = ROSTER_FIT.byK[n];
 const useRoster = process.env.ROSTER !== "0" && !!fitK && fitK.both.rmse < fitK.points.rmse;
+const useSchedule = process.env.SCHEDULE !== "0";
+const lineups = weeks[curWeek] || rosters.map((r) => ({ roster_id: r.roster_id, players: r.players || [] }));
+// fresh logs and availability, for the roster strength and the schedule (D179) alike
+let live = null;
+if (useRoster || useSchedule) {
+  const { liveRosterStrength } = await import("./live-roster.mjs");
+  live = await liveRosterStrength({ league, lineups, season, regEnd, streakTable: ROSTER_FIT.streakAvailability });
+}
 let roster = null;
 if (useRoster) {
-  const { liveRosterStrength } = await import("./live-roster.mjs");
-  const lineups = weeks[curWeek] || rosters.map((r) => ({ roster_id: r.roster_id, players: r.players || [] }));
-  const live = await liveRosterStrength({ league, lineups, season, regEnd, streakTable: ROSTER_FIT.streakAvailability });
   const R = teams.map((t) => live.byRoster.get(t.rosterId)?.total ?? NaN);
   if (R.some((x) => !Number.isFinite(x))) throw new Error("roster strength missing for a roster");
   roster = { R, meanR: mean(R), bPf: fitK.both.coef[0], bR: fitK.both.coef[1], strengthSd: fitK.both.strengthSd, live };
@@ -200,14 +210,52 @@ if (useRoster) {
 }
 const levelSd = roster ? roster.strengthSd : carry.strengthSd;
 const mu = new Map(teams.map((t, i) => [t.rosterId, roster ? m + roster.bPf * (avgs[i] - m) + roster.bR * (roster.R[i] - roster.meanR) : m + carry.b * (avgs[i] - m)]));
-const remaining = Object.keys(weeks).map(Number).filter((w) => w >= curWeek).map((w) => {
+const remWeeks = Object.keys(weeks).map(Number).filter((w) => w >= curWeek);
+const remaining = remWeeks.map((w) => {
   const byMid = {};
   for (const x of weeks[w]) (byMid[x.matchup_id] ||= []).push(x.roster_id);
   return Object.values(byMid).filter((p) => p.length === 2);
 });
 // D175: the coming week's games get lines too, from the same draws (the first week not yet started)
 const LINE_WEEK = lineWeek(weeks, curWeek);
-const lineIdx = LINE_WEEK == null ? -1 : Object.keys(weeks).map(Number).filter((w) => w >= curWeek).indexOf(LINE_WEEK);
+const lineIdx = LINE_WEEK == null ? -1 : remWeeks.indexOf(LINE_WEEK);
+// D179: the schedule of every week not yet started (the line week on). Per roster, its best seven's
+// projected banked points from each week's games against its average over those weeks, held at
+// today's roster and form; the shift is that difference times the fitted coefficient. A week in
+// progress gets none (its games left are not a week's worth).
+const { SCHEDULE_FIT } = await import(path.join(ROOT, "lib/odds/scheduleFit.data.js"));
+const schedWeeks = LINE_WEEK == null ? [] : remWeeks.filter((w) => w >= LINE_WEEK);
+const sched = new Map(); // rosterId -> { shift: Map(week -> points), games: Map(week -> starter games), proj, avg }
+let schedule = { used: false, reason: !useSchedule ? "turned off" : LINE_WEEK == null ? "no week left to price" : null };
+if (useSchedule && schedWeeks.length) {
+  try {
+    const { scheduleInputs } = await import("./live-roster.mjs");
+    const labels = live.ctx.labels;
+    for (const m of lineups) {
+      const inputs = (m.players || []).filter((p) => p && p !== "0").map((pid) => scheduleInputs(live, pid, schedWeeks)).filter(Boolean);
+      const sw = scheduleWeeks(labels, inputs, schedWeeks.length);
+      sched.set(m.roster_id, {
+        shift: new Map(schedWeeks.map((w, i) => [w, scheduleShift(sw.weeks[i].total, sw.avg, SCHEDULE_FIT.b)])),
+        games: new Map(schedWeeks.map((w, i) => [w, sw.weeks[i].games])),
+        proj: sw.weeks[0].total,
+        avg: sw.avg,
+      });
+    }
+    if (teams.some((t) => !sched.has(t.rosterId))) throw new Error("a roster has no lineup");
+    const held = Object.values(SCHEDULE_FIT.bySeason);
+    schedule = { used: true, b: SCHEDULE_FIT.b, ci: SCHEDULE_FIT.ci, n: SCHEDULE_FIT.n, rmseNone: SCHEDULE_FIT.rmseNone, rmseFit: SCHEDULE_FIT.rmseFit, seasonsHelped: held.filter((x) => x.rmseFit < x.rmseNone).length, seasonsTested: held.length, fitAvailability: SCHEDULE_FIT.availability, weeks: schedWeeks, asOf: live.asOf };
+    console.log(`\nSchedule, week ${LINE_WEEK} (starter games, projected banked, average week, shift):`);
+    for (const t of teams) {
+      const x = sched.get(t.rosterId);
+      console.log(`  ${t.team.padEnd(24)} ${String(x.games.get(LINE_WEEK)).padStart(3)}  ${x.proj.toFixed(1).padStart(6)}  ${x.avg.toFixed(1).padStart(6)}  ${x.shift.get(LINE_WEEK) >= 0 ? "+" : ""}${x.shift.get(LINE_WEEK).toFixed(1)}`);
+    }
+  } catch (e) {
+    sched.clear();
+    schedule = { used: false, reason: `schedule not read (${e.message})` };
+    console.log(`schedule not used: ${e.message}`);
+  }
+}
+const shiftOf = (rid, w) => sched.get(rid)?.shift.get(w) ?? 0;
 const linePairs = lineIdx >= 0 ? remaining[lineIdx] : [];
 const lineMargins = linePairs.map(() => new Float64Array(SIMS));
 const lineTotals = linePairs.map(() => new Float64Array(SIMS));
@@ -237,9 +285,10 @@ for (let s = 0; s < SIMS; s++) {
   const PF = new Map(ids.map((id) => [id, rec.get(id).pf]));
   for (let wi = 0; wi < remaining.length; wi++) {
     const pairs = remaining[wi];
+    const wk = remWeeks[wi];
     for (let pi = 0; pi < pairs.length; pi++) {
       const [a, b] = pairs[pi];
-      const xa = muS.get(a) + sigma * gauss(), xb = muS.get(b) + sigma * gauss();
+      const xa = muS.get(a) + shiftOf(a, wk) + sigma * gauss(), xb = muS.get(b) + shiftOf(b, wk) + sigma * gauss();
       if (wi === lineIdx) {
         lineMargins[pi][s] = xa - xb;
         lineTotals[pi][s] = xa + xb;
@@ -293,9 +342,13 @@ function market(id, title, subtitle, counts, total, { twoWay = false } = {}) {
   return { id, title, subtitle, ...(twoWay ? { twoWay: true } : {}), rows: priceRows(rows, { twoWay }) };
 }
 // ---------------------------------------------------------------- this week's games (D175)
+const r1 = (x) => Math.round(x * 10) / 10;
 const side = (rid) => {
   const t = teamOf(rid);
-  return { rosterId: rid, team: t.team, manager: t.manager };
+  const x = sched.get(rid);
+  // D179: the starter games and the schedule's shift in the line week, when the schedule was read
+  const sch = x ? { games: x.games.get(LINE_WEEK), shift: r1(x.shift.get(LINE_WEEK)) } : {};
+  return { rosterId: rid, team: t.team, manager: t.manager, ...sch };
 };
 let matchups = null;
 if (linePairs.length) {
@@ -316,12 +369,13 @@ if (linePairs.length) {
   } catch (e) {
     console.log(`kept board not read (${e.message}); the record starts empty`);
   }
-  matchups = { week: LINE_WEEK, games, ...(record ? { record } : {}) };
+  matchups = { week: LINE_WEEK, games, schedule, ...(record ? { record } : {}) };
   console.log(`\nWeek ${LINE_WEEK} games:`);
-  for (const g of games) console.log(`  ${g.a.team.padEnd(24)} ${g.mlA.padStart(6)}  v  ${g.b.team.padEnd(24)} ${g.mlB.padStart(6)}  spread ${g.fav ? g[g.fav].team : "pick"} -${g.spread}  total ${g.total}`);
+  for (const g of games) console.log(`  ${g.a.team.padEnd(24)} ${g.mlA.padStart(6)} (${g.a.games ?? "?"} g)  v  ${g.b.team.padEnd(24)} ${g.mlB.padStart(6)} (${g.b.games ?? "?"} g)  spread ${g.fav ? g[g.fav].team : "pick"} -${g.spread}  total ${g.total}`);
 }
 const board = {
   asOf: new Date().toISOString().slice(0, 10),
+  builtAt: new Date().toISOString(), // D179: orders two boards of the same day (lib/odds/board.js pickBoard)
   season,
   league: league.name,
   afterWeek: curWeek - 1,
@@ -359,6 +413,7 @@ const board = {
           R: Object.fromEntries(teams.map((t, i) => [t.rosterId, Math.round(roster.R[i] * 10) / 10])),
         }
       : { used: false, k: n, reason: !fitK ? `no fit at ${n} weeks` : process.env.ROSTER === "0" ? "turned off" : `points + roster ${fitK.both.rmse} did not beat points ${fitK.points.rmse}` },
+    schedule,
     weeksPlayed: n,
     playoffOdds: Object.fromEntries([...playoffs].map(([k, v]) => [k, Math.round((v / SIMS) * 1000) / 1000])),
     unresolvedRuns: unresolved,

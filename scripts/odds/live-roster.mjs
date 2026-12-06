@@ -124,3 +124,23 @@ export async function liveRosterStrength({ league, lineups, season, regEnd, stre
   // ctx: what the Numbers tab's builder reuses (scripts/numbers/make-numbers.mjs, D166)
   return { asOf, byRoster, availability: { source, note, out }, ctx: { E, logOf, positions, availability, sched, labels, PLAYERS, teamOf } };
 }
+
+/**
+ * One player's inputs for lib/odds/schedule.js scheduleWeeks (D179): { pos, r, q, games } with
+ * games[i] his NBA team's games in weekList[i] from `live.asOf` on. Same rules as Numbers' bank
+ * (scripts/numbers/make-numbers.mjs): a player listed out with an ESPN return date has only the
+ * games from that date, at his usual rate. null when he has not played a game yet.
+ */
+export function scheduleInputs(live, pid, weekList) {
+  const { E, logOf, positions, availability, sched, teamOf } = live.ctx;
+  const asOf = live.asOf;
+  const log = logOf(pid);
+  if (!log.some((g) => g.date < asOf && g.sp > 0)) return null;
+  const q = Math.max(0.02, availability(pid, log, asOf));
+  const inj = live.availability.out.find((x) => x.pid === pid);
+  const qUse = inj && inj.gamesLeft > inj.missesGames ? Math.min(1, (inj.q * inj.gamesLeft) / (inj.gamesLeft - inj.missesGames)) : q;
+  const from = inj && inj.returnDate > asOf ? inj.returnDate : asOf;
+  const team = teamOf(pid);
+  const games = weekList.map((w) => (sched.teamGames.get(team) || []).filter((g) => g.week === w && g.date >= from).length);
+  return { pos: positions(pid), r: E.reservationValues(E.nextGameDistribution(log, asOf).sample, qUse).r, q: qUse, games };
+}
