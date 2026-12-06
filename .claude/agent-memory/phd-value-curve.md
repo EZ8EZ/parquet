@@ -11,6 +11,11 @@ Lessons from past tasks, newest first. Read before starting; append when done.
 - Percent value effects at deep ranks are huge on tiny bases (+500% = 8 -> 47); quote base points too.
 - In-sample weight gains of ~1% RMSE vanished out of sample; the in-season (3-week) gain was real but belongs to
   weekly surfaces, not a dynasty price.
+- Red team (same day): put a power statement before calling a gate "failed". An interval that
+  includes zero means "no detectable gain", not "worse". Here SE 0.057 meant only gains of 0.112 or
+  more were detectable, against an in-sample gain of 0.071. Also: measure "spread" at a fixed
+  play rate or it is just availability; check that list players sit inside the tested pool;
+  count the intervals before quoting the one that cleared zero.
 - The lock-in study cache (/home/user/parquet/scripts/lockin/cache, LOCKIN_CACHE_DIR) saves ~1,600 requests.
 
 ## 2026-10-01

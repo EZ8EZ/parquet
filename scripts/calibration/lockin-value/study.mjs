@@ -36,12 +36,17 @@ const GRID = Array.from({ length: 101 }, (_, i) => i / 100);
 const MIN_PLAYED = 10;
 const WINDOW_ROWS = 82;
 const INSEASON_FROM_WEEK = 4;
+const Q_FIXED = 0.8;
 const TODAY = process.env.AS_OF ?? new Date().toISOString().slice(0, 10);
 
 // ---------- data ----------
 const players = cached("https://api.sleeper.app/v1/players/nba");
 const league = cached(`https://api.sleeper.app/v1/league/${LEAGUE}`);
 const rosters = cached(`https://api.sleeper.app/v1/league/${LEAGUE}/rosters`);
+if (!players || !league || !rosters) {
+  console.error("study: Sleeper players / league / rosters not in the cache. Run fetch.mjs first (set LOCKIN_CACHE_DIR to reuse the lock-in study's cache).");
+  process.exit(1);
+}
 const scoring = league.scoring_settings;
 const sched = indexSchedule(fs.existsSync(path.join(CACHE, "api.sleeper.app_schedule_nba_regular_2026.json")) ? JSON.parse(fs.readFileSync(path.join(CACHE, "api.sleeper.app_schedule_nba_regular_2026.json"), "utf8")) : cached(`https://api.sleeper.app/schedule/nba/regular/${CURRENT}`), String(CURRENT));
 const isComplete = (row) => {
@@ -110,10 +115,13 @@ const mean = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
 // ---------- signals as of a date ----------
 /**
  * window: the last 82 completed team-game rows (DNPs included) from the season of `asOf`
- * and the one before it. L82 = the lock engine's reservation values on that window's played
+ * and the one before it (at a preseason date, the prior season only). L82 = the lock engine's reservation values on that window's played
  * scores at its play rate (shrunk like MODEL: +8 played of 10 prior rows), averaged over a
  * week's game-count mix. P82 = plain mean points per team game (DNPs as 0). engine = the
  * live next-game model (playerModel) as of the same date over the same game-count mix.
+ * S80 = L82 with the play rate fixed at 0.8 for everyone (availability-neutral: shape and
+ * level only). MU = plain mean of played games. edge80 = S80 minus the same with every played
+ * score replaced by his mean: the spread-only part, at a fixed play rate.
  */
 function signals(pid, asOf, share) {
   const log = logOf(pid);
@@ -143,6 +151,9 @@ function signals(pid, asOf, share) {
     p90,
     q,
     edge3: r[3] - mu,
+    S80: perWeek(reservationValues(sample, Q_FIXED).r, Q_FIXED, share),
+    MU: mu,
+    edge80: perWeek(reservationValues(sample, Q_FIXED).r, Q_FIXED, share) - perWeek(reservationValues(sample.map(() => mu), Q_FIXED).r, Q_FIXED, share),
   };
 }
 
@@ -399,7 +410,12 @@ function evaluate(testRows, sigKey, fit, target = "y1", seed = 11) {
     market: { rho: r3(all.rho0), rhoCI: ci(boot.rho0).map(r3), r: r3(all.r0), rCI: ci(boot.r0).map(r3), rmse: r3(all.rmse0), rmseCI: ci(boot.rmse0).map(r3) },
     blend: { rho: r3(all.rho1), rhoCI: ci(boot.rho1).map(r3), r: r3(all.r1), rCI: ci(boot.r1).map(r3), rmse: r3(all.rmse1), rmseCI: ci(boot.rmse1).map(r3) },
     delta: { rho: r3(all.rho1 - all.rho0), rhoCI: ci(boot.dRho).map(r3), r: r3(all.r1 - all.r0), rCI: ci(boot.dR).map(r3), rmse: r3(all.rmse1 - all.rmse0), rmseCI: ci(boot.dRmse).map(r3), pRmseNotBetter: r3(boot.dRmse.filter((d) => d >= 0).length / B) },
+    seDRmse: r3(Math.sqrt(mean(boot.dRmse.map((d) => (d - mean(boot.dRmse)) ** 2)))),
     signalAlone: { rho: r3(spearman(sig, y)) },
+    sseByMarketBand: [[1, 30], [31, 60], [61, 120], [121, POOL_TOP]].map(([lo, hi]) => {
+      const idx = testRows.map((r, i) => (r.mr >= lo && r.mr <= hi ? i : -1)).filter((i) => i >= 0);
+      return { band: `${lo}-${hi}`, n: idx.length, market: Math.round(idx.reduce((t, i) => t + (p0[i] - y[i]) ** 2, 0)), blend: Math.round(idx.reduce((t, i) => t + (p1[i] - y[i]) ** 2, 0)) };
+    }),
     partialGivenMarket: r3(partialSpearman(sig, y, mr.map((x) => -x))),
     meanOutcome: r3(mean(y)),
   };
@@ -438,7 +454,7 @@ const ins = snapshotRows(CURRENT, wk4, { fromWeek: INSEASON_FROM_WEEK, toWeek: l
 console.log(`2026 forward: as of ${wk4}, outcome weeks ${INSEASON_FROM_WEEK}-${lastWeek}`);
 
 const results = { asOf: TODAY, design: { MIN_PLAYED, WINDOW_ROWS, POOL_TOP, B, grid: "0..1 by 0.01", inSeason: { asOf: wk4, weeks: [INSEASON_FROM_WEEK, lastWeek] } }, counts, signals: {} };
-for (const sigKey of ["L82", "P82", "engine"]) {
+for (const sigKey of ["L82", "P82", "engine", "S80", "MU"]) {
   const fitH1 = fitWeight([snaps[2022], snaps[2023], snaps[2024]], sigKey);
   const fitH2 = fitWeight([two[2022]], sigKey);
   const fitSel = fitWeight([snaps[2022], snaps[2023]], sigKey);
@@ -463,6 +479,43 @@ for (const sigKey of ["L82", "P82", "engine"]) {
 }
 results.counts2026 = ins.counts;
 
+// ---------- what the primary test could and could not detect (L82) ----------
+{
+  const Phi = (z) => 0.5 * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z ** 3))); // normal CDF, close approximation
+  const L = results.signals.L82;
+  const t = L.testH1_2025;
+  const se = t.seDRmse;
+  const curve = fitWeight([snaps[2022], snaps[2023], snaps[2024]], "L82");
+  const inSampleGain = curve.loss[0] - Math.min(...curve.loss);
+  const pooledSe = se / Math.sqrt((t.n + L.test2026.n) / t.n);
+  // log-rank calibration (the curve is convex; a linear map of value is misspecified), fitted on training
+  const tr = [...snaps[2022], ...snaps[2023], ...snaps[2024]];
+  const effTr = [];
+  for (const y of [2022, 2023, 2024]) {
+    const e = blendRanks(snaps[y].map((r) => ({ id: r.id, mr: r.mr, sig: r.L82 })), curve.w);
+    for (const r of snaps[y]) effTr.push(e.get(r.id));
+  }
+  const yTr = tr.map((r) => r.y1);
+  const c0 = ols(tr.map((r) => Math.log(r.mr)), yTr);
+  const c1 = ols(effTr.map((x) => Math.log(x)), yTr);
+  const T = snaps[2025];
+  const eff = blendRanks(T.map((r) => ({ id: r.id, mr: r.mr, sig: r.L82 })), curve.w);
+  const yT = T.map((r) => r.y1);
+  results.power = {
+    seDRmse2025: se,
+    detectableGain: r3(1.96 * se),
+    inSampleGain: r3(inSampleGain),
+    powerAtInSampleGain: r3(Phi(inSampleGain / se - 1.96)),
+    zOf2025VsInSampleGain: r3((t.delta.rmse + inSampleGain) / se),
+    pooled2025_2026: { n: t.n + L.test2026.n, se: r3(pooledSe), powerAtSelectionGain: r3(Phi(0.071 / pooledSe - 1.96)) },
+    trainRows: curve.nTrain,
+    trainPlayers: curve.playersTrain,
+    logRankCalibration2025: { market: r3(rmse(T.map((r) => c0.a + c0.b * Math.log(r.mr)), yT)), blend: r3(rmse(T.map((r) => c1.a + c1.b * Math.log(eff.get(r.id))), yT)) },
+  };
+  console.log("\npower / calibration (L82):", JSON.stringify(results.power));
+  console.log("SSE by market band, 2025 (L82):", JSON.stringify(t.sseByMarketBand));
+}
+
 // ---------- incremental: does lock-in add over plain production? ----------
 /** Partial rank correlations: L given market; P given market; L given market AND P; edge given both. */
 function incremental(rows, target = "y1") {
@@ -471,7 +524,7 @@ function incremental(rows, target = "y1") {
   const mr = rows.map((r) => -r.mr);
   const L = rows.map((r) => r.L82);
   const P = rows.map((r) => r.P82);
-  const E = rows.map((r) => r.edge3);
+  const E = rows.map((r) => r.edge80);
   const X = [rk(mr), rk(P)];
   const n = rows.length;
   const cols = [Array(n).fill(1), X[0], X[1]];
@@ -545,6 +598,7 @@ for (const [k, v] of Object.entries(results.incremental)) console.log(`  ${k}:`,
       p90: r3(p.p90),
       q: r3(p.q),
       edge3: r3(p.edge3),
+      edge80: r3(p.edge80),
       played: p.played,
       age: players[p.id]?.age ?? null,
     }))

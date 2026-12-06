@@ -9065,7 +9065,7 @@ keeps every section (D165's lock lines stay on every card).
 **Tests.** e2e/lockin.spec.js (tabs fit, win chance above the chart), e2e/numbers.spec.js (reading guide behind a
 tap), e2e/odds.spec.js (new: views, your game first, jump links, axe on both views).
 
-## D180. LOCK-IN TRADE VALUES ARE MEASURED AND NOT SWITCHED ON - the lock-in signal does not beat the market out of sample
+## D180. LOCK-IN TRADE VALUES ARE MEASURED AND NOT SWITCHED ON - no detectable gain over the market out of sample
 **Decision.** No value changes. `lib/valuation` keeps pricing on the market ordinal (D116) through the hybrid
 curve (D117). `productionWeight` stays 0 (D121), no lock-in term is added, and picks stay on the market curve.
 Trade, trade finder, values, plan and roster are unchanged. The study and its scripts are committed:
@@ -9079,19 +9079,34 @@ realized banked points per week, each week replayed under the engine's per-playe
 - Primary test, set as the gate before the run: train 2022-2024 (n = 776 player-seasons), test 2025 (n = 256).
   - The fitted weight was w = 0.33 [0.08, 0.61].
   - Spearman went from 0.559 to 0.566 (+0.007 [-0.014, 0.028]).
-  - RMSE went from 6.389 to 6.483 banked points per week (+0.094 [-0.010, 0.205]). That is worse, not better.
-- Two-season target (train 2022, test 2024-25, n = 258): RMSE -0.014 [-0.323, 0.207].
-- Once the market and plain points per team game are known, the lock-in signal adds nothing. Its partial is 0.037
-  in training (n = 776) and -0.003 on the 2025 test, and it ranks players 0.94-0.96 like the mean.
-- Within a season the picture differs. The live next-game model as of week 4 of 2026 beat the market on weeks 4-6:
-  RMSE -0.157 [-0.272, -0.043], n = 254, three weeks of one season.
+  - RMSE went from 6.389 to 6.483 banked points per week (+0.094 [-0.010, 0.205]). That is no detectable gain:
+    the point estimate is worse and its 95% interval includes zero.
+- Power. The test SE is 0.057, so only a gain of at least 0.112 could clear zero. The in-sample gain was 0.071,
+  giving the gate about 24% power even if that gain carried over in full. It did not carry over: 2025 sits 2.9 SE
+  above it, with an SE that holds the weight and calibration fixed. The 2024 selection fold, a second
+  season-ahead read that is not independent, gave -0.071 [-0.349, 0.107].
+- Calibration. A log-rank calibration fits better than the linear one (2025 market 6.133 against 6.389). Under
+  it the blend is still worse: 6.200 against 6.133.
+- The two-season target (train 2022, test 2024-25, n = 258) gave RMSE -0.014 [-0.323, 0.207]. It reuses the
+  selection season, so it is a consistency check, not separate support.
+- The signal does carry information beyond the market: its partial given the market is 0.239 in training and
+  0.117 on 2025. That information is mean and availability, which is the D121 production question.
+  - Once plain points per team game is known too, the partial is 0.037 and -0.003. The signal ranks players
+    0.94-0.96 like the mean.
+  - With the play rate fixed at 0.8 for everyone, the 2025 partial falls to 0.032 and the RMSE change is
+    +0.044 [-0.054, 0.140].
+- Within a season, the live next-game model as of week 4 of 2026 beat the market on weeks 4-6: RMSE -0.157
+  [-0.272, -0.043], n = 254. It is the only interval below zero among nine test RMSEs and covers three weeks of
+  one season. The market there is a snapshot fetched after those weeks.
 - On current rosters, most of the biggest disagreements are injured players: the trailing play rate reads a current
   absence as permanent, the same double-count that took production off (D121). The rest are always-available
-  boom-or-bust bench players at market #311-343. The top 10 are listed in the study.
+  boom-or-bust bench players at market #311-343, outside the tested top 300. The top 10 are listed in the study.
 **Rejected.**
-- Shipping the in-sample weight, which gains 1% of training RMSE and loses out of sample.
+- Shipping the in-sample weight, which gains 1% of training RMSE and shows no gain out of sample.
 - Shipping the in-season result into a dynasty price. It is a three-week horizon, and the weekly surfaces already
   use that model.
 - A pick adjustment. A pick has no game log, so there is nothing to measure.
 **Re-run when.** The 2026 season completes. Add it as a second test season with no refit:
-`node scripts/calibration/lockin-value/fetch.mjs && node scripts/calibration/lockin-value/study.mjs`.
+`node scripts/calibration/lockin-value/fetch.mjs && node scripts/calibration/lockin-value/study.mjs`. Even pooled
+with 2025 (about n = 510), the test has only about 42% power at a gain of 0.071, so a re-run checks that the sign
+holds. It will not settle the question.
