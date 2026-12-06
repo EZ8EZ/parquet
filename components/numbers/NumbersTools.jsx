@@ -5,13 +5,22 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
 import { POSITIONS, SORTS, STYLES, fmt1 } from "@/lib/numbers/view";
 
-/** "Use it for: ..." - every tool opens with the decision it serves. */
-function UseFor({ children }) {
+/**
+ * "Use it for: ..." - every tool opens with the decision it serves, in one plain line; how to read
+ * the tool sits one tap away (D178: it was a four-line violet box that outshone the active filter).
+ */
+function UseFor({ lead, more, moreLabel }) {
   return (
-    <p className="rounded-control bg-accent-wash px-3 py-2 text-note text-ink ring-1 ring-inset ring-accent-edge">
-      <span className="font-semibold">Use it for: </span>
-      {children}
-    </p>
+    <div>
+      <p className="text-note text-muted">
+        <span className="font-semibold text-ink">Use it for:</span> {lead}
+      </p>
+      {more && (
+        <Disclosure summary={moreLabel} className="-mb-1">
+          {more}
+        </Disclosure>
+      )}
+    </div>
   );
 }
 
@@ -55,7 +64,7 @@ function TierHead({ t, next }) {
   const range = t.size > 1 && fmt1(t.hi) !== fmt1(t.lo) ? `${fmt1(t.hi)}–${fmt1(t.lo)}` : fmt1(t.hi);
   return (
     <li className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 bg-surface-2 px-3 pb-1.5 pt-3" data-tier-head={t.n}>
-      <span className={cn("flex items-center gap-1.5 text-micro font-semibold uppercase tracking-wide", tierTone(t.n))}>
+      <span className={cn("flex items-center gap-1.5 text-meta font-bold", tierTone(t.n))}>
         <span aria-hidden="true" className={cn("h-2.5 w-1 rounded-full", TIER_BAR[t.n - 1] ?? "bg-border-strong")} />
         Tier {t.n}
       </span>
@@ -75,7 +84,11 @@ export function LockValueTool({ v, query, me }) {
   const tierBy = new Map(v.tiers.map((t) => [t.n, t]));
   return (
     <div className="space-y-3 pt-3" data-numbers-tool="value">
-      <UseFor>who to start, stream or trade for. Players in one tier bank about the same in a slot, so inside a tier let the schedule or the matchup decide; a cliff is where swapping one player for another really costs you.</UseFor>
+      <UseFor
+        lead="who to start, stream or trade for."
+        moreLabel="Reading the tiers"
+        more="Players in one tier bank about the same in a slot, so inside a tier let the schedule or the matchup decide; a cliff is where swapping one player for another really costs you."
+      />
       <Pills label="Sort by" items={Object.entries(SORTS).map(([k, s]) => ({ label: s.label, href: href({ ...base, sort: k }), on: v.sort === k }))} />
       <Pills
         label="Filter"
@@ -85,7 +98,9 @@ export function LockValueTool({ v, query, me }) {
           ...(me != null ? [{ label: query.mine ? "My team ✓" : "My team", href: href({ ...base, mine: query.mine ? null : "1" }), on: !!query.mine }] : []),
         ]}
       />
-      <p className="text-meta text-secondary">{SORTS[v.sort].sub}, best first{query.mine ? "; tiers are league-wide" : ""}.</p>
+      <p className="text-meta text-secondary">
+        {SORTS[v.sort].sub.charAt(0).toUpperCase() + SORTS[v.sort].sub.slice(1)}, best first{query.mine ? "; tiers are league-wide" : ""}.
+      </p>
       {v.rows.length ? (
         <ol className="overflow-hidden rounded-card bg-surface">
           {v.rows.map((r, i) => (
@@ -143,7 +158,11 @@ export function LockValueTool({ v, query, me }) {
 export function WeeksAheadTool({ v }) {
   return (
     <div className="space-y-3 pt-3" data-numbers-tool="weeks">
-      <UseFor>when to push and when to stream or trade. Each team&apos;s best seven in their slots, from the games each player has that week. A light week ahead is the time to add a player with four games; a heavy one is when to go for the win.</UseFor>
+      <UseFor
+        lead="when to push and when to stream or trade."
+        moreLabel="Reading the weeks"
+        more="Each team's best seven in their slots, from the games each player has that week. A light week ahead is the time to add a player with four games; a heavy one is when to go for the win."
+      />
       <div className="overflow-hidden rounded-card bg-surface">
         <table className="w-full text-left">
           <caption className="sr-only">Projected banked points by team and week</caption>

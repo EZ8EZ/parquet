@@ -201,7 +201,8 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
           <span className="mt-2 flex min-h-11 items-center gap-1.5 border-t border-border pt-1 text-meta">
             <span className="min-w-0 flex-1 font-semibold text-muted">
               {them.name}
-              {v.oppSummary ? <span className="font-normal text-secondary"> · {v.oppSummary}</span> : <span className="sr-only">: no slots</span>}
+              {/* a count stays with its word ("1 final"), so a wrap never leaves a word alone on the next line */}
+              {v.oppSummary ? <span className="font-normal text-secondary"> · {v.oppSummary.replace(/(\d) /g, "$1 ")}</span> : <span className="sr-only">: no slots</span>}
             </span>
             <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-accent-text" />
           </span>

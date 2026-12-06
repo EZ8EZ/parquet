@@ -136,7 +136,7 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
     <section className="rounded-card bg-surface p-4" aria-labelledby={`odds-${market.id}`} data-odds-market={market.id}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={`odds-${market.id}`} className="text-lede font-bold text-ink">
+          <h2 id={`odds-${market.id}`} className="scroll-mt-20 text-lede font-bold text-ink">
             {market.title}
           </h2>
           <p className="text-meta text-secondary">{market.subtitle}</p>

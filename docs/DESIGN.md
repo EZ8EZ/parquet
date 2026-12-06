@@ -94,6 +94,7 @@ Server components unless marked (client).
   under reduced motion.
 - **Tabs** (client) `items` [{id, label, count, content}], `variant` underline|segmented.
   Panels are server-rendered and `hidden` when inactive. Use for 2-4 views of one page.
+  `spread` (underline) sets five or six short tabs edge to edge so they fit 390px (the lock board, D178).
 - **Segmented** (client) radio group for picking a value (sort, filter). Not for panels.
 - **Disclosure** native `<details>`; one-line `summary` such as "How this is measured",
   "Why retool". The standard home for any explanation longer than one line.

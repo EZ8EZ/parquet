@@ -259,6 +259,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
         <Tabs
           className="mt-4"
           label="Lock-in views"
+          spread
           defaultId={start}
           param="tab"
           items={[

@@ -16,7 +16,8 @@ export function MethodNote({ model, record, open = false }) {
   const c = model.calibration;
   const p = model.params;
   return (
-    <div id="lockin-method" className="mt-6 scroll-mt-20">
+    // a hairline under the tabs: the method is page-wide, not part of the open tab's notes above it
+    <div id="lockin-method" className="mt-4 scroll-mt-20 border-t border-border pt-2">
       <Disclosure summary="How these numbers are made" open={open} bodyClassName="space-y-3">
         <div>
           <p className="font-semibold text-ink">Next game</p>
