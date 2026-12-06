@@ -6,6 +6,8 @@ import { ChevronRight } from "lucide-react";
 import { TeamPicker } from "@/components/TeamPicker";
 import { NEXT_PARAM, safeNextPath } from "@/lib/auth/entry";
 import { readLensRosterId } from "@/lib/auth/server";
+import { readAccessView } from "@/lib/auth/focusServer";
+import { focusPassword, isFocusOpen } from "@/lib/auth/focus";
 export const dynamic = "force-dynamic";
 export default async function TeamsPage({ searchParams }) {
   // A reader who arrived here by deep link (middleware bounces anyone with no lens
@@ -15,6 +17,16 @@ export default async function TeamsPage({ searchParams }) {
   const raw = (await searchParams)[NEXT_PARAM];
   const nextHref = safeNextPath(typeof raw === "string" ? raw : null) ?? "/";
   const h = await getLeagueHistory();
+  // D188: the password lives here, at the bottom of the picker. Offered only to a visitor without
+  // full access (a full-access visitor previewing the public view exits the preview instead).
+  const view = await readAccessView();
+  const askPassword = focusPassword() != null && view.locked && !view.preview;
+  const access = {
+    ask: askPassword,
+    full: focusPassword() != null && view.full,
+    // the page they asked for needs the password (the proxy sent them here with ?next=)
+    nextLocked: askPassword && !isFocusOpen(nextHref.split(/[?#]/)[0]),
+  };
   // Only a REAL stored choice may light up a row. `h.me.rosterId` falls back to the
   // deploy owner's roster when no lens cookie exists, so trusting it here would put a
   // checkmark next to EZ8's team on a stranger's very first visit - the exact
@@ -62,6 +74,7 @@ export default async function TeamsPage({ searchParams }) {
         currentRosterId={hasLens ? h.me.rosterId : null}
         username=""
         nextHref={nextHref}
+        access={access}
       />
       <Link
         href="/about"

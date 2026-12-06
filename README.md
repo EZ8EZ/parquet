@@ -105,11 +105,15 @@ So Parquet keeps its own record:
   slot banks from each player this week, over a standard week, his lock edge and ceiling, in tiers of players worth
   about the same, with boom-or-bust and steady tags) and Weeks Ahead (every team's projected banked points for the
   next three weeks, from game counts). Rebuilt every morning.
-- **The menu**, dropped from the chip at the top right (it names the page you are on: Lock or Hold, EZ Bets or Numbers): refresh, switch team, search, and the rest of the app
-  (Team, Trade, League with true max PF, the methodology).
+- **The menu**, dropped from the chip at the top right (it names the page you are on): refresh, switch team, Lock or
+  Hold, EZ Bets, Numbers and, with the password, **Beta**: a hub holding the report card, true max PF, the trade
+  tracker and every older page (Team, Trade, League, search, the methodology). Older pages show a beaker and
+  "Beta" in the chip.
 
-Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`) opens the lock page and the odds board to anyone. The
-password box sits at the bottom of the lock page.
+Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`): without the password, only Lock or Hold, EZ Bets and Numbers open
+(the list is `lib/publicPages.js`); every other page sends the visitor to the team picker, whose optional password
+field, at the bottom, opens the rest once a team is tapped. `/unlock` redirects there. With the password, the menu's
+"View as public" previews the public view without dropping it (D188).
 
 ## House rules
 
@@ -170,7 +174,7 @@ pnpm e2e                            # Playwright, against the sample league
 | `CSV_DIR` | unset | CSV export directory, with `LEAGUE_PROVIDER=csv` |
 | `DATABASE_URL` | unset | Postgres, only for the decision ledger; unset, Prisma is never loaded on the read path |
 | `AUTH_SECRET` | unset | Unset is single-user mode; set, ledger writes need a signed seat (`pnpm claim-links <origin>`) |
-| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: the team picker, lock page and odds board are open, everything else needs the password |
+| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: Lock or Hold, EZ Bets, Numbers and the team picker are open; everything else needs the password, entered on the team picker |
 | `PARQUET_SNAPSHOT_BASE` | the `data` branch | Where the live copies are read from |
 | `PARQUET_INJURY_REPORT_URL` | the `data` branch | Where the newest official injury report is read from |
 | `PARQUET_ODDS_BOARD_URL` | the `data` branch | Where the weekly re-priced odds board is read from |
@@ -185,7 +189,8 @@ pnpm e2e                            # Playwright, against the sample league
 <summary><b>Operating it</b>: deploy, the data branch, re-pricing the odds</summary>
 
 **Deploy.** Connect the repository to Vercel; no environment variables are required. To share the lock
-page, set `PARQUET_FULL_ACCESS_PASSWORD` and turn off Vercel Deployment Protection. Sharing mode hides
+page, set `PARQUET_FULL_ACCESS_PASSWORD` and turn off Vercel Deployment Protection; the password is entered on
+the team picker. Sharing mode hides
 pages; it does not secure data, and `/api/*` stays open.
 
 **The data branch.** `.github/workflows/snapshot-lineups.yml` runs from `main` (start it by hand from
