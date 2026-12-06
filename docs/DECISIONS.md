@@ -9265,3 +9265,16 @@ production now uses the new address:
 - the README's "live" badge.
 
 The owner chose to publish the address, since the password lock is going away. D183 is held for the trade tracker.
+
+## D186. SYMBOL OVER WORD WHEN IT IS JUST AS CLEAR
+
+The owner set the audience as 18-30, tech-savvy and used to modern apps. Where a symbol says the same
+thing as a word, or a symbol plus a short word replaces a long label, use the shorter form. Words stay
+wherever they carry utility. The rules are DESIGN.md principle 5:
+- universal actions are icon-only, with an aria-label;
+- navigation uses an icon plus a short label;
+- league-specific concepts (lock, hold, banked, true max, grades) keep their word;
+- compact signs are used for change and status.
+
+Applies to all new UI from this point and to the pages already rebuilt. D183-D185 are held by branches in flight.
+

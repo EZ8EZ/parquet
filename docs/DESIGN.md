@@ -21,6 +21,21 @@ colour-coded chips, rounded cards. Closest reference: Sleeper. Reference pages:
    grade (D6). The ground is navy, close to Sleeper's own, so moving between the two apps is
    not a jolt; extra colour goes on meaning (states, sides, tiers), never on chrome (D170).
 
+5. **Symbol over word, when the symbol is just as clear** (D186). The audience is 18-30 and
+   lives in modern apps, so it reads icons faster than labels. The rules, in order:
+   - **Universal actions are icon-only**, with an `aria-label`: back, close, share, search,
+     filter, settings, refresh, info, expand/collapse, external link.
+   - **Navigation and tabs get an icon plus a short label** (one word where possible).
+   - **App-specific ideas keep their word**, with an icon beside it if one helps: lock, hold,
+     banked, true max, a grade. An icon alone would make the reader guess, and a word that
+     means something here beats a pretty glyph.
+   - **Use compact symbols for numbers and status**: ▲▼ or ↑↓ for change, `+12.5`/`−3.0` with
+     sign and colour, ✓ ✕ for done/not done, "vs" over "compared with", "W7" over "Week 7"
+     where space is tight, `#3` over "3rd place" in dense tables.
+   - **Never trade away utility.** If a label carries information a symbol can't (a reason, a
+     caveat, a figure's source), keep the words. Every icon-only control still needs an
+     accessible name, and colour still needs its partner (principle 4).
+
 ## Tokens (`app/globals.css` `@theme`)
 
 | Token | Value | Use |
