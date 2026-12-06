@@ -2,6 +2,15 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (weekly report card, D181)
+- Check a brief's premises against the data before building on them: "all 12 managers" was 14 (every season in trueMaxPf.data.js). I kept the owner's bands as shares of the field (exact at 12) and flagged it instead of picking silently.
+- The snapshot job's `latest.json` for a past week is NOT a final copy: week 6's was taken Sun 11:32 PM ET, before the late games, and 13 of 14 totals differ from the official standings (up to 59.5). Compare any live copy against `officialTotal` (lib/lockin/standings.js) before treating it as the week's result.
+- tailwind-merge (`cn`) treats unknown custom sizes like `text-score` as colours and drops them beside `text-ink`. Check the rendered class list (curl and grep) when a size looks wrong; build that class string without `cn`.
+- A loader with injected fetchers (fetchJson, fetchLiveWeek, trueMaxFor, fetchStandings) let one code path serve live, fixture, unit tests and an offline scratch script that read live copies from `git show origin/data:...`. Reaching real numbers took minutes.
+- A fixture's game-log rows need `updated_at` or the playerLog schema rejects them. The loader turned that into "log unread" gaps, not a crash, and the unit test on `gaps` caught it at once.
+- e2e starts its own `next dev` on 3199: stop any ensure-server instance in the same worktree first (pkill by port), or the second server is refused.
+- A mid-task requirement (public page) touched five places: PUBLIC_PAGES, FOCUS_OPEN, the nav.test chip list, proxy.test's open paths, and the e2e chip test. Onward links from a public page should go only to public pages.
+
 ## 2026-12-06
 - A fresh worktree has no node_modules: `pnpm install --offline --frozen-lockfile` takes 4 s, then `prisma generate` (with a placeholder DATABASE_URL) or 20 history/ledger unit tests fail on a missing `.prisma/client`. Not a code failure.
 - The study cache lives only in the main checkout (`scripts/lockin/cache`, gitignored); point `LOCKIN_CACHE_DIR` at it and offline studies run in seconds (1,078 team-weeks in 7 s).

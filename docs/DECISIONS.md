@@ -9110,3 +9110,65 @@ realized banked points per week, each week replayed under the engine's per-playe
 `node scripts/calibration/lockin-value/fetch.mjs && node scripts/calibration/lockin-value/study.mjs`. Even pooled
 with 2025 (about n = 510), the test has only about 42% power at a gain of 0.071, so a re-run checks that the sign
 holds. It will not settle the question.
+
+## D181. WEEKLY REPORT CARD - real letter grades on one page, D6 set aside there only
+**Decision.** A new page, `/report-card`, grades each finished week of the current season. It shows the viewer's
+letter first, then all fourteen rosters ranked that week, then the method. It uses real letter grades, A to F. That
+overrides D6 ("no letter grades") **for this page only**, because the owner asked for "real grades". Everywhere else
+D6 stands. The verdict-vocabulary tests (lib/lab/counterfactual, lib/lockin/desk) are unchanged and pass. The page's
+own copy is tested for verdict words too (lib/reportcard/reportcard.test.js), with letters as the only exception.
+The page is public in sharing mode: it is in `PUBLIC_PAGES` and `FOCUS_OPEN`. Its onward links go only to public
+pages (/lockin, /odds). The registry files it under League > History, after /recap. /recap and /lab/regret link to it.
+**How a grade is built.** The code is in `lib/reportcard/` (pure modules with Vitest tests, plus a loader with
+injected fetchers).
+- Each roster is graded against the league in the same week, never against a fixed bar. There are two parts, with
+  equal weight:
+  - Lock calls: points banked minus what the per-player lock rule would have banked from the same games. This is
+    `lib/lockin/review.js` `weekReview`, the replay the History tab's scorecard sums (`seasonReplay`), run for every
+    roster. The rule is reused, not re-implemented.
+  - Bench left: points banked as a share of the week's true max PF (`lib/maxpf/trueMaxPf.data.js`).
+- Each part becomes a within-week z-score (population SD; an SD of 0 gives every z 0). The overall score is the mean
+  of the z-scores a roster has. A roster without data for one part gets "—" for it, is graded on the other, and the
+  page says so.
+- The letter comes from the within-week rank. Tied rosters share the better letter (competition ranks).
+- The owner's bands were set for twelve managers: ranks 1-2 A, 3-4 B, 5-8 C, 9-10 D, 11-12 F. **The league has
+  fourteen** (every season 2022-2026 in the true max dataset). The bands are therefore kept as shares of the field:
+  rank r of n takes the band that holds (r - 0.5) / n, with edges at 2/12, 4/12, 8/12 and 10/12.
+  - At n = 12 this gives exactly 2/2/4/2/2.
+  - At n = 14 it gives A 2, B 3, C 4, D 3, F 2. The literal reading would give F 4.
+  - The owner should confirm this choice.
+- Each part gets its own letter the same way. Letters are plain, with no + or -. A modifier taken from the z-score
+  would put a second scale on a rank-based letter, and no split of it is cleaner than the rank itself.
+**Data, and what it cannot do.** Measured 2026-12-06, current season, finished weeks 1-6.
+- The lock part needs the snapshot job's live copy of the week. Sleeper re-serves past lock-in weeks with
+  recomputed scores (D146, D157). Copies exist for weeks 4-7 only, so weeks 1-3 have no lock part.
+  - Weeks 1-3 have no single-week official total either: the standings copies sit at games 3, 5 and 6. So those
+    weeks have no bench part and no grade, and the page says so. Gradable now: weeks 4, 5 and 6.
+- The last live copy of each week was taken before the late Sunday games ended (week 6: Sun 11:32 PM ET).
+  - Against the official week-6 totals (D159), 1 of 14 copies matches. The gaps run up to 59.5 points (copy minus
+    final, from -59.5 to +32.0).
+  - Week 4 and 5 copies, summed, differ from the official two-week totals by up to 59.0.
+  - No later copy agrees. After the week, Sleeper serves erratic versions: in 30 copies kept from 30 Nov to 6 Dec,
+    0-4 of 14 totals matched.
+  - So the lock replay reads slots as they stood at the copy. Each roster's gap is printed on its row, and the
+    method note gives the count.
+  - Bench left uses the official week total when two standings copies bracket the week (week 6 now), and otherwise
+    the copy's total.
+- Caveats on the page:
+  - The replay treats whether a player would play that night as known at the deadline, which gives the rule a small
+    head start.
+  - True max is hindsight. Reaching 100% is rare, not impossible: roster 8 banked its full 203 in week 6.
+- Cost of a cold week: 297 requests (state, league, schedule, then three seasons of game logs for 98 starters). It
+  took 2.5 s offline and 5.5 s for a cold page with the corpus, and 0.23 s warm. A graded week is kept for ten
+  minutes in-process.
+- Hand-checked, week 6. These are the same figures the page shows.
+  - Roster 6: banked 160.0 against the rule's 182.0, so -22.0. Bench: official 165.5 of a 210 true max, 78.8%.
+  - Roster 8: banked 196.5 against 186.0, so +10.5. Bench: 203 of 203, 100%.
+  - The rule's call at each deadline was recomputed from `holdValue`.
+**Follow-ups.**
+- The snapshot job should take one copy after the week's last game ends, before the week rolls over. Until it does,
+  every lock grade rests on a copy that misses the late Sunday games.
+- `scripts/maxpf/true-max-pf.mjs` has to be re-run each week, or a new week has no bench grade. Week 7 will have
+  none until then.
+- Earlier seasons are not graded. They have no live copies, so there is no lock part. Their true max rows do carry
+  banked totals, so a bench-only grade is possible later.
