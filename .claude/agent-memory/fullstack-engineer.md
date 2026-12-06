@@ -2,6 +2,15 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06
+- A fresh worktree has no node_modules: `pnpm install --prefer-offline --frozen-lockfile` (plain --offline misses a tarball), then `pnpm exec prisma generate` or two vitest files fail on a missing .prisma client.
+- Full-page screenshots of long pages come back downscaled when read; shoot 1000px clips at full width instead (a small playwright script in the scratchpad).
+- Measure layout bugs, don't eyeball them: the opponent's empty tile was 8px high (a bare span beside 44px buttons) and the tab rail 421 of 358px wide; a probe printing bounding boxes found both in one call.
+- `justify-content: space-between` on an overflowing flex rail falls back to flex-start, so "spread when it fits, scroll when it does not" needs no JS.
+- The lockin "opponent sheet open" e2e test flakes on a cold dev server (it clicks before hydration); it flakes on the base commit too (2 of 4 with --repeat-each 4). Check the base before blaming the change.
+- If an e2e run reports connection refused mid-run, a previous run's server was reused while it shut down: kill `next dev` and wait a second before the next run.
+- The worktree guard refuses heredocs and long python one-liners in Bash; use Write/Edit for file changes.
+
 ## 2026-11-24
 - Building against a contract another worker is writing: keep the stub test-only, write view helpers that tolerate several shapes (record string or object, noise or real), and dump the real desk JSON the moment the engine fixture lands. Five shape changes arrived mid-task; the helpers absorbed all of them with small edits.
 - Compare the same action across two panels on live data before calling them consistent: the card's win chance (rest of week on the model's policy) and the what-if row (single action vs doing nothing) differed 45% vs 2% for one player. Fixture tests could not show it.
