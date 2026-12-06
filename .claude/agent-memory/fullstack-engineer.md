@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (EZ Bets schedule transparency, D187)
+- Per-week results can come from the standings alone: copies after weeks 3, 5 and 6 bracket spans, and an exhaustive split of each span's official wins over its pairings settled 42 of 42 games. Try the constraint before reaching for a dirtier source; Sleeper's re-served scores disagreed on 7 of 42.
+- "No pricing change" is cheap to prove: copy the base script beside the new one (it imports by relative path, so it must live in scripts/odds), run both with --json on the same minute's data, diff everything but timestamps. Delete the copy before committing.
+- New code in a seeded simulation script goes after the simulation and must not draw random numbers, or every price moves.
+- An optional board section shows only when the newest board has it; the weekly job's kept board (from main) wins after Monday. Pinning e2e's PARQUET_ODDS_BOARD_URL to an unreachable address makes the specs test the bundled board.
+- Sheet triggers concatenate their spans into the accessible name with no spaces ("you5–1faced"); add sr-only ", " separators. A locator `button` inside a row also matches the sheet's Close button once open: use `button[aria-haspopup=dialog]`.
+- `ss` is not installed here; kill my own dev server by the PID next prints, or `pkill -f "next dev -p <myport>"`.
+
 ## 2026-12-06 (max PF season first, D185)
 - ensure-server "reusing server already up" can be ANOTHER worktree's server on the same port. Check the PID's cwd (`readlink /proc/<pid>/cwd`) or curl for a marker from your change before trusting screenshots; use a port nobody uses (3207 here).
 - A page with no lens cookie never renders on public routes either: the entry redirect sends it to /teams?next=. A "no team" fallback is defensive only; do not write an e2e for it.

@@ -70,6 +70,9 @@ export default defineConfig({
       // dials it (see the header comment above).
       DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci",
       NEXT_PUBLIC_USE_PLAYER_PHOTOS: "false",
+      // EZ Bets shows the bundled board, not whichever board the weekly job last kept on the data
+      // branch (an unreachable address makes lib/odds/board.js fall back), so its specs test this tree
+      PARQUET_ODDS_BOARD_URL: "http://127.0.0.1:9/odds-board.json",
     },
   },
 });

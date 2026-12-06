@@ -2,12 +2,15 @@
  * THE ODDS BOARD, "EZ Bets" in the menu (D145, D148-D151, D163): fair lines on five futures markets, this
  * season's champion, No. 1 seed, playoffs, the last manager to win a title and the first to two. Priced offline by scripts/odds/make-board.mjs into
  * lib/odds/board.data.js; every Monday a job re-prices it onto the data branch, and the page shows
- * the newer of the two (lib/odds/board.js, D164).
+ * the newer of the two (lib/odds/board.js, D164). D187: a Schedule section on the futures side shows who
+ * each team has played and has left, and its wins against expected (components/odds/ScheduleBoard.jsx).
  */
 import { Disclosure, PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { OddsMarket } from "@/components/odds/OddsMarket";
 import { MatchupLines } from "@/components/odds/MatchupLines";
+import { ScheduleBoard, SosMethod } from "@/components/odds/ScheduleBoard";
+import { sosView } from "@/lib/odds/sos";
 import { loadBoard } from "@/lib/odds/board";
 import { asOfText, seasonSpan } from "@/lib/odds/share";
 import { readLensRosterId } from "@/lib/auth/server";
@@ -40,13 +43,14 @@ const TABS = ["games", "futures"];
 /** Short names for the jump links, so all five fit one row at 390px; an unknown market keeps its title. */
 const SHORT = { champion: "Champion", "top-seed": "No. 1 seed", playoffs: "Playoffs", "last-to-win": "Last to win", "first-to-two": "First to two" };
 
-/** Jump links to each futures market: five tables stack to about 3,000px at 390px. */
-function MarketJump({ markets }) {
+/** Jump links to each futures market: five tables stack to about 3,000px at 390px. D187: and to the schedule, last. */
+function MarketJump({ markets, schedule = false }) {
+  const links = [...markets.map((mk) => ({ id: mk.id, label: SHORT[mk.id] ?? mk.title })), ...(schedule ? [{ id: "schedule", label: "Schedule" }] : [])];
   return (
     <nav aria-label="Futures markets" className="flex flex-wrap gap-1.5">
-      {markets.map((mk) => (
-        <a key={mk.id} href={`#odds-${mk.id}`} className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-surface-2 px-3 text-meta font-semibold text-secondary ring-1 ring-inset ring-border transition-colors hover:text-ink">
-          {SHORT[mk.id] ?? mk.title}
+      {links.map((l) => (
+        <a key={l.id} href={`#odds-${l.id}`} className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-surface-2 px-3 text-meta font-semibold text-secondary ring-1 ring-inset ring-border transition-colors hover:text-ink">
+          {l.label}
         </a>
       ))}
     </nav>
@@ -58,12 +62,15 @@ export default async function OddsPage({ searchParams }) {
   const m = board.method;
   const roster = m.roster;
   const asked = Array.isArray(sp?.tab) ? sp.tab[0] : sp?.tab;
+  const hasSos = sosView(board.sos) != null;
   const futures = (
     <div className="space-y-4">
-      {board.markets.length > 1 && <MarketJump markets={board.markets} />}
+      {board.markets.length > 1 && <MarketJump markets={board.markets} schedule={hasSos} />}
       {board.markets.map((mk) => (
         <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
       ))}
+      {/* D187: who each team has played and has left; the odds above already play that schedule */}
+      {hasSos && <ScheduleBoard sos={board.sos} meRosterId={me} />}
     </div>
   );
   return (
@@ -101,6 +108,7 @@ export default async function OddsPage({ searchParams }) {
           </p>
         )}
         {board.matchups && <ScheduleMethod schedule={board.matchups.schedule} sigma={m.weeklySigma} />}
+        {hasSos && <SosMethod sos={board.sos} sigma={m.weeklySigma} levelSd={m.strengthSd} rosterUsed={!!roster?.used} />}
         <p>
           <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%); the playoff market prices both sides, and both must be in range.
         </p>
