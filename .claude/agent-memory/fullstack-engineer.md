@@ -2,6 +2,13 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (max PF season first, D185)
+- ensure-server "reusing server already up" can be ANOTHER worktree's server on the same port. Check the PID's cwd (`readlink /proc/<pid>/cwd`) or curl for a marker from your change before trusting screenshots; use a port nobody uses (3207 here).
+- A page with no lens cookie never renders on public routes either: the entry redirect sends it to /teams?next=. A "no team" fallback is defensive only; do not write an e2e for it.
+- Measure the brief's premise alongside it: the "current partial true max is the more direct signal" caveat was measurable (first 6 weeks vs finish, rho 0.69 against 0.49 for last season), and a baseline (last season's wins, 0.58) kept the readiness sentence honest.
+- Keep study numbers as raw values in the data file (p unrounded) and round only in the view; rounding p to 3 places in the script turned 0.00005 into 0.
+- Closed <details> content is skipped by axe: open every disclosure in a small script before scanning.
+- StatTile subs wrap at 390px in a three-across grid; keep them to "n = 42" with whitespace-nowrap and move the unit into one caption line.
 ## 2026-12-06 (true max PF record, D182)
 - Check the calendar before you promise "weeks added": the brief expected new 2026 weeks, but week 7 was still in play (7 of 40 games left on the schedule). Sleeper's `/schedule/nba/regular/<season>` statuses per week answer this in one call.
 - Matchups' `points` for a finished lock-in week are not the banked total (roster 6 week 6 reads 178 against the official 165.5). Banked comes from the change in standings fpts (`lib/lockin/standings.js`), never from matchups.
