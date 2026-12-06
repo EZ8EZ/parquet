@@ -340,8 +340,12 @@ test.describe("lock-or-hold board", () => {
   test("no accessibility violations with the opponent sheet open", async ({ page }) => {
     await primeLens(page);
     await page.goto("/");
-    await page.locator("[data-matchup]").getByRole("button", { name: /^Synthetic Sixers · .*Show details$/ }).click();
-    await expect(page.locator("dialog[open]")).toBeVisible();
+    // a click before hydration does nothing (no handler yet): click again until the sheet opens
+    const trigger = page.locator("[data-matchup]").getByRole("button", { name: /^Synthetic Sixers · .*Show details$/ });
+    await expect(async () => {
+      if (!(await page.locator("dialog[open]").count())) await trigger.click();
+      await expect(page.locator("dialog[open]")).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 20_000 });
     expect(axeList(await new AxeBuilder({ page }).analyze())).toEqual([]);
   });
 
