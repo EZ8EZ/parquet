@@ -43,7 +43,8 @@ function Face({ s, label = false }) {
  */
 export function OppStrip({ slots }) {
   return (
-    <span className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${slots.length || 7}, minmax(0, 1fr))` }}>
+    // items-center: a slot with no what-if (an empty one) is a bare tile beside 44px buttons; centring keeps the row on one line
+    <span className="grid items-center gap-1.5" style={{ gridTemplateColumns: `repeat(${slots.length || 7}, minmax(0, 1fr))` }}>
       {slots.map((s) =>
         s.choices ? (
           <AssumeTile key={s.index} tile={{ ...s, side: "theirs" }} hint="What if">

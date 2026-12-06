@@ -11,9 +11,11 @@ import { useRail } from "./useRail";
  * `onChange(id)` reports a switch (for a URL or a parent); `value` makes it
  * controlled. A tab's `count` is printed in a small pill beside its label. `param` keeps the
  * open tab in that query parameter with the History API (no server round trip, D169), so a
- * reload, a shared link or the back button lands on the same tab.
+ * reload, a shared link or the back button lands on the same tab. `spread` (underline only) sets the
+ * tabs edge to edge with a tighter gap, so five or six short tabs fit a 390px screen instead of
+ * running off it; a rail that still does not fit scrolls from the start as before.
  */
-export function Tabs({ items, label, defaultId, value, onChange, param = null, variant = "underline", className, panelClassName }) {
+export function Tabs({ items, label, defaultId, value, onChange, param = null, variant = "underline", spread = false, className, panelClassName }) {
   const [inner, setInner] = useState(defaultId ?? items[0]?.id);
   const active = value ?? inner;
   const setActive = (id) => {
@@ -58,7 +60,7 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
         aria-label={label}
         className={cn(
           "no-scrollbar relative flex overflow-x-auto",
-          seg ? "gap-1 rounded-full bg-surface p-1" : "gap-5 border-b border-border",
+          seg ? "gap-1 rounded-full bg-surface p-1" : cn("border-b border-border", spread ? "justify-between gap-3" : "gap-5"),
         )}
         style={railStyle}
       >
@@ -82,7 +84,8 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
                 seg
                   ? cn("flex-[1_0_0%] rounded-full px-3", selected ? "bg-accent-wash text-accent-text" : "text-secondary hover:text-ink")
                   : cn(
-                      "-mb-px shrink-0 border-b-2 px-0.5",
+                      "-mb-px shrink-0 border-b-2",
+                      spread ? "px-0" : "px-0.5",
                       selected ? "border-accent text-accent-text" : "border-transparent text-secondary hover:text-ink",
                     ),
               )}

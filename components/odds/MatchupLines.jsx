@@ -7,25 +7,30 @@ import { matchupsView } from "@/lib/odds/matchups";
  * needs the password (showChance). D179: under each team, its starter games that week and what
  * the schedule adds or takes; the caption says whether the lines count them.
  */
-export function MatchupLines({ matchups, meRosterId = null, showChance = true }) {
+const isMine = (g, me) => Number(me != null && (g.a.rosterId === me || g.b.rosterId === me));
+
+export function MatchupLines({ matchups, meRosterId = null, showChance = true, inTab = false }) {
   const v = matchupsView(matchups);
   if (!v) return null;
   return (
     <section className="rounded-card bg-surface p-4" aria-labelledby="odds-games" data-odds-games={matchups.week}>
-      <h2 id="odds-games" className="text-lede font-bold text-ink">
+      {/* inside EZ Bets' tabs the tab already says "Week N games": the heading stays for screen readers */}
+      <h2 id="odds-games" className={inTab ? "sr-only" : "text-lede font-bold text-ink"}>
         {v.title}
       </h2>
       <p className="text-meta text-secondary" data-odds-schedule={v.scheduleUsed ? "counted" : "not-counted"}>
         Every head-to-head this week: moneyline, spread and total, priced before the first game{v.scheduleUsed ? ", counting each roster's games." : ". Games per roster not counted."}
       </p>
       <ul className="mt-3 space-y-2">
-        {v.games.map((g) => {
-          const mine = g.a.rosterId === meRosterId || g.b.rosterId === meRosterId;
+        {/* your own game first, as Sleeper lists it; the rest keep the board's order. Tiles step tone inside the card (no box in a box) */}
+        {[...v.games].sort((x, y) => isMine(y, meRosterId) - isMine(x, meRosterId)).map((g) => {
+          const mine = isMine(g, meRosterId) === 1;
           return (
-            <li key={`${g.a.rosterId}-${g.b.rosterId}`} data-odds-game="" className={cn("rounded-control border border-border px-3 py-2", mine && "border-accent-edge bg-accent-wash")}>
+            <li key={`${g.a.rosterId}-${g.b.rosterId}`} data-odds-game="" data-mine={mine ? "" : undefined} className={cn("rounded-control px-3 py-2.5", mine ? "bg-accent-wash ring-1 ring-inset ring-accent-edge" : "bg-surface-2")}>
               <table className="w-full text-note">
                 <caption className="sr-only">
-                  {g.a.team} against {g.b.team}: moneylines{showChance ? ", the model's chance" : ""}, spread {g.spreadText}, total {g.totalText}                </caption>
+                  {g.a.team} against {g.b.team}: moneylines{showChance ? ", the model's chance" : ""}, spread {g.spreadText}, total {g.totalText}
+                </caption>
                 <thead className="sr-only">
                   <tr>
                     <th scope="col">Team</th>
@@ -56,12 +61,12 @@ export function MatchupLines({ matchups, meRosterId = null, showChance = true })
                   ))}
                 </tbody>
               </table>
-              <p className="mt-1 flex flex-wrap gap-x-3 text-micro text-muted">
+              <p className="mt-1.5 flex flex-wrap gap-x-4 border-t border-border pt-1.5 text-meta text-secondary">
                 <span>
-                  Spread <span className="figure font-semibold text-secondary">{g.spreadText}</span>
+                  Spread <span className="figure font-semibold text-ink">{g.spreadText}</span>
                 </span>
                 <span>
-                  Total <span className="figure font-semibold text-secondary">{g.totalText}</span>
+                  Total <span className="figure font-semibold text-ink">{g.totalText}</span>
                 </span>
               </p>
             </li>
