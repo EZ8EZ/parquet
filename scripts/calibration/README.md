@@ -58,6 +58,7 @@ will NOT stay frozen: its ADPs move daily until the season starts.
 |---|---|---|---|
 | `curve/` | What shape should `base(rank)` have? | `python3 curve/curve.py` then `python3 curve/curve.py hyb` | `rankDecay` / `rankPower` and their comment in `lib/valuation/config.js`; D116 (f) |
 | `picks/` | What is a rookie pick worth, by slot? | `python3 picks/pickcal.py` (fetch), then `python3 picks/calibrate.py` (old base) and `python3 picks/calibrate_hybrid.py` (new base) | `pick.*` in `lib/valuation/config.js`; `classStrength` comment; D116 (h) |
+| `lockin-value/` | Does a lock-in value signal beat the market out of sample? (D180) | `node lockin-value/fetch.mjs` then `node lockin-value/study.mjs` (writes `lockin-value/results.json`, ignored) | docs/LOCKIN_VALUE_STUDY.md; D180 (no values changed) |
 | `room/` | Does this league's own draft order beat the market? | `python3 room/room.py` | `lib/valuation/market.js` header ("deliberately does not do"); the draft recap; D116 (d) |
 | `anchor/` | Which market should the price descend from, how much age survives on it, and where are its holes? | `sh anchor/run_all.sh` | `DYNASTY_WEIGHT` in `lib/valuation/market.js`; `marketAgeExponent` in `config.js`; D116 (a), (c), (e) |
 
