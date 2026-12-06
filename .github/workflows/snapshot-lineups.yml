@@ -71,6 +71,8 @@ jobs:
           # D171: the app's own calls, and lock alerts to the owner's phone when the secret is set
           SNAPSHOT_CALLS_DIR: ${{ github.workspace }}/data/snapshots/calls
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # production's address (D184); a repository variable APP_URL overrides it
+          APP_URL: ${{ vars.APP_URL || 'https://parquet-ez.vercel.app' }}
         run: |
           set -uo pipefail
           end=$(( $(date +%s) + 340 * 60 ))
@@ -96,6 +98,6 @@ jobs:
             # D169: keep the production lock board warm (a cold start took 6 s); a miss never fails the job
             for half in 1 2; do
               sleep 300
-              curl -s -o /dev/null --max-time 40 -H "Cookie: parquet_roster=${WARM_ROSTER:-6}" "${WARM_URL:-https://parquet-beige.vercel.app/lockin}" || true
+              curl -s -o /dev/null --max-time 40 -H "Cookie: parquet_roster=${WARM_ROSTER:-6}" "${APP_URL%/}/lockin" || true
             done
           done

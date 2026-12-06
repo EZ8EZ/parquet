@@ -9253,3 +9253,15 @@ row by row. 2022's record holds weeks 21-23 although Sleeper's last scored week 
 as written. Next season, `make-board.mjs` will read 2026's banked values with weeks 1-5 null; `weeklySigma` skips
 nulls, but check `carryForward` before it uses 2026. On 2026-12-06 week 7 was still being played (7 of 40 games
 left), so no 2026 week was added. The job appends week 7 on its first run after the week ends.
+
+## D184. PRODUCTION MOVED TO parquet-ez.vercel.app
+
+The owner moved production to `https://parquet-ez.vercel.app`; the old address now returns 404, which
+broke the call log, the lock alerts and the board warm-up (they all called it). Everything that names
+production now uses the new address:
+- the snapshot job's `APP_URL`, which a repository variable of the same name can override;
+- `scripts/lockin/calls-and-alerts.mjs`, which builds the calls endpoint and the alert's tap target from `APP_URL`;
+- the board warm-up (D169);
+- the README's "live" badge.
+
+The owner chose to publish the address, since the password lock is going away. D183 is held for the trade tracker.

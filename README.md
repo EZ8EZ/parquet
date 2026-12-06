@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/EZ8EZ/parquet/actions/workflows/ci.yml"><img src="https://github.com/EZ8EZ/parquet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://parquet-beige.vercel.app"><img src="https://img.shields.io/badge/live-parquet--beige.vercel.app-8b7dff" alt="Live"></a>
+  <a href="https://parquet-ez.vercel.app"><img src="https://img.shields.io/badge/live-parquet--ez.vercel.app-8b7dff" alt="Live"></a>
   <img src="https://img.shields.io/badge/Next.js-16-0b0d10" alt="Next.js 16">
   <img src="https://img.shields.io/badge/tests-1,900%2B-15181d" alt="Tests">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15181d" alt="MIT"></a>
