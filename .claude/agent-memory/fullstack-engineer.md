@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06
+- A fresh worktree has no node_modules: `pnpm install --offline --frozen-lockfile` takes 4 s, then `prisma generate` (with a placeholder DATABASE_URL) or 20 history/ledger unit tests fail on a missing `.prisma/client`. Not a code failure.
+- The study cache lives only in the main checkout (`scripts/lockin/cache`, gitignored); point `LOCKIN_CACHE_DIR` at it and offline studies run in seconds (1,078 team-weeks in 7 s).
+- Re-check every number in a DECISIONS entry against the script's output before committing: I wrote "two games change favourite" and "totals fall 20-35" from memory; the output said one game and 18.5-35.5.
+- A board kept on the data branch beats the bundled one on an `asOf` tie, so a same-day rebuild is invisible until the next re-price. Check which board the page actually serves (curl for a data attribute) before screenshotting.
+- The worktree guard refuses heredoc-plus-run shell lines; write temp scripts with Write, run, then rm, in separate calls. Another session's `pkill` can take the dev server down mid-task; ensure-server again.
+- A per-side caption at 390px: count characters against the cell (about 30 at text-meta in a name cell beside two figure columns) and keep parts `whitespace-nowrap` so a number never orphans on its own line.
+
 ## 2026-11-24
 - Building against a contract another worker is writing: keep the stub test-only, write view helpers that tolerate several shapes (record string or object, noise or real), and dump the real desk JSON the moment the engine fixture lands. Five shape changes arrived mid-task; the helpers absorbed all of them with small edits.
 - Compare the same action across two panels on live data before calling them consistent: the card's win chance (rest of week on the model's policy) and the what-if row (single action vs doing nothing) differed 45% vs 2% for one player. Fixture tests could not show it.

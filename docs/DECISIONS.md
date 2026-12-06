@@ -8981,3 +8981,36 @@ and added to a season record shown under the games. The chance column follows th
 **Known gap.** The weekly model is each team's level plus noise; it does not yet count how many games each roster
 plays that week, which matters in lock-in (more games, more chances to bank a big score). Said on the page.
 **Tests.** lib/odds/matchups.test.js; the board check rejects a malformed section.
+
+## D179. EZ BETS' WEEKLY LINES COUNT EACH ROSTER'S GAMES
+
+**The ask.** A new feature or a real improvement to Lock or Hold, Numbers or EZ Bets. **Brainstorm.** (1) Close
+D175's known gap: the weekly lines gave a team the same level whatever its schedule. (2) A schedule grid on Numbers
+(games per NBA team per day). (3) Magic numbers on EZ Bets (wins to clinch a playoff place, from the same draws). (4)
+Head-to-head history for each of the week's matchups. (5) A lock-history chart on Lock or Hold. **Picked (1):** week 8
+(7-13 Dec, the NBA Cup knockout week) has most NBA teams playing 2 games, some 1 and some 3, so lines that ignore the
+schedule were wrong exactly when it mattered; the data is public (Sleeper's NBA schedule) and the engine already values
+a slot over k games.
+**The model.** For every week not yet started, each roster's best seven are valued by the lock engine over their games
+that week (lib/odds/schedule.js, the same empty-slot value as Numbers' Weeks Ahead; an ESPN-listed player only from his
+return date), against the same roster's average over the weeks left, roster and form held fixed. Each team's weekly
+level moves by b times that gap. **The fit** (scripts/odds/schedule_backtest.mjs, offline, lib/odds/scheduleFit.data.js):
+every regular-season team-week of 2022-23 to 2025-26 that passes the lock-pattern check, n=1,078 (56 team-seasons),
+banked points against the team's season mean on the projected gap against its mean, through the origin: b=0.78, 95%
+0.53-1.03. Leave-one-season-out error on a team's week fell from 32.63 to 32.09 points; it held in 3 of 4 seasons
+(2022-23's own slope was 0.16, no gain). The schedule moves a typical team-week by 7.8 points (sd). Play chances in the
+fit come from each player's run of missed games, since past injury dates are not kept.
+**What changed on the page.** Under each team in "Week N Games": its games that week (the seven the projection starts)
+and the schedule's shift ("16 games · schedule −21.2"); the caption says whether the lines count games; "How these lines
+are set" gives b, the interval, n, the out-of-sample check and the gaps. A board without the schedule (an older one, or
+SCHEDULE=0, or a schedule read that failed) says so in both places. The futures carry the same shift in every week not
+yet started; the week in progress gets none.
+**Effect on week 8** (built 6 Dec): every roster projects below its average week (14-18 games for the seven started),
+shifts run −8.3 to −23.8, totals fall 18.5-35.5 points, one game changes favourite (yagev from −10 to +2.5 against The
+Jeroman Empire) and one spread narrows from 16.5 to 3.5 (Flick the Clint against Jalen Squadron).
+**Same-day boards.** The page took the kept board on a tie of `asOf`, so this morning's board without the schedule would
+have hidden this build until the next re-price. Boards now carry `builtAt` and a tie goes to the later build (a board
+without one counts as earlier; neither has one: the kept board, as before).
+**Not modelled.** Knockout games the NBA adds after the lines are set; lineup moves during the week; whether light weeks
+swing less (residual sd 32.9 / 33.7 / 29.5 points from light to heavy thirds; the weekly spread stays 33.5).
+**Tests.** lib/odds/schedule.test.js, lib/odds/matchups.test.js, lib/odds/board.test.js, e2e/odds.spec.js.
