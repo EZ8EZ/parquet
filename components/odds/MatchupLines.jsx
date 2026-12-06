@@ -18,10 +18,7 @@ export function MatchupLines({ matchups, meRosterId = null, showChance = true, i
       <h2 id="odds-games" className={inTab ? "sr-only" : "text-lede font-bold text-ink"}>
         {v.title}
       </h2>
-      <p className="text-meta text-secondary" data-odds-schedule={v.scheduleUsed ? "counted" : "not-counted"}>
-        Every head-to-head this week: moneyline, spread and total, priced before the first game{v.scheduleUsed ? ", counting each roster's games." : ". Games per roster not counted."}
-      </p>
-      <ul className="mt-3 space-y-2">
+      <ul className={cn("space-y-2", !inTab && "mt-3")} data-odds-schedule={v.scheduleUsed ? "counted" : "not-counted"}>
         {/* your own game first, as Sleeper lists it; the rest keep the board's order. Tiles step tone inside the card (no box in a box) */}
         {[...v.games].sort((x, y) => isMine(y, meRosterId) - isMine(x, meRosterId)).map((g) => {
           const mine = isMine(g, meRosterId) === 1;

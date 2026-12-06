@@ -35,6 +35,12 @@ colour-coded chips, rounded cards. Closest reference: Sleeper. Reference pages:
    - **Never trade away utility.** If a label carries information a symbol can't (a reason, a
      caveat, a figure's source), keep the words. Every icon-only control still needs an
      accessible name, and colour still needs its partner (principle 4).
+6. **No explanatory subtext on the surface.** A heading, the figures, and nothing that reads
+   like a footnote. Captions that restate what a section shows ("Every head-to-head this
+   week..."), list exclusions ("Off the board: ..."), or explain the method go in the page's
+   method disclosure ("How these lines are set" and the like), not under the heading. Keep a
+   one-line subtitle only where it names something the title can't (which market, which
+   season). The owner's words: unnecessary text clutters the screen and isn't for public viewing.
 
 ## Tokens (`app/globals.css` `@theme`)
 
