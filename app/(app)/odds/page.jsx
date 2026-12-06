@@ -40,23 +40,6 @@ function ScheduleMethod({ schedule: s, sigma }) {
 
 const TABS = ["games", "futures"];
 
-/** Short names for the jump links, so all five fit one row at 390px; an unknown market keeps its title. */
-const SHORT = { champion: "Champion", "top-seed": "No. 1 seed", playoffs: "Playoffs", "last-to-win": "Last to win", "first-to-two": "First to two" };
-
-/** Jump links to each futures market: five tables stack to about 3,000px at 390px. D187: and to the schedule, last. */
-function MarketJump({ markets, schedule = false }) {
-  const links = [...markets.map((mk) => ({ id: mk.id, label: SHORT[mk.id] ?? mk.title })), ...(schedule ? [{ id: "schedule", label: "Schedule" }] : [])];
-  return (
-    <nav aria-label="Futures markets" className="flex flex-wrap gap-1.5">
-      {links.map((l) => (
-        <a key={l.id} href={`#odds-${l.id}`} className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-surface-2 px-3 text-meta font-semibold text-secondary ring-1 ring-inset ring-border transition-colors hover:text-ink">
-          {l.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
 export default async function OddsPage({ searchParams }) {
   const [sp, board, me, locked] = await Promise.all([searchParams, loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
   const m = board.method;
@@ -65,7 +48,6 @@ export default async function OddsPage({ searchParams }) {
   const hasSos = sosView(board.sos) != null;
   const futures = (
     <div className="space-y-4">
-      {board.markets.length > 1 && <MarketJump markets={board.markets} schedule={hasSos} />}
       {board.markets.map((mk) => (
         <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
       ))}

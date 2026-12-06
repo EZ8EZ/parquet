@@ -115,15 +115,11 @@ function TeamSheet({ row, n }) {
 export function ScheduleBoard({ sos, meRosterId = null }) {
   const v = sosView(sos, meRosterId);
   if (!v) return null;
-  const weeksLeft = v.regEnd - v.through;
   return (
     <section className="rounded-card bg-surface p-4" aria-labelledby="odds-schedule" data-odds-sos="">
       <h2 id="odds-schedule" className="scroll-mt-20 text-lede font-bold text-ink">
         Schedule
       </h2>
-      <p className="text-meta text-secondary">
-        The odds already play Sleeper&apos;s real schedule for the {weeksLeft} weeks left. Ranks: #1 is the hardest, by the model&apos;s strength of each opponent. Wins vs expected is the record minus the wins the model expected against the teams faced: the luck in the record so far.
-      </p>
       <div aria-hidden="true" className="mt-3 flex items-end gap-2 pb-1 pr-6 text-micro text-muted">
         <span className="min-w-0 flex-1">Team</span>
         <span className={COLS}>Faced</span>
