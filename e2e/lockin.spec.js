@@ -21,6 +21,11 @@ test.describe("lock-or-hold board", () => {
     await expect(board.locator('ol[aria-label="Your starting slots this week"] > li')).toHaveCount(7);
     // Tonight opens first: the next listed start as a deadline, with a ticking countdown
     await expect(page.getByRole("tab", { name: /Tonight/ })).toHaveAttribute("aria-selected", "true");
+    // D178: all six tabs fit the 390px screen; none runs off the edge
+    const rail = page.getByRole("tablist", { name: "Lock-in views" });
+    expect(await rail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    // (0.95: the rail clips the active underline's 1px overhang, which reads as a sliver out of view)
+    await expect(page.getByRole("tab", { name: "History" })).toBeInViewport({ ratio: 0.95 });
     const tonight = page.locator("[data-tonight]").first();
     await expect(tonight).toHaveAttribute("data-tonight", "open");
     const next = tonight.locator("[data-tonight-next]");
@@ -44,6 +49,10 @@ test.describe("lock-or-hold board", () => {
     await expect(holden).toContainText("Expected if held");
     await expect(holden).toContainText("Later game beats it");
     await expect(holden).toContainText(/if not already locked/i);
+    // D178: the rough win chance both ways sits right under the call, above the evidence
+    const winY = (await holden.locator("[data-win-compare]").boundingBox()).y;
+    const chartY = (await holden.getByText(/His next game vs/).boundingBox()).y;
+    expect(winY).toBeLessThan(chartY);
     // a wait's lean is the call at the deadline
     await expect(holden).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
     await holden.getByRole("button", { name: /Charts, record and method/ }).click();

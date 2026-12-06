@@ -48,9 +48,10 @@ function Tile({ label, value, sub }) {
  * its decide-by time ("Wait until 7:20 PM, then lock · locks at 7:30"), the model's lean
  * (from points, with an "At the deadline:" prefix under a wait), why that deadline, and
  * what would change the call with a gauge from the current margin to the flip. Then the
- * picture that explains the lean (his next game's outcomes against the score on the
- * table), three figures, the rough win chances, boom/bust and his chance to play, and
- * the player's sheet one tap away. `row` is this card's callRows entry.
+ * rough win chances both ways (beside the lean, D178), three figures, the picture that
+ * explains the lean (his next game's outcomes against the score on the table), the lock
+ * lines, who else could beat the score, boom/bust and his chance to play, and the
+ * player's sheet one tap away. `row` is this card's callRows entry.
  */
 export function DecisionHero({ card, row, winProb = null, applied = null }) {
   void winProb;
@@ -118,6 +119,17 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
         </div>
       )}
 
+      {/* the decision's own figures first: the rough win chance both ways sits beside the lean (DESIGN.md), then the three numbers behind it */}
+      {row?.win && <WinPair win={row.win} className="mt-3" />}
+
+      {n && (
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <Tile label="Expected if held" value={fmt(n.held)} sub={heldNote(card) ? `(${heldNote(card)})` : n.listedOut ? "listed out next game" : `${n.k} ${n.k === 1 ? "game" : "games"} left`} />
+          <Tile label="Later game beats it" value={pct(n.pIfPlays)} sub="if he plays" />
+          <Tile label="Next game, 8 in 10" value={n.range ? `${fmt(n.range.p10)}–${fmt(n.range.p90)}` : "unknown"} sub={`n=${n.n} games`} />
+        </div>
+      )}
+
       {dist.ok && n && (
         <div className="mt-4">
           <p className="mb-1 flex items-baseline justify-between gap-2">
@@ -128,19 +140,9 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
         </div>
       )}
 
-      {n && (
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <Tile label="Expected if held" value={fmt(n.held)} sub={heldNote(card) ? `(${heldNote(card)})` : n.listedOut ? "listed out next game" : `${n.k} ${n.k === 1 ? "game" : "games"} left`} />
-          <Tile label="Later game beats it" value={pct(n.pIfPlays)} sub="if he plays" />
-          <Tile label="Next game, 8 in 10" value={n.range ? `${fmt(n.range.p10)}–${fmt(n.range.p90)}` : "unknown"} sub={`n=${n.n} games`} />
-        </div>
-      )}
-
       <LockLines card={card} className="mt-3" />
 
       <SlotRivals card={card} className="mt-4 rounded-control bg-surface-2 p-3" />
-
-      {row?.win && <WinPair win={row.win} className="mt-3" />}
 
       <div className="mt-3 space-y-2">
         {card.profile && <ProfileBar profile={card.profile} x={card.stopping?.x ?? null} compact />}

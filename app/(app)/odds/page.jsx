@@ -4,7 +4,7 @@
  * lib/odds/board.data.js; every Monday a job re-prices it onto the data branch, and the page shows
  * the newer of the two (lib/odds/board.js, D164).
  */
-import { Disclosure, PageHeader } from "@/components/ui";
+import { Disclosure, PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { OddsMarket } from "@/components/odds/OddsMarket";
 import { MatchupLines } from "@/components/odds/MatchupLines";
@@ -16,19 +16,55 @@ import { isFocusLocked } from "@/lib/auth/focusServer";
 export const metadata = { title: "EZ Bets" };
 
 
-export default async function OddsPage() {
-  const [board, me, locked] = await Promise.all([loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
+const TABS = ["games", "futures"];
+
+/** Short names for the jump links, so all five fit one row at 390px; an unknown market keeps its title. */
+const SHORT = { champion: "Champion", "top-seed": "No. 1 seed", playoffs: "Playoffs", "last-to-win": "Last to win", "first-to-two": "First to two" };
+
+/** Jump links to each futures market: five tables stack to about 3,000px at 390px. */
+function MarketJump({ markets }) {
+  return (
+    <nav aria-label="Futures markets" className="flex flex-wrap gap-1.5">
+      {markets.map((mk) => (
+        <a key={mk.id} href={`#odds-${mk.id}`} className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-surface-2 px-3 text-meta font-semibold text-secondary ring-1 ring-inset ring-border transition-colors hover:text-ink">
+          {SHORT[mk.id] ?? mk.title}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export default async function OddsPage({ searchParams }) {
+  const [sp, board, me, locked] = await Promise.all([searchParams, loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
   const m = board.method;
   const roster = m.roster;
+  const asked = Array.isArray(sp?.tab) ? sp.tab[0] : sp?.tab;
+  const futures = (
+    <div className="space-y-4">
+      {board.markets.length > 1 && <MarketJump markets={board.markets} />}
+      {board.markets.map((mk) => (
+        <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
+      ))}
+    </div>
+  );
   return (
     <div>
       <PageHeader kicker={board.league} title="EZ Bets" subtitle={`${asOfText(board)}. Re-priced every Monday.`} />
-      <div className="space-y-4">
-        {board.matchups && <MatchupLines matchups={board.matchups} meRosterId={me} showChance={!locked} />}
-        {board.markets.map((mk) => (
-          <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
-        ))}
-      </div>
+      {/* D178: this week's games and the season-long futures as two views, so the default screen is short; the open one stays in ?tab= */}
+      {board.matchups ? (
+        <Tabs
+          label="EZ Bets markets"
+          variant="segmented"
+          param="tab"
+          defaultId={TABS.includes(asked) ? asked : "games"}
+          items={[
+            { id: "games", label: `Week ${board.matchups.week} games`, content: <MatchupLines matchups={board.matchups} meRosterId={me} showChance={!locked} inTab /> },
+            { id: "futures", label: "Season futures", content: futures },
+          ]}
+        />
+      ) : (
+        futures
+      )}
       <Disclosure summary="How these lines are set" className="mt-4" bodyClassName="space-y-2 text-note text-secondary">
         <p>
           <span className="font-semibold text-ink">Champion.</span> {board.sims.toLocaleString("en-US")} simulated seasons. Each team&apos;s weekly score starts from its points per game over the {m.weeksPlayed} weeks played. Early gaps do not shrink measurably (slope {m.carrySlope.toFixed(2)}{m.carrySlopeCi ? `, 95% ${m.carrySlopeCi[0].toFixed(2)}-${m.carrySlopeCi[1].toFixed(2)}` : ""}, n={m.carryN} team-seasons, 2022-23 to 2025-26).

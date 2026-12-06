@@ -236,6 +236,16 @@ function HowItWorks({ record }) {
 
 const RECORD = { gain: 0.88, n: 240, lo: 0.44, hi: 1.41 };
 
+/** One caption line with an info glyph, inset a little so it reads with the list above it. */
+function Caveat({ children }) {
+  return (
+    <p className="flex gap-1.5 px-1">
+      <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-info" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
 /** Tonight's listed starts as deadlines: the next one in full, the rest as a track. */
 export function TonightSection({ desk, compact = false, fullHref = "/lockin", frozenAt = null, inTab = false }) {
   const tv = tonightView(desk);
@@ -297,8 +307,6 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
           <p className="rounded-card bg-surface px-4 py-3 text-body text-muted">Every decision point tonight has passed.</p>
         )
       )}
-      {uncertain && <p className="mt-1.5 text-meta text-secondary">For players listed GTD or DTD by Sleeper, expected values assume he plays: Sleeper&apos;s listings have no measured play rate.</p>}
-      {official && <p className="mt-1.5 text-meta text-secondary">Listings marked on the official NBA injury report count at the share of such players who played, 2022-2025: Questionable 55%, Doubtful 3%, Probable 95%.</p>}
       {/* Home: a later deadline with a move to make shows as a row; the rest are one link */}
       {compact && v.later.some((n) => n.actions.length) && (
         <List className="mt-2" aria-label="Later moves tonight">
@@ -324,6 +332,13 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
             ))}
           </List>
         ))}
+      {/* the listing caveats close the track as one caption under it, not wedged between the next deadline and the later ones */}
+      {(uncertain || official) && (
+        <div className="mt-2 space-y-1 text-meta text-secondary" data-tonight-caveat>
+          {uncertain && <Caveat>For players listed GTD or DTD by Sleeper, expected values assume he plays: Sleeper&apos;s listings have no measured play rate.</Caveat>}
+          {official && <Caveat>Listings marked on the official NBA injury report count at the share of such players who played, 2022-2025: Questionable 55%, Doubtful 3%, Probable 95%.</Caveat>}
+        </div>
+      )}
       {!compact && v.passed.length > 0 && (
         <Disclosure className="mt-1" summary={`${v.passed.length} ${v.passed.length === 1 ? "deadline" : "deadlines"} passed`}>
           <ul className="space-y-1">

@@ -8981,3 +8981,28 @@ and added to a season record shown under the games. The chance column follows th
 **Known gap.** The weekly model is each team's level plus noise; it does not yet count how many games each roster
 plays that week, which matters in lock-in (more games, more chances to bank a big score). Said on the page.
 **Tests.** lib/odds/matchups.test.js; the board check rejects a malformed section.
+
+## D178. UI PASS: SIX TABS THAT FIT, THE WIN CHANCE BESIDE THE CALL, NUMBERS AND EZ BETS SHORTER BY DEFAULT
+
+**The ask.** Find and fix the highest-value visual and interaction problems on Lock or Hold, Numbers and EZ Bets. No
+number, model or engine change; nothing in `lib/lockin/`. Measured at 390x844 on the fixture provider.
+**Lock or Hold.** The board's six tabs ran 421px wide in a 358px rail, so "Week" was cut mid-word and History sat off
+screen; the rail now spreads them edge to edge with a 12px gap (`Tabs spread`) and fits exactly (358 of 358). A rail
+that still does not fit (two-digit counts, a narrower phone) scrolls as before. On a call card the rough win chance
+if lock / if hold sat at the bottom, below the chart, the lock lines and who could beat the score; it now sits right
+under the model's call, then the three figures, then the evidence (DESIGN.md: win chances are information beside
+the lean). The opponent's empty slot tile sat 8px above the other six (a bare tile beside 44px buttons); the row is
+centred. The GTD/DTD caveat sat loose between the next deadline and the later ones; it now closes the track as one
+caption with an info glyph. "How these numbers are made" is page-wide, so a hairline now separates it from the open
+tab's notes. The opponent summary keeps each count with its word ("1 final" no longer wraps alone).
+**Numbers.** The "Use it for" box was four lines of prose in a violet box that outshone the active filter; it is one
+plain line with "Reading the tiers" / "Reading the weeks" behind a disclosure. Tier heads drop the uppercase
+tracked label for sentence case ("Tier 1", DESIGN.md), and the sort caption starts with a capital.
+**EZ Bets.** Six sections stacked to 3,909px. This week's games and the season futures are now two views
+(segmented, kept in `?tab=`): the default games view is 1,260px; futures carry jump links to each market. Your own
+game is listed first; the game tiles step tone inside the card instead of a bordered box in a card, and the spread
+and total values now read brighter than their labels (they were dimmer).
+**Not changed.** Market titles stay as the board writes them (Title Case, shared in the share text); the call card
+keeps every section (D165's lock lines stay on every card).
+**Tests.** e2e/lockin.spec.js (tabs fit, win chance above the chart), e2e/numbers.spec.js (reading guide behind a
+tap), e2e/odds.spec.js (new: views, your game first, jump links, axe on both views).

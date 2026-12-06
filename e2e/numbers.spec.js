@@ -12,6 +12,9 @@ test.describe("Numbers (beta)", () => {
     await expect(page.getByText("Beta", { exact: true })).toBeVisible();
     const value = page.locator('[data-numbers-tool="value"]');
     await expect(value).toContainText("Use it for:");
+    // D178: how to read the tiers is one tap away, not a paragraph above the board
+    await expect(value.getByText("Reading the tiers")).toBeVisible();
+    await expect(value.getByText(/a cliff is where swapping/)).toBeHidden();
     await expect(value.locator("[data-player-row]")).toHaveCount(25);
     await expect(value.locator('[data-tier-head="1"]')).toContainText("Tier 1");
     expect(await value.locator("[data-tier-head]").count()).toBeGreaterThan(2);
