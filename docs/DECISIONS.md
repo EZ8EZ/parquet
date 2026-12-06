@@ -9332,6 +9332,49 @@ production now uses the new address:
 
 The owner chose to publish the address, since the password lock is going away. D183 is held for the trade tracker.
 
+## D185. MAX PF LEADS WITH THE SEASON - a ranked season, your roster across seasons, a measured readiness read
+
+The owner's job for `/max-pf`: before this season they judged they were not yet ready to compete, and the check
+they wanted was how their true max PF stacked up against the league, season by season. Every week is secondary.
+**Page.** `/max-pf` now opens on one season ranked by regular-season true max (rank as `#3`, team, true max,
+banked where known, kept), with season pills above it (newest first). The season in play carries a "Partial · N of
+M weeks" chip. Above the table, "You across seasons" shows the viewer's roster (the my-roster cookie) in every
+season from 2022-23: its rank (`#14 → #11 → #10 → #7 → #3` for roster 6), the places moved from the season before
+(▲▼, coloured, with the change spoken for screen readers), a sparkline (1st at the top) and the season in play
+marked partial (dashed tile, `W6/20`). It follows the roster, as the record keys it, not the person: a season run by
+another manager (from the record's `owners`) says "Other manager" (roster 11, 2022-23 to 2024-25). The viewer's row
+is marked by roster id (wash plus a "You" chip) in the season and week tables; the League tab keeps its owner match,
+now with the chip too. The week grid and week table are unchanged but sit below, in a "Weeks" disclosure that opens
+when a week is asked for (`?week=`). Season ranks come from `maxPfSeason` (now with `rank`, `regularWeeks` and a
+`throughWeek` option); the trend from `lib/maxpf/trend.js`; the page computes nothing. Compact signs follow the
+owner's rule (D186).
+**Readiness, measured.** `scripts/maxpf/readiness.mjs` (offline; output committed as `lib/maxpf/readiness.data.js`,
+read by `lib/maxpf/readiness.js`) joins the record's regular-season true max with Sleeper's public rosters (wins)
+and winners brackets (playoff teams, places 1-8 via `lib/playoffs.js` `seasonResult`) for the four finished seasons,
+keyed by roster id. Spearman's rho on within-season ranks, pooled; permutation p (wins shuffled within season,
+20,000 draws, seed 185); approximate 95% range (Fisher z, SE 1.06/sqrt(n-3)). Measured 2026-12-06:
+
+| Predictor -> outcome | n | rho with wins (95%) | rho with final place (95%) | by season (wins) |
+|---|---|---|---|---|
+| Same season's true max rank | 56 | 0.76 (0.61 to 0.86), p < 0.001 | 0.75 (0.59 to 0.85) | 0.76, 0.80, 0.72, 0.78 |
+| First 6 weeks' true max rank -> that season | 56 | 0.69 (0.52 to 0.81), p < 0.001 | 0.66 (0.47 to 0.79) | 0.63, 0.63, 0.74, 0.78 |
+| Last season's true max rank -> this season | 42 | 0.49 (0.20 to 0.70), p = 0.001 | 0.40 (0.09 to 0.64), p = 0.012 | 0.64, 0.62, 0.21 |
+| Last season's wins -> this season (baseline) | 42 | 0.58 (0.32 to 0.76), p < 0.001 | 0.47 (0.18 to 0.69) | 0.65, 0.67, 0.41 |
+
+Playoffs (8 of 14 make them) by true max rank, top 4 vs 5th-14th: same season 15 of 16 vs 17 of 40 (all 4 titles
+to a top 4); first 6 weeks 15 of 16 vs 17 of 40 (4 of 4 titles); last season's rank 9 of 12 vs 15 of 30 (2 of the 3
+titles 2023-24 to 2025-26).
+The page says, in one sentence: last season's true max rank has been a moderate guide to this season's record
+(rho 0.49, n = 42), no closer than last season's wins (0.58); the first 6 weeks track it more closely (0.69,
+n = 56). Caveat line: rosters change in the offseason, so this season's partial true max is the more direct signal.
+The strength word is a fixed band (under 0.2 little, 0.4 weak, 0.6 moderate, else strong), not a verdict (D6).
+**Caveats.** Four finished seasons, so the ranges are wide and one season moves them (last -> this was 0.21 in
+2025-26). The same-season figure is descriptive: true max and wins share a cause, the roster's scoring. Final place
+gives the six non-playoff teams a shared 9th-14th (11.5), since no bracket orders them. The early read uses the
+first 6 weeks because 2026-27 has 6; re-run the script as the season grows. Weeks 21-23 (playoffs) are never in a
+season total. What would change the answer: more seasons, or a predictor that adjusts last season's roster for
+offseason moves.
+
 ## D186. SYMBOL OVER WORD WHEN IT IS JUST AS CLEAR
 
 The owner set the audience as 18-30, tech-savvy and used to modern apps. Where a symbol says the same
@@ -9342,5 +9385,5 @@ wherever they carry utility. The rules are DESIGN.md principle 5:
 - league-specific concepts (lock, hold, banked, true max, grades) keep their word;
 - compact signs are used for change and status.
 
-Applies to all new UI from this point and to the pages already rebuilt. D183-D185 are held by branches in flight.
+Applies to all new UI from this point and to the pages already rebuilt. D183 and D185 shipped alongside it.
 

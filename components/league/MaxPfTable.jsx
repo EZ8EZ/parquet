@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Disclosure } from "@/components/ui";
+import { Chip, Disclosure } from "@/components/ui";
 import { cn } from "@/lib/ui";
 
 const f0 = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-US"));
@@ -9,9 +9,11 @@ const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 /**
  * The true max PF rows (D146): Team, Banked, Sleeper max, True max, Kept. A season's totals print
  * whole points; one week prints tenths (`precise`). "–" is unknown, never zero. Names wrap (D111).
+ * The viewer's row is marked by `meRosterId` (the roster, D185) when given, else by `meOwnerId`.
  */
-export function MaxPfRows({ data, nameOf, meOwnerId, caption, precise = false }) {
+export function MaxPfRows({ data, nameOf, meOwnerId, meRosterId = null, caption, precise = false }) {
   const f = precise ? f1 : f0;
+  const isMe = (r) => (meRosterId != null ? r.rosterId === meRosterId : !!r.ownerId && r.ownerId === meOwnerId);
   return (
     <table className="w-full text-note">
       <caption className="sr-only">{caption}</caption>
@@ -26,8 +28,15 @@ export function MaxPfRows({ data, nameOf, meOwnerId, caption, precise = false })
       </thead>
       <tbody>
         {data.rows.map((r) => (
-          <tr key={r.rosterId} data-maxpf-roster={r.rosterId} className={cn("border-t border-border", r.ownerId && r.ownerId === meOwnerId && "bg-accent-wash")}>
-            <td className="py-2 pr-1 font-semibold text-ink">{nameOf(r)}</td>
+          <tr key={r.rosterId} data-maxpf-roster={r.rosterId} className={cn("border-t border-border", isMe(r) && "bg-accent-wash")}>
+            <td className="py-2 pr-1 font-semibold text-ink">
+              {nameOf(r)}
+              {isMe(r) && (
+                <Chip tone="accent" size="sm" className="ml-1.5 align-middle">
+                  You
+                </Chip>
+              )}
+            </td>
             <td className="py-2 pl-2 text-right figure text-secondary">{f(r.actual)}</td>
             <td className="py-2 pl-2 text-right figure text-secondary">{f(r.starterMax)}</td>
             <td className="py-2 pl-2 text-right figure font-semibold text-ink">{f(r.trueMax)}</td>

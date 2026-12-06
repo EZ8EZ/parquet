@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-06 (max PF season first, D185)
+- ensure-server "reusing server already up" can be ANOTHER worktree's server on the same port. Check the PID's cwd (`readlink /proc/<pid>/cwd`) or curl for a marker from your change before trusting screenshots; use a port nobody uses (3207 here).
+- A page with no lens cookie never renders on public routes either: the entry redirect sends it to /teams?next=. A "no team" fallback is defensive only; do not write an e2e for it.
+- Measure the brief's premise alongside it: the "current partial true max is the more direct signal" caveat was measurable (first 6 weeks vs finish, rho 0.69 against 0.49 for last season), and a baseline (last season's wins, 0.58) kept the readiness sentence honest.
+- Keep study numbers as raw values in the data file (p unrounded) and round only in the view; rounding p to 3 places in the script turned 0.00005 into 0.
+- Closed <details> content is skipped by axe: open every disclosure in a small script before scanning.
+- StatTile subs wrap at 390px in a three-across grid; keep them to "n = 42" with whitespace-nowrap and move the unit into one caption line.
+
 ## 2026-12-06 (trade tracker, D183)
 - The snapshot job's Sunday-evening copies leave every Sunday-game slot not final under D157. In the hand check the copy held plausible values (8, 8.5, 15.5) that the rule correctly refused. Check copy timing against the last game date before assuming a copy covers a week; that timing, not missing data, was most of the live gaps (4 of 8).
 - Most players moved in trades in this league sit on the bench, so "banked since" is mostly 0 vs 0. Measure the distribution (86 of 98 slots bench) before designing hero figures around it.
