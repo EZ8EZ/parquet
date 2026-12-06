@@ -27,6 +27,10 @@
  *    season's strength and the roster's dynasty value (lib/roster.js leagueValueRanking, which
  *    is age-aware). A run ends when every remaining manager has a title; the last is the winner.
  *
+ * 3. Who you've played, who's left (D187, lib/odds/sos.js): each team's schedule so far and left (the
+ *    average mu of its opponents, each game counted) and its wins against expected, with each
+ *    game's result where the official standings settle it. It reads the model; it prices nothing.
+ *
  * Prices are fair (D148): the model's chance as American odds, no house margin, rounded to the
  * usual sportsbook steps (lib/odds/price.js). No wagers are taken, so a margin would only make
  * every team look likelier than the model thinks.
@@ -42,6 +46,8 @@ import { seasonSpan } from "../../lib/odds/share.js";
 import { weeklySigma } from "../../lib/odds/weeklySigma.js";
 import { addToRecord, gradeWeek, lineWeek, priceGame } from "../../lib/odds/matchups.js";
 import { scheduleShift, scheduleWeeks } from "../../lib/odds/schedule.js";
+import { officialResults, pairsOf, scheduleStrength } from "../../lib/odds/sos.js";
+import { seedCopies, standingsByGames } from "../../lib/lockin/standings.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -128,6 +134,9 @@ const teams = rosters.map((r) => teamOf(r.roster_id));
 // only the pairings of the weeks still to play (the scores of past weeks are not used)
 const weeks = {};
 for (let w = curWeek; w <= regEnd; w++) weeks[w] = await j(`${V1}/league/${LEAGUE}/matchups/${w}`);
+// D187: the weeks already played, for who met whom only (the pairings are fixed; their re-served scores are never read)
+const pastPairs = {};
+for (let w = 1; w < curWeek && w <= regEnd; w++) pastPairs[w] = pairsOf(await j(`${V1}/league/${LEAGUE}/matchups/${w}`));
 // champions by owner, following the league back through previous seasons
 const champions = [];
 for (let id = league.previous_league_id; id && id !== "0"; ) {
@@ -333,6 +342,41 @@ for (let s = 0; s < SIMS; s++) {
   else unresolved2++;
 }
 
+// ---------------------------------------------------------------- who you've played, who's left (D187)
+// Read off the model, priced nowhere. Each game's result comes from the official standings copies
+// (D159: seed, the snapshot job's by-games file, and today's roster objects), never from Sleeper's
+// re-served past matchup scores (D146, D157).
+let sos = null;
+{
+  const playedThrough = curWeek - 1;
+  const games = teams.map((t) => rec.get(t.rosterId).g);
+  if (playedThrough < 1 || games.some((g) => g !== playedThrough)) {
+    console.log(`\nschedule section left out: standings count ${[...new Set(games)].join("/")} games, the calendar ${playedThrough} weeks`);
+  } else {
+    let kept = [];
+    try {
+      const res = await fetch(process.env.PARQUET_STANDINGS_URL || `https://raw.githubusercontent.com/EZ8EZ/parquet/data/snapshots/rosters/${season}/by-games.json`);
+      const bg = res.ok ? await res.json() : null;
+      if (bg && typeof bg === "object") kept = Object.values(bg);
+    } catch (e) {
+      console.log(`standings copies not read (${e.message}); results settle from the seed and today's standings only`);
+    }
+    const today = rosters.map((r) => ({ roster_id: r.roster_id, wins: r.settings.wins ?? 0, losses: r.settings.losses ?? 0, ties: r.settings.ties ?? 0, fpts: rec.get(r.roster_id).pf }));
+    const byGames = standingsByGames([...seedCopies(season, LEAGUE), ...kept, today]);
+    const pairsByWeek = { ...pastPairs, ...Object.fromEntries(remWeeks.map((w, i) => [w, remaining[i]])) };
+    const { results, spans } = officialResults(pairsByWeek, byGames, playedThrough);
+    // one side's score in a game: its level, drawn once a season, plus the weekly spread (as simulated)
+    const sdGame = Math.sqrt(sigma * sigma + levelSd * levelSd);
+    sos = {
+      ...scheduleStrength({ teams, mu, pairsByWeek, playedThrough, regEnd, wins: new Map(teams.map((t) => [t.rosterId, rec.get(t.rosterId).w])), sd: sdGame, results }),
+      spans,
+      resultsSource: "standings",
+    };
+    console.log(`\nSchedule (opponents' average mu; #1 hardest), wins against expected (per-game sd ${sos.sd}; results settled ${spans.map((x) => `wk ${x.from}-${x.to} ${x.settled}/${x.games}`).join(", ")}):`);
+    for (const t of [...sos.teams].sort((a, b) => b.vsExp - a.vsExp)) console.log(`  ${t.team.padEnd(24)} played ${String(t.played.avg).padStart(5)} #${String(t.played.rank).padEnd(2)}  left ${String(t.left.avg).padStart(5)} #${String(t.left.rank).padEnd(2)} (${t.left.n})  wins ${t.wins} exp ${t.expWins.toFixed(2)} ${t.vsExp >= 0 ? "+" : ""}${t.vsExp.toFixed(2)}`);
+  }
+}
+
 // ---------------------------------------------------------------- price
 function market(id, title, subtitle, counts, total, { twoWay = false } = {}) {
   const rows = [...counts.entries()].map(([rid, c]) => {
@@ -389,6 +433,7 @@ const board = {
     market("first-to-two", TITLES["first-to-two"](), `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
   ],
   ...(matchups ? { matchups } : {}),
+  ...(sos ? { sos } : {}),
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
     weeklySigma: Math.round(sigma * 10) / 10,
