@@ -9,6 +9,22 @@ Lessons from past tasks, newest first. Read before starting; append when done.
 - Validate legacy data before tightening a validator: the "true max >= starters max" row check failed on 27 frozen past rows (positions are today's), so it could only be a season-level check.
 - Lists other branches also edit (PUBLIC_PAGES, FOCUS_OPEN): one added line each. Use `menu: false` to keep a registry entry (smoke and a11y coverage) out of the capped full menu.
 - A wrapped pill row beats a scrolling one when the selected pill sits last: the newest season was off screen at 390px until the order flipped to newest first.
+## 2026-12-06 (report card follow-up: banked source, D181 revised)
+- A coordinator instruction can rest on a wrong premise. "Sleeper's matchups endpoint has the final banked scores" was false (D146/D157), and a 4-second double read plus a comparison with the standings totals showed it in one script (0/14, 0/14, 3/14). Measure before switching data sources, and cite the decision that already settled it. The coordinator withdrew the instruction minutes later.
+- Before applying a decision's rule (D157 slot filter), measure what it leaves. On week 6 it left 0-4 of 7 slots per roster. Lock history itself skips that filter for weeks the standings total exactly (D159 runs), so mirroring the real code, not the one-line summary of the rule, was the right reading.
+- The lock rule's banked depends only on starters and box scores, never on the copy's banked scores. So official total minus rule is exact wherever an official week total exists. Look for which inputs a derived number actually depends on before deciding a data gap blocks it.
+- Split a loader into a cheap index step and a costly grade step, and key the costly step on a fingerprint of everything that can still change. Then "cache finished weeks for a day" is safe without guessing when to invalidate.
+- The shared scratchpad can be written by other agents: my handcheck.mjs was overwritten mid-task. Use distinctive filenames (rc-*.mjs) for scripts I rely on.
+- A broad `pkill -f "next dev"` is refused by auto mode; find the PID with ps and kill only my own server.
+
+## 2026-12-06 (weekly report card, D181)
+- Check a brief's premises against the data before building on them: "all 12 managers" was 14 (every season in trueMaxPf.data.js). I kept the owner's bands as shares of the field (exact at 12) and flagged it instead of picking silently.
+- The snapshot job's `latest.json` for a past week is NOT a final copy: week 6's was taken Sun 11:32 PM ET, before the late games, and 13 of 14 totals differ from the official standings (up to 59.5). Compare any live copy against `officialTotal` (lib/lockin/standings.js) before treating it as the week's result.
+- tailwind-merge (`cn`) treats unknown custom sizes like `text-score` as colours and drops them beside `text-ink`. Check the rendered class list (curl and grep) when a size looks wrong; build that class string without `cn`.
+- A loader with injected fetchers (fetchJson, fetchLiveWeek, trueMaxFor, fetchStandings) let one code path serve live, fixture, unit tests and an offline scratch script that read live copies from `git show origin/data:...`. Reaching real numbers took minutes.
+- A fixture's game-log rows need `updated_at` or the playerLog schema rejects them. The loader turned that into "log unread" gaps, not a crash, and the unit test on `gaps` caught it at once.
+- e2e starts its own `next dev` on 3199: stop any ensure-server instance in the same worktree first (pkill by port), or the second server is refused.
+- A mid-task requirement (public page) touched five places: PUBLIC_PAGES, FOCUS_OPEN, the nav.test chip list, proxy.test's open paths, and the e2e chip test. Onward links from a public page should go only to public pages.
 
 ## 2026-12-06
 - A fresh worktree has no node_modules: `pnpm install --offline --frozen-lockfile` takes 4 s, then `prisma generate` (with a placeholder DATABASE_URL) or 20 history/ledger unit tests fail on a missing `.prisma/client`. Not a code failure.

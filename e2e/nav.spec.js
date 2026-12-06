@@ -39,7 +39,7 @@ test("the menu opens from the top right with every tab hub, search and utility p
 test("the menu chip names the page on Lock or Hold and EZ Bets, the team elsewhere (D163)", async ({ page }) => {
   await primeLens(page);
   const chip = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ });
-  for (const [path, name] of [["/lockin", "Lock or Hold"], ["/odds", "EZ Bets"], ["/numbers", "Numbers"]]) {
+  for (const [path, name] of [["/lockin", "Lock or Hold"], ["/odds", "EZ Bets"], ["/numbers", "Numbers"], ["/report-card", "Report card"]]) {
     await page.goto(path);
     await expect(chip).toHaveAccessibleName(new RegExp(`^Menu, viewing as .+, on ${name}$`));
     await expect(chip).toContainText(name);
