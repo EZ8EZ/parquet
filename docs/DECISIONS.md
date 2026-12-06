@@ -8965,3 +8965,19 @@ cannot tell a real lock (earlier score, true) from a stale copy (earlier score, 
 latest game's score whenever it is ever seen would trade hidden decisions for false calls on real locks; that is an
 owner's call (open question, 6 Dec 2026).
 **Tests.** lib/lockin/stints.test.js, lib/lockin/desk.test.js (lk02, an open latest-game score after a bench return).
+
+## D175. EZ BETS POSTS EVERY WEEK'S GAMES: MONEYLINE, SPREAD, TOTAL, AND A RECORD
+
+**The ask.** Re-price the lines, and add a feature to Lock or Hold, Numbers or EZ Bets. **Re-priced:** the Monday
+job (D164) had never run (added 3 Dec, first schedule 7 Dec); a manual run published the 6 Dec board to the data
+branch. **Why not pickups.** The best free agent averages 16.7 fantasy points a game and none reaches 20, against
+starters banking 25-40: a pickup tool would say "nobody" nearly every week in a 14-team, 16-man league.
+**What.** A "Week N Games" section at the top of EZ Bets: each head-to-head with a fair moneyline per side (how
+often each wins in the simulated seasons), the favourite's spread (median margin, to the half point) and the total
+(median combined score), from the same draws as the futures (scripts/odds/make-board.mjs, lib/odds/matchups.js).
+Lines are for the first week not yet started, so a run mid-week posts next week's opening lines. Each Monday the
+kept board's week, once finished, is graded on Sleeper's final scores (favourite won, covered, over, Brier score)
+and added to a season record shown under the games. The chance column follows the futures (password only).
+**Known gap.** The weekly model is each team's level plus noise; it does not yet count how many games each roster
+plays that week, which matters in lock-in (more games, more chances to bank a big score). Said on the page.
+**Tests.** lib/odds/matchups.test.js; the board check rejects a malformed section.

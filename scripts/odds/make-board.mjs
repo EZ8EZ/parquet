@@ -36,6 +36,7 @@ import { fileURLToPath } from "node:url";
 import { fairOdds, fmtOdds, impliedOf, offered } from "../../lib/odds/price.js";
 import { seasonSpan } from "../../lib/odds/share.js";
 import { weeklySigma } from "../../lib/odds/weeklySigma.js";
+import { addToRecord, gradeWeek, lineWeek, priceGame } from "../../lib/odds/matchups.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -204,6 +205,12 @@ const remaining = Object.keys(weeks).map(Number).filter((w) => w >= curWeek).map
   for (const x of weeks[w]) (byMid[x.matchup_id] ||= []).push(x.roster_id);
   return Object.values(byMid).filter((p) => p.length === 2);
 });
+// D175: the coming week's games get lines too, from the same draws (the first week not yet started)
+const LINE_WEEK = lineWeek(weeks, curWeek);
+const lineIdx = LINE_WEEK == null ? -1 : Object.keys(weeks).map(Number).filter((w) => w >= curWeek).indexOf(LINE_WEEK);
+const linePairs = lineIdx >= 0 ? remaining[lineIdx] : [];
+const lineMargins = linePairs.map(() => new Float64Array(SIMS));
+const lineTotals = linePairs.map(() => new Float64Array(SIMS));
 const z = (vals) => { const mm = mean(vals), s = sd(vals) || 1; return vals.map((v) => (v - mm) / s); };
 const zNow = new Map(teams.map((t, i) => [t.rosterId, z(teams.map((x) => mu.get(x.rosterId)))[i]]));
 const zDyn = new Map(teams.map((t, i) => [t.rosterId, z(teams.map((x) => Math.log(valueOf.get(x.rosterId)?.totalValue || 1)))[i]]));
@@ -228,9 +235,15 @@ for (let s = 0; s < SIMS; s++) {
   muS = new Map(ids.map((id) => [id, mu.get(id) + levelSd * gauss()]));
   const W = new Map(ids.map((id) => [id, rec.get(id).w]));
   const PF = new Map(ids.map((id) => [id, rec.get(id).pf]));
-  for (const pairs of remaining) {
-    for (const [a, b] of pairs) {
+  for (let wi = 0; wi < remaining.length; wi++) {
+    const pairs = remaining[wi];
+    for (let pi = 0; pi < pairs.length; pi++) {
+      const [a, b] = pairs[pi];
       const xa = muS.get(a) + sigma * gauss(), xb = muS.get(b) + sigma * gauss();
+      if (wi === lineIdx) {
+        lineMargins[pi][s] = xa - xb;
+        lineTotals[pi][s] = xa + xb;
+      }
       PF.set(a, PF.get(a) + xa);
       PF.set(b, PF.get(b) + xb);
       W.set(xa > xb ? a : b, W.get(xa > xb ? a : b) + 1);
@@ -279,6 +292,34 @@ function market(id, title, subtitle, counts, total, { twoWay = false } = {}) {
   });
   return { id, title, subtitle, ...(twoWay ? { twoWay: true } : {}), rows: priceRows(rows, { twoWay }) };
 }
+// ---------------------------------------------------------------- this week's games (D175)
+const side = (rid) => {
+  const t = teamOf(rid);
+  return { rosterId: rid, team: t.team, manager: t.manager };
+};
+let matchups = null;
+if (linePairs.length) {
+  const games = linePairs.map(([a, b], k) => priceGame(side(a), side(b), lineMargins[k], lineTotals[k]));
+  // the running record: the kept board's lines for a week now finished, graded on Sleeper's final scores
+  let record = null;
+  try {
+    const res = await fetch(process.env.PARQUET_ODDS_BOARD_URL || "https://raw.githubusercontent.com/EZ8EZ/parquet/data/odds/board.json");
+    const kept = res.ok ? await res.json() : null;
+    const km = kept?.season === season ? kept.matchups : null;
+    record = km?.record ?? null;
+    if (km?.games?.length && km.week < curWeek && !(record?.weeks || []).some((w) => w.week === km.week)) {
+      const finals = new Map((await j(`${V1}/league/${LEAGUE}/matchups/${km.week}`)).map((x) => [x.roster_id, Number(x.points)]));
+      const graded = gradeWeek(km.week, km.games, finals);
+      if (graded) console.log(`\nGraded week ${km.week}: favourites ${graded.favWon} of ${graded.favDecided}, Brier ${graded.brier}`);
+      record = addToRecord(record, graded);
+    }
+  } catch (e) {
+    console.log(`kept board not read (${e.message}); the record starts empty`);
+  }
+  matchups = { week: LINE_WEEK, games, ...(record ? { record } : {}) };
+  console.log(`\nWeek ${LINE_WEEK} games:`);
+  for (const g of games) console.log(`  ${g.a.team.padEnd(24)} ${g.mlA.padStart(6)}  v  ${g.b.team.padEnd(24)} ${g.mlB.padStart(6)}  spread ${g.fav ? g[g.fav].team : "pick"} -${g.spread}  total ${g.total}`);
+}
 const board = {
   asOf: new Date().toISOString().slice(0, 10),
   season,
@@ -293,6 +334,7 @@ const board = {
     market("last-to-win", TITLES["last-to-win"](), "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
     market("first-to-two", TITLES["first-to-two"](), `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
   ],
+  ...(matchups ? { matchups } : {}),
   pastChampions: champions.map((c) => ({ season: c.season, team: teams.find((t) => t.ownerId === c.ownerId)?.team ?? null })).sort((a, b) => a.season.localeCompare(b.season)),
   method: {
     weeklySigma: Math.round(sigma * 10) / 10,
