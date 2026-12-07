@@ -32,9 +32,3 @@ export async function POST(req) {
   });
   return res;
 }
-/** Clear the override and fall back to the configured Sleeper username. */
-export async function DELETE() {
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set("parquet_roster", "", { path: "/", maxAge: 0 });
-  return res;
-}
