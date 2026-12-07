@@ -22,6 +22,7 @@ written into the same directory.
 | 6 | `node scripts/lockin/context_study.cjs` | opponent-history and outlier figures (study section 7) |
 | 7 | `node scripts/lockin/calibration.mjs` | `calibration.txt`: quantile coverage and "beats it" bins through `lib/lockin` (n=3,039), cited in `MODEL_INFO.calibration` |
 | 8 | `node scripts/lockin/replay.mjs` | `replay_rows.json`, `replay_summary.txt`: step 4 rerun through `lib/lockin`'s own functions, cited in `LEAN_RECORD.reproduction` |
+| 9 | `node scripts/lockin/availability_opponent_study.cjs` | `availability_opponent_study.out.txt`: teammate availability and opponent strength against the EWMA forecast, fit 2025, test 2026 (D194, docs/LOCKIN_CONTEXT_STUDY.md). No network; reads the injury reports under `cache/injury` for the pre-tip variants |
 
 `pit2026.cjs` and `worked.cjs` are the 2026 probability-integral check and the worked
 example from the study. Steps 7 and 8 import `lib/lockin` from this checkout and need

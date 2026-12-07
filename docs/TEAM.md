@@ -53,7 +53,7 @@ Branch: `claude/parquet-redesign-3b7kcp`. Owner reviews and merges.
 
 - [ ] Re-measure the production weight against the blended anchor (D121).
 - [ ] Merge the snapshot workflow to `main` so the schedule runs (D129).
-- [ ] Re-test the average teammate-out lift (+1.7) in the backtest before using it (D133).
+- [x] Re-test the average teammate-out lift (+1.7) in the backtest before using it (D133). D194 (2026-12-07): the lift reproduces (+1.65 in 2025; b = 1.31 per top-3 teammate out, 2026 RMSE gain 0.042 [0.014, 0.071], n=3,913) but only as an oracle; the pre-tip version buildable from the schedule and injury report gains 0.035 and its current-season slice (n=1,797) has CI [-0.001, 0.072]. Not shipped; opponent strength null (0.010 [-0.012, 0.033]). Re-run `scripts/lockin/availability_opponent_study.cjs` after about 10 weeks of 2026 (docs/LOCKIN_CONTEXT_STUDY.md).
 - [ ] Star-tier flag still keyed on the redraft rank; `/drafts/grades` conflicts with D6.
 
 ## Dashboard

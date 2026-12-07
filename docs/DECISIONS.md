@@ -9666,6 +9666,33 @@ A lock the feed moved past, as for most locks (Vassell, Camara, Anunoby, Bridges
 - `matchup.test.js`: `pointsDiff` gives the paired mean and its standard error; `dropReplaced` takes a standing score out and leaves a locked score alone.
 - `matchupView.test.js`: every fixture swap has a points figure, and `pointsCell` formats up, down and noise.
 
+## D194. TEAMMATE AVAILABILITY AND OPPONENT STRENGTH TESTED OUT OF SAMPLE - real in the data, not shipped into the forecast
+**Decision.** No change to `lib/lockin/model.js` or its callers. The study and its output are committed:
+docs/LOCKIN_CONTEXT_STUDY.md, scripts/lockin/availability_opponent_study.cjs (output of record
+scripts/lockin/availability_opponent_study.out.txt). The D133 open thread (re-test the average teammate-out lift)
+is closed by this entry; the opponent-history rejection stands.
+**Evidence.** Fit on 2025 target games (n=18,667), test on 2026 through 2026-11-24 (n=4,166); the baseline is the
+production EWMA (test RMSE 6.903, MAE 5.450). Intervals are 95%, bootstrapped by player.
+- A, pre-declared (top-3-minutes teammates who did not play, any position): b = 1.309 [1.143, 1.473] points per
+  teammate (n=18,437); 2026 RMSE gain 0.042 [0.014, 0.071], MAE gain 0.028 [0.001, 0.058] (n=3,913). Games with one or more
+  out ran +0.93 above the forecast in 2025 against -0.72 with none (D133's +1.7 reproduced). It is an oracle: it needs
+  every teammate's log and who did not play.
+- Pre-tip (same-day official injury report, Out): the top-3 version gains 0.030 [0.007, 0.052], at the bar's edge; usual
+  starters (started 8 of last 10) gain 0.035 [0.013, 0.058] capped at 2 (b = 1.457 [1.190, 1.713], n=16,449), but
+  0.035 [-0.001, 0.072] on the slice a current-season schedule supports (n=1,797). About 57-71% of the oracle gain survives. The
+  usual-starter variants were added after 2026 numbers were seen, and games with two or more out did not repeat in 2026 (n=67).
+- Position overlap: overlapping teammates b 1.31, non-overlapping 1.03; the any-teammate count has the larger gain.
+  Fresh absences lift more (1.57) than ongoing (1.02).
+- Return from absence: returner games run -1.0 to -1.2 below the forecast (2025 n=2,594; 2026 n=693), but the increment over
+  "nobody out tonight" is -0.42 [-0.69, -0.12] in 2025 and [-0.99, +0.18] in 2026, and adding it to tonight-out gains 0.010
+  [-0.002, 0.023].
+- B, pre-declared (opponent points allowed over expectation, shrunk): b = 1.021 [0.880, 1.160]; 2026 RMSE gain 0.010
+  [-0.012, 0.033] (n=4,166). It gains 0.046 [0.036, 0.056] inside 2025 once opponent windows fill; the 2026 window is five weeks.
+- Spread: z sd 0.97 on affected games, 0.93 unaffected; unchanged.
+**Rejected.** Shipping A in any form now (the buildable version does not clear zero on its own slice; the pooled pass is
+a judgement call recorded in the study); any B term (null on the declared test); a teammate-return term (no separate
+out-of-sample gain); per-player effects (D133). Re-test after about 10 weeks of 2026 with the same script.
+
 ## D195. SHARED LOCKS IN THE DATABASE - a lock one viewer marks is a certain lock for everyone, on every device
 **Decision.** A plain "locked" mark (the slot sheet's "Treat as locked" at the current score, or "I already locked him") is also sent to `POST /api/lockin/locks`, which resolves the slot against the live board (player, team and score come from Sleeper's data, never the request; a lock needs a finished score above 0) and stores it in the `LockReport` table (Postgres, Neon). Every board reads this week's rows (`lib/lockin/sharedLocks.js`, memoised 15 s; boards 30 s per instance) and merges them over `knownLocks.data.js`, so the slot reads "Locked for certain" (`reported_locked`) for every viewer. Choosing "playing on" or "model's guess" for that slot, or a typed score, clears the shared row; recorded-file locks are not cleared from the app. Typed-score locks stay private what-ifs. `GET /api/annotations` now needs the full-access password: it answered the league owner's private trade notes to anyone holding the team-pick cookie.
 **Wiring.** `DATABASE_URL` (the pooled Neon string) is the only setting. The table is created on first use with `CREATE TABLE IF NOT EXISTS` (the same statements as migration `20261207020000_lock_report`), so no migration step or direct URL is needed. No database, or any read error: boards fall back to the file and the viewer's own marks, and the error is logged. A write error answers 500 (D36).

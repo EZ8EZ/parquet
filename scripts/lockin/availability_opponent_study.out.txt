@@ -1,0 +1,212 @@
+target games 22833 2025: 18667 2026: 4166 players 361
+parity: script mu vs lib/lockin/model.js nextGameDistribution on 577 games, max |diff| = 0.00e+0
+
+BASELINE (production EWMA). train 2025 n=18667, test 2026 n=4166
+  RMSE train 6.950 test 6.903; MAE train 5.418 test 5.450; mean residual train 0.037 test -0.449
+  rows with a defined teammate feature (>=3 usual teammates): train 18437/18667, test 3913/4166
+  window-feature coverage (share of EWMA weight with the feature defined) median train 0.99 test 0.94; fallback used (<0.5) train 1075, test 18
+
+=== SIGNAL A: teammate availability (top-3-minutes teammates, out = DNP tonight; oracle/tip-time information) ===
+  distribution of #top-3 teammates out tonight: train {"0":9862,"1":6614,"2":1716,"3":245} test {"0":2288,"1":1267,"2":347,"3":11}
+  residual (y - mu) by #out, 2025 train:
+     out=0: n=9862 mean -0.72 [-0.83, -0.60]
+     out=1: n=6614 mean 0.64 [0.48, 0.80]
+     out=2: n=1716 mean 1.58 [1.22, 1.96]
+     out=3: n=245 mean 4.30 [3.10, 5.51]
+  residual by #out, 2026 test:
+     out=0: n=2288 mean -0.89 [-1.16, -0.63]
+     out=1: n=1267 mean 0.16 [-0.22, 0.55]
+     out=2: n=347 mean 1.28 [0.60, 1.95]
+     out=3: n=11 mean 4.04 [-0.97, 10.31]
+
+  [A  tonight-out count (any position), shift b*(o_t - xbar)]
+   fit 2025: n=18437  b = 1.309 [1.143, 1.473] pts per unit; xbar=0.585
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.839  gain 0.0419 [0.0138, 0.0706]  MAE 5.424 -> 5.396  gain 0.0284 [0.0012, 0.0581]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.871  gain 0.0631 [0.0462, 0.0796]  MAE 5.406 -> 5.352  gain 0.0538 [0.0380, 0.0681]
+
+  [A-ov tonight-out, position-overlapping teammates only]
+   fit 2025: n=18437  b = 1.309 [1.119, 1.498] pts per unit; xbar=0.374
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.847  gain 0.0343 [0.0134, 0.0568]  MAE 5.424 -> 5.388  gain 0.0360 [0.0133, 0.0588]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.891  gain 0.0434 [0.0312, 0.0561]  MAE 5.406 -> 5.365  gain 0.0409 [0.0298, 0.0523]
+
+  [A-nov tonight-out, non-overlapping teammates only]
+   fit 2025: n=18437  b = 1.033 [0.757, 1.300] pts per unit; xbar=0.210
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.875  gain 0.0058 [-0.0094, 0.0202]  MAE 5.424 -> 5.430  gain -0.0064 [-0.0214, 0.0081]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.919  gain 0.0155 [0.0076, 0.0237]  MAE 5.406 -> 5.396  gain 0.0103 [0.0030, 0.0181]
+
+  [A-fresh tonight-out, fresh absences (played previous team game)]
+   fit 2025: n=18437  b = 1.567 [1.272, 1.859] pts per unit; xbar=0.190
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.855  gain 0.0265 [0.0022, 0.0507]  MAE 5.424 -> 5.401  gain 0.0231 [-0.0002, 0.0442]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.899  gain 0.0359 [0.0226, 0.0490]  MAE 5.406 -> 5.380  gain 0.0258 [0.0145, 0.0368]
+
+  [A-ongo tonight-out, ongoing absences (also missed previous team game)]
+   fit 2025: n=18437  b = 1.017 [0.824, 1.205] pts per unit; xbar=0.394
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.868  gain 0.0135 [-0.0024, 0.0308]  MAE 5.424 -> 5.416  gain 0.0076 [-0.0090, 0.0249]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.909  gain 0.0256 [0.0158, 0.0358]  MAE 5.406 -> 5.380  gain 0.0263 [0.0173, 0.0355]
+
+  [A-start tonight-out, usual STARTERS (>=8 of last 10 starts)]
+   fit 2025: n=16449  b = 1.479 [1.259, 1.705] pts per unit; xbar=0.364
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.819  gain 0.0623 [0.0321, 0.0916]  MAE 5.424 -> 5.372  gain 0.0524 [0.0238, 0.0780]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.840  gain 0.0622 [0.0446, 0.0815]  MAE 5.386 -> 5.337  gain 0.0497 [0.0352, 0.0642]
+
+  [A-start-fresh usual starters DNP, fresh absences only]
+   fit 2025: n=16449  b = 1.511 [1.262, 1.773] pts per unit; xbar=0.239
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.834  gain 0.0472 [0.0243, 0.0711]  MAE 5.424 -> 5.384  gain 0.0395 [0.0187, 0.0601]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.857  gain 0.0448 [0.0285, 0.0608]  MAE 5.386 -> 5.354  gain 0.0320 [0.0192, 0.0439]
+
+  [A-pre  top-3-minutes teammates listed OUT on the same-day official report (pre-tip)]
+   fit 2025: n=18422  b = 1.208 [1.032, 1.378] pts per unit; xbar=0.484
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.851  gain 0.0297 [0.0067, 0.0524]  MAE 5.424 -> 5.401  gain 0.0231 [0.0018, 0.0438]
+  train 2025 in-sample, for reference: n=18422  RMSE 6.913 -> 6.868  gain 0.0456 [0.0317, 0.0588]  MAE 5.395 -> 5.355  gain 0.0394 [0.0272, 0.0515]
+
+  [A-start-pre usual STARTERS listed OUT on the same-day official report (pre-tip)]
+   fit 2025: n=16449  b = 1.415 [1.178, 1.661] pts per unit; xbar=0.261
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.846  gain 0.0354 [0.0137, 0.0571]  MAE 5.424 -> 5.392  gain 0.0317 [0.0114, 0.0516]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.859  gain 0.0432 [0.0275, 0.0596]  MAE 5.386 -> 5.353  gain 0.0333 [0.0208, 0.0458]
+
+  [A-start-pre-cap2 SHIP CANDIDATE (cap chosen on 2025 only): usual starters listed OUT pre-tip, count capped at 2]
+   fit 2025: n=16449  b = 1.457 [1.190, 1.713] pts per unit; xbar=0.254
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.846  gain 0.0353 [0.0132, 0.0578]  MAE 5.424 -> 5.393  gain 0.0312 [0.0120, 0.0521]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.862  gain 0.0400 [0.0260, 0.0545]  MAE 5.386 -> 5.356  gain 0.0306 [0.0188, 0.0430]
+
+  [A-start-pre-ss  same-season subset of A-start-pre (what a current-season schedule alone can see)]
+   fit 2025: n=16449  b = 1.415 [1.183, 1.656] pts per unit; xbar=0.261
+  test 2026 (shift applied to all test games with the feature): n=1797  RMSE 6.814 -> 6.779  gain 0.0352 [-0.0022, 0.0734]  MAE 5.314 -> 5.295  gain 0.0187 [-0.0160, 0.0525]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.859  gain 0.0432 [0.0278, 0.0589]  MAE 5.386 -> 5.353  gain 0.0333 [0.0208, 0.0459]
+
+  [A-start-dnp-ss  same subset, oracle DNP]
+   fit 2025: n=16449  b = 1.479 [1.255, 1.699] pts per unit; xbar=0.364
+  test 2026 (shift applied to all test games with the feature): n=1797  RMSE 6.814 -> 6.761  gain 0.0532 [0.0031, 0.1061]  MAE 5.314 -> 5.286  gain 0.0282 [-0.0177, 0.0692]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.840  gain 0.0622 [0.0420, 0.0820]  MAE 5.386 -> 5.337  gain 0.0497 [0.0338, 0.0647]
+
+  [A-start-pre-ov usual starters listed OUT pre-tip, position-overlapping only]
+   fit 2025: n=16449  b = 1.775 [1.461, 2.098] pts per unit; xbar=0.158
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.842  gain 0.0392 [0.0193, 0.0593]  MAE 5.424 -> 5.386  gain 0.0384 [0.0205, 0.0558]
+  train 2025 in-sample, for reference: n=16449  RMSE 6.902 -> 6.862  gain 0.0395 [0.0248, 0.0539]  MAE 5.386 -> 5.357  gain 0.0294 [0.0171, 0.0416]
+
+  [A-ret  returners (top-3 teammate plays tonight, missed >=2 of last 5)]
+   fit 2025: n=18437  b = -0.637 [-0.835, -0.433] pts per unit; xbar=0.248
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.869  gain 0.0116 [-0.0023, 0.0251]  MAE 5.424 -> 5.418  gain 0.0059 [-0.0058, 0.0173]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.927  gain 0.0071 [0.0026, 0.0113]  MAE 5.406 -> 5.401  gain 0.0050 [0.0005, 0.0093]
+
+  [A-dev  deviation form o_t - EWMA-weighted o in the games feeding mu]
+   fit 2025: n=18437  b = 1.503 [1.311, 1.714] pts per unit; xbar=0.023
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.831  gain 0.0505 [0.0158, 0.0853]  MAE 5.424 -> 5.387  gain 0.0368 [0.0066, 0.0668]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.866  gain 0.0690 [0.0492, 0.0873]  MAE 5.406 -> 5.347  gain 0.0594 [0.0420, 0.0752]
+
+  [A-dev-ov deviation form, overlapping teammates only]
+   fit 2025: n=18437  b = 1.715 [1.489, 1.963] pts per unit; xbar=0.013
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.841  gain 0.0401 [0.0119, 0.0691]  MAE 5.424 -> 5.385  gain 0.0390 [0.0124, 0.0656]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.878  gain 0.0561 [0.0398, 0.0721]  MAE 5.406 -> 5.355  gain 0.0515 [0.0375, 0.0644]
+
+  [A-hist EWMA-weighted o in the window alone (return-from-absence exposure)]
+   fit 2025: n=18437  b = 0.227 [0.008, 0.443] pts per unit; xbar=0.562
+  test 2026 (shift applied to all test games with the feature): n=3913  RMSE 6.881 -> 6.882  gain -0.0012 [-0.0039, 0.0015]  MAE 5.424 -> 5.425  gain -0.0009 [-0.0039, 0.0018]
+  train 2025 in-sample, for reference: n=18437  RMSE 6.935 -> 6.934  gain 0.0005 [-0.0005, 0.0016]  MAE 5.406 -> 5.406  gain 0.0008 [-0.0003, 0.0018]
+
+  [A-joint  e = a + b1*o_t + b2*oBar] fit 2025 n=18437: b1(o_t)=1.537 [1.351,1.740]  b2(oBar)=-1.014 [-1.276,-0.742]  (400 draws)
+  test 2026: n=3913  RMSE 6.881 -> 6.830  gain 0.0514 [0.0184, 0.0832]  MAE 5.424 -> 5.387  gain 0.0370 [0.0060, 0.0672]
+
+  -- effect within affected games (2026 test; 2025 shown for reference) for primary A, b fitted on 2025 --
+  2026 >=1 top-3 teammate out: residual before: n=1625 mean 0.43 [0.08, 0.79]
+  2026 >=1 out: residual after  (e - b*(o-xbar)): n=1625 mean -0.41 [-0.75, -0.09]
+  2026 no top-3 teammate out: residual before: n=2288 mean -0.89 [-1.17, -0.62]
+  2026 no one out: residual after: n=2288 mean -0.12 [-0.39, 0.15]
+  2025 >=1 top-3 teammate out: residual before: n=8575 mean 0.93 [0.79, 1.07]
+  2025 >=1 out: residual after  (e - b*(o-xbar)): n=8575 mean 0.05 [-0.09, 0.20]
+  2025 no top-3 teammate out: residual before: n=9862 mean -0.72 [-0.83, -0.61]
+  2025 no one out: residual after: n=9862 mean 0.05 [-0.07, 0.16]
+
+  -- return from absence (A-ret) --
+  2025 returner tonight (>=1) and nobody out: residual: n=2594 mean -1.03 [-1.28, -0.76]
+  2025   ... and window out-exposure oBar>=0.6: n=1423 mean -1.12 [-1.47, -0.77]
+  2026 returner tonight (>=1) and nobody out: residual: n=693 mean -1.19 [-1.67, -0.70]
+  2026   ... and window out-exposure oBar>=0.6: n=335 mean -1.34 [-2.03, -0.59]
+
+  robustness (train restricted to dates >= 2025-11-15): n=15912 b=1.291 [1.116, 1.475]
+  test 2026: n=3913  RMSE 6.881 -> 6.838  gain 0.0435 [0.0153, 0.0732]  MAE 5.424 -> 5.392  gain 0.0320 [0.0051, 0.0594]
+  stability within 2025 season: b before 2026-02-01 1.196 (n=11022), after 1.433 (n=7415)
+
+  -- calibration of the forecast distribution on affected games (2026 test) --
+   affected, baseline:         n=1625 z-mean 0.07 z-sd 0.980 (1 = calibrated) below-p10 0.091 above-p90 0.121 (0.10 each) mean forecast sd 7.48
+   affected, shifted:          n=1625 z-mean -0.05 z-sd 0.975 (1 = calibrated) below-p10 0.116 above-p90 0.104 (0.10 each) mean forecast sd 7.48
+   unaffected, baseline:       n=2288 z-mean -0.12 z-sd 0.911 (1 = calibrated) below-p10 0.110 above-p90 0.077 (0.10 each) mean forecast sd 7.48
+   unaffected, shifted:        n=2288 z-mean -0.01 z-sd 0.912 (1 = calibrated) below-p10 0.083 above-p90 0.097 (0.10 each) mean forecast sd 7.48
+   affected 2025 train, baseline:  n=8575 z-mean 0.15 z-sd 1.031 (1 = calibrated) below-p10 0.078 above-p90 0.134 (0.10 each) mean forecast sd 7.30
+
+  -- SHIP CANDIDATE (usual starters listed Out pre-tip, count capped at 2): train n=16449, test n=3913; b=1.457 xbar=0.254 --
+   distribution of count: train {"0":12854,"1":3019,"2":576} test {"0":3282,"1":564,"2":67}
+  2026 count=0: residual before: n=3282 mean -0.67 [-0.90, -0.45]
+  2026 count=0: residual after: n=3282 mean -0.30 [-0.51, -0.07]
+  2026 count=1: residual before: n=564 mean 1.51 [0.91, 2.12]
+  2026 count=1: residual after: n=564 mean 0.42 [-0.17, 0.97]
+  2026 count>=2: residual before: n=67 mean -0.06 [-1.82, 1.76]
+  2026 count>=2: residual after: n=67 mean -2.61 [-4.37, -0.76]
+  2025 count=0: residual before: n=12854 mean -0.27 [-0.37, -0.17]
+  2025 count=0: residual after: n=12854 mean 0.10 [0.01, 0.20]
+  2025 count=1: residual before: n=3019 mean 1.16 [0.89, 1.42]
+  2025 count=1: residual after: n=3019 mean 0.07 [-0.21, 0.32]
+  2025 count>=2: residual before: n=576 mean 2.71 [2.08, 3.35]
+  2025 count>=2: residual after: n=576 mean 0.17 [-0.48, 0.84]
+   calibration (2026):
+    affected, baseline:   n=631 z-mean 0.19 z-sd 0.973 (1 = calibrated) below-p10 0.062 above-p90 0.149 (0.10 each) mean forecast sd 7.39
+    affected, shifted:    n=631 z-mean 0.02 z-sd 0.976 (1 = calibrated) below-p10 0.116 above-p90 0.114 (0.10 each) mean forecast sd 7.39
+    unaffected, baseline: n=3282 z-mean -0.08 z-sd 0.932 (1 = calibrated) below-p10 0.110 above-p90 0.085 (0.10 each) mean forecast sd 7.50
+    unaffected, shifted:  n=3282 z-mean -0.03 z-sd 0.933 (1 = calibrated) below-p10 0.098 above-p90 0.095 (0.10 each) mean forecast sd 7.50
+    residual SD after shift: affected 7.16 (n=631), unaffected 6.78 (n=3282)
+   split of the 2026 test by what a current-season-only schedule can see (b, xbar from the 2025 fit above):
+        same-season usual starters available (n=1797): n=1797  RMSE 6.814 -> 6.779  gain 0.0353 [-0.0012, 0.0724]  MAE 5.314 -> 5.296  gain 0.0182 [-0.0143, 0.0521]
+        first ~10 team games, history reaches into last season (n=2116): n=2116  RMSE 6.938 -> 6.902  gain 0.0352 [0.0111, 0.0599]  MAE 5.517 -> 5.475  gain 0.0422 [0.0197, 0.0644]
+    own avg minutes >= 28: n test 1474, b(2025 same split) 0.90
+        test 2026: n=1474  RMSE 7.523 -> 7.510  gain 0.0130 [-0.0055, 0.0313]  MAE 5.870 -> 5.865  gain 0.0052 [-0.0133, 0.0228]
+    own avg minutes < 28: n test 2439, b(2025 same split) 1.66
+        test 2026: n=2439  RMSE 6.462 -> 6.409  gain 0.0534 [0.0192, 0.0885]  MAE 5.154 -> 5.099  gain 0.0551 [0.0236, 0.0861]
+
+=== CONTROLS ===
+  level removed (each forecast's own 2026 mean error subtracted; oracle): A (top-3-minutes, DNP): n=3913 RMSE 6.873 -> 6.835 gain 0.0377 [0.0086, 0.0649]
+  level removed (each forecast's own 2026 mean error subtracted; oracle): A-start (usual starters, DNP): n=3913 RMSE 6.873 -> 6.816 gain 0.0567 [0.0266, 0.0853]
+  level removed (each forecast's own 2026 mean error subtracted; oracle): A-start-pre (listed Out): n=3913 RMSE 6.873 -> 6.842 gain 0.0306 [0.0079, 0.0512]
+  incremental RMSE gain of adding the window-exposure (return) term to tonight-out alone, 2026 n=3913: 0.0095 [-0.0022, 0.0215]
+  2025 nobody out tonight: returner games n=2594 mean resid -1.03 vs non-returner n=7268 -0.61; difference -0.42 [-0.72, -0.13]
+  2026 nobody out tonight: returner games n=693 mean resid -1.19 vs non-returner n=1595 -0.76; difference -0.42 [-0.98, 0.16]
+  A, fit 2025 pre-2026-01-01 (n=7340, b=1.233), test 2025 rest: n=11097  RMSE 6.926 -> 6.850  gain 0.0766 [0.0560, 0.0972]  MAE 5.395 -> 5.343  gain 0.0520 [0.0344, 0.0707]
+  B, fit 2025 pre-2026-01-01 (n=7570, b=0.813), test 2025 rest: n=11097  RMSE 6.926 -> 6.880  gain 0.0461 [0.0360, 0.0559]  MAE 5.395 -> 5.370  gain 0.0252 [0.0147, 0.0359]
+  B in-sample b=1.02, 2025 dates < 2025-11-25 (comparable to the 2026 test window): n=3852  RMSE 7.061 -> 7.055  gain 0.0055 [-0.0141, 0.0243]  MAE 5.483 -> 5.463  gain 0.0204 [0.0019, 0.0379]
+     sd of x in that slice 0.522, median opponent rows 67
+  B in-sample b=1.02, 2025 dates 2025-11-25 .. 2025-12-31: n=3718  RMSE 6.904 -> 6.876  gain 0.0288 [0.0042, 0.0523]  MAE 5.421 -> 5.399  gain 0.0222 [-0.0002, 0.0447]
+     sd of x in that slice 0.677, median opponent rows 145
+  B in-sample b=1.02, 2025 dates >= 2026-01-01: n=11097  RMSE 6.926 -> 6.877  gain 0.0492 [0.0363, 0.0621]  MAE 5.395 -> 5.367  gain 0.0274 [0.0143, 0.0415]
+     sd of x in that slice 0.739, median opponent rows 148
+     2026 test slice: sd of x 0.554, median opponent rows 82
+  same-day official report coverage of target games: train 18422/18437, test 3913/3913
+  listed-OUT pre-tip vs DNP, usual starters (excl. self): agreement. 2026 test games n with feature: 3913  mean count DNP 0.267  mean count listed-out 0.178
+
+=== SIGNAL B: opponent strength (rolling, same-season, strictly before the game date) ===
+  opponent window: last 15 opponent games, shrink k=60 rows (position k=20); rows contributing need >=5 prior games
+  feature availability: median opponent rows in window train 145 test 82 ; games with 0 opp rows: train 243 test 255
+
+  [B  opponent points allowed OVER EXPECTATION (mean residual of opposing players), shrunk]
+   x (2025) sd 0.692; spearman(x, e) 2025 0.094, 2026 0.025
+   fit 2025: n=18667  b = 1.021 [0.883, 1.161]
+  test 2026: n=4166  RMSE 6.903 -> 6.893  gain 0.0102 [-0.0113, 0.0335]  MAE 5.450 -> 5.417  gain 0.0322 [0.0069, 0.0581]
+     2026 games vs weakest-defence decile (x high) residual: n=421 mean 0.71 [0.11, 1.36]
+     2026 games vs strongest-defence decile (x low) residual: n=418 mean -0.67 [-1.31, -0.03]
+
+  [B-raw opponent raw fantasy points allowed per opposing player-game minus league mean, shrunk]
+   x (2025) sd 0.746; spearman(x, e) 2025 0.090, 2026 0.032
+   fit 2025: n=18667  b = 0.892 [0.760, 1.019]
+  test 2026: n=4166  RMSE 6.903 -> 6.889  gain 0.0137 [-0.0066, 0.0351]  MAE 5.450 -> 5.419  gain 0.0307 [0.0089, 0.0539]
+     2026 games vs weakest-defence decile (x high) residual: n=423 mean 0.19 [-0.44, 0.81]
+     2026 games vs strongest-defence decile (x low) residual: n=419 mean -0.60 [-1.21, 0.04]
+
+  [B-pos opponent points-over-expectation allowed to the player's position group, shrunk]
+   x (2025) sd 0.894; spearman(x, e) 2025 0.081, 2026 0.028
+   fit 2025: n=18667  b = 0.685 [0.571, 0.804]
+  test 2026: n=4166  RMSE 6.903 -> 6.890  gain 0.0128 [-0.0060, 0.0318]  MAE 5.450 -> 5.420  gain 0.0296 [0.0101, 0.0511]
+     2026 games vs weakest-defence decile (x high) residual: n=417 mean 0.55 [-0.08, 1.17]
+     2026 games vs strongest-defence decile (x low) residual: n=419 mean -0.85 [-1.46, -0.21]
+
+  [A + B] (each coefficient fitted separately on 2025)
+  test 2026: n=3913  RMSE 6.881 -> 6.840  gain 0.0415 [0.0037, 0.0817]  MAE 5.424 -> 5.378  gain 0.0460 [0.0073, 0.0854]
+
+done. B = 2000 bootstrap draws (player-clustered), seed 20261207
