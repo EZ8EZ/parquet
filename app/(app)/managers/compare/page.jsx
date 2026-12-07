@@ -17,7 +17,7 @@
  * numbers are scoped to the person, but TCI, posture, duration and fragility describe
  * a ROSTER AS IT STANDS TONIGHT. A departed manager holds no roster, so those four
  * belong to their successor, not to them. Rather than borrow the successor's numbers
- * (the exact bug `ManagerLink` in components/TradeParts.tsx guards against), a comparison
+ * (the bug a name-only link would invite), a comparison
  * involving a former manager says so and shows only what is genuinely theirs.
  */
 import Link from "next/link";
