@@ -9546,6 +9546,34 @@ Not changed:
 **Tests.** `lib/lockin/week7Locks.test.js`: the week-7 timeline, covering the four slots, Harden, Nembhard and
 Jabari's bench-return unlock. Also `knownLocks.test.js`, `stints.test.js` and `desk.test.js` (D176 block).
 
+## D190. WEEKLY LINES GRADED FROM THE OFFICIAL STANDINGS - the winner always, spread and total only on exact week totals
+
+**Why.** EZ Bets grades each week's posted lines once the week is played (D175). The Monday job read the winners and
+scores from Sleeper's matchups endpoint, which re-serves past lock-in weeks with recomputed scores (D146, D157).
+Against the official standings those scores pick the wrong winner in 7 of 42 games of weeks 1-6 (D187).
+**What.** `lib/odds/matchups.js` `gradeWeek(week, lines, results)` now takes `lib/odds/sos.js`
+`officialResults(...).results`, the same standings settlement the schedule section uses (D159, D187). In
+`scripts/odds/make-board.mjs` both read one set of standings copies, `officialStandings()`: the seed, the snapshot
+job's by-games file and today's roster objects, where fpts includes fpts_decimal (D181, D183).
+- **Moneyline and Brier:** the settled winner. That is the exhaustive split of a span's official wins over its
+  pairings, or the exact week totals where they exist.
+- **Spread and total:** only on exact points. Those come from a one-week standings span, where the change in each
+  roster's season points is its banked total for the week. Otherwise both stay null (ungraded), never guessed.
+- **A game ungraded outright** when the standings cannot settle it, or when its two sides disagree (two winners,
+  totals that do not mirror, or a win split that contradicts the exact points). The season Brier weights each week by
+  its settled games (`brierN`).
+- **Not graded yet** (null, so the next run tries again) while no standings span covers the week or none of its games
+  settles. The matchups endpoint is no longer read for a finished week's scores. It is still read for pairings only.
+- **Page:** "spread and total ungraded (no exact week totals)" replaces "0 of 0 covered". The method in "How these
+  lines are set" says where the grades come from.
+**Numbers.** Past weekly-line grades that change: **0.** The record is empty: every board so far, the bundled one and
+both on the data branch, posts week 8 lines, and week 8 has not been played. On 2026-12-07 the live copies (copies at
+3, 5 and 6 games) would settle the winner in 42 of 42 games of weeks 1-6, with exact points for week 6 only (7 of 7).
+Week 8 should grade in full on Mon 14 Dec, provided the snapshot job keeps a copy after week 7. With that copy, week 8
+is a one-week span.
+**Caveats.** A span longer than a week grades only the moneyline. A tie inside a span leaves the whole span unsettled
+(D187's rule). A week graded on another source before this change would keep its grade (there are none).
+
 ## D191. HOW-TO GUIDE - how Lock or Hold works and how to lock, once after the pick, then on request
 
 **Owner's ask.** "We also need a how to guide... make that number 1 priority the how to guide pop up"; "could also
