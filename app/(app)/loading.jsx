@@ -9,7 +9,7 @@
  * Roster or Record slot showed the reader nothing at all until the server came back.
  *
  * A route with a genuinely different shape still overrides this (see `/roster`, `/plan`,
- * `/league`, `/trade/finder`, `/lab/regret`, `/lab/counterfactual`). This is the
+ * `/league`, `/trade/finder`, `/lab/regret`). This is the
  * default, not a ceiling.
  *
  * See components/PageSkeleton.jsx for the measurement and the shape argument.

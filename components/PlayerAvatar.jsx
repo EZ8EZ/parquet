@@ -149,7 +149,7 @@ const SIZES = { xs: 24, sm: 32, md: 40, lg: 56 };
  * Re-exported from `lib/photos.js` (a plain, server-safe module) rather than
  * defined here: this file is `"use client"`, and Next.js refuses to call ANY
  * export of a client module from server-side code - a Server Component that needs
- * this check (app/drafts/parts.jsx, app/lab/counterfactual/page.jsx,
+ * this check (app/drafts/parts.jsx,
  * app/recap/page.jsx) has to import it from lib/photos.js directly instead. Kept
  * importable from here too so the two existing client callers (`ValuesList`,
  * `RankingBoard`) don't need to change.
@@ -186,7 +186,7 @@ export function PlayerAvatar({
     background: `linear-gradient(90deg, ${edge} 0 2px, var(--color-elevated) 2px)`,
   };
   // One implementation of this rule, in lib/photos.js, called rather than copied - the
-  // server-side call sites (`/recap`, `/drafts`, `/lab/counterfactual`) gate on the very
+  // server-side call sites (`/recap`, `/drafts`) gate on the very
   // same function, and this component disagreeing with them about the answer is a
   // hydration mismatch. Defaults ON; see this file's header and D90.
   const usePhotos = photosEnabled();
