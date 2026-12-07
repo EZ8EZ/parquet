@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Scale, Trophy } from "lucide-react";
+import { SeasonNav, seasonChips } from "@/components/recap/SeasonNav";
+import { seasonLabel } from "@/lib/seasonStory";
 import { getLeagueHistory } from "@/lib/history";
 import { AWARD_GROUPS, awardsPageData } from "@/lib/superlatives";
 import { Card, Chip, Disclosure, EmptyState, List, ListRow, PageHeader, SectionHeader, Sheet, Tabs } from "@/components/ui";
@@ -10,14 +12,14 @@ import { AwardPoster } from "@/components/AwardTitleCard";
 import { Onward } from "@/components/Onward";
 export const dynamic = "force-dynamic";
 /*
- * THE TROPHY ROOM (D213). Titles first, then the record book, then each season's awards
- * (lib/seasonAwards, D207), then the career superlatives: your own first, then by group as
+ * LEAGUE HISTORY (D213, folded into the recap D214): the recap's first tab. Titles first (each
+ * opens its season's recap, where that season's awards live), then the record book, then the
+ * career superlatives: your own first, then by group as
  * rows that open a sheet with the title card, the definition and the runners-up. Every figure
  * is a published measurement; the copy states what happened (D6).
  */
 
 const f1 = (x) => (Number.isFinite(x) ? (Number.isInteger(x) ? String(x) : x.toFixed(1)) : "");
-const who = (x) => (x.manager ? `${x.name} · ${x.manager}` : x.name);
 
 function Titles({ titles }) {
   if (!titles.length) return null;
@@ -36,6 +38,7 @@ function Titles({ titles }) {
                   </span>
                 </span>
               }
+              href={`/recap?season=${t.season}`}
               title={t.name}
               meta={`${t.label}${t.manager ? ` · ${t.manager}` : ""}`}
               value={t.finalScore ? `${f1(t.finalScore.winner)}-${f1(t.finalScore.loser)}` : null}
@@ -66,43 +69,6 @@ function Records({ records }) {
           </Card>
         ))}
       </div>
-    </section>
-  );
-}
-
-function Seasons({ seasons }) {
-  if (!seasons.length) return null;
-  return (
-    <section className="mb-4" aria-labelledby="by-season">
-      <SectionHeader id="by-season" title="Season by season" />
-      <Tabs
-        label="Seasons"
-        items={seasons.map((s) => ({
-          id: `s${s.season}`,
-          label: s.label,
-          content: (
-            <List aria-label={`${s.label} awards`}>
-              {s.awards.map((a) => (
-                <li key={a.id}>
-                  <ListRow
-                    title={a.title}
-                    meta={
-                      <>
-                        <span className="font-medium text-muted">{who(a)}</span>
-                        <span className="block figure">{a.stat}</span>
-                      </>
-                    }
-                  />
-                </li>
-              ))}
-            </List>
-          ),
-        }))}
-      />
-      <Link href="/recap" className="mt-1 inline-flex min-h-11 items-center gap-0.5 text-note font-semibold text-accent-text">
-        Each season&apos;s story
-        <ChevronRight size={16} aria-hidden="true" />
-      </Link>
     </section>
   );
 }
@@ -231,10 +197,10 @@ export default async function AwardsPage() {
   );
   return (
     <div>
-      <PageHeader kicker="League awards" title="The Trophy Room" subtitle="Titles, records, and what was earned along the way" />
+      <PageHeader kicker="Season recap" title="League history" subtitle="Every title, the record book, and career awards" />
+      <SeasonNav seasons={seasonChips(h.chain, seasonLabel)} active="history" historyHref="/awards" />
       <Titles titles={room.titles} />
       <Records records={room.records} />
-      <Seasons seasons={room.seasons} />
 
       {awards.length === 0 ? (
         <EmptyState

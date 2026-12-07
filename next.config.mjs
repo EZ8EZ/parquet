@@ -6,6 +6,8 @@ const nextConfig = {
    * board's own desk memo is 30 seconds too, so nothing shown is older than a refresh would be.
    */
   experimental: { staleTimes: { dynamic: 30 } },
+  /** D214: the recap's share card reads its two Inter weights from disk by a built path the tracer cannot see. */
+  outputFileTracingIncludes: { "/api/og/recap": ["./assets/og/*.ttf"] },
   /**
    * /web is gone and its readers are not. The trade web shipped with a URL that four
    * other surfaces were linking (`/web?trade=<id>`), plus whatever anyone bookmarked

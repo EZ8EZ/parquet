@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Fragment } from "react";
 import {
   Award,
   BookOpen,
@@ -20,6 +20,7 @@ import { ordinal } from "@/lib/derive/describe";
 import { loadSeasonRecap } from "@/lib/recap";
 import { loadSeasonStories, seasonLabel } from "@/lib/seasonStory";
 import { SeasonScene } from "@/components/recap/SeasonScene";
+import { SeasonNav, seasonChips } from "@/components/recap/SeasonNav";
 import { Card, Chip, Disclosure, EmptyState, List, ListRow, PageHeader, Tabs } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { photosEnabled } from "@/lib/photos";
@@ -66,50 +67,54 @@ function finishChip(place, playoffTeams) {
   return null;
 }
 
-/** One row of seasons, newest first; the open one is lit. */
-function SeasonRow({ stories, active }) {
-  if (stories.length < 2) return null;
-  return (
-    <nav aria-label="Seasons" className="-mx-1 mb-3 flex flex-wrap gap-1.5">
-      {stories.map((s) => {
-        const on = s.season === active;
-        return (
-          <Link
-            key={s.season}
-            href={`/recap?season=${s.season}`}
-            aria-current={on ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 items-center rounded-control px-3 text-note font-semibold transition-colors",
-              on ? "bg-accent-wash text-accent-text ring-1 ring-inset ring-accent-edge" : "bg-surface text-secondary hover:bg-surface-2 hover:text-ink",
-            )}
-          >
-            {s.label}
-            {!s.finished && <span className="ml-1 font-normal">so far</span>}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-/** The season told as a story (D203, narrated D207): a chapter title and a few paragraphs. */
+/**
+ * The season told as a story (D203, narrated D207), set for reading (D214): the chapter title
+ * as the page's display line, the scene, then the paragraphs at a reading size and measure.
+ */
 function StoryCard({ story }) {
   if (!story) return null;
   return (
-    <Card className="mb-3" data-testid="season-story">
-      <h2 className="mb-1 flex items-center gap-2 text-meta font-semibold text-secondary">
-        <BookOpen size={16} aria-hidden="true" />
+    <article className="mb-4 rounded-card bg-surface px-4 pb-5 pt-4" data-testid="season-story">
+      <h2 className="flex items-center gap-2 text-micro font-semibold uppercase tracking-wide text-secondary">
+        <BookOpen size={14} aria-hidden="true" />
         {story.finished ? `The story of ${story.label}` : `${story.label} so far`}
       </h2>
-      {story.title && <p className="mb-2 text-lede font-bold text-ink">{story.title}</p>}
-      <SeasonScene scene={story.scene} />
-      {story.paragraphs.map((p, i) => (
-        <p key={i} className={cn("text-body text-ink", i > 0 && "mt-2")}>
-          {p}
-        </p>
-      ))}
-    </Card>
+      {story.title && <p className="mt-1.5 text-balance text-display font-bold leading-tight text-ink">{story.title}</p>}
+      {story.scene && (
+        <div className="mt-3">
+          <SeasonScene scene={story.scene} />
+        </div>
+      )}
+      <div className="mt-3 max-w-[62ch] space-y-3 text-[15px] leading-[1.65] text-ink">
+        {story.paragraphs.map((p, i) => (
+          <Fragment key={i}>
+            {i === story.liveFrom && (
+              <p className="flex items-center gap-2 pt-1 text-micro font-semibold uppercase tracking-wide text-accent-text" aria-hidden="true">
+                <span className="h-px flex-1 bg-border" />
+                Where it stands
+                <span className="h-px flex-1 bg-border" />
+              </p>
+            )}
+            <p className={cn(i === 0 && "text-lede leading-[1.55]")}>{p}</p>
+          </Fragment>
+        ))}
+      </div>
+    </article>
   );
+}
+
+/** What a shared recap link unfurls as (D214): the season and its chapter, with its own card. */
+export async function generateMetadata({ searchParams }) {
+  const sp = await searchParams;
+  const want = typeof sp?.season === "string" && /^\d{4}$/.test(sp.season) ? sp.season : null;
+  const h = await getLeagueHistory().catch(() => null);
+  const stories = h ? await loadSeasonStories(h).catch(() => []) : [];
+  const story = (want && stories.find((s) => s.season === want)) || stories.find((s) => s.finished);
+  if (!story) return { title: "Season recap" };
+  const title = `${story.finished ? story.label : `${story.label} so far`}${story.title ? `: ${story.title}` : ""}`;
+  const description = story.paragraphs[0]?.split(/(?<=\.)\s/)[0] ?? "";
+  const images = [{ url: `/api/og/recap?season=${story.season}`, width: 1200, height: 630, alt: title }];
+  return { title: `${title} · Season recap`, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
 }
 
 export default async function RecapPage({ searchParams }) {
@@ -123,7 +128,7 @@ export default async function RecapPage({ searchParams }) {
     return (
       <div>
         <PageHeader kicker="Season recap" title={`The ${live.label} season`} subtitle="Still being played" />
-        <SeasonRow stories={stories} active={live.season} />
+        <SeasonNav seasons={seasonChips(h.chain, seasonLabel)} active={live.season} historyHref="/awards" />
         <StoryCard story={live} />
         <Onward from="/recap" />
       </div>
@@ -198,7 +203,7 @@ export default async function RecapPage({ searchParams }) {
         title={`The ${seasonLabel(season)} season`}
         subtitle={isLatest ? "The last season that finished" : "A finished season"}
       />
-      <SeasonRow stories={stories} active={season} />
+      <SeasonNav seasons={seasonChips(h.chain, seasonLabel)} active={season} historyHref="/awards" />
       {currentSeasonNote && isLatest && (
         <Disclosure className="-mt-3 mb-1" summary="Which season this is">
           <p>This recaps the last season that actually finished. {currentSeasonNote}</p>

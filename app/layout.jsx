@@ -13,7 +13,11 @@ const inter = localFont({
   display: "swap",
 });
 
+// Absolute links in share cards (D214): the production address unless Vercel names another.
+const SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://parquet-ez.vercel.app";
+
 export const metadata = {
+  metadataBase: new URL(SITE),
   title: "Parquet - Lock or Hold",
   description:
     "A Sleeper companion for lock-in dynasty basketball: what to lock, what to hold, and what your players are worth.",
