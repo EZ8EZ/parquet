@@ -9609,3 +9609,25 @@ A lock the feed moved past, as for most locks (Vassell, Camara, Anunoby, Bridges
 **Open question for the owner.** Before Jokic's game tonight, the app counts his slot as "-" (0), while Parquet carries his 36.5 as an open score at risk. Whether the earlier score can still be locked up to tip decides which convention is right.
 
 **Tests.** `lib/lockin/week7Locks.test.js` adds Jokic and Bridges from the real copies: the held rule finds neither, the report holds Bridges at 22, and an open report keeps Jokic unlocked under stray reads.
+
+## D193. SWAPS SHOW POINTS FOR TOO - the tiebreak after record, shown where the win chance does not move
+
+**Ask (owner, Dec 7):** "The swap line needs to take into account the concept of wanting to not only win but maximize your points or points for (pf) in case the standings are tight and they are the tiebreaker after record."
+
+**What was already true.**
+- The swap line (Tonight, `sequence.js` `swapAnalysis`) and every Lock or Hold call (`policy.js`) maximise expected points, not win chance. They were already PF-maximising.
+- The Win % tab's swap rows showed only the win chance. With a win chance pinned near 100% or 0%, every swap read "≈ same", so the tab said nothing about points.
+
+**Why it matters now.** In week 7, rosters 6, 13 and 4 are all 5-1. Roster 6 leads roster 13 by 23.0 PF. The tiebreak is live.
+
+**Change.**
+- Each what-if option carries `pointsDelta`: the paired change in expected points against the plan, from the same simulation nights (`pointsDiff` in `matchup.js`).
+- It also carries `pointsReal`: whether the change clears 2 standard errors and 0.1.
+- Each swap row on the Win % tab shows the change under the win chance: "+1.2 pts", "−0.9 pts", or "≈ same pts" (`pointsCell` in `matchupView.js`).
+- A swap already in the plan shows "the plan" and no points figure.
+
+**Not changed.** No opponent or defence adjustment. The forecast is the player's own games (`model.js`), so "he plays the Kings" moves nothing. Whether opponent points allowed adds anything out of sample over the current model is unmeasured. It would need a study, like the head-to-head one that measured past meetings at partial correlation 0.026, before it goes into any number.
+
+**Tests.**
+- `matchup.test.js`: `pointsDiff` gives the paired mean and its standard error.
+- `matchupView.test.js`: every fixture swap has a points figure, and `pointsCell` formats up, down and noise.
