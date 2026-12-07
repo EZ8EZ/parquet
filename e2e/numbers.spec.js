@@ -2,14 +2,15 @@ import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
-// The Numbers beta (D166, D167): two tools, each opening with the decision it serves.
-test.describe("Numbers (beta)", () => {
+// Numbers (D166, D167; public, D188): two tools, each opening with the decision it serves.
+test.describe("Numbers", () => {
   test("Lock Value sorts, filters and draws tiers; Weeks Ahead marks your team", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/numbers");
     await expect(page.getByRole("heading", { level: 1, name: "Numbers" })).toBeVisible();
-    await expect(page.getByText("Beta", { exact: true })).toBeVisible();
+    // D188: Numbers is a public page; "Beta" now names the tab behind the password, so no Beta chip here
+    await expect(page.locator("main").getByText("Beta", { exact: true })).toHaveCount(0);
     const value = page.locator('[data-numbers-tool="value"]');
     await expect(value).toContainText("Use it for:");
     // D178: how to read the tiers is one tap away, not a paragraph above the board

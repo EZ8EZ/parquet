@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
-import { BASE_URL, E2E_PORT } from "./e2e/constants.js";
+import { BASE_URL, E2E_PASSWORD, E2E_PORT } from "./e2e/constants.js";
 
 /**
  * Optional local override for the Chromium binary. Some sandboxes ship a single
@@ -73,6 +73,8 @@ export default defineConfig({
       // EZ Bets shows the bundled board, not whichever board the weekly job last kept on the data
       // branch (an unreachable address makes lib/odds/board.js fall back), so its specs test this tree
       PARQUET_ODDS_BOARD_URL: "http://127.0.0.1:9/odds-board.json",
+      // D188: focus mode on, as in production; specs carry the full-access cookie unless they test the public view
+      PARQUET_FULL_ACCESS_PASSWORD: E2E_PASSWORD,
     },
   },
 });

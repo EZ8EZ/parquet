@@ -6,24 +6,50 @@
  * The chip is fixed over the header's right end, outside #app-content, so the page behind can
  * be made `inert` while the menu is open. The menu is a modal dialog dropping from the chip:
  * focus is trapped, Escape and the scrim close it, and focus returns to the chip.
- * Contents: the team you are viewing as (switch team), then in focus mode the two public
- * pages; otherwise search, the four tab hubs and the utility pages (lib/nav.js).
+ * Contents (D188): the team you are viewing as (switch team), then one row per public page
+ * (lib/publicPages.js) and, with the password, a Beta row; every other page is in the Beta hub.
+ * Rows are an icon and a short label (D186). A full-access visitor can "View as public" (a
+ * preview cookie, the password kept); while previewing, a pill at the bottom offers Exit.
  */
 import { Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronRight, ExternalLink, Menu, RefreshCw, UserRound, X } from "lucide-react";
+import { Beaker, ChevronDown, ChevronRight, ExternalLink, Eye, EyeOff, Menu, RefreshCw, UserRound, X } from "lucide-react";
 import { REFRESH_EVENT, REFRESH_STATE_EVENT } from "./lockin/RefreshControl";
 import { startOverAction } from "@/lib/auth/startOver";
-import { PUBLIC_PAGES, chipPageName, primarySurfaces, tabOf, utilitySurfaces } from "@/lib/nav";
+import { setPublicPreview } from "@/lib/auth/preview";
+import { activeMenuHref, chipPageName, isOlderPage, menuRows } from "@/lib/nav";
 import { cn } from "@/lib/ui";
 import { iconForSurface } from "./nav-icons";
 import { TeamAvatar } from "./TeamAvatar";
-import { SearchPanel } from "./SearchPanel";
 
 export const APP_CONTENT_ID = "app-content";
 
-const DESK_SEARCH_PARAM = "find";
+/** Where "exit public view" returns: the page asked for (?next= on the picker), else this page. */
+function previewBack() {
+  const { pathname, search } = window.location;
+  if (pathname === "/teams") return new URLSearchParams(search).get("next") || "/";
+  return `${pathname}${search}`;
+}
+
+/** The preview switch as a form: on (from the menu) or off (the pill and the menu). */
+function PreviewForm({ on, className, children, label }) {
+  return (
+    <form
+      action={setPublicPreview}
+      onSubmit={(e) => {
+        const back = e.currentTarget.elements.namedItem("back");
+        if (back) back.value = previewBack();
+      }}
+    >
+      <input type="hidden" name="preview" value={on ? "on" : "off"} />
+      <input type="hidden" name="back" defaultValue="/" />
+      <button type="submit" aria-label={label} className={className}>
+        {children}
+      </button>
+    </form>
+  );
+}
 
 const subscribeRefresh = (cb) => {
   window.addEventListener(REFRESH_STATE_EVENT, cb);
@@ -118,9 +144,12 @@ export function Desk({ data }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [expanded, close]);
 
-  const activeTab = tabOf(pathname);
-  const pages = focus ? PUBLIC_PAGES.map(({ week, ...p }) => ({ ...p, badge: week ? toDecide : null })) : null;
+  const lit = activeMenuHref(pathname);
+  const rows = menuRows(!focus);
   const pageName = seat ? chipPageName(pathname) : null;
+  // D188: an older page says so in the chip: a beaker and "Beta"
+  const older = isOlderPage(pathname);
+  const preview = !!data?.preview;
 
   return (
     <>
@@ -150,6 +179,7 @@ export function Desk({ data }) {
                 <>
                   {/* the page name last, so the name reads cleanly: "Menu, viewing as <team>, on Lock or Hold" */}
                   <span className="sr-only">Menu, viewing as {seat.label}, on </span>
+                  {older && <Beaker size={13} aria-hidden="true" className="mr-1 inline-block align-[-2px] text-warn" />}
                   {pageName}
                 </>
               ) : seat ? (
@@ -209,37 +239,22 @@ export function Desk({ data }) {
                   </span>
                   <span className="shrink-0 text-meta font-semibold text-accent-text">{seat ? "Switch" : "Pick"}</span>
                 </Link>
-                {pages ? (
+                <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
+                  {rows.map((s) => {
+                    const row = { href: s.href, label: s.label, Icon: iconForSurface(s.href), active: lit === s.href, badge: s.week ? toDecide : null };
+                    return <li key={s.href}>{s.week ? <Suspense fallback={<MenuRow {...row} />}><WeekRow pathname={pathname} {...row} /></Suspense> : <MenuRow {...row} />}</li>;
+                  })}
+                </ul>
+                {data?.canPreview || (data?.focusOn && !focus) || seat?.sleeperHref ? (
                   <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
-                    {pages.map((s) => (
-                      <li key={s.href}>
-                        <MenuRow {...s} Icon={iconForSurface(s.href)} active={chipPageName(pathname) === s.label} />
+                    {data?.canPreview && (
+                      <li>
+                        <PreviewForm on={!preview} className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-surface-2">
+                          {preview ? <EyeOff size={18} aria-hidden="true" className="shrink-0 text-secondary" /> : <Eye size={18} aria-hidden="true" className="shrink-0 text-secondary" />}
+                          <span className="min-w-0 flex-1 text-body font-semibold text-ink">{preview ? "Exit public view" : "View as public"}</span>
+                        </PreviewForm>
                       </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <>
-                    <Suspense fallback={null}>
-                      <SearchPanel basePath={pathname} param={DESK_SEARCH_PARAM} />
-                    </Suspense>
-                    <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
-                      {primarySurfaces().map((s) => {
-                        const row = { href: s.href, label: s.label, sub: s.sub, Icon: iconForSurface(s.href), active: activeTab === s.tab, badge: s.tab === "week" ? toDecide : null };
-                        return <li key={s.href}>{s.tab === "week" ? <Suspense fallback={<MenuRow {...row} />}><WeekRow pathname={pathname} {...row} /></Suspense> : <MenuRow {...row} />}</li>;
-                      })}
-                    </ul>
-                    <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
-                      {/* the menu's own search box and team row already cover these two (D155) */}
-                      {utilitySurfaces().filter((s) => s.href !== "/settings" && s.href !== "/teams").map((s) => (
-                        <li key={s.href}>
-                          <MenuRow href={s.href} label={s.label} sub={s.sub} Icon={iconForSurface(s.href)} active={pathname === s.href} />
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {(data?.focusOn && !focus) || seat?.sleeperHref ? (
-                  <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
+                    )}
                     {data?.focusOn && !focus && (
                       <li>
                         <form action={startOverAction}>
@@ -268,6 +283,19 @@ export function Desk({ data }) {
           )}
         </div>
       </nav>
+      {/* D188: while a full-access visitor previews the public view, this stays on screen, one tap from full view */}
+      {preview && (
+        <div role="status" aria-label="Public view preview" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(env(safe-area-inset-bottom)+0.75rem)]" data-preview-pill>
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-elevated py-1 pl-3 pr-1 shadow-[var(--shadow-pop)]">
+            <Eye size={15} aria-hidden="true" className="shrink-0 text-accent-text" />
+            <span className="text-meta font-semibold text-ink">Public view</span>
+            <PreviewForm on={false} label="Exit public view" className="ml-1 inline-flex min-h-9 items-center gap-1 rounded-full bg-accent px-3 text-meta font-semibold text-accent-ink transition-colors hover:bg-accent-strong">
+              <X size={14} aria-hidden="true" />
+              Exit
+            </PreviewForm>
+          </div>
+        </div>
+      )}
     </>
   );
 }

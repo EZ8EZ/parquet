@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { LENS_COOKIE } from "../lib/auth/entry";
-import { BASE_URL } from "./constants";
+import { FULL_ACCESS_COOKIE, accessToken } from "../lib/auth/focus";
+import { BASE_URL, E2E_PASSWORD } from "./constants";
 /**
  * Console/page-error capture shared by every spec.
  *
@@ -85,10 +86,10 @@ export async function expectStableChrome(page) {
  * change WHOSE data the suite is looking at, only whether the picker intercepts
  * the very first request.
  */
-export async function primeLens(page, rosterId = 1) {
-  await page
-    .context()
-    .addCookies([
-      { name: LENS_COOKIE, value: String(rosterId), url: BASE_URL },
-    ]);
+export async function primeLens(page, rosterId = 1, { full = true } = {}) {
+  const cookies = [{ name: LENS_COOKIE, value: String(rosterId), url: BASE_URL }];
+  // D188: the e2e server runs focus mode (playwright.config.mjs); the suite browses with the
+  // password's cookie unless a spec asks for the public view
+  if (full) cookies.push({ name: FULL_ACCESS_COOKIE, value: await accessToken(E2E_PASSWORD), url: BASE_URL });
+  await page.context().addCookies(cookies);
 }

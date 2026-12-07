@@ -9,7 +9,6 @@ import {
   BookText,
   CalendarCheck,
   ClipboardCheck,
-  CalendarDays,
   CalendarRange,
   Repeat,
   Scale,
@@ -28,9 +27,10 @@ import {
   Target,
   Trophy,
   Users,
-  ArrowLeftRight, LockKeyhole, Ticket, Sigma, ChartColumnIncreasing } from "lucide-react";
+  ArrowLeftRight, ArrowRightLeft, Beaker, LockKeyhole, Ticket, Sigma, ChartColumnIncreasing } from "lucide-react";
 export const NAV_ICONS = {
-  "/": CalendarDays,
+  // D188: "/" is the lock board for everyone (the menu row); "/lockin" is the same board
+  "/": LockKeyhole,
   "/lockin": LockKeyhole,
   "/roster": Users,
   "/plan": Target,
@@ -55,6 +55,8 @@ export const NAV_ICONS = {
   "/odds": Ticket,
   "/numbers": Sigma,
   "/max-pf": ChartColumnIncreasing,
+  "/trades": ArrowRightLeft,
+  "/beta": Beaker,
   "/about": Info,
   "/methodology": FlaskConical,
   "/settings": Search,

@@ -1,11 +1,11 @@
 /**
- * NUMBERS (D166, D167; beta): the app's own lock-in measures for the data-minded, each tool tied to
+ * NUMBERS (D166, D167; public, no longer labelled beta since D188): the app's own lock-in measures for the data-minded, each tool tied to
  * a decision. Lock Value (who banks the most in a slot, in tiers) and Weeks Ahead (every team's
  * projected banked points by week). Buy / Sell was dropped in D167. Public, like the lock page
  * and EZ Bets; the data is rebuilt every morning (.github/workflows/numbers.yml, lib/numbers/load.js), so the page
  * computes nothing heavy itself.
  */
-import { Chip, PageHeader, Tabs } from "@/components/ui";
+import { PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { LockValueTool, WeeksAheadTool } from "@/components/numbers/NumbersTools";
 import { loadNumbers } from "@/lib/numbers/load";
@@ -35,7 +35,6 @@ export default async function NumbersPage({ searchParams }) {
       <PageHeader
         kicker={d.league}
         title="Numbers"
-        aside={<Chip tone="accent" size="sm">Beta</Chip>}
         subtitle={`Our own lock-in measures, each tied to a decision. Built ${asOf}, refreshed every morning.`}
       />
       <Tabs
@@ -47,7 +46,7 @@ export default async function NumbersPage({ searchParams }) {
           { id: "weeks", label: "Weeks Ahead", content: <WeeksAheadTool v={weeksAhead(d, me)} /> },
         ]}
       />
-      <p className="mt-5 text-meta text-secondary">Beta: tell us what you would change, add or drop. Rostered players only; free agents are not in the data yet.</p>
+      <p className="mt-5 text-meta text-secondary">Tell us what you would change, add or drop. Rostered players only; free agents are not in the data yet.</p>
       <Onward from="/numbers" />
     </div>
   );

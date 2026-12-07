@@ -9429,3 +9429,50 @@ gaps: Flick the Clint +1.63 (5-1, faced #2, left #14); Sweet Home Wembanyama -1.
 **Caveats.** Strength is today's (a team that has since traded up or down is rated as it is now); a team never meets
 itself, so a strong team's schedule reads slightly easier; expected wins carry the model's own error; with 6 games,
 any figure under about one win is within ordinary spread.
+
+## D188. THREE PUBLIC PAGES, EVERYTHING ELSE IN BETA; THE PASSWORD ON THE TEAM PICKER; VIEW AS PUBLIC
+
+**Why.** The owner wants the live app to show only the rebuilt pages, with everything not yet redone behind one
+"Beta" tab, and the lock kept: "maybe the lock is an option you have on that initial team chooser page ... if the
+right password is in, after you select team, you have full menu with beta stuff. Otherwise you only have the ones
+we have before." And: "if you're in the full unlocked version you need a way to be able to view it as [a locked]
+person." The menu had grown to search, four hubs and seven utility rows with the password, and the password box sat
+at the bottom of the lock page (D153), where a first-time visitor never sees it.
+**Public set.** One list, `lib/publicPages.js`: Lock or Hold (`/`, `/lockin`), EZ Bets (`/odds`), Numbers (`/numbers`),
+plus the team picker and the claim link. `FOCUS_OPEN` (lib/auth/focus.js) is built from it and the menu draws from
+it, so a page moves between public and Beta in one line. **By the owner's choice the report card (D181), true max PF
+(D182, D185) and the trade tracker (D183) are no longer public**: they need the password and sit at the top of the
+Beta hub. EZ Bets' onward links now point at public pages.
+**The password.** Entered at the bottom of `/teams`: an optional field ("Password", placeholder "Optional", or
+"Needed for that page" when the proxy sent the visitor there for one). Tapping a team checks it first
+(`unlockWithPassword`, lib/auth/unlock.js: same HMAC cookie, same constant-time compare) and saves the team either
+way. Right: full access, and on to `next`. Wrong: the team is saved, the field says so inline, and nothing navigates.
+Empty: a public visitor, sent to `next` only when it is public (else the lock page, so a locked `next` never bounces
+back). A page that needs the password now redirects to `/teams?next=<page>` instead of `/unlock`; the picker is open
+to everyone, so this cannot loop with the no-team redirect. `/unlock` and its page are gone; `/unlock` redirects to
+`/teams` (Next passes `?next=` through). The lock page's password box (D153, `UnlockBox`) is removed.
+**The menu.** Public: Lock or Hold, EZ Bets, Numbers. With the password: the same three, then Beta. Each row is an
+icon and a short label, no sub-line (D186). The menu is the top-right chip's panel (D155), a vertical list, so four
+rows fit 390 px with room; no grouping of the stat pages was needed. Search, the three hubs and the utility pages
+moved to `/beta`.
+**The Beta hub** (`/beta`, password only): search, then New (Report card, Max PF, Trades), Team, Trade, League and
+More (search page, how it works, methodology, commissioner tools, design system), each section's hub first; every
+registry page outside the menu is one tap away (a unit test checks all of them). On older pages the chip shows a
+beaker and "Beta" (its accessible name ends "on Beta"); the New pages keep their own names.
+**View as public.** A full-access visitor's menu, and the Beta hub, offer "View as public" (eye icon). It sets a
+second cookie, `parquet_preview`; while it is set the proxy, the menu and the pages treat the visitor exactly as
+public (`accessView`, lib/auth/focus.js), and the full-access cookie stays untouched. A pill at the bottom ("Public
+view" with Exit) and a menu row ("Exit public view") clear it with one tap, no password. "See it as a new visitor"
+clears both cookies. The preview means nothing when the password variable is unset.
+**Numbers** loses its "Beta" chip: it is a public page, and "Beta" now names the tab behind the password.
+**Copy (DESIGN.md principles 5 and 6).** The hub has no subtitle and its rows no sub-lines; the password field has a
+label and a placeholder, no helper sentence; a wrong password reads "Wrong password. Team saved." with Continue;
+full access reads "Full access" with a check; the preview pill is an eye, "Public view" and Exit.
+**Tests.** e2e now runs the dev server with `PARQUET_FULL_ACCESS_PASSWORD` set, as production does; `primeLens` adds
+the full-access cookie unless a spec asks for the public view. New: proxy and unit tests for the public set, the
+`/teams?next=` redirect, no loop, the cookie, the preview on and off; e2e for the public menu (no Beta), the full menu,
+the hub, the chip, the preview round trip and the password on the picker (wrong, then right).
+**`PARQUET_FULL_ACCESS_PASSWORD` stays in use.** Without it the whole app is open, as before.
+**What would change this.** The owner moving a page between public and Beta (one line in `lib/publicPages.js`); a
+rebuilt page leaving New for the menu; or a menu long enough that the panel scrolls at 390 px, which would bring back
+grouping.
