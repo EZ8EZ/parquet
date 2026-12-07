@@ -9570,3 +9570,42 @@ Reopen: the "?" beside the brand, and a "How to" row in the menu.
 **Tests.** `lib/guide.test.js`; `e2e/guide.spec.js` (first visit opens once and stays shut, card order, both reopen
 paths, Beta card with full access, axe). `primeLens` marks the guide seen unless `{ guide: true }`; the picker-password
 test in `e2e/nav.spec.js` dismisses the guide, covering the real pick-to-guide path.
+
+## D192. A SCORE THAT LINGERS IS NOT A LOCK - the held rule needs the settled feed; reports can say "not locked"
+
+**The report.** Week 7, Sun 6 Dec, 4:42 PM PT, the owner's Sleeper screenshots:
+- **Jalen Squadron (roster 5) 129.50 against Sweet Home Wembanyama (roster 14) 189.50, 13% to win.**
+  - Parquet showed 167.5 against 157.5 and 99%.
+  - Sleeper's public feed read 155.0 against 157.5.
+- **Wrong on our side:**
+  - Nikola Jokic counted 38.0 "Locked for certain". The app shows him NOT locked, playing tonight.
+  - Roster 14's five locks were missed: Porter 27, Durant 26, Wembanyama 41.5, Adebayo 37.5, Washington 24.5.
+- **Right:** Mikal Bridges 22.0 locked, Terror Twins 223.00 (D189).
+
+**Why D189's held rule fired on Jokic.**
+- The rule counted a lock when a run of copies kept the earlier score until 30 minutes past the next tip. Jokic's 38.0 stayed until 03:19 UTC, about 3.3 h after his 2 Dec tip, then moved to 36.5.
+- Locked Bridges left the same trace: 22.0 until 03:19, then his later 21.0, with stray reads of the earlier score afterwards in both cases.
+- The feed simply caught up late that night. Davion Mitchell (locked, D189) differs: his 22.5 stayed the majority read for days after the next tip.
+
+**Rule now (`heldLock`).** Measure from 3 h past the next tip (`HOLD_SETTLE_MS`), when the game and Sleeper's catch-up are over. The earlier score must then be served for at least 2 h (`HOLD_MIN_MS`) and longer than every other score combined. Results:
+
+| Player | Reality | Result under the new rule |
+|---|---|---|
+| Mitchell | locked | passes |
+| Jokic | open | no lock |
+| Bridges | locked | no lock from the copies; his lock comes from the report |
+
+A lock the feed moved past, as for most locks (Vassell, Camara, Anunoby, Bridges), is still unprovable from the feed (D189). Only a report or a viewer mark shows it.
+
+**Reported NOT locked.** A known-locks entry can say `open: true` (`reportedOpen` in `knownLocks.js`). The slot then skips the held rule and never reads as locked from the scores.
+
+**Recorded from the screenshots** (`knownLocks.data.js`):
+- Bridges 22 (roster 5).
+- Roster 14's five locks.
+- Terror Twins: Barnes 36.5, Davis 34, Nembhard 25, Thompson 39.
+- Jeroman: LeBron James 25.5.
+- Jokic open.
+
+**Open question for the owner.** Before Jokic's game tonight, the app counts his slot as "-" (0), while Parquet carries his 36.5 as an open score at risk. Whether the earlier score can still be locked up to tip decides which convention is right.
+
+**Tests.** `lib/lockin/week7Locks.test.js` adds Jokic and Bridges from the real copies: the held rule finds neither, the report holds Bridges at 22, and an open report keeps Jokic unlocked under stray reads.
