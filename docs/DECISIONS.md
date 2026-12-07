@@ -9734,3 +9734,7 @@ DESIGN.md's "no uppercase tracked labels" now names one exception: a call or "yo
 5. Recorded: SGA 38.5, roster 6, week 7, as reported by the owner and confirmed by the official 217.0.
 **Result.** Week 7 for roster 6 now reads 217.0 banked, SGA in agreement with the rule, and one real difference: Jabari, where the rule locks 26 on Mon 30 Nov and the owner held (banked 18.5).
 **Limit.** A lock nobody recorded or tapped is still invisible; the review then shows the feed's score, and the official total beside it is the tell.
+
+## D200. THE GUIDE'S LOCK AND HOLD PILLS IN THE BOARD'S COLOURS
+
+The how-to guide drew its mock LOCK pill green (`positive`) and HOLD amber (`warn`), while the board's lean chips are violet for lock (`accent`) and blue for hold (`info`, D172). The owner chose the board's colours (7 Dec 2026), so a first-time reader learns the colours they will see every week. `components/HowToGuide.jsx`: LOCK is `bg-accent-wash text-accent-text` with the `accent-edge` ring, HOLD `bg-info-wash text-info` with the `info-edge` ring, the same tokens as `Chip tone="accent"` / `tone="info"`. Closes the item D198 left open. No copy changed.
