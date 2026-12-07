@@ -6,7 +6,7 @@ import { Opp } from "./Opp";
  * His lock lines (D165): for each game he has left, the score that would be worth locking
  * after it, so the owner's own "I want 33 from him before I lock" can be read against the
  * model's. The lines come from his own games (this slot alone); the model's call also weighs
- * the other open slots, so it can differ, and the note says so.
+ * the other open slots, so it can differ.
  */
 export function LockLines({ card, className }) {
   const v = lockLineView(card);
@@ -36,10 +36,7 @@ export function LockLines({ card, className }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-micro text-secondary">
-        {v.meanText ? `He's expected ${v.meanText} a game when he plays. ` : ""}
-        {"Each line counts the chance of a better game later and the chance he misses games. From his own games only; the model's call also weighs your other open slots."}
-      </p>
+      {v.meanText && <p className="mt-2 text-micro text-secondary">Expects {v.meanText} a game.</p>}
     </section>
   );
 }
