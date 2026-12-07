@@ -9862,3 +9862,32 @@ The four count tiles (Awards, Managers, Trades, Moves) are gone; they answered n
 - Sharpest lineups in 2022-23, 2024-25 and 2025-26 are unchanged.
 
 **Copy.** The Shark no longer says hand-made trades lack picks: D202 and D206 recorded them. Picks are left out because a drafted pick has no price of its own.
+
+## D214. THE SEASON IN PROGRESS GETS A STORY; THE RECAP BECOMES ONE PAGE WITH HISTORY AS ITS FIRST TAB
+
+**2026-27, written.** A season still being played now gets a written opening (`AUTHORED_PRELUDES` in `lib/seasonStory.authored.js`): its offseason, meaning the lottery, the rookie draft and the summer's trades, which no later week can change. 2026-27's is "Year Five": Boozer Cruise's first pick, PF / C's jump to No. 2, the 5-Year Plan making four of the first eight picks (and where each came from), and the 6-Month Plan's four offseason deals. It is shown only while the league and the first pick still match.
+
+**The rest is generated weekly.** Under a "Where it stands" rule, `tellSeason` tells a live season in the present tense from the standings on every load:
+- weeks played;
+- the lead and the scoring leader;
+- the best week;
+- last season's two finalists, as they stand now;
+- last place.
+
+It cannot go stale. Team names stand as subjects and objects without a conjugated verb ("The most points so far belong to The Terror Twins"), because names like The Terror Twins are plural and the rest singular.
+
+**Lottery odds** are stated only where record and true max PF order agree: 2025's six non-playoff teams order differently by the two, so Team nathang21's 20% (the worst either way) is stated and PF / C's jump is told by record position.
+
+**One page.** /awards is now League history, the recap's first tab. One row of tabs, History then every season newest first, is sticky under the header and scrolls sideways at 390px with the lit tab brought into view. The Trophy Room's season-by-season tabs are gone: each champion row opens that season's recap, where its awards already live. League's hub lists Recap and Drafts; /awards stays in the registry with `via: "/recap"`.
+
+**Reading layout.** The chapter is an article: its title at display size, a 17px first paragraph, then 15px at 1.65 line height, held to 62 characters a line.
+
+**Share cards.** A recap link unfurls with its own card (`/api/og/recap?season=`, 1200×630): the season, the chapter title and the final with the champion's Sleeper avatar, or for a live season the first line of where it stands.
+- Type is Inter, cut to two static Latin weights from the app's own variable font (`assets/og/`, 32 KB each).
+- The avatar is fetched by the route. The CDN labels JPEGs `image/png`, so the type is read from the bytes. A failed fetch gives a monogram.
+- `metadataBase` is the production address.
+- Caveat: a crawler reaches the card only once /recap is public; behind the password it is redirected to /teams.
+
+**Speed.** The stories and each season's recap are built once per corpus snapshot (keyed on the cached corpus's chain array), so the page, its metadata and its card share one build.
+
+**Error state.** /recap has its own boundary: "This season wouldn't load", with Try again and League history.
