@@ -1,11 +1,12 @@
 /**
- * NUMBERS (D166, D167; public, no longer labelled beta since D188): the app's own lock-in measures for the data-minded, each tool tied to
+ * NUMBERS (D166, D167; public since D188, labelled Beta again with a short intro in D197): the app's own lock-in measures for the data-minded, each tool tied to
  * a decision. Lock Value (who banks the most in a slot, in tiers) and Weeks Ahead (every team's
  * projected banked points by week). Buy / Sell was dropped in D167. Public, like the lock page
  * and EZ Bets; the data is rebuilt every morning (.github/workflows/numbers.yml, lib/numbers/load.js), so the page
  * computes nothing heavy itself.
  */
-import { Disclosure, PageHeader, Tabs } from "@/components/ui";
+import { FlaskConical } from "lucide-react";
+import { Chip, Disclosure, PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { LockValueTool, WeeksAheadTool } from "@/components/numbers/NumbersTools";
 import { loadNumbers } from "@/lib/numbers/load";
@@ -36,7 +37,25 @@ export default async function NumbersPage({ searchParams }) {
         kicker={d.league}
         title="Numbers"
         subtitle={`Built ${asOf}`}
+        action={
+          <Chip tone="info" icon={FlaskConical}>
+            Beta
+          </Chip>
+        }
       />
+      {/* D197: a new product, so it says what it is above the tools (the owner, 7 Dec 2026) */}
+      <section aria-label="What Numbers is" data-numbers-intro className="mb-4 rounded-card border border-info-edge bg-info-wash px-4 py-3 text-note text-ink">
+        <p className="font-semibold">New and still in beta: the lock engine&apos;s own numbers, for planning ahead.</p>
+        <ul className="mt-1.5 space-y-1 text-secondary">
+          <li>
+            <span className="font-semibold text-ink">Lock Value</span>: who banks the most in a lock-in slot, this week or over a standard 3-game week, in tiers of players worth about the same. Use it for pickups, trades and who gets your open slots.
+          </li>
+          <li>
+            <span className="font-semibold text-ink">Weeks Ahead</span>: every team&apos;s projected banked points for each week left, from its players&apos; game counts. Use it to see heavy and light weeks coming, yours and your opponents&apos;.
+          </li>
+        </ul>
+        <p className="mt-1.5 text-micro text-muted">Rebuilt every morning. Rostered players only for now. Expect changes while we tune it.</p>
+      </section>
       <Tabs
         label="Numbers tools"
         variant="segmented"

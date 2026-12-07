@@ -7,6 +7,7 @@ import { cn } from "@/lib/ui";
 import { assumeFromSearch, assumeHref, parseTypedScore, withAssume } from "@/lib/lockin/assumeView";
 import { useDeck } from "./PlayerDeck";
 import { SAVED_ASSUME_COOKIE, encodeSaved, weekEndMs } from "@/lib/lockin/savedAssume";
+import { shareFor } from "@/lib/lockin/shareLock";
 
 /** Replace the page's ?assume= in place (scroll kept), returning [go, pending]. */
 // D141: lock and play-on marks stay until changed (lib/lockin/savedAssume.js); the team is the
@@ -20,6 +21,23 @@ function rememberMarks(list) {
       : `${SAVED_ASSUME_COOKIE}=; path=/; max-age=0; samesite=lax`;
   } catch {
     // cookies blocked: the what-if still works for this visit
+  }
+}
+
+/**
+ * D195: a plain lock mark (no typed score) is what the Sleeper app shows, so it is shared with
+ * every viewer; another choice for that slot clears it. Fire and forget: the viewer's own mark
+ * already drives their board, and with no database the server answers shared: false.
+ */
+function shareMark(side, slot, prev, next) {
+  const state = shareFor(prev, next);
+  if (!state) return;
+  try {
+    const rosterId = /(?:^|;\s*)parquet_roster=(\d+)/.exec(document.cookie)?.[1];
+    if (!rosterId) return;
+    fetch("/api/lockin/locks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rosterId: Number(rosterId), side, slot, state }), keepalive: true }).catch(() => {});
+  } catch {
+    // sharing is a bonus; the mark itself still works
   }
 }
 
@@ -50,7 +68,10 @@ export function AssumeTile({ tile, hint, children, className, detailsId = null }
   const [typed, setTyped] = useState(tile.typedScore != null ? String(tile.typedScore) : "");
   const typedScore = parseTypedScore(typed);
   const choose = (state, score = null) => {
-    const next = withAssume(tile.applied ?? list, tile.side, tile.index, state, score);
+    const base = tile.applied ?? list;
+    const next = withAssume(base, tile.side, tile.index, state, score);
+    const find = (xs) => (xs || []).find((a) => a.side === tile.side && a.slot === tile.index) ?? null;
+    shareMark(tile.side, tile.index, find(base), find(next));
     let done = false;
     const fire = () => {
       if (done) return;
@@ -214,7 +235,10 @@ export function AlreadyLocked({ slotIndex, score, name = null, applied = null, c
   return (
     <button
       type="button"
-      onClick={() => go(withAssume(applied ?? list, "mine", slotIndex, "locked"))}
+      onClick={() => {
+        shareMark("mine", slotIndex, null, { side: "mine", slot: slotIndex, state: "locked" });
+        go(withAssume(applied ?? list, "mine", slotIndex, "locked"));
+      }}
       disabled={pending}
       data-already-locked
       className={cn(
