@@ -2,6 +2,14 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-07 (hidden locks, D189)
+- Before writing a rule that "remembers" a value, test whether the signal separates the cases at all. Sleeper's public feed resets a locked slot at the next tip exactly like an unlocked one, and stray earlier scores come back for unlocked players too (114 of 184 game pairs). Only a score that held across the tip proves a lock; the rest must be reported or marked.
+- Count each candidate rule league-wide against the data before building it (held-lock 28 slots, maybe-locked 35 = 2.5 per roster). The coordinator's threshold made the no-build decision a number, not an opinion.
+- The snapshot copies are only written on change and have daily gaps; a fixture whose first copy comes after a game silently moves the stint start. Put a copy before the first game in any timeline fixture.
+- A one-copy stray is per slot, not a stale payload (155 of 318 not explained by any earlier copy), so "latest-seen wins" (D176) can be flipped by a single bad read. Gate any latest-wins rule on an event you can see (a bench trip in the stints).
+- Measure the board end to end with a small script that calls buildWeekDesk with local stints and the public REST feed; swapping the lib copy (e.g. empty knownLocks.data.js) gives the "without reports" number in a minute.
+- The worktree guard refuses heredocs, for-loops and compound git lines: write scripts to the scratchpad and run one plain git command per call.
+
 ## 2026-12-06 (EZ Bets schedule transparency, D187)
 - Per-week results can come from the standings alone: copies after weeks 3, 5 and 6 bracket spans, and an exhaustive split of each span's official wins over its pairings settled 42 of 42 games. Try the constraint before reaching for a dirtier source; Sleeper's re-served scores disagreed on 7 of 42.
 - "No pricing change" is cheap to prove: copy the base script beside the new one (it imports by relative path, so it must live in scripts/odds), run both with --json on the same minute's data, diff everything but timestamps. Delete the copy before committing.
