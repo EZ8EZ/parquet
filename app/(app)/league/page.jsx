@@ -483,8 +483,7 @@ export default async function LeaguePage() {
         </LeagueSelectionProvider>
       </Suspense>
 
-      <TabIndex tab="league" section="Record" title="Record" className="mt-6" />
-      <TabIndex tab="league" section="History" title="History" className="mt-5" />
+      <TabIndex tab="league" title="History" className="mt-6" />
 
       <Onward from="/league" />
     </div>

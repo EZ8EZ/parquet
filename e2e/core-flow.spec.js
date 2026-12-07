@@ -6,16 +6,12 @@ import {
   watchConsole,
 } from "./helpers";
 /**
- * CORE FLOW - the app's defining loop, both halves anchored on the same seeded
- * transaction: `fx-2022-rebuildA`, EZ8's 2022 sell of Damian Lillard to roster 8
- * for Scottie Barnes + a future first (lib/providers/fixture/generate.js). The
- * fixture seeds exactly one Decision Ledger annotation, and it is on this trade
- * (lib/history.js's `FIXTURE_SEED_ANNOTATIONS`, authored by "u1" - EZ8's own
- * seat, which is also the default "viewing as" identity with no cookie set).
+ * CORE FLOW - a cross-feature path anchored on one seeded transaction:
+ * `fx-2022-rebuildA`, EZ8's 2022 sell of Damian Lillard to roster 8 for Scottie
+ * Barnes + a future first (lib/providers/fixture/generate.js). (D204: the decision
+ * ledger half of this test went with the ledger page.)
  *
- *   1. This Week -> League -> Decision ledger -> open the annotate affordance on that trade and
- *      see the fixture's seeded reasoning ("Full rebuild...") already captured.
- *   2. Commissioner tools' transaction audit log links that SAME trade into the
+ *   Commissioner tools' transaction audit log links that SAME trade into the
  *      deal receipt (`dealHref`, lib/tradegraph/url.js) instead of re-showing
  *      it inline (lib/commissioner.js's header explains why: the audit log is
  *      deliberately not a second ledger). BRAINSTORM.md's round-3 integration
@@ -39,72 +35,12 @@ import {
  * rather than a query string, so `dealHref`'s encoding of `+` is the part to
  * re-check (`lib/tradegraph/url.test.js` pins it, live data confirms it).
  */
-test("ledger annotate affordance, then the audit-log deep link into the deal receipt", async ({
+test("the audit-log deep link into the deal receipt", async ({
   page,
 }) => {
   const guard = watchConsole(page);
   await primeLens(page);
-  // ---- Half one: This Week -> League -> Record -> Decision ledger ----
-  await page.goto("/");
-  await expectStableChrome(page);
-  // The ledger lives in League's Record group; League is in the Beta hub, Beta in the menu (D155, D188).
-  const dialog = page.getByRole("dialog", { name: "Menu" });
-  await expect(async () => {
-    if (!(await dialog.isVisible())) await page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Menu/ }).click();
-    await expect(dialog).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
-  await dialog.getByRole("link", { name: /^Beta/ }).click();
-  await expect(page).toHaveURL(/\/beta$/);
-  await page.getByRole("region", { name: "League" }).getByRole("link", { name: /^League/ }).first().click();
-  await expect(page).toHaveURL(/\/league$/);
-  await page
-    .getByRole("region", { name: "Record" })
-    .getByRole("link", { name: /Decision ledger/ })
-    .click();
-  await expect(page).toHaveURL(/\/ledger$/);
-  await expectStableChrome(page);
-  // THE LEDGER IS ROW-FOLDED NOW, and as with the audit log below, the path grew one
-  // step rather than losing one. Every entry but the pinned newest one lives inside a
-  // shut `<details>`, which is most of why this page dropped from 10,047px to ~2,270px
-  // at 390px. The seeded reasoning is fixture DATA (lib/history.js), not UI copy that
-  // shifts under a copy pass - safe to assert on directly, in both states.
-  //
-  // Both halves asserted deliberately, for exactly the reason the audit-log half does
-  // it: a disclosure hides content, it must never drop it. Captured reasoning is the
-  // one genuinely irreplaceable thing in this app, and it silently ceasing to render
-  // would be data loss wearing a layout change's clothes.
-  const seeded = page.getByText(/Full rebuild\./);
-  await expect(seeded).toBeAttached();
-  // Captured entries sit in their own tab now (app/ledger/page.jsx); open it first.
-  await page.getByRole("tab", { name: /Captured/ }).click();
-  const capturedRow = page.locator("details", { has: seeded });
-  await expect(capturedRow).not.toHaveAttribute("open", /.*/);
-  await capturedRow.locator("summary").first().click();
-  await expect(seeded).toBeVisible();
-  // Exactly one annotation exists in fresh fixture state, so exactly one "edit"
-  // affordance exists (components/LedgerItem.jsx). Every OTHER (unannotated) entry on
-  // this page still renders its textarea in edit mode inside its own row (LedgerItem
-  // defaults `editing` to true when there is no existing annotation), so there are
-  // many textareas in the DOM before this click - `.last()` below is what picks out
-  // the one this click just opened, not a generic "the only textbox" assumption.
-  await page.getByRole("button", { name: "edit" }).click();
-  // `.last()`, not "the only one": app/ledger/page.jsx renders the pinned newest card,
-  // then "The rest", then "Captured", and the fixture seeds exactly one captured
-  // entry, so once this entry is in edit mode its textarea is the last one in DOM
-  // order.
-  const reasoningBox = page.getByRole("textbox").last();
-  await expect(reasoningBox).toBeVisible();
-  await expect(reasoningBox).toHaveValue(/Full rebuild\./);
-  // Every OTHER (unannotated) entry on the page also renders a full posture-pill
-  // row with its own "rebuild" button (components/LedgerItem.jsx's POSTURES list
-  // is the same five options everywhere), so this scopes to the specific panel
-  // that just opened - the textarea's own parent, which also holds its posture
-  // row - rather than asserting on "the" rebuild button page-wide.
-  const editPanel = reasoningBox.locator("xpath=..");
-  await expect(
-    editPanel.getByRole("button", { name: "rebuild" }),
-  ).toBeVisible();
-  // ---- Half two: Commissioner audit log -> the SAME deal's own receipt ----
+  // ---- Commissioner audit log -> the deal's own receipt ----
   await page.goto("/commissioner");
   await expectStableChrome(page);
   // dealHref("fx-2022-rebuildA") (lib/tradegraph/url.js) - the audit row's own

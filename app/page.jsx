@@ -3,14 +3,12 @@ import Link from "next/link";
 import { AlertTriangle, ChevronRight } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { getPrincipals } from "@/lib/principals";
-import { loadDigest } from "@/lib/digest";
 import { currentFormByRoster } from "@/lib/roster";
 import { ordinal } from "@/lib/derive/describe";
 import { actionQueue } from "@/lib/actions";
 import { loadSlotPreview, weekContext } from "@/lib/week/load";
 import { replayAllowed } from "@/lib/lockin/source";
 import { Chip, List, ListRow, PageHeader } from "@/components/ui";
-import { DigestBeacon } from "@/components/DigestBeacon";
 import { ActionQueue } from "@/components/ActionQueue";
 import { RosterCrunchPanel } from "@/components/RosterCrunchPanel";
 import { HomeWeek } from "@/components/week/HomeWeek";
@@ -38,10 +36,9 @@ export default async function ThisWeekPage({ searchParams }) {
   // redirect cost a full round trip (0.8-1.3 s in production) before the board even started.
   if (!ctx.offseason && rosterId != null && !replay) return <LockInPage searchParams={searchParams} />;
   const assumeParam = assumeInUrl ?? (await savedAssumeFor(rosterId));
-  const [principals, forms, digest, preview] = await Promise.all([
+  const [principals, forms, preview] = await Promise.all([
     getPrincipals(h),
     currentFormByRoster(h),
-    loadDigest(h),
     ctx.offseason || rosterId == null || replay ? null : loadSlotPreview(h, rosterId),
   ]);
   const form = forms.get(rosterId);
@@ -98,13 +95,8 @@ export default async function ThisWeekPage({ searchParams }) {
 
       {/* In season, To do and the deadline list live on the Team tab (/roster). */}
       {ctx.offseason && <ActionQueue items={actions} compact className="mt-4" />}
-      <DigestBeacon metrics={digest.nextMetrics} />
 
       {!focusLocked && <nav aria-label="Also this week" className="mt-4 flex flex-wrap gap-x-5">
-        <Link href="/lab/pulse" className="inline-flex min-h-11 items-center gap-0.5 text-note font-semibold text-accent-text">
-          What moved in the league
-          <ChevronRight size={16} aria-hidden="true" />
-        </Link>
         {rosterId != null && (
           <Link href={`/managers/${rosterId}`} className="inline-flex min-h-11 items-center gap-0.5 text-note font-semibold text-accent-text">
             Your dossier

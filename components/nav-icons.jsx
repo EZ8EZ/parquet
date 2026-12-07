@@ -5,7 +5,6 @@
  */
 import {
   Award,
-  Activity,
   BookText,
   CalendarCheck,
   ClipboardCheck,
@@ -20,7 +19,6 @@ import {
   Info,
   ListOrdered,
   Palette,
-  ScrollText,
   Search,
   Share2,
   ShieldCheck,
@@ -38,7 +36,6 @@ export const NAV_ICONS = {
   "/league": Trophy,
   "/recap": CalendarCheck,
   "/report-card": ClipboardCheck,
-  "/ledger": ScrollText,
   "/managers": Users,
   "/managers/compare": GitCompare,
   "/awards": Award,
@@ -62,9 +59,7 @@ export const NAV_ICONS = {
   "/settings": Search,
   "/design": Palette,
   "/teams": Repeat,
-  "/lab/pulse": Activity,
   "/lab/regret": CalendarRange,
-  "/lab/counterfactual": GitBranch,
   "/lab/leverage": Scale,
   // Not FlaskConical: /methodology already wears that, and two surfaces sharing a
   // mark in the same list is how a reader learns to stop trusting the marks.

@@ -9,15 +9,14 @@ import {
  * THE TWO PAGES THAT GOT SHORTER, and the two things that must not have got smaller
  * with them.
  *
- * `/deals` measured 17,499px at 390px and `/ledger` 10,047px - five times this app's
+ * `/deals` measured 17,499px at 390px - five times this app's
  * own median page - because the index printed every deal as full two-sided prose (so
- * every deal twice, mirrored) and the ledger opened all twenty-nine of its textareas
- * at once. Both are now a list of shut summary rows.
+ * every deal twice, mirrored). It is now a list of shut summary rows.
  *
  * A collapse and a deletion look identical in a screenshot, and identical in a height
  * measurement, which is exactly why the height is not what these tests assert. They
  * assert the COUNT and the REACHABILITY: every deal still has its own row and its own
- * receipt, and every ledger entry still opens into the same editor it always had.
+ * receipt.
  */
 test("the deal index still surfaces every deal, one row each, each one its own receipt", async ({
   page,
@@ -77,45 +76,4 @@ test("the deal index still surfaces every deal, one row each, each one its own r
   ).toBeVisible();
   expectNoConsoleErrors(guard);
 });
-test("the ledger pins the newest uncaptured decision and folds the rest", async ({
-  page,
-}) => {
-  const guard = watchConsole(page);
-  await primeLens(page);
-  await page.goto("/ledger");
-  await expectStableChrome(page);
-  // ONE editor open on arrival, and it is the pinned card. This is the whole point of
-  // the redesign: the Desk badge promises a single next action, and the page used to
-  // answer with an open textarea per notable decision.
-  await expect(
-    page.getByRole("heading", { name: "Newest to capture" }),
-  ).toBeVisible();
-  const visibleBoxes = page.getByRole("textbox");
-  const visibleCount = await visibleBoxes.evaluateAll(
-    (els) => els.filter((e) => e.offsetParent !== null).length,
-  );
-  expect(visibleCount).toBe(1);
-  // The pinned one is genuinely the NEWEST uncaptured decision, not merely the first
-  // thing in the array. Both lists run newest-first, so the pinned card's (season,
-  // week) must be at least the top folded row's - if the pin ever picked the oldest,
-  // or picked from an unsorted array, this is where it shows up.
-  const stamp = (text) => {
-    const m = text.match(/(\d{4})\s*·\s*wk\s*(\d+)/i);
-    if (!m) throw new Error(`no season/week stamp in: ${text}`);
-    return [Number(m[1]), Number(m[2])];
-  };
-  const pinned = stamp(await page.getByTestId("ledger-pinned").innerText());
-  const rows = page.getByTestId("ledger-rows").first().locator("> li");
-  const first = stamp(await rows.first().innerText());
-  expect(pinned[0] * 100 + pinned[1]).toBeGreaterThanOrEqual(
-    first[0] * 100 + first[1],
-  );
-  // Nothing was dropped to get short: every folded row still opens into the same
-  // editor, one tap, no navigation.
-  const target = rows.first();
-  await expect(target.locator("details")).not.toHaveAttribute("open", /.*/);
-  await target.locator("summary").click();
-  await expect(target.getByRole("textbox")).toBeVisible();
-  await expect(target.getByRole("button", { name: "Save" })).toBeVisible();
-  expectNoConsoleErrors(guard);
-});
+
