@@ -45,7 +45,6 @@ export function SlotRivals({ card, className, headingLevel = 4 }) {
       <p className="mt-2 text-note text-ink">
         At least one of them beats {v.x.toFixed(1)}: <span className="figure font-semibold">{v.anyPct}</span>
       </p>
-      <p className="mt-1 text-micro text-muted">{v.note}</p>
     </section>
   );
 }
