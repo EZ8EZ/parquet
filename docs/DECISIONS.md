@@ -9545,3 +9545,28 @@ Not changed:
 - True max PF is unaffected (box scores and official standings).
 **Tests.** `lib/lockin/week7Locks.test.js`: the week-7 timeline, covering the four slots, Harden, Nembhard and
 Jabari's bench-return unlock. Also `knownLocks.test.js`, `stints.test.js` and `desk.test.js` (D176 block).
+
+## D191. HOW-TO GUIDE - how Lock or Hold works and how to lock, once after the pick, then on request
+
+**Owner's ask.** "We also need a how to guide... make that number 1 priority the how to guide pop up"; "could also
+include images but should be modern and easy to understand and concise"; "focus the guide on the lock or hold
+mechanism"; "note how they will lock the players". Owner chose: opens on a first visit and reopens on request; public
+pages only.
+**Cards** (`lib/guide.js`, `components/HowToGuide.jsx`), a drawing, a title and one line each (principle 6):
+1. How lock-in works: one score per slot a week; after a game, lock it or hold for a better one.
+2. Lock or Hold: the call, lock when the score beats what the games left are worth.
+3. Lock in Sleeper: locking happens in the Sleeper app; Parquet only advises. "Open my team in Sleeper" link when
+   the league has a Sleeper id.
+4. Tell Parquet: Sleeper does not share locks (D168), so tap "I already locked..." on the call (D141).
+5. Win chance: updated as games finish; the Win % tab shows how each choice moves it.
+6. Also here: the other public pages (named from `lib/publicPages.js`), switch team and reopen from the chip.
+7. Beta, only with full access.
+**Images are drawn, not screenshots.** Small mock-ups in the app's own tokens (slot tiles with a lock, Lock/Hold
+chips, Sleeper's lock button, the "I already locked" pill, the win bar). Screenshots go stale with every page change
+and blur at phone size. Decorative (aria-hidden), sample figures only.
+**When it opens.** By itself once, on the first page after a team is picked (never on `/teams` or `/claim`), after the
+first paint. A `parquet_guide` cookie (one year) records it; a browser that blocks cookies sees it again next visit.
+Reopen: the "?" beside the brand, and a "How to" row in the menu.
+**Tests.** `lib/guide.test.js`; `e2e/guide.spec.js` (first visit opens once and stays shut, card order, both reopen
+paths, Beta card with full access, axe). `primeLens` marks the guide seen unless `{ guide: true }`; the picker-password
+test in `e2e/nav.spec.js` dismisses the guide, covering the real pick-to-guide path.

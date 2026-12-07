@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/Brand";
+import { GuideButton } from "@/components/HowToGuide";
 
 /**
  * The app header: brand home link left. The right end is where the menu's team chip sits
@@ -18,6 +19,8 @@ export function AppHeader() {
           <BrandMark size={26} gradientId="header-mark" />
           <span className="brand-text text-lede font-bold tracking-tight">Parquet</span>
         </Link>
+        {/* D191: the how-to guide, beside the brand (the chip holds the right end) */}
+        <GuideButton className="-ml-1 mr-auto" />
         {/* the team chip on the right is the menu (components/Desk.jsx, D155), fixed over this spot */}
       </div>
     </header>

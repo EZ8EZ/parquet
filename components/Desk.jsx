@@ -14,7 +14,7 @@
 import { Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Beaker, ChevronDown, ChevronRight, ExternalLink, Eye, EyeOff, Menu, RefreshCw, UserRound, X } from "lucide-react";
+import { Beaker, ChevronDown, ChevronRight, CircleHelp, ExternalLink, Eye, EyeOff, Menu, RefreshCw, UserRound, X } from "lucide-react";
 import { REFRESH_EVENT, REFRESH_STATE_EVENT } from "./lockin/RefreshControl";
 import { startOverAction } from "@/lib/auth/startOver";
 import { setPublicPreview } from "@/lib/auth/preview";
@@ -22,6 +22,8 @@ import { activeMenuHref, chipPageName, isOlderPage, menuRows } from "@/lib/nav";
 import { cn } from "@/lib/ui";
 import { iconForSurface } from "./nav-icons";
 import { TeamAvatar } from "./TeamAvatar";
+import { HowToGuide } from "./HowToGuide";
+import { GUIDE_EVENT } from "@/lib/guide";
 
 export const APP_CONTENT_ID = "app-content";
 
@@ -245,6 +247,22 @@ export function Desk({ data }) {
                     return <li key={s.href}>{s.week ? <Suspense fallback={<MenuRow {...row} />}><WeekRow pathname={pathname} {...row} /></Suspense> : <MenuRow {...row} />}</li>;
                   })}
                 </ul>
+                <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
+                  <li>
+                    {/* D191: the how-to guide, reopened from here (it opens by itself once after a team is picked) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenOn(null);
+                        window.dispatchEvent(new CustomEvent(GUIDE_EVENT));
+                      }}
+                      className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-surface-2"
+                    >
+                      <CircleHelp size={18} aria-hidden="true" className="shrink-0 text-secondary" />
+                      <span className="min-w-0 flex-1 text-body font-semibold text-ink">How to</span>
+                    </button>
+                  </li>
+                </ul>
                 {data?.canPreview || (data?.focusOn && !focus) || seat?.sleeperHref ? (
                   <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
                     {data?.canPreview && (
@@ -283,6 +301,7 @@ export function Desk({ data }) {
           )}
         </div>
       </nav>
+      <HowToGuide hasTeam={!!seat} full={!focus} pathname={pathname} sleeperHref={seat?.sleeperHref ?? null} />
       {/* D188: while a full-access visitor previews the public view, this stays on screen, one tap from full view */}
       {preview && (
         <div role="status" aria-label="Public view preview" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(env(safe-area-inset-bottom)+0.75rem)]" data-preview-pill>
