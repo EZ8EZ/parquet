@@ -9,8 +9,11 @@ test.describe("Numbers", () => {
     await primeLens(page);
     await page.goto("/numbers");
     await expect(page.getByRole("heading", { level: 1, name: "Numbers" })).toBeVisible();
-    // D188: Numbers is a public page; "Beta" now names the tab behind the password, so no Beta chip here
-    await expect(page.locator("main").getByText("Beta", { exact: true })).toHaveCount(0);
+    // D197: a new product, labelled Beta, with a short intro naming both tools
+    await expect(page.locator("main").getByText("Beta", { exact: true })).toHaveCount(1);
+    const intro = page.locator("[data-numbers-intro]");
+    await expect(intro).toContainText("Lock Value");
+    await expect(intro).toContainText("Weeks Ahead");
     const value = page.locator('[data-numbers-tool="value"]');
     // D178, design principle 6: what the tool is for and how to read the tiers sit one tap away, not above the board
     await expect(value).not.toContainText("Use it for:");

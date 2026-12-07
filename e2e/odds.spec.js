@@ -21,12 +21,31 @@ test.describe("EZ Bets", () => {
     await expect(page.locator("[data-odds-game]")).toHaveCount(0);
     // no jump pills above the markets (owner's call); deep links to a market still land on it
     await expect(page.getByRole("navigation", { name: "Futures markets" })).toHaveCount(0);
-    await page.goto("/odds?tab=futures#odds-playoffs");
-    await expect(page.locator("#odds-playoffs")).toBeInViewport();
+    await page.goto("/odds?tab=futures#odds-last-to-win");
+    await expect(page.locator("#odds-last-to-win")).toBeInViewport();
     // the method no longer describes the weekly lines
     await page.getByText("How these lines are set").click();
     await expect(page.locator("[data-odds-schedule-method]")).toHaveCount(0);
     expectNoConsoleErrors(guard);
+  });
+
+  // D197: no "to make the playoffs"; the public sees champion, No. 1 seed and last to win a title only
+  test("markets: no playoffs line; public sees three markets, the unlocked view adds first to two and the schedule", async ({ page }) => {
+    await primeLens(page, 1, { full: false });
+    await page.goto("/odds");
+    const ids = async () => page.locator("[data-odds-market]").evaluateAll((els) => els.map((e) => e.getAttribute("data-odds-market")));
+    expect(await ids()).toEqual(["champion", "top-seed", "last-to-win"]);
+    await expect(page.locator("[data-odds-sos]")).toHaveCount(0);
+    await page.getByText("How these lines are set").click();
+    await expect(page.getByText("first to two", { exact: false })).toHaveCount(0);
+
+    await page.context().clearCookies();
+    await primeLens(page, 1);
+    await page.goto("/odds");
+    const full = await ids();
+    expect(full).not.toContain("playoffs");
+    expect(full).toEqual(expect.arrayContaining(["champion", "top-seed", "last-to-win", "first-to-two"]));
+    await expect(page.locator("[data-odds-sos]")).toHaveCount(1);
   });
 
   // D187: who each team has played and has left, on the futures side (the bundled board carries it)

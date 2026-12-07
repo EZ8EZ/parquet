@@ -1,6 +1,6 @@
 /**
  * THE ODDS BOARD, "EZ Bets" in the menu (D145, D148-D151, D163): fair lines on five futures markets, this
- * season's champion, No. 1 seed, playoffs, the last manager to win a title and the first to two. Priced offline by scripts/odds/make-board.mjs into
+ * season's champion, No. 1 seed, the last manager to win a title and the first to two (D197: no playoffs market; the public sees the first three). Priced offline by scripts/odds/make-board.mjs into
  * lib/odds/board.data.js; every Monday a job re-prices it onto the data branch, and the page shows
  * the newer of the two (lib/odds/board.js, D164). D187: a Schedule section on the futures side shows who
  * each team has played and has left, and its wins against expected (components/odds/ScheduleBoard.jsx).
@@ -42,17 +42,23 @@ const TABS = ["games", "futures"];
 // D196: weekly game lines are off for now (owner, 7 Dec 2026): the page shows the season futures only.
 // The lines are still built and graded (lib/odds/matchups.js); set true to bring the tab back.
 const SHOW_WEEKLY_LINES = false;
+// D197: "to make the playoffs" is gone; the public sees champion, No. 1 seed and last to win a title,
+// and the rest (first to two, the schedule) needs the unlocked view
+const HIDDEN_MARKETS = new Set(["playoffs"]);
+const PUBLIC_MARKETS = new Set(["champion", "top-seed", "last-to-win"]);
 
 export default async function OddsPage({ searchParams }) {
   const [sp, board, me, locked] = await Promise.all([searchParams, loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
   const m = board.method;
   const roster = m.roster;
   const asked = Array.isArray(sp?.tab) ? sp.tab[0] : sp?.tab;
-  const hasSos = sosView(board.sos) != null;
+  const hasSos = !locked && sosView(board.sos) != null;
+  const markets = board.markets.filter((mk) => !HIDDEN_MARKETS.has(mk.id) && (!locked || PUBLIC_MARKETS.has(mk.id)));
+  const showsFirstToTwo = markets.some((mk) => mk.id === "first-to-two");
   const games = SHOW_WEEKLY_LINES ? board.matchups : null;
   const futures = (
     <div className="space-y-4">
-      {board.markets.map((mk) => (
+      {markets.map((mk) => (
         <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
       ))}
       {/* D187: who each team has played and has left; the odds above already play that schedule */}
@@ -96,10 +102,10 @@ export default async function OddsPage({ searchParams }) {
         {games && <ScheduleMethod schedule={board.matchups.schedule} sigma={m.weeklySigma} />}
         {hasSos && <SosMethod sos={board.sos} sigma={m.weeklySigma} levelSd={m.strengthSd} rosterUsed={!!roster?.used} />}
         <p>
-          <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%); the playoff market prices both sides, and both must be in range.
+          <span className="font-semibold text-ink">No. 1 seed.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties). Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%).
         </p>
         <p>
-          <span className="font-semibold text-ink">Last to win a title, and first to two.</span> Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). Both count past titles: last to win is the last manager to win a first title (the four past champions are out of it), and first to two is the first to a second (they need one more, everyone else two).
+          <span className="font-semibold text-ink">{showsFirstToTwo ? "Last to win a title, and first to two." : "Last to win a title."}</span> Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). {showsFirstToTwo ? "Both count past titles: last to win is the last manager to win a first title (the four past champions are out of it), and first to two is the first to a second (they need one more, everyone else two)." : "It counts past titles: last to win is the last manager to win a first title (the four past champions are out of it)."}
         </p>
         <p>
           <span className="font-semibold text-ink">From chances to prices.</span> Fair prices: each price says the simulation&apos;s chance, with no house margin, rounded to the nearest usual sportsbook step. A team that never won in the simulations gets the longest step.
