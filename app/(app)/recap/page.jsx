@@ -252,7 +252,7 @@ export default async function RecapPage({ searchParams }) {
                 leading={r.rank}
                 title={r.name}
                 badge={finishChip(r.playoffPlace, playoffTeams)}
-                meta={`${fmtValue(r.fpts)} points`}
+                meta={`${r.manager ? `${r.manager} · ` : ""}${fmtValue(r.fpts)} points`}
                 value={`${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ""}`}
               />
             </li>
