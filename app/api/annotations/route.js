@@ -7,6 +7,8 @@ import {
   viewerAuthorId,
 } from "@/lib/history";
 import { readSeat, writeAuthorId } from "@/lib/auth/server";
+import { cookies } from "next/headers";
+import { FULL_ACCESS_COOKIE, hasFullAccess } from "@/lib/auth/focus";
 export const dynamic = "force-dynamic";
 const Body = z.object({
   transactionId: z.string().min(1),
@@ -132,6 +134,15 @@ export async function POST(req) {
   }
 }
 export async function GET() {
+  // D195: private reasoning needs the full-access password. The author below can resolve to
+  // the league owner from the team-pick cookie alone, which anyone can set.
+  let full = false;
+  try {
+    full = await hasFullAccess((await cookies()).get(FULL_ACCESS_COOKIE)?.value);
+  } catch {
+    full = false;
+  }
+  if (!full) return NextResponse.json({ error: "full access required" }, { status: 401 });
   try {
     // Scoped to whoever this request may READ as, which in multi-user mode is the
     // seat and only while the lens agrees with it (see viewAuthorId). Not currently

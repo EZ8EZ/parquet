@@ -86,3 +86,25 @@ model Meta {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+/// A lock someone saw in the Sleeper app and marked in Parquet (D195). Shared: every
+/// viewer's board reads it as a certain lock, on every device, until someone clears it.
+/// Same key and meaning as lib/lockin/knownLocks.data.js entries; a row here wins over the
+/// file for the same slot. The table is also created on first use (lib/lockin/sharedLocks.js),
+/// so a deploy needs no migration step.
+model LockReport {
+  id         String   @id @default(cuid())
+  leagueId   String
+  season     String
+  week       Int
+  rosterId   Int
+  playerId   String
+  score      Float
+  /// The roster the reporter had picked (parquet_roster), for the record only.
+  reportedBy Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([leagueId, season, week, rosterId, playerId])
+  @@index([leagueId, season, week])
+}
