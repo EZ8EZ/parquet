@@ -9844,3 +9844,21 @@ Playoff teams' picks don't move. On today's standings, the 2027 1sts of the six 
 - The Jeroman Empire: 608 to 530.
 
 2nds move by 2 at most. The methodology page states the weights.
+
+## D213. /AWARDS BECOMES THE TROPHY ROOM; LINEUP AWARDS JUDGED AGAINST THE TRUE MAX
+
+**Order.** /awards now opens with what the league keeps score of:
+1. Champions, each with that season's name, face, manager and the final's score.
+2. A record book (`lib/trophyRoom.js`): highest week, best regular season, most points in a season, closest to the true max. These are figures with every holder of a shared record named (D6).
+3. Season by season: the D207 awards for each finished season.
+4. The career superlatives.
+
+The four count tiles (Awards, Managers, Trades, Moves) are gone; they answered no "compared to what?".
+
+**Yardstick.** The Closer, Left On The Bench and the recap's Sharpest lineups divided banked points by Sleeper's season `ppts`, a starters-only max (D182). They now divide by the whole-roster true max from the league's own record (`seasonShares` in `lib/maxpf`). Only seasons the record fully covers count, so a season in progress is left out, and Sleeper's `ppts` is used only for a league the record doesn't cover. Winners that changed [certain, computed before and after]:
+- Left On The Bench: Sweet Home Wembanyama (2,645 benched, 83.9%) becomes 5-Year Plan (5,725 below the true max, 63.4%).
+- 2023-24 Sharpest lineups: Team nathang21 becomes Flick the Clint (91.9%).
+- The Closer stays Jalen Squadron (94.7% over 5 seasons becomes 91.2% over the 4 finished ones); The Jeroman Empire, second before on 2 seasons, drops out because the 2026-27 season isn't finished.
+- Sharpest lineups in 2022-23, 2024-25 and 2025-26 are unchanged.
+
+**Copy.** The Shark no longer says hand-made trades lack picks: D202 and D206 recorded them. Picks are left out because a drafted pick has no price of its own.
