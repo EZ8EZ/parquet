@@ -31,23 +31,27 @@ license wall there); where that path does not exist, such as cloud sessions, use
 Usual flow for a change: scout maps -> specialist builds or measures -> red team reviews
 -> QA verifies -> docs records -> chief of staff merges and reports to Eric.
 
-## HANDOFF - 2026-11-16
+## HANDOFF - 2026-12-07
 
-Branch: `claude/parquet-redesign-3b7kcp`. Owner reviews and merges.
+Branch: `claude/parquet-redesign-3b7kcp`. Ship as you go: commit, PR, green CI, squash-merge, verify the Production deploy.
 
-- **Direction (D119):** the spine is this week's lock-in decisions; ledger, strategy and
-  trade/valuation surfaces stay but are deprioritised. D91 (no AI) stands. D120: a
-  forward-looking lean is allowed, labelled as the model's.
-- **Merged, wrong-advice fixes:** production term off (D121); future picks slotted by
-  this season (D122); contend needs top-half standing (D123); plan moves are finder
-  packages (D124); replacement-line cuts and one tier ladder (D125); two copy fixes (D126).
-- **Merged, data layer:** one Sleeper client with timeouts and a cache table, visible
-  gaps (D127); Prisma off the read path, `proxy.js`, /league bundle, dead code (D128);
-  lineup snapshots to a `data` branch, now every 10 minutes (D129).
-- **Merged, engine:** `lib/lockin/` (D130-D133), with its study in `scripts/lockin/`.
-- **Merged, product:** four-tab nav (This Week, Team, Trade, League), Home's week board
-  and `/lockin` (decision cards with the model's lean, the player sheet and charts,
-  refresh and live auto-refresh), and the dark design system on every page.
+- **Public pages** (`lib/publicPages.js`, D188): Lock or Hold, EZ Bets and Numbers. Everything else is Beta, behind the password.
+- **Latest shipped (D207-D213):**
+  - D207: the league-wide recap with narrated chapters and season names.
+  - D208: the draft order and lottery as the league runs it.
+  - D209: hidden locks worked out from the official total.
+  - D210: each traded pick's lottery odds at the trade.
+  - D211: recap scenes.
+  - D212: pick values on the weighted lottery.
+  - D213: /awards as the trophy room, with lineup awards on the true max.
+- **Lottery code:** `lib/draft/lottery.js` holds the exact odds; `lib/draft/odds.js` holds the replay.
+- **Re-run each finished season:**
+  - `scripts/draft/lottery-lookbacks.mjs`, which needs the true max record complete for that season.
+  - A new chapter in `lib/seasonStory.authored.js`, plus its scene in `lib/seasonScene.authored.js`.
+- **Owner questions still open:**
+  - Which season ordered its lottery by max PF? [likely 2024-25]
+  - Was the semifinal-loser rule change after 2023 intentional?
+  - Is "Big ole Giddies" Sleeper's spelling by design?
 
 ## Open threads
 

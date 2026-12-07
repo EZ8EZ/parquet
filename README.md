@@ -108,7 +108,12 @@ So Parquet keeps its own record:
 - **The menu**, dropped from the chip at the top right (it names the page you are on): refresh, switch team, Lock or
   Hold, EZ Bets, Numbers and, with the password, **Beta**: a hub holding the report card, true max PF, the trade
   tracker and every older page (Team, Trade, League, search, the methodology). Older pages show a beaker and
-  "Beta" in the chip.
+  "Beta" in the chip. Among them:
+  - **Recap** (`/recap`): each season told as a chapter in that season's team names, opening with a drawn scene of
+    the final and the move it turned on, in that season's faces. Then the season's awards, standings and trades.
+  - **The Trophy Room** (`/awards`): champions, a record book, season-by-season awards, then career superlatives.
+    Lineup awards are judged against the true max.
+  - **Trade pages** (`/trades/[id]`): points banked since the trade, and each pick's lottery odds when it moved.
 
 Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`): without the password, only Lock or Hold, EZ Bets and Numbers open
 (the list is `lib/publicPages.js`); every other page sends the visitor to the team picker, whose optional password

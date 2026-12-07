@@ -2,19 +2,110 @@ import Link from "next/link";
 import { ChevronRight, Scale, Trophy } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { AWARD_GROUPS, awardsPageData } from "@/lib/superlatives";
-import { Card, Chip, Disclosure, EmptyState, List, ListRow, PageHeader, Sheet, StatTile, Tabs } from "@/components/ui";
+import { Card, Chip, Disclosure, EmptyState, List, ListRow, PageHeader, SectionHeader, Sheet, Tabs } from "@/components/ui";
+import { loadTrophyRoom } from "@/lib/trophyRoom";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { AwardBadge, GROUP_TONE, iconForAward } from "@/components/AwardBadge";
 import { AwardPoster } from "@/components/AwardTitleCard";
 import { Onward } from "@/components/Onward";
 export const dynamic = "force-dynamic";
 /*
- * THE SUPERLATIVES. The page answers "who leads each of the league's awards?": the
- * counts behind them as tiles, your own awards first, then the awards by group as
- * rows (badge, title, winner, stat line) that open a sheet with the title card, the
- * award's definition, the winner and the runners-up. Every figure is a published
- * measurement from lib/superlatives; the copy states what happened (D6).
+ * THE TROPHY ROOM (D213). Titles first, then the record book, then each season's awards
+ * (lib/seasonAwards, D207), then the career superlatives: your own first, then by group as
+ * rows that open a sheet with the title card, the definition and the runners-up. Every figure
+ * is a published measurement; the copy states what happened (D6).
  */
+
+const f1 = (x) => (Number.isFinite(x) ? (Number.isInteger(x) ? String(x) : x.toFixed(1)) : "");
+const who = (x) => (x.manager ? `${x.name} · ${x.manager}` : x.name);
+
+function Titles({ titles }) {
+  if (!titles.length) return null;
+  return (
+    <section className="mb-4" aria-labelledby="titles">
+      <SectionHeader id="titles" title="Champions" />
+      <List aria-label="Champions">
+        {titles.map((t) => (
+          <li key={t.season}>
+            <ListRow
+              avatar={
+                <span className="relative inline-flex">
+                  <TeamAvatar name={t.name} avatarId={t.avatarId} teamLogoUrl={t.teamLogoUrl} size="md" />
+                  <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-accent text-accent-ink">
+                    <Trophy size={11} aria-hidden="true" />
+                  </span>
+                </span>
+              }
+              title={t.name}
+              meta={`${t.label}${t.manager ? ` · ${t.manager}` : ""}`}
+              value={t.finalScore ? `${f1(t.finalScore.winner)}-${f1(t.finalScore.loser)}` : null}
+              valueSub={t.runnerUp ? `over ${t.runnerUp}` : null}
+            />
+          </li>
+        ))}
+      </List>
+    </section>
+  );
+}
+
+function Records({ records }) {
+  if (!records.length) return null;
+  return (
+    <section className="mb-4" aria-labelledby="records">
+      <SectionHeader id="records" title="Record book" />
+      <div className="grid grid-cols-2 gap-2">
+        {records.map((r) => (
+          <Card key={r.id} className="!p-3">
+            <span className="block text-micro font-semibold uppercase tracking-wide text-secondary">{r.title}</span>
+            <span className="mt-1 block figure text-lede font-bold text-ink">{r.stat}</span>
+            {r.holders.map((h) => (
+              <span key={`${h.season}-${h.name}`} className="mt-0.5 block text-meta text-secondary">
+                {h.name} · <span className="whitespace-nowrap">{h.label}</span>
+              </span>
+            ))}
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Seasons({ seasons }) {
+  if (!seasons.length) return null;
+  return (
+    <section className="mb-4" aria-labelledby="by-season">
+      <SectionHeader id="by-season" title="Season by season" />
+      <Tabs
+        label="Seasons"
+        items={seasons.map((s) => ({
+          id: `s${s.season}`,
+          label: s.label,
+          content: (
+            <List aria-label={`${s.label} awards`}>
+              {s.awards.map((a) => (
+                <li key={a.id}>
+                  <ListRow
+                    title={a.title}
+                    meta={
+                      <>
+                        <span className="font-medium text-muted">{who(a)}</span>
+                        <span className="block figure">{a.stat}</span>
+                      </>
+                    }
+                  />
+                </li>
+              ))}
+            </List>
+          ),
+        }))}
+      />
+      <Link href="/recap" className="mt-1 inline-flex min-h-11 items-center gap-0.5 text-note font-semibold text-accent-text">
+        Each season&apos;s story
+        <ChevronRight size={16} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
 
 /**
  * A departed manager's dossier is keyed by owner id; the roster they left now
@@ -127,7 +218,7 @@ function AwardRow({ award, meRosterId, userOf }) {
 
 export default async function AwardsPage() {
   const h = await getLeagueHistory();
-  const { awards, summary } = await awardsPageData(h);
+  const [{ awards, summary }, room] = await Promise.all([awardsPageData(h), loadTrophyRoom(h).catch(() => ({ titles: [], records: [], seasons: [] }))]);
   const meRosterId = h.me.rosterId;
   const userOf = (entrant) => {
     if (entrant.ownerId) return h.usersById.get(entrant.ownerId);
@@ -140,7 +231,10 @@ export default async function AwardsPage() {
   );
   return (
     <div>
-      <PageHeader kicker="League awards" title="The Superlatives" subtitle="Earned, not voted" />
+      <PageHeader kicker="League awards" title="The Trophy Room" subtitle="Titles, records, and what was earned along the way" />
+      <Titles titles={room.titles} />
+      <Records records={room.records} />
+      <Seasons seasons={room.seasons} />
 
       {awards.length === 0 ? (
         <EmptyState
@@ -152,15 +246,9 @@ export default async function AwardsPage() {
         </EmptyState>
       ) : (
         <>
-          <div className="grid grid-cols-4 gap-2">
-            <StatTile size="sm" label="Awards" value={String(awards.length)} tone="accent" />
-            <StatTile size="sm" label="Managers" value={String(summary.managers)} />
-            <StatTile size="sm" label="Trades" value={String(summary.trades)} />
-            <StatTile size="sm" label="Moves" value={summary.moves.toLocaleString()} />
-          </div>
-
+          <SectionHeader id="superlatives" title="Career superlatives" />
           {mine.length > 0 && (
-            <Card tone="accent" className="mt-2">
+            <Card tone="accent" className="mb-2">
               <p className="text-meta font-medium text-secondary">Your mantel</p>
               <ul className="mt-1.5 flex flex-wrap gap-1.5">
                 {mine.map((a) => (
@@ -175,7 +263,6 @@ export default async function AwardsPage() {
           )}
 
           <Tabs
-            className="mt-4"
             label="Award groups"
             items={groups.map((g) => ({
               id: g.id,
