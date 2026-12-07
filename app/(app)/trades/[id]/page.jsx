@@ -22,6 +22,7 @@ import {
   weekSpans,
 } from "@/lib/tradetracker/view";
 import { fmtValue, cn } from "@/lib/ui";
+import { pickOddsText } from "@/lib/draft/pickOdds";
 import { Card, Chip, Disclosure, List, ListRow, PageHeader, SectionHeader } from "@/components/ui";
 import { BankedFigure, MethodNote } from "@/components/trades/TradeTracker";
 import { Onward } from "@/components/Onward";
@@ -121,12 +122,24 @@ export default async function TradePage({ params }) {
             <List aria-label={`What ${s.name} received`}>
               {s.assets.map((a, i) => {
                 const b = assetBanked(a, row.counted);
+                const odds = a.kind === "pick" && !data.sample ? pickOddsText(a.pick, { season: row.season, week: row.leg }) : null;
                 return (
                   <li key={`${a.kind}-${a.playerId ?? a.label}-${i}`}>
                     <ListRow
                       title={assetName(a)}
                       badge={a.kind === "pick" ? <Chip size="sm">Pick</Chip> : null}
-                      meta={assetStatus(a)}
+                      meta={
+                        odds ? (
+                          <>
+                            {assetStatus(a)}
+                            <span className="block" data-testid="pick-odds">
+                              {odds}
+                            </span>
+                          </>
+                        ) : (
+                          assetStatus(a)
+                        )
+                      }
                       value={b.value}
                       valueSub={b.sub}
                     />
