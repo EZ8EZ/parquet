@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { LENS_COOKIE } from "../lib/auth/entry";
 import { FULL_ACCESS_COOKIE, accessToken } from "../lib/auth/focus";
+import { GUIDE_COOKIE } from "../lib/guide";
 import { BASE_URL, E2E_PASSWORD } from "./constants";
 /**
  * Console/page-error capture shared by every spec.
@@ -86,8 +87,11 @@ export async function expectStableChrome(page) {
  * change WHOSE data the suite is looking at, only whether the picker intercepts
  * the very first request.
  */
-export async function primeLens(page, rosterId = 1, { full = true } = {}) {
+export async function primeLens(page, rosterId = 1, { full = true, guide = false } = {}) {
   const cookies = [{ name: LENS_COOKIE, value: String(rosterId), url: BASE_URL }];
+  // D191: the how-to guide opens by itself once a team is picked; specs browse as a returning
+  // visitor (guide already seen) unless they test the guide
+  if (!guide) cookies.push({ name: GUIDE_COOKIE, value: "1", url: BASE_URL });
   // D188: the e2e server runs focus mode (playwright.config.mjs); the suite browses with the
   // password's cookie unless a spec asks for the public view
   if (full) cookies.push({ name: FULL_ACCESS_COOKIE, value: await accessToken(E2E_PASSWORD), url: BASE_URL });

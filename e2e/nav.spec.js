@@ -121,6 +121,11 @@ test("the password on the team picker: wrong keeps the pick and says so; right o
   await firstTeam.click();
   await expect(page).toHaveURL(/\/max-pf$/, { timeout: 15_000 });
   expect((await page.context().cookies()).some((c) => c.name === "parquet_full")).toBe(true);
+  // D191: a first visit opens the how-to guide once the team is picked; dismiss it to reach the menu
+  const guide = page.getByRole("dialog", { name: "How to" });
+  await expect(guide).toBeVisible();
+  await guide.getByRole("button", { name: "Close" }).click();
+  await expect(guide).toBeHidden();
   const dialog = await openMenu(page);
   await expect(dialog.getByRole("link", { name: /^Beta/ })).toBeVisible();
   expectNoConsoleErrors(guard);
