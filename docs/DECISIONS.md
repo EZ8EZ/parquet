@@ -9476,3 +9476,72 @@ the hub, the chip, the preview round trip and the password on the picker (wrong,
 **What would change this.** The owner moving a page between public and Beta (one line in `lib/publicPages.js`); a
 rebuilt page leaving New for the menu; or a menu long enough that the panel scrolls at 390 px, which would bring back
 grouping.
+
+## D189. LOCKS THE FEED HIDES - a lock stands once proved or reported; latest-wins only after a bench trip
+
+**Limit the owner needs to know.** Sleeper's public feed resets a locked slot at the player's next tip exactly as it
+resets an unlocked one, so after that tip another manager's lock cannot be seen from the feed: it is known only when
+the live copies proved it first, when it is reported, or when the viewer marks it.
+**The report.** Week 7, Sun 6 Dec ~18:40 ET. The Sleeper app showed The Terror Twins (roster 7) 223.00 against The
+Jeroman Empire (roster 11) 83.00. Davion Mitchell (22.5, ATL), Devin Vassell (39, @MIL), Toumani Camara (27, UTA) and
+OG Anunoby (37.5, @MIL) were all LOCKED. Production showed 183.0 to 49.0 (Mitchell 28, Vassell 10, Camara 10,
+Anunoby 0).
+**Timeline from the live copies.** 429 week-7 copies, 30 Nov to 6 Dec, written only when the payload changes. The job
+has daily gaps (e.g. 3 Dec 03:50-23:08 ET).
+- Mitchell held 22.5 from the ATL game on. The first copy after his WAS tip (3 Dec 23:08 ET, WAS final) still showed
+  22.5. Since then the feed has served 22.5 on 282 copies and his later 28 on 34 one-copy strays.
+- Vassell held 39 on 55 copies until his TOR game. That game was then tracked live (17, then 19.5), and so was DAL
+  (0 to 10). After DAL the feed served 10 on 187 copies, 39 on 8 and 19.5 on 8.
+- Camara held 27 on 200 copies. Four minutes after his MEM tip the feed read 0. It then tracked the game live and
+  finished at 10. Since then: 10 on 71 copies, 27 on 4, and on 4 his pre-stint 21.
+- Anunoby held 37.5 on 339 of 340 copies until his WAS tip (6 Dec 18:00). Then 0, 0, 0, 0, 37.5, 0.
+- James Harden, not locked, did the same at his ORL tip: 22.5 until 17:58, then 0, 1, 5, 7.
+**What separates locked from unlocked: nothing in the feed after the next tip.**
+- An earlier in-stint game's score comes back after the next tip in 114 of 184 (game, next game) pairs league-wide.
+  It comes back for unlocked players too: Jalen Brunson's 23 on 5 of 340 copies (the 83 total rules out a lock at
+  23), Andrew Nembhard's 10 on 1 of 345. For locked players the rates are no higher: Camara 4 of 79, Vassell 8 of
+  about 200.
+- Stray reads are per slot, not stale payloads: 155 of 318 copies with a one-copy stray cannot be explained by any
+  single earlier copy.
+- `players_points` equals `starters_points` on all 41,888 starter reads.
+- The bench stints separate the Jabari case (D174: benched, so not locked; the app showed his latest 14) from these
+  four, who stayed in the lineup. They do not separate the four from Harden, Brunson or Nembhard.
+**Causes.**
+1. Mitchell: D176. A stray read of his latest game (28) replaced the feed's correct 22.5, so the board said "this
+   score stands". D176 had accepted exactly this risk.
+2. Vassell, Camara, Anunoby: the feed itself served the later game's score, and the D168 vote took it. Nothing
+   remembered a lock, and the reported-locks file (D139) dropped any entry whose score had moved, which is exactly
+   this case.
+**Changes** (`lib/lockin/slotLock.js`, used for both sides; `stints.js`; `knownLocks.js`). Per slot, in order:
+- **Reported lock.** A reported lock now holds whatever the feed serves, and is lost only when the stints show the
+  player left the lineup after the game it matches. The owner's four observed locks are recorded
+  (`knownLocks.data.js`, via `scripts/lockin/mark-locks.mjs`, which now takes `Name=score`).
+- **Lock memory from the copies.** `stints.json` now also keeps `held`: runs of consecutive copies showing one score
+  for a starter (a different score ends a run; runs under 25 minutes are dropped; about 135 KB for week 7). If a run
+  of an earlier game's score starts before his next game's listed tip and still holds at least 30 minutes after it,
+  the slot did not reset. That is a lock (`held_through_next_tip`), and later reads never replace it unless a bench
+  trip follows. Week 7 now: 28 slots league-wide, 8 of them where the newest copy shows another score. Among them are
+  Mitchell, Scottie Barnes and Anthony Davis (34, where production showed 34.5).
+- **Latest-wins (D176) only after a bench trip.** It applies only when the stints show the player left the lineup
+  after the earlier game (Jabari still reads 14, lock-ineligible).
+- The viewer's own marks (D141, D177) still override everything.
+**Result** (live, 7 Dec 00:08 UTC, rosters 7 and 11).
+- Before: 183.0 to 50.0.
+- After: 223.0 to 87.5. Live points had moved since the screenshot (Harden 8, Carter 14, Brunson 2.5). Without the
+  four reports the copies alone give 177.0 to 50.0.
+**Not built: a "maybe locked" mark.** The rule would have marked a slot whose current score sits below an earlier
+in-stint finished game's score after his later game tipped. Counted first: it would flag 35 slots in week 7, 2.5
+per roster, over the agreed limit of 2. Counting only finished later games it would flag 20.
+**Other readers of slot values.** Fixed through the board:
+- the calls log and alerts (`/api/lockin/calls`);
+- the opponent's slots.
+
+Not changed:
+- Lock history and the weekly review (D157), the trade tracker (D183) and the report card's live fallback read past
+  live copies. An uncertified copy carries the feed's post-tip score for a hidden lock. Certified copies are right.
+  With hidden locks, a copy that matches the official totals may never appear.
+- The opponent zero-slot signal (D158) counts a lock reset to 0 at tip as a zero.
+- Home's first-paint slot preview shows the raw feed until the board loads.
+- True max PF is unaffected (box scores and official standings).
+**Tests.** `lib/lockin/week7Locks.test.js`: the week-7 timeline, covering the four slots, Harden, Nembhard and
+Jabari's bench-return unlock. Also `knownLocks.test.js`, `stints.test.js` and `desk.test.js` (D176 block).
