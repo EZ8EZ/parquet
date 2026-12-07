@@ -51,6 +51,12 @@ If the lottery is weighted toward the worst record, set `lotteryWeighting` above
 the worst team's first becomes the most valuable pick in the league. This is a real
 fork in how rebuilding is valued, so it is worth answering.
 
+**ANSWERED (7 Dec 2026, D208): weighted, and all six slots are drawn.** Eric: all six
+lottery teams go into a draft-odds simulator that draws every slot, then the order is
+revealed. Chance at No. 1: the three worst records 20% each, the next two 15% each, the
+sixth 10%; later slots are drawn from whoever is left. So `lotteryWeighting: 0` (flat) is
+wrong. Not yet changed in the model; see D208 for what changing it involves.
+
 ## 10. Lock-in is handled for the weekly decision; the valuation model still ignores it
 Eric confirmed this is a LOCK-IN league (`game_mode: 1`). Updated 2026-11-16.
 
