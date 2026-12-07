@@ -242,7 +242,7 @@ export function AlreadyLocked({ slotIndex, score, name = null, applied = null, c
       disabled={pending}
       data-already-locked
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink transition-[background-color,transform] duration-300 select-none hover:bg-border-strong active:scale-[0.98] active:duration-0 disabled:opacity-60 motion-reduce:active:scale-100",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink shadow-[var(--shadow-pop)] transition-[background-color,transform] duration-300 select-none hover:bg-border-strong active:scale-[0.98] active:duration-0 disabled:opacity-60 motion-reduce:active:scale-100",
         className,
       )}
     >

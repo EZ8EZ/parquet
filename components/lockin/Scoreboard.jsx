@@ -143,7 +143,9 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
       )}
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
         <Side team={v.me} banked={v.me.banked} sub={record ? `banked · ${record}` : "banked"} isMe />
-        <div className="pt-1 text-center">
+        <div className="relative isolate pt-1 text-center">
+          {/* D198: the how-to guide's stage, a soft violet pool the hero figure sits on */}
+          <span aria-hidden="true" className="pointer-events-none absolute -inset-x-8 -inset-y-3 -z-10 bg-[radial-gradient(closest-side,var(--color-accent-wash),transparent)]" />
           {pctNum != null ? (
             <>
               <p className={cn("figure text-hero font-extrabold leading-none tracking-tight", pctNum >= 55 ? "text-positive" : pctNum <= 45 ? "text-negative" : "text-ink")} data-win-prob>

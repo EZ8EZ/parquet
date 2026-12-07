@@ -63,7 +63,7 @@ function PageButton({ panel, dir, onGo }) {
         onGo();
       }}
       className={cn(
-        "flex min-h-11 min-w-0 items-center gap-1 rounded-control bg-surface-2 px-3 text-note font-semibold text-ink transition-colors hover:bg-elevated",
+        "flex min-h-11 min-w-0 items-center gap-1 rounded-full bg-surface-2 px-3.5 text-note font-semibold text-ink transition-colors hover:bg-elevated",
         dir === "next" && "justify-end text-right",
       )}
     >

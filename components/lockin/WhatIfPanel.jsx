@@ -126,7 +126,7 @@ export function WhatIfPanel({ mine, theirs, themName }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <span className={cn("mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-control bg-surface-2 px-3 text-note font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")}>
+        <span className={cn("mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 text-note font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")}>
           <SlidersHorizontal size={15} aria-hidden="true" />
           <span>
             What if… lock players or type scores
@@ -134,7 +134,7 @@ export function WhatIfPanel({ mine, theirs, themName }) {
           </span>
         </span>
       }
-      triggerClassName="block w-full rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      triggerClassName="block w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       title="What if?"
       subtitle="Set any slot, then apply. Locked and playing-on marks stay until you change them or press Reset; typed scores are for this visit only."
     >
@@ -143,7 +143,7 @@ export function WhatIfPanel({ mine, theirs, themName }) {
         {section("theirs", themName ? `${themName}'s slots` : "Their slots")}
         <p className="text-meta text-secondary">Locked: the slot keeps that score for the week and its later games stop counting. Playing on: the slot is not locked and keeps playing. Every number on the page follows: rough win chance, projections, the model&apos;s calls.</p>
         {problems.length > 0 && <p className="text-meta text-warn">Type a score from 0 to 150 for {problems.map((t) => `${t.label} ${t.name ?? ""}`.trim()).join(", ")}.</p>}
-        <button type="button" onClick={apply} disabled={problems.length > 0 || pending} className="min-h-12 w-full rounded-control bg-accent text-body font-semibold text-accent-ink disabled:opacity-50">
+        <button type="button" onClick={apply} disabled={problems.length > 0 || pending} className="min-h-12 w-full rounded-full bg-accent text-body font-semibold text-accent-ink shadow-[var(--shadow-pop)] transition-colors hover:bg-accent-strong disabled:opacity-50">
           Apply
         </button>
       </div>
