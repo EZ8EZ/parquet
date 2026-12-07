@@ -25,7 +25,8 @@ export function LeanChip({ lean, hideConditional = false, short = false, size = 
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1" data-lean={v.value}>
       {v.conditional && !hideConditional && <span className="text-meta text-secondary">If not already locked</span>}
       <Chip tone={v.value === "lock" ? "accent" : "info"} icon={v.value === "lock" ? Lock : Hourglass} size={size}>
-        {prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} {v.value} <span className="font-medium opacity-90">· {v.confidence}</span>
+        {/* D198: the call word reads as the how-to guide's stamp (bold caps); the words, and so the name, stay the same */}
+        {prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} <span className="font-bold uppercase tracking-wide">{v.value}</span> <span className="font-medium opacity-90">· {v.confidence}</span>
       </Chip>
     </span>
   );

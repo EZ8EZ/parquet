@@ -23,7 +23,7 @@ function Cell({ c }) {
       )}
     >
       <span className={cn("figure text-body", c.noise && !c.plan ? "font-semibold text-muted" : "font-bold text-ink")}>{c.pct}</span>
-      <span className={cn("text-micro", c.plan ? "font-semibold text-accent-text" : "text-secondary")}>
+      <span className={cn("text-micro", c.plan ? "font-bold uppercase tracking-wide text-accent-text" : "text-secondary")}>
         <span aria-hidden="true">{c.plan ? "model" : c.label}</span>
         <span className="sr-only">{c.sr}</span>
       </span>

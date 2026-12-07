@@ -98,7 +98,7 @@ export function LockValueTool({ v, query, me }) {
                     )}
                   </span>
                   <span className="block text-micro text-faint">
-                    {r.rosterId === me ? "Your team" : r.team} · {r.sub}
+                    {r.rosterId === me ? <span className="mr-0.5 inline-block rounded-full bg-accent px-1.5 font-bold uppercase tracking-wide text-accent-ink">Your team</span> : r.team} · {r.sub}
                   </span>
                 </span>
                 <span className="figure shrink-0 text-lede font-bold text-ink">{r.valueText}</span>
@@ -110,7 +110,7 @@ export function LockValueTool({ v, query, me }) {
         <p className="text-note text-muted">No players match.</p>
       )}
       {!query.mine && v.rows.length >= 25 && (
-        <Link href={href({ ...base, all: query.all ? null : "1" })} scroll={false} className="inline-flex min-h-11 items-center text-note font-semibold text-accent-text">
+        <Link href={href({ ...base, all: query.all ? null : "1" })} scroll={false} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-note font-semibold text-accent-text transition-colors hover:bg-surface-2">
           {query.all ? "Show the top 25" : "Show the top 100"}
         </Link>
       )}

@@ -17,7 +17,7 @@ function Bar({ label, pctText, value, real, need = null }) {
         <span className="text-meta text-secondary">{label}</span>
         <span className={cn("figure text-body", real ? "font-bold text-ink" : "font-semibold text-secondary")}>{pctText}</span>
       </span>
-      <span aria-hidden="true" className="relative block h-1.5 overflow-hidden rounded-full bg-elevated">
+      <span aria-hidden="true" className="relative block h-2 overflow-hidden rounded-full bg-elevated">
         <span className={cn("absolute inset-y-0 left-0 rounded-full", real ? "bg-muted" : "bg-border-strong")} style={{ width: `${Math.round(value * 100)}%` }} />
       </span>
       {need && <span className="text-micro text-secondary" data-win-need>{need.text}</span>}

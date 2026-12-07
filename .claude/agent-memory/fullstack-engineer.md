@@ -2,6 +2,15 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-07 (guide design language into the live UI, D198)
+- A fresh worktree has no node_modules and no generated Prisma client: `pnpm install --frozen-lockfile` then `DATABASE_URL=<placeholder> pnpm db:generate`, and restart the dev server afterwards (it caches the failed module; identical PNG sizes across routes were the tell).
+- The fixture's roster 6 has no matchup ("No matchup this week"); shoot the lock board with roster 1. The brief's cookie was for the guide, not the board.
+- Next's dev indicator ("1 Issue") lands in every screenshot: inject `nextjs-portal{display:none}` before shooting.
+- A polish pass is cheapest as class-only edits: caps by CSS (`uppercase`) keep textContent and accessible names, so no spec moved. Check `innerText` assertions first, since innerText does apply text-transform (none touched the stamped elements here).
+- Before shots for states added later: write `git diff` to a scratchpad patch, `git checkout -- components`, shoot, `git apply` the patch. No stash needed, and the dev server hot-reloads both ways.
+- Palette-quantizing PNGs (PIL, 256 colours, no dither) cut the screenshot set by about 60% with no visible loss on these flat UIs.
+- The guide's own pills teach the wrong colours (green LOCK, amber HOLD vs violet lock, blue hold on the board). Flag, do not silently "fix", a surface the owner said he likes.
+
 ## 2026-12-07 (declutter the public pages; weekly lines graded from the standings, D190)
 - The brief asked how many past weekly-line grades change. Check that the record exists before building a regrade: no board, bundled or on the data branch, ever carried `matchups.record` (every board posts week 8 lines). The honest answer was 0, plus what the standings would settle (42/42 winners, 7/7 exact for week 6).
 - `officialResults` returns a span for every bracket of copies, including empty ones (weeks with no pairings passed). Tests that compare `spans` must filter `games > 0`.

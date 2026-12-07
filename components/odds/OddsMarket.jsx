@@ -160,7 +160,7 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
               <td className="py-2 figure text-muted">{i + 1}</td>
               <td className="py-2">
                 <span className="font-semibold text-ink">{r.team}</span>
-                {r.rosterId === meRosterId && <span className="ml-1.5 text-micro font-semibold text-accent-text">you</span>}
+                {r.rosterId === meRosterId && <span className="ml-1.5 inline-block rounded-full bg-accent px-1.5 py-px align-[1px] text-micro font-bold uppercase tracking-wide text-accent-ink">you</span>}
               </td>
               {showChance && <td className="py-2 pl-2 text-right figure text-secondary">{pct(r.fair)}</td>}
               <td className="py-2 pl-3 text-right figure text-body font-bold text-ink">{r.odds}</td>
@@ -170,11 +170,11 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
         </tbody>
       </table>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={shareText} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
+        <button type="button" onClick={shareText} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
           {done === "text" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {done === "text" ? "Copied" : "Share as text"}
         </button>
-        <button type="button" onClick={shareImage} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
+        <button type="button" onClick={shareImage} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-elevated px-3 text-note font-semibold text-ink transition-colors hover:bg-border-strong">
           {done === "image" ? <Check size={16} aria-hidden="true" /> : <ImageIcon size={16} aria-hidden="true" />}
           {done === "image" ? "Saved" : "Share as image"}
         </button>

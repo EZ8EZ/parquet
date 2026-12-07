@@ -65,6 +65,8 @@ adds slashed zero): `micro` 11 (tab labels, ticks only), `meta` 12 (labels, capt
 title, stat values), `hero` 48 (one per screen; the win chance takes weight 800).
 Never below 11px. Weight carries hierarchy: 700 for figures and titles, 600 for row
 titles and labels that act, 400-500 otherwise. No uppercase tracked labels.
+One exception (D198): a call or "you" stamp in a pill, bold caps by CSS, as the how-to
+guide draws it (the lean chip's call word, the Win % "model" tag, your row on EZ Bets and Numbers).
 
 **Radii** `rounded-card` 16 (cards, lists), `rounded-control` 12 (tiles in cards),
 `rounded-full` (chips, buttons, segmented), `rounded-sheet` 24 (sheets, menu). Legacy
@@ -147,6 +149,7 @@ Colour still means something; these are the only places it is used as atmosphere
 - **`.call-card`**: a call card's left edge is the call (violet lock, amber decide at the deadline, blue hold);
   the model's call box and the lean chip follow (hold is info, never grey).
 - **Win %**: green at 55% or more, red at 45% or less, ink between.
+- **Hero stage** (D198): a soft radial `accent-wash` pool behind the scoreboard's win chance, the how-to guide's stage.
 - **`.section-mark`**: every section title has a short violet-to-teal bar; the wordmark (`.brand-text`) uses the
   same run. Active tabs read in `accent-text`; the segmented control's active pill is the accent wash.
 
