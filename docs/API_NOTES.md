@@ -159,6 +159,12 @@ Observed volume 2025: wk1=84, wk2=31, wk5=17, wk10=2, wk15=21.
    pick hop. There is no `inferred: true` flag and no "(inferred)" rendering; both went
    with it.
 
+   **Exception: a deal the owners recorded (D202).** The 2023-07-03 deal's picks are
+   now known from the owner of roster 6, not inferred: the 2023 first-rounders of
+   rosters 6 and 7 were swapped. `lib/derive/manualTrades.data.js` holds that record and
+   `applyManualTrades()` puts it in place of the coalesced rows. Only owner-confirmed
+   entries go there.
+
    **What the app does instead is mark the deal, not guess its contents.** A
    commissioner-executed transaction is detectable with no inference at all - its id
    carries the `coalesced-` prefix minted by `coalesceCommissionerTrades` - so

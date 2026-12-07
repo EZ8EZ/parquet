@@ -11,7 +11,7 @@
  */
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, ChevronLeft, Hourglass } from "lucide-react";
+import { AlertTriangle, ChevronLeft, Hourglass, Info } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { getPrincipals } from "@/lib/principals";
 import { buildTradeLedger, tradeParties, pickKey } from "@/lib/tradegraph";
@@ -126,6 +126,17 @@ export default async function DealPage({ params }) {
                 moves. If picks changed hands here, they are not below, and the app will not guess which ones.
               </Disclosure>
             </div>
+          ) : record.recordedByOwners ? (
+            <div className="mt-2">
+              <Chip tone="info" icon={Info}>
+                Recorded by the owners
+              </Chip>
+              <Disclosure summary="Why this deal is recorded by hand">
+                Sleeper could not run a trade between three teams then, so the commissioner moved each player by hand
+                and Sleeper kept no picks against those moves. The owners confirmed what was agreed, picks included,
+                and the app counts that record as the trade.
+              </Disclosure>
+            </div>
           ) : null
         }
       />
@@ -144,9 +155,9 @@ export default async function DealPage({ params }) {
                 any of it, and the app holds no historical price snapshots. Not a grade and not a winner.
               </p>
               <p className="mt-2">
-                Picks are left unpriced because commissioner-executed trades reach us with none attached. A side
-                that sent picks and took back players looks better here than it was; a side that sold for picks
-                looks worse.
+                Picks are left unpriced: a pick has no price today once it has been drafted, and commissioner-executed
+                trades reach us with none attached. A side that sent picks and took back players looks better here
+                than it was; a side that sold for picks looks worse.
               </p>
             </Disclosure>
           </Card>

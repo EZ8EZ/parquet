@@ -111,6 +111,7 @@ export default async function TradePage({ params }) {
           </p>
         )}
         {row.commissioner && <p className="mt-1 text-meta text-secondary">The commissioner made this trade by hand, so Sleeper kept no record of any picks in it.</p>}
+        {row.recordedByOwners && <p className="mt-1 text-meta text-secondary">Recorded by the owners: the commissioner made this trade by hand, and the owners confirmed the picks in it.</p>}
       </Card>
 
       {row.sides.map((s) => (
