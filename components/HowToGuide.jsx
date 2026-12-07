@@ -78,8 +78,8 @@ function Drawing({ id }) {
   if (id === "call") {
     return (
       <div className="w-full max-w-64 space-y-1.5">
-        <MockPlayer initials="JB" score="48.5" call="Lock" tone="bg-positive-wash text-positive" />
-        <MockPlayer initials="TM" score="21.0" call="Hold" tone="bg-warn-wash text-warn" />
+        <MockPlayer initials="JB" score="48.5" call="Lock" tone="bg-accent-wash text-accent-text ring-1 ring-inset ring-accent-edge" />
+        <MockPlayer initials="TM" score="21.0" call="Hold" tone="bg-info-wash text-info ring-1 ring-inset ring-info-edge" />
       </div>
     );
   }
