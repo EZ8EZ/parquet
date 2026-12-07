@@ -39,6 +39,9 @@ function ScheduleMethod({ schedule: s, sigma }) {
 }
 
 const TABS = ["games", "futures"];
+// D196: weekly game lines are off for now (owner, 7 Dec 2026): the page shows the season futures only.
+// The lines are still built and graded (lib/odds/matchups.js); set true to bring the tab back.
+const SHOW_WEEKLY_LINES = false;
 
 export default async function OddsPage({ searchParams }) {
   const [sp, board, me, locked] = await Promise.all([searchParams, loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
@@ -46,6 +49,7 @@ export default async function OddsPage({ searchParams }) {
   const roster = m.roster;
   const asked = Array.isArray(sp?.tab) ? sp.tab[0] : sp?.tab;
   const hasSos = sosView(board.sos) != null;
+  const games = SHOW_WEEKLY_LINES ? board.matchups : null;
   const futures = (
     <div className="space-y-4">
       {board.markets.map((mk) => (
@@ -59,7 +63,7 @@ export default async function OddsPage({ searchParams }) {
     <div>
       <PageHeader kicker={board.league} title="EZ Bets" subtitle={`${asOfText(board)}. Re-priced every Monday.`} />
       {/* D178: this week's games and the season-long futures as two views, so the default screen is short; the open one stays in ?tab= */}
-      {board.matchups ? (
+      {games ? (
         <Tabs
           label="EZ Bets markets"
           variant="segmented"
@@ -84,12 +88,12 @@ export default async function OddsPage({ searchParams }) {
           )}{" "}
           Each simulated season also draws each team&apos;s true level once (±{m.strengthSd} points a week), and every week adds a {m.weeklySigma}-point spread, the within-team weekly spread of {m.sigmaSeasons ? `${seasonSpan(m.sigmaSeasons[0])} to ${seasonSpan(m.sigmaSeasons.at(-1))}` : "past seasons"} pooled. The rest of the schedule is Sleeper&apos;s; standings by wins, then points; the top 8 play a fixed bracket (1 v 8, 4 v 5, 2 v 7, 3 v 6), one week a round.
         </p>
-        {board.matchups && (
+        {games && (
           <p>
             <span className="font-semibold text-ink">Week {board.matchups.week} games.</span> The same simulated seasons, read for the coming week alone (the first week not yet started, so a run mid-week posts next week&apos;s lines): the moneyline is how often each side wins, the spread is the favourite&apos;s median margin and the total the median combined score, both to the nearest half point. Each week once played is graded on the official standings, not on Sleeper&apos;s re-served past scores: the winner from the change in each team&apos;s record, so how often the favourite won and the Brier score of the chances; whether the favourite covered and the total went over only where the standings give the week&apos;s exact points, otherwise left ungraded.
           </p>
         )}
-        {board.matchups && <ScheduleMethod schedule={board.matchups.schedule} sigma={m.weeklySigma} />}
+        {games && <ScheduleMethod schedule={board.matchups.schedule} sigma={m.weeklySigma} />}
         {hasSos && <SosMethod sos={board.sos} sigma={m.weeklySigma} levelSd={m.strengthSd} rosterUsed={!!roster?.used} />}
         <p>
           <span className="font-semibold text-ink">No. 1 seed and playoffs.</span> The same simulated seasons: the No. 1 seed is the team with the most wins after the regular season (points break ties); the playoffs are the top 8. Like a real book, a line is posted only when it would price between +10000 and -900 (about 1% to 90%); the playoff market prices both sides, and both must be in range.

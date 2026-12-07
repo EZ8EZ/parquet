@@ -2,32 +2,30 @@ import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
-// EZ Bets (D175, D178, D179): this week's games and the season futures as two views, your game
-// first; each roster's games in the lines. The page shows the newer of the bundled board and the
-// one kept on the data branch, so the games test follows what the section says it does.
+// EZ Bets (D175, D178, D179, D196): the season futures; the weekly game lines are off for now (D196).
+// The page shows the newer of the bundled board and the one kept on the data branch.
 test.describe("EZ Bets", () => {
-  test("games first with your game on top; futures one tap away, kept in the URL, with jump links", async ({ page }) => {
+  // D196: weekly game lines are off for now (owner, 7 Dec 2026); the page is the season futures only
+  test("futures only: no weekly game lines, no tabs, markets shown, deep links land", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/odds");
     await expect(page.getByRole("heading", { level: 1, name: "EZ Bets" })).toBeVisible();
-    const games = page.getByRole("tab", { name: /^Week \d+ games$/ });
-    await expect(games).toHaveAttribute("aria-selected", "true");
-    const first = page.locator("[data-odds-game]").first();
-    await expect(first).toHaveAttribute("data-mine", "");
-    await expect(first).toContainText("you");
-    await expect(page.locator("[data-odds-market]").first()).toBeHidden();
-
-    await page.getByRole("tab", { name: "Season futures" }).click();
-    await expect(page).toHaveURL(/\/odds\?tab=futures$/);
+    await expect(page.getByRole("tab")).toHaveCount(0);
+    await expect(page.locator("[data-odds-game]")).toHaveCount(0);
+    await expect(page.locator("[data-odds-games]")).toHaveCount(0);
     await expect(page.locator("[data-odds-market]")).not.toHaveCount(0);
+    // an old ?tab=games link still opens the futures
+    await page.goto("/odds?tab=games");
+    await expect(page.locator("[data-odds-market]")).not.toHaveCount(0);
+    await expect(page.locator("[data-odds-game]")).toHaveCount(0);
     // no jump pills above the markets (owner's call); deep links to a market still land on it
     await expect(page.getByRole("navigation", { name: "Futures markets" })).toHaveCount(0);
     await page.goto("/odds?tab=futures#odds-playoffs");
     await expect(page.locator("#odds-playoffs")).toBeInViewport();
-
-    await page.reload();
-    await expect(page.getByRole("tab", { name: "Season futures" })).toHaveAttribute("aria-selected", "true");
+    // the method no longer describes the weekly lines
+    await page.getByText("How these lines are set").click();
+    await expect(page.locator("[data-odds-schedule-method]")).toHaveCount(0);
     expectNoConsoleErrors(guard);
   });
 
@@ -79,40 +77,12 @@ test.describe("EZ Bets", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
   });
 
-  test("both views have no automated accessibility violations", async ({ page }) => {
-    await primeLens(page);
-    for (const tab of ["games", "futures"]) {
-      await page.goto(`/odds?tab=${tab}`);
-      await expect(page.getByRole("heading", { level: 1, name: "EZ Bets" })).toBeVisible();
-      const results = await new AxeBuilder({ page }).analyze();
-      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
-    }
-  });
-
-  test("each side shows its games and the schedule's shift, and the method matches the caption", async ({ page }) => {
-    const guard = watchConsole(page);
+  test("futures view has no automated accessibility violations", async ({ page }) => {
     await primeLens(page);
     await page.goto("/odds");
     await expect(page.getByRole("heading", { level: 1, name: "EZ Bets" })).toBeVisible();
-    const section = page.locator("[data-odds-games]");
-    await expect(section.getByRole("heading", { level: 2, name: /^Week \d+ Games$/ })).toBeVisible();
-    const games = section.locator("[data-odds-game]");
-    expect(await games.count()).toBeGreaterThan(0);
-    const state = await section.locator("[data-odds-schedule]").getAttribute("data-odds-schedule");
-    await page.getByText("How these lines are set").click();
-    const method = page.locator("[data-odds-schedule-method]");
-    await expect(method).toHaveAttribute("data-odds-schedule-method", state);
-    if (state === "counted") {
-      await expect(section.locator("[data-odds-side-games]")).toHaveCount((await games.count()) * 2);
-      await expect(section.locator("[data-odds-side-games]").first()).toHaveText(/^\d+ games? · schedule [+−]?\d+\.\d$/);
-      await expect(method).toContainText(/n=[\d,]+ team-weeks/);
-      await expect(method).toContainText(/95% \d\.\d\d-\d\.\d\d/);
-    } else {
-      await expect(section.locator("[data-odds-side-games]")).toHaveCount(0);
-      await expect(section).toContainText("Games per roster not counted.");
-      await expect(method).toContainText("do not count how many games each roster plays");
-    }
-    expectNoConsoleErrors(guard);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
   });
 
   test("has no automated accessibility violations, method open", async ({ page }) => {
