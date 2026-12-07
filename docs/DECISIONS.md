@@ -9656,6 +9656,12 @@ A lock the feed moved past, as for most locks (Vassell, Camara, Anunoby, Bridges
 
 **Not changed.** No opponent or defence adjustment. The forecast is the player's own games (`model.js`), so "he plays the Kings" moves nothing. Whether opponent points allowed adds anything out of sample over the current model is unmeasured. It would need a study, like the head-to-head one that measured past meetings at partial correlation 0.026, before it goes into any number.
 
+**Fix found on release: a swap for a finished player double-counted.** The first live points line read "+17.7 pts" for Christian Braun in for Jabari Smith Jr. (roster 6, Dec 7). That is Braun's whole forecast, with Jabari's standing 18.5 never taken out.
+- Cause: a player whose week is over and whose score stands sits in `fixed`, not in a simulated slot. `swapInto` found no slot for him and added the incoming player as an extra slot.
+- This predates D193. It also inflated every such swap's win chance; at 100% it could not show.
+- Now `swapInto` returns where the swap landed. When it landed in no slot, `dropReplaced` takes the replaced player's banked score out of `fixed`. A locked score is not touched, since it cannot be swapped out.
+- Checked on the live league after the fix: Braun for Jabari reads −0.8 pts (17.6 expected against 18.5), and Braun for Darryn Peterson −7.8 (against 25.5).
+
 **Tests.**
-- `matchup.test.js`: `pointsDiff` gives the paired mean and its standard error.
+- `matchup.test.js`: `pointsDiff` gives the paired mean and its standard error; `dropReplaced` takes a standing score out and leaves a locked score alone.
 - `matchupView.test.js`: every fixture swap has a points figure, and `pointsCell` formats up, down and noise.
