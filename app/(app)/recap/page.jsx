@@ -19,6 +19,7 @@ import { getLeagueHistory } from "@/lib/history";
 import { ordinal } from "@/lib/derive/describe";
 import { loadSeasonRecap } from "@/lib/recap";
 import { loadSeasonStories, seasonLabel } from "@/lib/seasonStory";
+import { SeasonScene } from "@/components/recap/SeasonScene";
 import { Card, Chip, Disclosure, EmptyState, List, ListRow, PageHeader, Tabs } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { photosEnabled } from "@/lib/photos";
@@ -101,6 +102,7 @@ function StoryCard({ story }) {
         {story.finished ? `The story of ${story.label}` : `${story.label} so far`}
       </h2>
       {story.title && <p className="mb-2 text-lede font-bold text-ink">{story.title}</p>}
+      <SeasonScene scene={story.scene} />
       {story.paragraphs.map((p, i) => (
         <p key={i} className={cn("text-body text-ink", i > 0 && "mt-2")}>
           {p}
