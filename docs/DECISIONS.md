@@ -9738,3 +9738,7 @@ DESIGN.md's "no uppercase tracked labels" now names one exception: a call or "yo
 ## D200. THE GUIDE'S LOCK AND HOLD PILLS IN THE BOARD'S COLOURS
 
 The how-to guide drew its mock LOCK pill green (`positive`) and HOLD amber (`warn`), while the board's lean chips are violet for lock (`accent`) and blue for hold (`info`, D172). The owner chose the board's colours (7 Dec 2026), so a first-time reader learns the colours they will see every week. `components/HowToGuide.jsx`: LOCK is `bg-accent-wash text-accent-text` with the `accent-edge` ring, HOLD `bg-info-wash text-info` with the `info-edge` ring, the same tokens as `Chip tone="accent"` / `tone="info"`. Closes the item D198 left open. No copy changed.
+
+## D201. THE REPORT CARD GRADES THE BENCH FROM THE MONDAY MAX PF RECORD
+
+The report card read true max PF only from the copy bundled with the app (`lib/maxpf/trueMaxPf.data.js`, built 6 Dec), not the record the Monday job keeps on the data branch (D182), which `/max-pf` already joins in (`lib/maxpf/load.js`). So on Monday of week 8 the report card graded week 7's lock calls but had no bench grade for anyone until the next deploy. `lib/reportcard/source.js` now loads the same joined record (`loadMaxPf`) and passes it to `datasetTrueMax`; the method note's build date is the record's. Week 7 now has both parts for all 14 teams. The graded-week cache already keys on the true max rows (`weekFingerprint`), so a newly appended week is re-graded.
