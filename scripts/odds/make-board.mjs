@@ -342,10 +342,28 @@ for (let s = 0; s < SIMS; s++) {
   else unresolved2++;
 }
 
+// ---------------------------------------------------------------- the official standings (D159)
+// Each copy filed by games played: the seed, the snapshot job's by-games file, and today's roster
+// objects (fpts with its decimals). Read once; the schedule section (D187) and the weekly grade
+// (D190) both settle results from it, never from Sleeper's re-served past matchup scores (D146, D157).
+let standingsCopies = null;
+async function officialStandings() {
+  if (standingsCopies) return standingsCopies;
+  let kept = [];
+  try {
+    const res = await fetch(process.env.PARQUET_STANDINGS_URL || `https://raw.githubusercontent.com/EZ8EZ/parquet/data/snapshots/rosters/${season}/by-games.json`);
+    const bg = res.ok ? await res.json() : null;
+    if (bg && typeof bg === "object") kept = Object.values(bg);
+  } catch (e) {
+    console.log(`standings copies not read (${e.message}); results settle from the seed and today's standings only`);
+  }
+  const today = rosters.map((r) => ({ roster_id: r.roster_id, wins: r.settings.wins ?? 0, losses: r.settings.losses ?? 0, ties: r.settings.ties ?? 0, fpts: rec.get(r.roster_id).pf }));
+  standingsCopies = standingsByGames([...seedCopies(season, LEAGUE), ...kept, today]);
+  return standingsCopies;
+}
+
 // ---------------------------------------------------------------- who you've played, who's left (D187)
-// Read off the model, priced nowhere. Each game's result comes from the official standings copies
-// (D159: seed, the snapshot job's by-games file, and today's roster objects), never from Sleeper's
-// re-served past matchup scores (D146, D157).
+// Read off the model, priced nowhere.
 let sos = null;
 {
   const playedThrough = curWeek - 1;
@@ -353,16 +371,7 @@ let sos = null;
   if (playedThrough < 1 || games.some((g) => g !== playedThrough)) {
     console.log(`\nschedule section left out: standings count ${[...new Set(games)].join("/")} games, the calendar ${playedThrough} weeks`);
   } else {
-    let kept = [];
-    try {
-      const res = await fetch(process.env.PARQUET_STANDINGS_URL || `https://raw.githubusercontent.com/EZ8EZ/parquet/data/snapshots/rosters/${season}/by-games.json`);
-      const bg = res.ok ? await res.json() : null;
-      if (bg && typeof bg === "object") kept = Object.values(bg);
-    } catch (e) {
-      console.log(`standings copies not read (${e.message}); results settle from the seed and today's standings only`);
-    }
-    const today = rosters.map((r) => ({ roster_id: r.roster_id, wins: r.settings.wins ?? 0, losses: r.settings.losses ?? 0, ties: r.settings.ties ?? 0, fpts: rec.get(r.roster_id).pf }));
-    const byGames = standingsByGames([...seedCopies(season, LEAGUE), ...kept, today]);
+    const byGames = await officialStandings();
     const pairsByWeek = { ...pastPairs, ...Object.fromEntries(remWeeks.map((w, i) => [w, remaining[i]])) };
     const { results, spans } = officialResults(pairsByWeek, byGames, playedThrough);
     // one side's score in a game: its level, drawn once a season, plus the weekly spread (as simulated)
@@ -397,7 +406,9 @@ const side = (rid) => {
 let matchups = null;
 if (linePairs.length) {
   const games = linePairs.map(([a, b], k) => priceGame(side(a), side(b), lineMargins[k], lineTotals[k]));
-  // the running record: the kept board's lines for a week now finished, graded on Sleeper's final scores
+  // the running record: the kept board's lines for a week now finished, graded on the official
+  // standings (D190): the winner from the change in the record, spread and total only on a week's exact
+  // official totals (a one-week standings span), else ungraded. Never the matchups endpoint's scores.
   let record = null;
   try {
     const res = await fetch(process.env.PARQUET_ODDS_BOARD_URL || "https://raw.githubusercontent.com/EZ8EZ/parquet/data/odds/board.json");
@@ -405,9 +416,10 @@ if (linePairs.length) {
     const km = kept?.season === season ? kept.matchups : null;
     record = km?.record ?? null;
     if (km?.games?.length && km.week < curWeek && !(record?.weeks || []).some((w) => w.week === km.week)) {
-      const finals = new Map((await j(`${V1}/league/${LEAGUE}/matchups/${km.week}`)).map((x) => [x.roster_id, Number(x.points)]));
-      const graded = gradeWeek(km.week, km.games, finals);
-      if (graded) console.log(`\nGraded week ${km.week}: favourites ${graded.favWon} of ${graded.favDecided}, Brier ${graded.brier}`);
+      const { results } = officialResults(pastPairs, await officialStandings(), curWeek - 1);
+      const graded = gradeWeek(km.week, km.games, results);
+      if (graded) console.log(`\nGraded week ${km.week} from the standings: favourites ${graded.favWon} of ${graded.favDecided}, covered ${graded.covered} of ${graded.coverDecided}, over ${graded.overs} of ${graded.totalDecided}, Brier ${graded.brier} (n=${graded.brierN})`);
+      else console.log(`\nweek ${km.week} not graded yet: the standings copies do not settle it`);
       record = addToRecord(record, graded);
     }
   } catch (e) {

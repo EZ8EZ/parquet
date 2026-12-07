@@ -5,25 +5,6 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
 import { POSITIONS, SORTS, STYLES, fmt1 } from "@/lib/numbers/view";
 
-/**
- * "Use it for: ..." - every tool opens with the decision it serves, in one plain line; how to read
- * the tool sits one tap away (D178: it was a four-line violet box that outshone the active filter).
- */
-function UseFor({ lead, more, moreLabel }) {
-  return (
-    <div>
-      <p className="text-note text-muted">
-        <span className="font-semibold text-ink">Use it for:</span> {lead}
-      </p>
-      {more && (
-        <Disclosure summary={moreLabel} className="-mb-1">
-          {more}
-        </Disclosure>
-      )}
-    </div>
-  );
-}
-
 /** A row of filter links (server navigation), the current one marked. */
 function Pills({ label, items }) {
   return (
@@ -69,11 +50,16 @@ function TierHead({ t, next }) {
         Tier {t.n}
       </span>
       <span className="figure text-micro text-secondary">{range}</span>
-      {t.drop != null && (
-        <span className={cn("ml-auto text-micro", t.cliff ? "font-semibold text-accent-text" : "text-faint")}>
-          {t.cliff ? `drops ${fmt1(t.drop)} to tier ${next}` : `no cliff to tier ${next}`}
-        </span>
-      )}
+      {/* D186: a cliff is a symbol and its size; the words stay for screen readers. No cliff: nothing on the surface. */}
+      {t.drop != null &&
+        (t.cliff ? (
+          <span className="figure ml-auto text-micro font-semibold text-accent-text">
+            <span aria-hidden="true">▼ {fmt1(t.drop)}</span>
+            <span className="sr-only">drops {fmt1(t.drop)} to tier {next}</span>
+          </span>
+        ) : (
+          <span className="sr-only">no cliff to tier {next}</span>
+        ))}
     </li>
   );
 }
@@ -84,11 +70,6 @@ export function LockValueTool({ v, query, me }) {
   const tierBy = new Map(v.tiers.map((t) => [t.n, t]));
   return (
     <div className="space-y-3 pt-3" data-numbers-tool="value">
-      <UseFor
-        lead="who to start, stream or trade for."
-        moreLabel="Reading the tiers"
-        more="Players in one tier bank about the same in a slot, so inside a tier let the schedule or the matchup decide; a cliff is where swapping one player for another really costs you."
-      />
       <Pills label="Sort by" items={Object.entries(SORTS).map(([k, s]) => ({ label: s.label, href: href({ ...base, sort: k }), on: v.sort === k }))} />
       <Pills
         label="Filter"
@@ -98,9 +79,6 @@ export function LockValueTool({ v, query, me }) {
           ...(me != null ? [{ label: query.mine ? "My team ✓" : "My team", href: href({ ...base, mine: query.mine ? null : "1" }), on: !!query.mine }] : []),
         ]}
       />
-      <p className="text-meta text-secondary">
-        {SORTS[v.sort].sub.charAt(0).toUpperCase() + SORTS[v.sort].sub.slice(1)}, best first{query.mine ? "; tiers are league-wide" : ""}.
-      </p>
       {v.rows.length ? (
         <ol className="overflow-hidden rounded-card bg-surface">
           {v.rows.map((r, i) => (
@@ -138,6 +116,9 @@ export function LockValueTool({ v, query, me }) {
       )}
       <Disclosure summary="How these are figured" bodyClassName="space-y-2 text-note text-secondary">
         <p>
+          Use it for who to start, stream or trade for. Players in one tier bank about the same in a slot, so inside a tier let the schedule or the matchup decide; a cliff (▼, with the size of the drop) is where swapping one player for another really costs you. Each list runs best first; with My team on, the tiers stay league-wide.
+        </p>
+        <p>
           <span className="font-semibold text-ink">This week</span> is what an empty slot banks from him: the lock engine walks back from his last game this week, keeping a score only when it beats what holding is worth, each game played at his chance of playing. A player with no game left banks 0. <span className="font-semibold text-ink">3-game week</span> is the same over three games, to compare players whatever their schedule.
         </p>
         <p>
@@ -158,11 +139,6 @@ export function LockValueTool({ v, query, me }) {
 export function WeeksAheadTool({ v }) {
   return (
     <div className="space-y-3 pt-3" data-numbers-tool="weeks">
-      <UseFor
-        lead="when to push and when to stream or trade."
-        moreLabel="Reading the weeks"
-        more="Each team's best seven in their slots, from the games each player has that week. A light week ahead is the time to add a player with four games; a heavy one is when to go for the win."
-      />
       <div className="overflow-hidden rounded-card bg-surface">
         <table className="w-full text-left">
           <caption className="sr-only">Projected banked points by team and week</caption>
@@ -189,11 +165,10 @@ export function WeeksAheadTool({ v }) {
           </tbody>
         </table>
       </div>
-      <p className="text-meta text-secondary">League average: {v.leagueMean.map((m, i) => `${v.weeks[i].short} ${Math.round(m)}`).join(" · ")}. The first week counts only the games still to play from the date above.</p>
+      <p className="text-meta text-secondary">League average: {v.leagueMean.map((m, i) => `${v.weeks[i].short} ${Math.round(m)}`).join(" · ")}</p>
       {v.mine && (
         <section aria-labelledby="mine-weeks" className="rounded-card bg-surface p-3">
           <h2 id="mine-weeks" className="text-body font-semibold text-ink">Your players, week by week</h2>
-          <p className="text-micro text-secondary">Games, then what a slot banks from him</p>
           <ul className="mt-2 divide-y divide-border">
             {v.mine.players.map((p) => (
               <li key={p.pid} className="flex items-center gap-2 py-1.5">
@@ -211,6 +186,10 @@ export function WeeksAheadTool({ v }) {
           </ul>
         </section>
       )}
+      <Disclosure summary="How these are figured" bodyClassName="space-y-2 text-note text-secondary">
+        <p>Use it for when to push and when to stream or trade. A light week ahead is the time to add a player with four games; a heavy one is when to go for the win.</p>
+        <p>Each team&apos;s best seven in their slots, from the games each player has that week. The first week counts only the games still to play from the build date. Under your players, each week shows his games, then what a slot banks from him.</p>
+      </Disclosure>
     </div>
   );
 }

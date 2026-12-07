@@ -5,7 +5,7 @@
  * and EZ Bets; the data is rebuilt every morning (.github/workflows/numbers.yml, lib/numbers/load.js), so the page
  * computes nothing heavy itself.
  */
-import { PageHeader, Tabs } from "@/components/ui";
+import { Disclosure, PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { LockValueTool, WeeksAheadTool } from "@/components/numbers/NumbersTools";
 import { loadNumbers } from "@/lib/numbers/load";
@@ -35,7 +35,7 @@ export default async function NumbersPage({ searchParams }) {
       <PageHeader
         kicker={d.league}
         title="Numbers"
-        subtitle={`Our own lock-in measures, each tied to a decision. Built ${asOf}, refreshed every morning.`}
+        subtitle={`Built ${asOf}`}
       />
       <Tabs
         label="Numbers tools"
@@ -46,7 +46,10 @@ export default async function NumbersPage({ searchParams }) {
           { id: "weeks", label: "Weeks Ahead", content: <WeeksAheadTool v={weeksAhead(d, me)} /> },
         ]}
       />
-      <p className="mt-5 text-meta text-secondary">Tell us what you would change, add or drop. Rostered players only; free agents are not in the data yet.</p>
+      {/* design principle 6: what the page is and what it leaves out sit one tap away */}
+      <Disclosure summary="About Numbers" className="mt-4">
+        <p>Our own lock-in measures, each tied to a decision, rebuilt every morning. Rostered players only; free agents are not in the data yet. Tell us what you would change, add or drop.</p>
+      </Disclosure>
       <Onward from="/numbers" />
     </div>
   );

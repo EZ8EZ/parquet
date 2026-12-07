@@ -301,8 +301,9 @@ test.describe("lock-or-hold board", () => {
     await page.getByRole("tab", { name: /^History/ }).click();
     const history = board.locator("[data-lock-history]");
     await expect(history.getByRole("heading", { name: "Your lock history" })).toBeVisible();
-    await expect(history).toContainText("points a week");
-    await expect(history).toContainText("Between what you banked and each player");
+    await expect(history).toContainText("points a week below the best game");
+    // design principle 6: the definition moved into "How this is counted"
+    await expect(history.getByText(/Points a week between what you banked/)).toBeHidden();
     await expect(history).toContainText(/n=\d+ slots? from \d+ weeks?/);
     await expect(history).toContainText("Locked before a bigger game");
     await expect(history).toContainText("Held past a bigger score");
@@ -317,7 +318,9 @@ test.describe("lock-or-hold board", () => {
     // D171: the scorecard, the app's own calls apart from the replayed rule
     const card = board.locator("[data-scorecard]");
     await expect(card.getByRole("heading", { name: "Scorecard" })).toBeVisible();
-    await expect(card.locator("[data-scorecard-calls]")).toContainText(/Recording since/);
+    // design principle 6: when recording began sits behind "How these are counted", not on the card
+    await expect(card.locator("[data-scorecard-calls]")).not.toContainText(/Recording since/);
+    await expect(card.getByText(/Recording since/)).toBeHidden();
     await expect(card.locator("[data-scorecard-season]")).toContainText(/Across 3 finished weeks/);
     await page.getByRole("tab", { name: /Calls/ }).click();
     const holden = board.locator("#lk-lk02");

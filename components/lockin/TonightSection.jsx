@@ -24,16 +24,17 @@ function Listing({ p }) {
 
 const nameOf = (v, id) => v.players[id]?.name ?? `Player ${id}`;
 
-/** Under or over the swap line, labelled as a model estimate with the inputs it used. */
+/**
+ * Under or over the swap line, labelled as a model estimate. A final score needs no inputs (the bar
+ * above prints it and the line); a projection keeps its figure and range (design principle 6).
+ */
 function Estimate({ a }) {
   const i = a.belowInputs;
-  const inputs =
-    i.final != null
-      ? `his final ${fmt(i.final)} against the line ${fmt(i.threshold)}`
-      : `projected final ${fmt(i.projectedFinal)}${i.band ? ` (range ${fmt(i.band[0])} to ${fmt(i.band[1])})` : ""} against ${fmt(i.threshold)}${i.lineNow ? ", the line for this point in his game" : ""}`;
+  const inputs = i.final != null ? null : `projected ${fmt(i.projectedFinal)}${i.band ? ` (${fmt(i.band[0])}–${fmt(i.band[1])})` : ""}${i.lineNow ? ` vs ${fmt(i.threshold)} now` : ""}`;
   return (
     <p className="mt-1 text-meta text-secondary">
-      Model estimate: <span className="font-semibold text-ink">{a.below ? "under" : "over"} the swap line</span>. Inputs: {inputs}.
+      Model estimate: <span className="font-semibold text-ink">{a.below ? "under" : "over"} the swap line</span>
+      {inputs ? ` · ${inputs}` : ""}
     </p>
   );
 }
@@ -72,7 +73,7 @@ function SwapBar({ a, v }) {
   );
 }
 
-function Action({ a, v, node }) {
+function Action({ a, v }) {
   if (a.kind === "start") {
     return (
       <DeckTrigger playerId={a.playerId} hint="Show details" className="rounded-control">
@@ -111,7 +112,8 @@ function Action({ a, v, node }) {
                 <Listing p={v.players[a.laterId]} />
               </span>
               <span className="block text-meta text-secondary">
-                <Deadline tz={v.tz} nowMs={v.nowMs} at={node.at} fallback={node.atText} /> if {nameOf(v, a.earlyId)}&apos;s projected final is under the swap line
+                {/* the deadline is the card's heading; the condition is the line's job */}
+                If {nameOf(v, a.earlyId)}&apos;s projected final is under the swap line
               </span>
             </span>
           </span>
@@ -172,7 +174,7 @@ function Hero({ node, v, frozenAt }) {
       {node.actions.length > 0 ? (
         <div className="divide-y divide-border">
           {node.actions.map((a, i) => (
-            <Action key={i} a={a} v={v} node={node} />
+            <Action key={i} a={a} v={v} />
           ))}
         </div>
       ) : (
@@ -229,6 +231,9 @@ function HowItWorks({ record }) {
       </ol>
       <p className="mt-1.5">
         Ordering players by listed start gained <span className="figure font-semibold text-ink">+{record.gain}</span> points per team-week in a backtest on final scores (n={record.n} team-weeks, 95% interval +{record.lo} to +{record.hi}, assuming early games finish within 150 minutes). There is no record yet for swaps made mid-game, and the in-game projection behind the swap line has not been measured on this league&apos;s full scoring.
+      </p>
+      <p className="mt-1.5">
+        Injury listings: for players listed GTD or DTD by Sleeper, expected values assume he plays, because Sleeper&apos;s listings have no measured play rate. Listings on the official NBA injury report count at the share of such players who played, 2022-2025: Questionable 55%, Doubtful 3%, Probable 95%.
       </p>
     </Disclosure>
   );
@@ -287,7 +292,7 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
           </ul>
         </div>
       )}
-      {!v.tipsKnown && <p className="mb-2 text-meta text-secondary">Start times are not published yet; the order follows each player&apos;s game.</p>}
+      {!v.tipsKnown && <p className="mb-2 text-meta text-secondary">Start times not out yet; ordered by game.</p>}
       {v.next ? (
         <Hero node={v.next} v={v} frozenAt={frozenAt} />
       ) : (
@@ -335,8 +340,8 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
       {/* the listing caveats close the track as one caption under it, not wedged between the next deadline and the later ones */}
       {(uncertain || official) && (
         <div className="mt-2 space-y-1 text-meta text-secondary" data-tonight-caveat>
-          {uncertain && <Caveat>For players listed GTD or DTD by Sleeper, expected values assume he plays: Sleeper&apos;s listings have no measured play rate.</Caveat>}
-          {official && <Caveat>Listings marked on the official NBA injury report count at the share of such players who played, 2022-2025: Questionable 55%, Doubtful 3%, Probable 95%.</Caveat>}
+          {uncertain && <Caveat>GTD or DTD on Sleeper: assumed to play (no measured rate).</Caveat>}
+          {official && <Caveat>Official injury report: counted at Q 55%, D 3%, P 95% played (2022-25).</Caveat>}
         </div>
       )}
       {!compact && v.passed.length > 0 && (

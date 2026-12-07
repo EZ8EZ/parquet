@@ -86,7 +86,7 @@ export default async function OddsPage({ searchParams }) {
         </p>
         {board.matchups && (
           <p>
-            <span className="font-semibold text-ink">Week {board.matchups.week} games.</span> The same simulated seasons, read for the coming week alone (the first week not yet started, so a run mid-week posts next week&apos;s lines): the moneyline is how often each side wins, the spread is the favourite&apos;s median margin and the total the median combined score, both to the nearest half point. Each week once played is graded on Sleeper&apos;s final scores: how often the favourite won, covered and the total went over, and the Brier score of the chances.
+            <span className="font-semibold text-ink">Week {board.matchups.week} games.</span> The same simulated seasons, read for the coming week alone (the first week not yet started, so a run mid-week posts next week&apos;s lines): the moneyline is how often each side wins, the spread is the favourite&apos;s median margin and the total the median combined score, both to the nearest half point. Each week once played is graded on the official standings, not on Sleeper&apos;s re-served past scores: the winner from the change in each team&apos;s record, so how often the favourite won and the Brier score of the chances; whether the favourite covered and the total went over only where the standings give the week&apos;s exact points, otherwise left ungraded.
           </p>
         )}
         {board.matchups && <ScheduleMethod schedule={board.matchups.schedule} sigma={m.weeklySigma} />}

@@ -1,4 +1,4 @@
-import { Chip } from "@/components/ui";
+import { Chip, Disclosure } from "@/components/ui";
 import { habitView } from "@/lib/lockin/matchupView";
 
 /**
@@ -6,7 +6,7 @@ import { habitView } from "@/lib/lockin/matchupView";
  * league's figure, then the basis (weeks, seasons, weighting). Facts only (D6): no
  * adjective about the manager. Null profile: one quiet line.
  */
-export function Habits({ profile, season, self = false, emptyText = "Too few past weeks to describe yet." }) {
+export function Habits({ profile, season, self = false, emptyText = "Too few past weeks to describe yet.", note = null }) {
   const v = habitView(profile, { season, self });
   if (!v) return <p className="text-note text-muted">{emptyText}</p>;
   return (
@@ -32,9 +32,15 @@ export function Habits({ profile, season, self = false, emptyText = "Too few pas
           </div>
         ))}
       </dl>
-      {v.basis && <p className="mt-2 text-meta text-secondary">{v.basis}</p>}
-      {v.shrinkText && <p className="mt-1 text-meta text-secondary">{v.shrinkText}</p>}
-      {v.provisional && <p className="mt-1 text-meta text-secondary">Provisional: the fit from past weeks has not landed, so these values will change.</p>}
+      {/* design principle 6: the basis and the weighting sit one tap away */}
+      {(v.basis || v.shrinkText || v.provisional || note) && (
+        <Disclosure summary="How this is figured" className="mt-1">
+          {v.basis && <p>{v.basis}</p>}
+          {v.shrinkText && <p className="mt-1">{v.shrinkText}</p>}
+          {v.provisional && <p className="mt-1">Provisional: the fit from past weeks has not landed, so these values will change.</p>}
+          {note && <p className="mt-1">{note}</p>}
+        </Disclosure>
+      )}
     </div>
   );
 }

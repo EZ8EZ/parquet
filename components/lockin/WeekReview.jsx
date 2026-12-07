@@ -1,3 +1,4 @@
+import { AlertTriangle } from "lucide-react";
 import { Disclosure, SectionHeader } from "@/components/ui";
 import { reviewView } from "@/lib/lockin/review";
 import { cn } from "@/lib/ui";
@@ -18,7 +19,12 @@ export function WeekReview({ review }) {
         {v.result && <p className="text-meta text-secondary">{v.result}</p>}
         <p className="mt-0.5 text-body font-semibold text-ink">{v.headline}</p>
         {v.flips && <p className="mt-0.5 text-note text-ink">Enough to win, with their score as it was.</p>}
-        {v.gapNote && <p className="mt-1 text-meta text-warn">{v.gapNote}</p>}
+        {v.gapShort && (
+          <p className="mt-1 flex gap-1.5 text-meta text-warn" data-review-gap>
+            <AlertTriangle size={14} aria-hidden="true" className="mt-px shrink-0" />
+            <span>{v.gapShort}</span>
+          </p>
+        )}
         {v.calls.length > 0 && (
           <ul className="mt-3 space-y-2" aria-label="Calls where the rule and you differed">
             {v.calls.map((c) => (
@@ -36,7 +42,6 @@ export function WeekReview({ review }) {
             ))}
           </ul>
         )}
-        {v.same.length > 0 && <p className="mt-3 text-meta text-secondary">Same call as the rule: {v.same.join(", ")}.</p>}
         <Disclosure summary="How this is counted" className="mt-1">
           <p>
             The rule is the model&apos;s per-player lock rule, replayed night by night with only what was known then: his form up to that game, the games he had left, and whether he played that night. Lock when the score on the table is at least what holding is worth. It is not the in-app call, which also weighs the rest of the lineup and the matchup; nothing recorded those calls at the time.
@@ -45,6 +50,8 @@ export function WeekReview({ review }) {
             Sleeper keeps only the final lineup, so each slot is read as its final starter&apos;s for the whole week. Scores are from the live copy taken during the week{v.asOf ? ` (last ${v.asOf.slice(0, 10)})` : ""}, because Sleeper later re-serves past lock-in weeks with different numbers.
             {v.missing ? ` ${v.missing} slot${v.missing === 1 ? "" : "s"} left out (no game played, or the player has left the roster).` : ""}
           </p>
+          {v.gapNote && <p className="mt-1">{v.gapNote}</p>}
+          {v.same.length > 0 && <p className="mt-1">Same call as the rule: {v.same.join(", ")}.</p>}
         </Disclosure>
       </div>
     </section>

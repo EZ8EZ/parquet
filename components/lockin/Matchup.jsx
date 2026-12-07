@@ -68,8 +68,7 @@ export function OpponentBody({ v, desk }) {
         ) : (
           <p className="mb-3 text-note text-muted">Too little this season to read how they are playing it.</p>
         )}
-        <Habits profile={desk.opponent?.profile} season={desk.season} emptyText="Too few past weeks to describe their habits yet." />
-        <p className="mt-1 text-meta text-secondary">These describe past weeks only; the win chance uses league-wide habits, not theirs.</p>
+        <Habits profile={desk.opponent?.profile} season={desk.season} emptyText="Too few past weeks to describe their habits yet." note="These describe past weeks only; the win chance uses league-wide habits, not theirs." />
       </Block>
 
       {lines.length > 0 && (
