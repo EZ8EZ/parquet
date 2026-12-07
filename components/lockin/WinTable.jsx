@@ -105,6 +105,12 @@ export function WinTable({ desk }) {
                   <span aria-hidden="true">{s.inPlan ? "the plan" : s.label}</span>
                   <span className="sr-only">{s.inPlan ? "already in the plan" : s.sr}</span>
                 </span>
+                {!s.inPlan && s.points && (
+                  <span className={cn("block figure text-micro font-semibold", !s.points.real ? "text-secondary" : s.points.delta > 0 ? "text-positive" : "text-negative")} data-swap-points={s.points.real ? (s.points.delta > 0 ? "up" : "down") : "same"}>
+                    <span aria-hidden="true">{s.points.text}</span>
+                    <span className="sr-only">, expected points {s.points.sr}</span>
+                  </span>
+                )}
               </span>
             </li>
           ))}
