@@ -7,9 +7,13 @@
  *   node scripts/lockin/mark-locks.mjs --me 6 --list                # this week's slots + what's recorded
  *   node scripts/lockin/mark-locks.mjs --me 6 --unmark McDaniels    # drop an entry
  *
+ *   node scripts/lockin/mark-locks.mjs --me 11 Vassell=39                # the score shown locked in the app
+ *
  * Names match a starter by case-insensitive substring (or an exact player id). Each entry
- * stores the slot's banked score now; lib/lockin/knownLocks.js applies it only while the
- * banked score still equals it. Entries from earlier weeks are pruned on every write.
+ * stores the slot's banked score now, or the score after "=" (the feed resets a locked slot
+ * at the player's next tip, so after that its score is not the locked one, D189).
+ * lib/lockin/knownLocks.js keeps it until the player leaves the lineup after that game.
+ * Entries from earlier weeks are pruned on every write.
  * Rewrites lib/lockin/knownLocks.data.js; commit and push it for the deployed app.
  */
 import fs from "node:fs";
@@ -72,19 +76,25 @@ if (!args.length) {
   process.exit(2);
 }
 const now = new Date().toISOString();
-for (const q of args) {
+for (const arg of args) {
+  const [q, at] = arg.split("=");
+  const score = at != null && at !== "" ? Number(at) : null;
+  if (score != null && !Number.isFinite(score)) {
+    console.error(`"${arg}": the score after "=" is not a number; skipped.`);
+    continue;
+  }
   const hits = side.slots.filter((s) => s.playerId && (s.playerId === q || (s.name || "").toLowerCase().includes(q.toLowerCase())));
   if (hits.length !== 1) {
     console.error(`"${q}": ${hits.length ? `ambiguous (${hits.map((h) => h.name).join(", ")})` : "no starter matches"}; skipped.`);
     continue;
   }
   const s = hits[0];
-  const e = { leagueId, season, week, rosterId: side.rosterId, playerId: s.playerId, name: s.name, score: s.banked, recordedAt: now };
+  const e = { leagueId, season, week, rosterId: side.rosterId, playerId: s.playerId, name: s.name, score: score ?? s.banked, recordedAt: now };
   entries = entries.filter((x) => keyOf(x) !== keyOf(e));
   if (unmark) console.log(`unmarked ${s.name}`);
   else {
     entries.push(e);
-    console.log(`${s.name} (${s.label}) locked at ${fmt(s.banked)}`);
+    console.log(`${s.name} (${s.label}) locked at ${fmt(e.score)}`);
   }
 }
 const body = `// Locks Sleeper's public API does not expose, recorded by hand. Written by
