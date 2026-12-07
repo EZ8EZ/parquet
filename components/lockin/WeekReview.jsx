@@ -50,6 +50,7 @@ export function WeekReview({ review }) {
             Sleeper keeps only the final lineup, so each slot is read as its final starter&apos;s for the whole week. Scores are from the live copy taken during the week{v.asOf ? ` (last ${v.asOf.slice(0, 10)})` : ""}, because Sleeper later re-serves past lock-in weeks with different numbers.
             {v.missing ? ` ${v.missing} slot${v.missing === 1 ? "" : "s"} left out (no game played, or the player has left the roster).` : ""}
           </p>
+          {v.provedNote && <p className="mt-1">{v.provedNote}</p>}
           {v.gapNote && <p className="mt-1">{v.gapNote}</p>}
           {v.same.length > 0 && <p className="mt-1">Same call as the rule: {v.same.join(", ")}.</p>}
         </Disclosure>
