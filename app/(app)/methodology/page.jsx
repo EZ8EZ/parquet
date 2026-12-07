@@ -1326,9 +1326,9 @@ export default async function MethodologyPage() {
             so the {lotterySize || "remaining"} teams that miss are all
             lottery-eligible for picks 1-{lotterySize || "?"}. A bad team&apos;s
             first is therefore a SPREAD over the lottery range, not a fixed slot
-            {cfg.pick.lotteryWeighting === 0
-              ? " (flat odds by default - the exact odds are unconfirmed, and flat adds the least unearned precision)"
-              : ""}
+            {cfg.pick.lotteryWeights?.length
+              ? ` (weighted as the league draws it: ${cfg.pick.lotteryWeights.join("/")} at No. 1 from the worst record up, then every slot drawn from the teams left)`
+              : " (flat odds)"}
             . Playoff teams pick after the lottery in reverse standings,
             champion last.
           </li>

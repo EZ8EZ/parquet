@@ -37,7 +37,7 @@ DECISIONS.md. This is the decision queue for when Eric is back.
    also prompt on big waiver claims (FAAB over some threshold) and drops of
    rostered starters? Default: trades + FAAB claims above the league-median bid.
 
-## 9. Lottery odds: flat or weighted by record? (MATERIAL to pick values)
+## 9. Lottery odds: flat or weighted by record? (MATERIAL to pick values) - ANSWERED (7 Dec 2026, D208), APPLIED (D212)
 Confirmed with Eric: all non-playoff teams are lottery-eligible, then reverse standings
 order, champion picks last. With 8 of 14 making the playoffs that means picks 1-6 are
 lottery and 7-14 are the playoff teams in reverse order.

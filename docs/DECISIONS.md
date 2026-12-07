@@ -9803,7 +9803,7 @@ The owner asked (7 Dec 2026) for the recap to be one page everyone reads, for ea
 Eric stated the lottery mechanism on 7 Dec 2026 and asked for the playoff teams' order to be worked out from the drafts. Checked against all four rookie drafts (2023-2026) and the brackets behind them.
 **Slots 1-6, the lottery.** The six teams that miss the playoffs (8 of 14 make them). A draft-odds simulator draws all six slots, then the order is revealed. Chance at No. 1: the worst three records 20% each, the next two 15% each, the sixth 10%; each later slot is drawn from the teams still left. In all four drafts, slots 1-6 went to exactly the six non-playoff teams. [certain] One season may have been seeded by hand-kept true max PF instead of record; which one is still unconfirmed.
 **Slots 7-14, the playoff teams.** Champion 14, runner-up 13. Quarterfinal losers take 7-10 in reverse regular-season standing; this holds in all four drafts. [certain] Semifinal losers take 11-12, and here the drafts split. For the 2023 and 2024 drafts (2022 and 2023 seasons), the worse regular-season record got 11, even when that team won the third-place game. For the 2025 and 2026 drafts, the third-place game decided it: its loser got 11, even with the better record (AD2 Games Played over Flick the Clint in 2024; Flick the Clint over Team yagevlevi in 2025). No other ordering (fpts, true max PF) fits all four. [likely] The rule changed after the 2023 season to make the third-place game count; Eric to confirm.
-**Not changed yet.** Pick values still assume flat lottery odds (`pick.lotteryWeighting: 0`, docs/QUESTIONS.md #9). Weighting them is a valuation change, the roadmap's M1, and goes through the pick-curve owner with a before/after on every traded pick, not a config flip.
+**Since changed (D212).** Pick values assumed flat lottery odds (`pick.lotteryWeighting: 0`, docs/QUESTIONS.md #9). Weighting them is a valuation change, the roadmap's M1, and goes through the pick-curve owner with a before/after on every traded pick, not a config flip.
 
 ## D209. HIDDEN LOCKS, WORKED OUT FROM THE OFFICIAL TOTAL
 
@@ -9825,3 +9825,22 @@ Checks [certain]: the rebuilt record matches Sleeper's in 2022, 2023 and 2025; i
 Each narrated season on /recap opens with a scene: the final (both teams' faces, the champion's trophy, the score from the true max record), then the one move the chapter turns on. In 2022 and 2023 that is a trade, its sides read from the record. In 2024 and 2025 it is the lottery's No. 1 pick, with the chance from the D210 table. The scenes are built from the app's own parts in the guide's style (D191, D198), not freehand art. `lib/seasonScene.authored.js` names each season's move. A scene appears only with its narrated chapter, so it carries the same league and champion gate (D207), and it is `aria-hidden` because the chapter says the same in words.
 
 Faces are that season's: Sleeper keeps each league's users as a snapshot, so a 2022 scene shows the 2022 avatar or team logo (`principals.avatarAt`), with the initials fallback. [certain, checked on the real league: roster 5's avatar differs between 2022, 2024 and 2025] The pick's first owner is named as of the season that set its odds, e.g. Team NSLKB in 2025, not Team kdewitt4.
+
+## D212. PICK VALUES USE THE LEAGUE'S LOTTERY ODDS
+
+`slotDistribution` now prices a non-playoff team's pick with the D208 lottery (`pick.lotteryWeights: [20, 20, 20, 15, 15, 10]`, every slot drawn by `lib/draft/lottery.js`), in place of flat odds (`lotteryWeighting: 0`, removed). If the weights don't fit the lottery size, it falls back to flat odds.
+
+Effect on a 14-team, 8-playoff 1st [certain, computed]. The average lottery 1st is unchanged at 971 this season (608 a season out), because the weighting moves value between teams and adds none.
+
+| Lottery seed | This season (flat 971) | A season out (flat 608) |
+|---|---|---|
+| Worst three | 1042 (+7%) | 643 |
+| 4th and 5th worst | 942 (−3%) | 594 |
+| 6th worst | 815 (−16%) | 530 |
+
+Playoff teams' picks don't move. On today's standings, the 2027 1sts of the six lottery teams move as follows:
+- Boozer Cruise, Nate Ament Truther and 6-Month Plan: 608 to 643.
+- Team zachgoldy and Giddler on the Roof: 608 to 594.
+- The Jeroman Empire: 608 to 530.
+
+2nds move by 2 at most. The methodology page states the weights.
