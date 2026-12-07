@@ -46,7 +46,7 @@ export function WinTable({ desk }) {
         Rough win chance by call
       </h2>
       <p className="mt-1 text-note text-muted">
-        Follow every call: <span className="figure font-bold text-ink">{t.basePct}</span>. Each cell changes one call and keeps the rest.
+        Follow every call: <span className="figure font-bold text-ink">{t.basePct}</span>
       </p>
       {t.rows.length > 0 && (
         <table className="mt-3 w-full border-separate border-spacing-x-1.5 border-spacing-y-0 overflow-hidden rounded-card bg-surface">
@@ -88,7 +88,6 @@ export function WinTable({ desk }) {
           </tbody>
         </table>
       )}
-      <p className="mt-2 text-micro text-secondary">Outlined: the model&apos;s call, which rests on expected points. &ldquo;≈ same&rdquo;: inside the simulation&apos;s noise.</p>
 
       <h3 className="mt-5 text-body font-semibold text-ink">Swaps tonight</h3>
       {t.swaps.length ? (
@@ -120,7 +119,8 @@ export function WinTable({ desk }) {
       )}
 
       <Disclosure summary="How far to trust these" className="mt-3" icon={<Info size={14} />}>
-        <p>Rough: close to right near 0% and 100%, off by up to about 19 points in between.</p>
+        <p>Each cell changes one call and keeps the rest. Outlined: the model&apos;s call, which rests on expected points. &ldquo;≈ same&rdquo;: inside the simulation&apos;s noise.</p>
+        <p className="mt-1">Rough: close to right near 0% and 100%, off by up to about 19 points in between.</p>
         <p className="mt-1">In backtests on 240 team-weeks, making calls by win chance did not win more matchups than the model&apos;s points lean, so the outlined cell is the model&apos;s call even when another cell is higher.</p>
         {t.doNothingPct && <p className="mt-1">If you made no further move this week: {t.doNothingPct}.</p>}
       </Disclosure>

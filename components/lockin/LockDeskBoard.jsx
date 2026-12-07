@@ -235,7 +235,12 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
         </div>
       )}
       <WeekGrid grid={weekGrid(desk)} caption="Every player's games this week" triggers />
-      {desk.excluded.length > 0 && <p className="mt-2 text-meta text-secondary">Not counted: {desk.excluded.map((e) => `${e.name} (${e.reason === "taxi" ? "taxi" : "IR"})`).join(", ")}.</p>}
+      {/* design principle 6: the exclusion list sits one tap away */}
+      {desk.excluded.length > 0 && (
+        <Disclosure summary={`${desk.excluded.length} not counted`} className="mt-1">
+          <p>{desk.excluded.map((e) => `${e.name} (${e.reason === "taxi" ? "taxi" : "IR"})`).join(", ")}.</p>
+        </Disclosure>
+      )}
     </div>
   );
   const ids = ["tonight", "calls", "players", "options", "week", "history"];

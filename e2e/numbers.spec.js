@@ -12,10 +12,12 @@ test.describe("Numbers", () => {
     // D188: Numbers is a public page; "Beta" now names the tab behind the password, so no Beta chip here
     await expect(page.locator("main").getByText("Beta", { exact: true })).toHaveCount(0);
     const value = page.locator('[data-numbers-tool="value"]');
-    await expect(value).toContainText("Use it for:");
-    // D178: how to read the tiers is one tap away, not a paragraph above the board
-    await expect(value.getByText("Reading the tiers")).toBeVisible();
-    await expect(value.getByText(/a cliff is where swapping/)).toBeHidden();
+    // D178, design principle 6: what the tool is for and how to read the tiers sit one tap away, not above the board
+    await expect(value).not.toContainText("Use it for:");
+    await expect(value.getByText("How these are figured")).toBeVisible();
+    await expect(value.getByText(/a cliff \(▼/)).toBeHidden();
+    await value.getByText("How these are figured").click();
+    await expect(value.getByText(/a cliff \(▼/)).toBeVisible();
     await expect(value.locator("[data-player-row]")).toHaveCount(25);
     await expect(value.locator('[data-tier-head="1"]')).toContainText("Tier 1");
     expect(await value.locator("[data-tier-head]").count()).toBeGreaterThan(2);

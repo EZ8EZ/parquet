@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronRight } from "lucide-react";
-import { Chip } from "@/components/ui";
+import { Chip, Disclosure } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { fmt, playerFormRow } from "@/lib/lockin/view";
 import { DeckTrigger } from "./PlayerDeck";
@@ -19,7 +19,6 @@ export function PlayerFormList({ desk }) {
   return (
     <div className="pt-3">
       <h2 className="sr-only">Players</h2>
-      <p className="mb-2 text-meta text-secondary">Last 10 games, season average, and how he has scored against each team left this week. Tap a player for every chart.</p>
       <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
         {order.map((c) => {
           const f = playerFormRow(c);
@@ -76,14 +75,18 @@ export function PlayerFormList({ desk }) {
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1.5 pl-12 text-micro text-muted">No games left this week</p>
+                  <p className="mt-1.5 pl-12 text-micro text-muted">No games left</p>
                 )}
               </DeckTrigger>
             </li>
           );
         })}
       </ul>
-      <p className="mt-2 text-meta text-secondary">Past-meeting averages are history only and feed no number (partial correlation 0.026, n=18,812).</p>
+      {/* design principle 6: the legend and the caveat sit one tap away */}
+      <Disclosure summary="Reading this list" className="mt-1">
+        <p>Each row: his last 10 games as bars (a dot marks a game with something unusual, such as a starter out or odd minutes), his season average, and how he has scored against each team left this week. Tap a player for every chart.</p>
+        <p className="mt-1">Past-meeting averages are history only and feed no number (partial correlation 0.026, n=18,812).</p>
+      </Disclosure>
     </div>
   );
 }

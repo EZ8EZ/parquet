@@ -22,11 +22,10 @@ export function LockHistory({ history, season, inTab = false }) {
         <div className="rounded-card bg-surface p-3">
           <p className="flex items-baseline gap-2">
             <span className="figure text-display font-bold text-ink">{fmt(v.perWeek)}</span>
-            <span className="text-note text-muted">points a week</span>
+            <span className="text-note text-muted">points a week below the best game</span>
           </p>
-          <p className="text-meta text-secondary">
-            Between what you banked and each player&apos;s best game that week{history.live ? ", per 7 slots" : ""} · {v.nText}
-          </p>
+          {/* design principle 6: the n stays on the surface; the definition is in "How this is counted" */}
+          <p className="text-meta text-secondary">{v.nText}</p>
           {v.earlyPct != null && v.latePct != null && (
             <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
               <span style={{ width: `${v.earlyPct}%`, background: CHART_MARK }} />
@@ -68,7 +67,8 @@ export function LockHistory({ history, season, inTab = false }) {
           )}
           {history.note && (
             <Disclosure summary="How this is counted" className="mt-1">
-              <p>{history.note}</p>
+              <p>Points a week between what you banked and each player&apos;s best game that week{history.live ? ", per 7 slots" : ""}.</p>
+              <p className="mt-1">{history.note}</p>
               {history.official?.length > 0 && (
                 <p className="mt-1">
                   {history.official.map((r) => (r.from === r.to ? `Week ${r.from}` : `Weeks ${r.from}-${r.to}`)).join(", ")}: exact, from Sleeper&apos;s official season points (what its app shows as final) against each starter&apos;s best game.
