@@ -1,7 +1,9 @@
-import { Activity, GitBranch, ScrollText, ShieldQuestion, Trophy } from "lucide-react";
+import Link from "next/link";
+import { Activity, BookOpen, GitBranch, ScrollText, ShieldQuestion, Trophy } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { ordinal } from "@/lib/derive/describe";
 import { loadSeasonRecap } from "@/lib/recap";
+import { loadSeasonStories, seasonLabel } from "@/lib/seasonStory";
 import { notableWaiverLabel } from "@/lib/ledger";
 import { fragilityTone } from "@/lib/metrics/fragility";
 import { refusalShort } from "@/lib/refusal";
@@ -22,7 +24,7 @@ import { iconForAward } from "@/components/AwardBadge";
 import { AwardMiniCard } from "@/components/AwardTitleCard";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { photosEnabled } from "@/lib/photos";
-import { fmtValue } from "@/lib/ui";
+import { fmtValue, cn } from "@/lib/ui";
 import { Onward } from "@/components/Onward";
 export const dynamic = "force-dynamic";
 /*
@@ -48,9 +50,68 @@ function DecisionItem({ d }) {
   );
 }
 
-export default async function RecapPage() {
+/** One row of seasons, newest first; the open one is lit. */
+function SeasonRow({ stories, active }) {
+  if (stories.length < 2) return null;
+  return (
+    <nav aria-label="Seasons" className="-mx-1 mb-3 flex flex-wrap gap-1.5">
+      {stories.map((s) => {
+        const on = s.season === active;
+        return (
+          <Link
+            key={s.season}
+            href={`/recap?season=${s.season}`}
+            aria-current={on ? "page" : undefined}
+            className={cn(
+              "inline-flex min-h-11 items-center rounded-control px-3 text-note font-semibold transition-colors",
+              on ? "bg-accent-wash text-accent-text ring-1 ring-inset ring-accent-edge" : "bg-surface text-secondary hover:bg-surface-2 hover:text-ink",
+            )}
+          >
+            {s.label}
+            {!s.finished && <span className="ml-1 font-normal">so far</span>}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The season told as a story (D203): a few plain paragraphs, nothing graded. */
+function StoryCard({ story }) {
+  if (!story) return null;
+  return (
+    <Card className="mb-3" data-testid="season-story">
+      <h2 className="mb-2 flex items-center gap-2 text-meta font-semibold text-secondary">
+        <BookOpen size={16} aria-hidden="true" />
+        {story.finished ? `The story of ${story.label}` : `${story.label} so far`}
+      </h2>
+      {story.paragraphs.map((p, i) => (
+        <p key={i} className={cn("text-body text-ink", i > 0 && "mt-2")}>
+          {p}
+        </p>
+      ))}
+    </Card>
+  );
+}
+
+export default async function RecapPage({ searchParams }) {
+  const sp = await searchParams;
+  const want = typeof sp?.season === "string" ? sp.season : null;
   const h = await getLeagueHistory();
-  const recap = await loadSeasonRecap(h);
+  const stories = await loadSeasonStories(h).catch(() => []);
+  const live = want ? stories.find((s) => s.season === want && !s.finished) : null;
+  if (live) {
+    // The season still being played has a story so far, and nothing else to recap yet.
+    return (
+      <div>
+        <PageHeader kicker="Season recap · private" title={`The ${live.label} season`} subtitle="Still being played" />
+        <SeasonRow stories={stories} active={live.season} />
+        <StoryCard story={live} />
+        <Onward from="/recap" />
+      </div>
+    );
+  }
+  const recap = await loadSeasonRecap(h, { season: want });
   if (!recap) {
     return (
       <div>
@@ -75,6 +136,7 @@ export default async function RecapPage() {
     champion,
   } = recap;
   const subject = viewerWasOwner ? "you" : "this roster";
+  const isLatest = (stories.find((x) => x.finished)?.season ?? season) === season;
   const waiverLabel = notableWaiverLabel(h);
   const notableDecisions = decisions.filter((d) => d.notable);
   const routineDecisions = decisions.filter((d) => !d.notable);
@@ -198,19 +260,22 @@ export default async function RecapPage() {
     <div>
       <PageHeader
         kicker="Season recap · private"
-        title={`The ${season} season`}
-        subtitle={viewerWasOwner ? "The last season that finished" : `Before you took over this roster`}
+        title={`The ${seasonLabel(season)} season`}
+        subtitle={viewerWasOwner ? (isLatest ? "The last season that finished" : "A finished season") : `Before you took over this roster`}
       />
-      {(currentSeasonNote || !viewerWasOwner) && (
+      <SeasonRow stories={stories} active={season} />
+      {((currentSeasonNote && isLatest) || !viewerWasOwner) && (
         <Disclosure className="-mt-3 mb-1" summary="Which season this is">
-          {currentSeasonNote && <p>This recaps the last season that actually finished. {currentSeasonNote}</p>}
+          {currentSeasonNote && isLatest && <p>This recaps the last season that actually finished. {currentSeasonNote}</p>}
           {!viewerWasOwner && (
-            <p className={currentSeasonNote ? "mt-2" : undefined}>
+            <p className={currentSeasonNote && isLatest ? "mt-2" : undefined}>
               You weren&apos;t managing this roster yet in {season}; the numbers are the team&apos;s, not yours.
             </p>
           )}
         </Disclosure>
       )}
+
+      <StoryCard story={stories.find((x) => x.season === season)} />
 
       {champion && (
         <Card tone={champion.isViewer ? "accent" : "default"} className="mb-2">
