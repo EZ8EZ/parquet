@@ -15,6 +15,13 @@ test.describe("EZ Bets", () => {
     await expect(page.locator("[data-odds-game]")).toHaveCount(0);
     await expect(page.locator("[data-odds-games]")).toHaveCount(0);
     await expect(page.locator("[data-odds-market]")).not.toHaveCount(0);
+    // D221: tapping a team's slice of the field bar opens that team's row and dims the rest
+    const market = page.locator("[data-odds-market]").first();
+    const slice = market.locator("[data-slice]").nth(1);
+    const id = await slice.getAttribute("data-slice");
+    await slice.click();
+    await expect(market.locator(`[data-bets-row="${id}"] button`).first()).toHaveAttribute("aria-expanded", "true");
+    await expect(market.locator("[data-bets-field]")).toHaveAttribute("data-picked", "");
     // an old ?tab=games link still opens the futures
     await page.goto("/odds?tab=games");
     await expect(page.locator("[data-odds-market]")).not.toHaveCount(0);

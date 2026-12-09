@@ -334,11 +334,29 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
         {market.title}
       </h2>
       <p className="text-meta text-secondary">{market.subtitle}</p>
-      {/* the field: each posted team's slice of one bar, sized by its price */}
-      <div className="bets-field mt-3" aria-hidden="true" data-bets-field>
-        {rows.map((r, i) => (
-          <span key={r.rosterId} className="bets-slice" style={{ flexGrow: field.get(r.rosterId) ?? 0, flexBasis: 0, "--team": teamColor(r.rosterId), "--d": i }} />
-        ))}
+      {/* the field: each posted team's slice of one bar, sized by its price. D221: tapping a slice opens
+          that team's row; the rows below are the keyboard and screen-reader route to the same thing */}
+      <div
+        className="mt-1 -mb-2 cursor-pointer py-2"
+        aria-hidden="true"
+        onClick={(e) => {
+          const id = Number(e.target.closest("[data-slice]")?.dataset.slice);
+          if (!Number.isFinite(id)) return;
+          setOpen(id);
+          ref.current?.querySelector(`[data-bets-row="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }}
+      >
+        <div className="bets-field" data-bets-field {...(open != null ? { "data-picked": "" } : {})}>
+          {rows.map((r, i) => (
+            <span
+              key={r.rosterId}
+              data-slice={r.rosterId}
+              className="bets-slice"
+              {...(open === r.rosterId ? { "data-on": "" } : {})}
+              style={{ flexGrow: field.get(r.rosterId) ?? 0, flexBasis: 0, "--team": teamColor(r.rosterId), "--d": i }}
+            />
+          ))}
+        </div>
       </div>
       {market.twoWay && (
         <div className="mt-3 flex justify-end gap-6 pr-3 text-micro font-medium text-muted" aria-hidden="true">

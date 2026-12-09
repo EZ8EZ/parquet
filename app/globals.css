@@ -477,6 +477,9 @@ html:has(.sheet[open]) {
   overflow: hidden;
   background: var(--color-surface-2);
 }
+.bets-field[data-picked] .bets-slice:not([data-on]) {
+  opacity: 0.3;
+}
 .bets-slice {
   min-width: 3px;
   background: var(--team);

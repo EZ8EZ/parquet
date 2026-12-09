@@ -3,6 +3,7 @@ import { CHART_FIELD, CHART_MARK } from "@/lib/chart-colors";
 import { fmt } from "@/lib/lockin/view";
 import { historyView } from "@/lib/lockin/matchupView";
 import { Habits } from "./Habits";
+import { LockWeeks } from "./LockWeeks";
 
 /**
  * "Your lock history" (D157: from the live copies): points a week between what you banked and the best game
@@ -52,19 +53,7 @@ export function LockHistory({ history, season, inTab = false }) {
               </dd>
             </div>
           </dl>
-          {v.weeks.length > 0 && (
-            <ul className="mt-3 space-y-1.5" aria-label="Points between banked and best game, by week">
-              {v.weeks.map((w) => (
-                <li key={w.label} className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-meta">
-                  <span className="text-secondary">{w.label}</span>
-                  <span className="h-2 rounded-full bg-elevated" aria-hidden="true">
-                    <span className="block h-2 rounded-full" style={{ width: `${Math.max(w.widthPct, 1)}%`, background: CHART_MARK }} />
-                  </span>
-                  <span className="figure font-semibold text-ink">{fmt(w.value)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          {v.weeks.length > 0 && <LockWeeks weeks={v.weeks} />}
           {history.note && (
             <Disclosure summary="How this is counted" className="mt-1">
               <p>Points a week between what you banked and each player&apos;s best game that week{history.live ? ", per 7 slots" : ""}.</p>
