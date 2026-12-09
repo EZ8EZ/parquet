@@ -359,7 +359,6 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
                 onClick={() => setOpen(isOpen ? null : r.rosterId)}
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? slipId : undefined}
-                aria-label={`${i + 1}. ${r.team}${mine ? ", you" : ""}${showChance ? `, ${pct(r.fair)}` : ""}, ${r.odds}${market.twoWay ? `, no ${r.no}` : ""}. ${isOpen ? "Hide" : "Show"} a pretend ticket`}
                 className={cn("bets-row flex min-h-12 w-full items-center gap-2.5 px-3 py-2 text-left", i === 0 && "bets-chalk", mine && "ring-1 ring-accent/60")}
                 style={{ "--team": color }}
               >
@@ -377,6 +376,7 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
                   {showChance && <span className="block figure text-micro text-muted">{pct(r.fair)}</span>}
                 </span>
                 <Flaps text={r.odds} d={i} className="figure text-body font-extrabold text-ink" />
+                <span className="sr-only">{market.twoWay ? `yes ${r.odds}, no ${r.no}` : r.odds}</span>
                 {market.twoWay && <Flaps text={r.no ?? ""} d={i} className="figure text-note font-bold text-secondary" />}
               </button>
               {isOpen && <Slip id={slipId} row={r} color={color} />}
