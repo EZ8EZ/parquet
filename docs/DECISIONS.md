@@ -9904,3 +9904,10 @@ Eric answered the three owner questions from D207/D208 on 9 Dec 2026.
 **The semifinal-loser change was not intentional.** D208's [likely] guess that the league changed the rule after 2023 is withdrawn. The 2023 and 2024 drafts gave the worse regular-season record pick 11. The 2025 and 2026 drafts gave it to the third-place game's loser, and nobody decided that. Nothing in the app depends on it: pick values slot a playoff team's pick by reverse regular-season standing (`slotDistribution` in `lib/valuation/index.js`), never by the bracket, so the 11/12 tiebreak never enters. Which rule applies next year is the league's call. [certain on the drafts; the cause is Eric's word]
 
 **"Big ole Giddies" is spelled as the owner wants.** No change.
+
+## D216. DRAWN SEASON ART ON THE RECAP
+
+Each finished season's chapter now opens with a hand-made cartoon scene in place of the D211 composed scene. Eric made the scenes in Nano Banana 3 from a prompt pack: every team is a cartoon body whose head is its Sleeper avatar in a signature-colour ring, and each scene reads left to right, offseason to final. 2022-2025 are in; 2026 keeps the D211 scene until its art exists, and a season without art falls back the same way.
+- `scripts/recap/art.mjs <folder>` turns `recap-YYYY.*` into `public/recap/art/YYYY-{960,1440,2000}.webp`, trims near-black bars baked into a scene (2023 had 128 px top and bottom), and writes `lib/recapArt.data.js`.
+- `components/recap/SeasonArt.jsx`: on a phone the scene is a 220 px tall panorama you swipe through; from 640 px it fits the card. A tap opens the full-size file. The image has alt text; the chapter tells the same story in words.
+- The images show leaguemates' Sleeper photos and the repo is public. Eric chose to commit them anyway (9 Dec 2026); the same photos are already public on Sleeper's CDN.
