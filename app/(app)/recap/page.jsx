@@ -1,7 +1,10 @@
 import { Fragment } from "react";
+import Link from "next/link";
 import {
   Award,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   CalendarRange,
   ClipboardCheck,
   Crown,
@@ -36,6 +39,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { photosEnabled } from "@/lib/photos";
 import { fmtValue, cn } from "@/lib/ui";
 import { Onward } from "@/components/Onward";
+import { isFocusLocked } from "@/lib/auth/focusServer";
 export const dynamic = "force-dynamic";
 /*
  * SEASON RECAP (D207). One page per season, the same for every reader: the season told as
@@ -99,12 +103,54 @@ function finishChip(place, playoffTeams) {
   return null;
 }
 
+/** How many trades show before the rest fold away (D218): a busy year ran to 34. */
+const TRADES_SHOWN = 6;
+
+/**
+ * Turn the page (D218): the chapter before and after this one, in the order the seasons happened.
+ * `stories` is newest first, so the older chapter is the next index and the newer the one before.
+ */
+function ChapterNav({ stories, season }) {
+  const i = stories.findIndex((s) => s.season === season);
+  if (i < 0) return null;
+  const older = stories[i + 1];
+  const newer = stories[i - 1];
+  if (!older && !newer) return null;
+  const card = (s, dir) => {
+    const Icon = dir === "prev" ? ChevronLeft : ChevronRight;
+    return (
+      <Link
+        href={`/recap?season=${s.season}`}
+        className={cn(
+          "group flex min-h-16 items-center gap-2 rounded-control bg-surface-2 px-3 py-2.5 transition-colors hover:bg-accent-wash",
+          dir === "next" && "col-start-2 flex-row-reverse text-right",
+        )}
+      >
+        <Icon size={18} aria-hidden="true" className="shrink-0 text-faint transition-colors group-hover:text-accent-text" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-micro font-semibold uppercase tracking-wide text-secondary">
+            {dir === "prev" ? "Previous chapter" : s.finished ? "Next chapter" : "Next: so far"}
+          </span>
+          <span className="block text-note font-semibold text-ink">{s.label}</span>
+          {s.title && <span className="line-clamp-2 block text-meta leading-snug text-muted">{s.title}</span>}
+        </span>
+      </Link>
+    );
+  };
+  return (
+    <nav aria-label="Other chapters" className="mt-5 grid grid-cols-2 gap-2 border-t border-border pt-4" data-testid="chapter-nav">
+      {older && card(older, "prev")}
+      {newer && card(newer, "next")}
+    </nav>
+  );
+}
+
 /**
  * The season told as a story (D203, narrated D207), set for reading (D214): the chapter title
  * as the page's display line, the scene (the drawn art when the season has it, D216), then the
  * paragraphs at a reading size and measure.
  */
-function StoryCard({ story }) {
+function StoryCard({ story, stories }) {
   if (!story) return null;
   return (
     <article
@@ -152,6 +198,7 @@ function StoryCard({ story }) {
           </Fragment>
         ))}
       </div>
+      <ChapterNav stories={stories} season={story.season} />
     </article>
   );
 }
@@ -209,12 +256,13 @@ export default async function RecapPage({ searchParams }) {
           active={live.season}
           historyHref="/awards"
         />
-        <StoryCard story={live} />
+        <StoryCard story={live} stories={stories} />
         <Onward from="/recap" />
       </div>
     );
   }
-  const recap = await loadSeasonRecap(h, { season: want });
+  // D218: the recap is public; deal and draft pages are not, so their rows are not links then
+  const [recap, locked] = await Promise.all([loadSeasonRecap(h, { season: want }), isFocusLocked().catch(() => false)]);
   if (!recap) {
     return (
       <div>
@@ -230,7 +278,6 @@ export default async function RecapPage({ searchParams }) {
   }
   const {
     season,
-    currentSeasonNote,
     champion,
     standings,
     playoffTeams,
@@ -238,8 +285,21 @@ export default async function RecapPage({ searchParams }) {
     trades,
     picksResolved,
   } = recap;
+  // The champion has its own card above the grid, so the grid skips the Champion award (D218)
+  const gridAwards = champion ? awards.filter((a) => a.id !== "champion") : awards;
   const isLatest =
     (stories.find((x) => x.finished)?.season ?? season) === season;
+
+  const tradeRow = (t) => (
+    <li key={t.transactionId}>
+      <ListRow
+        href={locked ? undefined : `/deals/${encodeURIComponent(t.transactionId)}`}
+        leading={t.week != null ? `wk ${t.week}` : null}
+        title={<span className="font-normal text-note">{t.description}</span>}
+        meta={t.recorded ? "Recorded by the owners" : null}
+      />
+    </li>
+  );
 
   const tradesPanel = (
     <>
@@ -249,20 +309,16 @@ export default async function RecapPage({ searchParams }) {
           Nobody made a trade in {seasonLabel(season)}.
         </EmptyState>
       ) : (
-        <List aria-label={`Trades in ${seasonLabel(season)}`}>
-          {trades.map((t) => (
-            <li key={t.transactionId}>
-              <ListRow
-                href={`/deals/${encodeURIComponent(t.transactionId)}`}
-                leading={t.week != null ? `wk ${t.week}` : null}
-                title={
-                  <span className="font-normal text-note">{t.description}</span>
-                }
-                meta={t.recorded ? "Recorded by the owners" : null}
-              />
-            </li>
-          ))}
-        </List>
+        <>
+          <List aria-label={`Trades in ${seasonLabel(season)}`}>
+            {trades.slice(0, TRADES_SHOWN).map(tradeRow)}
+          </List>
+          {trades.length > TRADES_SHOWN && (
+            <Disclosure className="mt-1" bodyClassName="bg-transparent p-0" summary={`Show the other ${trades.length - TRADES_SHOWN} trades`}>
+              <List aria-label={`More trades in ${seasonLabel(season)}`}>{trades.slice(TRADES_SHOWN).map(tradeRow)}</List>
+            </Disclosure>
+          )}
+        </>
       )}
     </>
   );
@@ -279,7 +335,7 @@ export default async function RecapPage({ searchParams }) {
           {picksResolved.map((p) => (
             <li key={p.key}>
               <ListRow
-                href={`/drafts/${season}`}
+                href={locked ? undefined : `/drafts/${season}`}
                 avatar={
                   photosEnabled() ? (
                     <PlayerAvatar
@@ -305,51 +361,43 @@ export default async function RecapPage({ searchParams }) {
       <PageHeader
         kicker="Season recap"
         title={`The ${seasonLabel(season)} season`}
-        subtitle={
-          isLatest ? "The last season that finished" : "A finished season"
-        }
+        subtitle={champion ? `Won by ${champion.name}` : isLatest ? "The last season that finished" : "A finished season"}
       />
       <SeasonNav
         seasons={seasonChips(h.chain, seasonLabel)}
         active={season}
         historyHref="/awards"
       />
-      {currentSeasonNote && isLatest && (
-        <Disclosure className="-mt-3 mb-1" summary="Which season this is">
-          <p>
-            This recaps the last season that actually finished.{" "}
-            {currentSeasonNote}
-          </p>
-        </Disclosure>
-      )}
-
-      <StoryCard story={stories.find((x) => x.season === season)} />
+      <StoryCard story={stories.find((x) => x.season === season)} stories={stories} />
 
       {champion && (
-        <Card tone="accent" className="mb-3">
-          <div className="flex items-start gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text">
-              <Trophy size={20} aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-meta font-medium text-secondary">
-                {seasonLabel(season)} champion
-              </p>
-              <p className="text-lede font-bold text-ink">{champion.name}</p>
-              <p className="mt-0.5 text-note text-muted">
-                {champion.runnerUpName
-                  ? `Beat ${champion.runnerUpName} in the final${champion.finalScore ? `, ${fmtValue(champion.finalScore.winner)} to ${fmtValue(champion.finalScore.loser)}` : ""}.`
-                  : "Took the title."}
-                {champion.seed
-                  ? ` ${ordinal(champion.seed)} in the regular season.`
-                  : ""}
-              </p>
-            </div>
-          </div>
+        <Card tone="accent" className="relative mb-4 overflow-hidden" data-testid="season-champion">
+          <Trophy
+            size={112}
+            strokeWidth={1.25}
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-5 -right-4 text-accent opacity-[0.14]"
+          />
+          <p className="flex items-center gap-1.5 text-micro font-semibold uppercase tracking-wide text-accent-text">
+            <Trophy size={14} aria-hidden="true" />
+            {seasonLabel(season)} champion
+          </p>
+          <p className="mt-1 text-balance text-display font-bold leading-tight text-ink">{champion.name}</p>
+          {champion.finalScore && (
+            <p className="figure mt-2 flex items-baseline gap-2 text-ink">
+              <span className="text-score font-bold">{fmtValue(champion.finalScore.winner)}</span>
+              <span className="text-note text-muted">to</span>
+              <span className="text-lede font-semibold text-secondary">{fmtValue(champion.finalScore.loser)}</span>
+            </p>
+          )}
+          <p className="mt-1 max-w-[34ch] text-note text-muted">
+            {champion.runnerUpName ? `Beat ${champion.runnerUpName} in the final.` : "Took the title."}
+            {champion.seed ? ` ${ordinal(champion.seed)} after the regular season.` : ""}
+          </p>
         </Card>
       )}
 
-      {awards.length > 0 && (
+      {gridAwards.length > 0 && (
         <section
           aria-labelledby="season-awards"
           className="mb-4"
@@ -362,8 +410,8 @@ export default async function RecapPage({ searchParams }) {
             <Award size={16} aria-hidden="true" />
             {seasonLabel(season)} awards
           </h2>
-          <div className="grid grid-cols-2 gap-2">
-            {awards.map((a) => (
+          <div className="grid grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2">
+            {gridAwards.map((a) => (
               <SeasonAward key={a.id} a={a} />
             ))}
           </div>

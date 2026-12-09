@@ -10,14 +10,19 @@
  * underneath it. A row of bare page names would be the drawer again, two inches
  * higher up.
  *
- * Server component. No JS, no state - three links.
+ * Server component. No JS, no state - three links. A visitor without the password sees only
+ * the steps they can open (D218), so a public page never ends on a password prompt.
  */
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { onwardFrom } from "@/lib/nav";
+import { isFocusOpen } from "@/lib/auth/focus";
+import { isFocusLocked } from "@/lib/auth/focusServer";
 import { cn } from "@/lib/ui";
-export function Onward({ from, steps, className }) {
-  const items = steps ?? (from ? onwardFrom(from) : []);
+export async function Onward({ from, steps, className }) {
+  const all = steps ?? (from ? onwardFrom(from) : []);
+  const locked = all.length > 0 && (await isFocusLocked().catch(() => false));
+  const items = locked ? all.filter((s) => isFocusOpen(s.href.split(/[?#]/)[0])) : all;
   if (items.length === 0) return null;
   return (
     <nav aria-label="Where to next" className={cn("mt-6", className)}>
