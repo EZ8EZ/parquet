@@ -9907,7 +9907,14 @@ Eric answered the three owner questions from D207/D208 on 9 Dec 2026.
 
 ## D216. DRAWN SEASON ART ON THE RECAP
 
-Each finished season's chapter now opens with a hand-made cartoon scene in place of the D211 composed scene. Eric made the scenes in Nano Banana 3 from a prompt pack: every team is a cartoon body whose head is its Sleeper avatar in a signature-colour ring, and each scene reads left to right, offseason to final. 2022-2025 are in; 2026 keeps the D211 scene until its art exists, and a season without art falls back the same way.
+Each finished season's chapter now opens with a hand-made cartoon scene in place of the D211 composed scene. Eric made the scenes in Nano Banana 3 from a prompt pack: every team is a cartoon body whose head is its Sleeper avatar in a signature-colour ring, and each scene reads left to right, offseason to final. 2022-2025 are in; 2026 keeps the D211 scene until its art exists, and a season without art falls back the same way (D217 adds 2026).
 - `scripts/recap/art.mjs <folder>` turns `recap-YYYY.*` into `public/recap/art/YYYY-{960,1440,2000}.webp`, trims near-black bars baked into a scene (2023 had 128 px top and bottom), and writes `lib/recapArt.data.js`.
 - `components/recap/SeasonArt.jsx`: on a phone the scene is a 220 px tall panorama you swipe through; from 640 px it fits the card. A tap opens the full-size file. The image has alt text; the chapter tells the same story in words.
 - The images show leaguemates' Sleeper photos and the repo is public. Eric chose to commit them anyway (9 Dec 2026); the same photos are already public on Sleeper's CDN.
+
+## D217. ROUND-2 SEASON ART AND A VIEWER THAT CLOSES
+
+All five chapters, 2026 included, now open with the round-2 scenes (made from the v4 prompt pack: untouched Sleeper robots, no zoom inside a head circle, one manager nameplate per team, casts trimmed to the teams that drive a story beat). Every scene is 2000 × 857, so nothing is trimmed.
+- The phone view no longer crops the scene into a 220 px swipe strip: the whole picture fits the card's width, so the season reads at a glance.
+- A tap opens a full-screen `<dialog>` (`components/recap/ArtViewer.jsx`) instead of the raw file in a new tab, which on a phone left no obvious way back. In portrait the scene is 62% of the screen tall and pans sideways; in landscape it fills the height. Close, Escape and the back gesture all return to the recap at the same scroll position (the viewer pushes one history entry).
+- Known flaws to replace when Eric re-runs them: 2022 shows Team zachgoldy's second head with the wrong robot, 2023 redrew Jalen Squadron's photo as just its sign, and 2024-2026 turned the 5-Year Plan's coral robot purple (the prompt misdescribed its background as lavender; fixed in the pack).
