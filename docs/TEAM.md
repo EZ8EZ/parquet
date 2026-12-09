@@ -48,10 +48,7 @@ Branch: `claude/parquet-redesign-3b7kcp`. Ship as you go: commit, PR, green CI, 
 - **Re-run each finished season:**
   - `scripts/draft/lottery-lookbacks.mjs`, which needs the true max record complete for that season.
   - A new chapter in `lib/seasonStory.authored.js`, plus its scene in `lib/seasonScene.authored.js`.
-- **Owner questions still open:**
-  - Which season ordered its lottery by max PF? [likely 2024-25]
-  - Was the semifinal-loser rule change after 2023 intentional?
-  - Is "Big ole Giddies" Sleeper's spelling by design?
+- **Owner questions answered 9 Dec 2026 (D215):** the 2024-25 lottery was seeded by max PF; the semifinal-loser change after 2023 was not intentional; "Big ole Giddies" is spelled as the owner wants.
 
 ## Open threads
 

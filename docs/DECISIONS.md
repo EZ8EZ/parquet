@@ -9891,3 +9891,16 @@ It cannot go stale. Team names stand as subjects and objects without a conjugate
 **Speed.** The stories and each season's recap are built once per corpus snapshot (keyed on the cached corpus's chain array), so the page, its metadata and its card share one build.
 
 **Error state.** /recap has its own boundary: "This season wouldn't load", with Try again and League history.
+
+## D215. THREE LEAGUE QUESTIONS, ANSWERED
+
+Eric answered the three owner questions from D207/D208 on 9 Dec 2026.
+
+**The max-PF lottery was the 2024 season's (the 2025 draft).** Eric placed it in "the season where I traded Booker at the very beginning". The 5-Year Plan sent Devin Booker to eddie house on 22 Oct 2024, the start of the 2024-25 season. The draws back it, but only weakly. Measured as the chance of the drawn top-six order under each seeding, max PF beats record 2.4 to 1 for that season. Record wins for every other season (2.5, 2.3 and 1.4 to 1). [likely: his recollection carries most of the weight, a single draw proves little]
+- `MAXPF_SEEDED` in `lib/draft/lottery.js` names the season, and `scripts/draft/lottery-lookbacks.mjs` seeds that season's exact final row by true max PF over the regular season, lowest first. The same six teams go in.
+- The 2025-draft odds that change at No. 1: 5-Year Plan 20% to 15%; ChetGPT 20% to 10%; The Terror Twins 15% to 20%; nathang21 10% to 20%. NSLKB (15%) and yagevlevi (20%) are the same either way, so the 2025 chapter's "fourth-worst record, a 15% shot" for the Flagg pick stands.
+- The in-season replay rows for 2024 still rank by record. The replay doesn't model max PF of unplayed weeks, and its lottery membership, the bigger number, is the same either way.
+
+**The semifinal-loser change was not intentional.** D208's [likely] guess that the league changed the rule after 2023 is withdrawn. The 2023 and 2024 drafts gave the worse regular-season record pick 11. The 2025 and 2026 drafts gave it to the third-place game's loser, and nobody decided that. Nothing in the app depends on it: pick values slot a playoff team's pick by reverse regular-season standing (`slotDistribution` in `lib/valuation/index.js`), never by the bracket, so the 11/12 tiebreak never enters. Which rule applies next year is the league's call. [certain on the drafts; the cause is Eric's word]
+
+**"Big ole Giddies" is spelled as the owner wants.** No change.
