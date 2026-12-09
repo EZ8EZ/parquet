@@ -8,6 +8,7 @@
 import { Disclosure, PageHeader, Tabs } from "@/components/ui";
 import { Onward } from "@/components/Onward";
 import { OddsMarket } from "@/components/odds/OddsMarket";
+import { OddsTicker } from "@/components/odds/OddsTicker";
 import { MatchupLines } from "@/components/odds/MatchupLines";
 import { ScheduleBoard, SosMethod } from "@/components/odds/ScheduleBoard";
 import { sosView } from "@/lib/odds/sos";
@@ -58,6 +59,8 @@ export default async function OddsPage({ searchParams }) {
   const games = SHOW_WEEKLY_LINES ? board.matchups : null;
   const futures = (
     <div className="space-y-4">
+      {/* D219: every posted line, scrolling past like an arena ribbon */}
+      <OddsTicker markets={markets} />
       {markets.map((mk) => (
         <OddsMarket key={mk.id} board={board} market={mk} meRosterId={me} showChance={!locked} />
       ))}

@@ -9929,3 +9929,14 @@ Eric opened the Season recap to everyone (9 Dec 2026). It joins Lock or Hold, EZ
   - The page subtitle names the winner.
   - The "Which season this is" disclosure is gone; the chip row already says "so far".
   - A busy year's trade list shows six trades and folds the rest (2024-25 had 34).
+
+## D219. EZ BETS AS A LIVE BOARD
+
+Eric asked for EZ Bets to be the app's wild, modern page (9 Dec 2026): it is the least important menu, so it gets the boldest look. The owner's earlier calls stand: no jump pills above the markets, markets stay stacked, and the public sees prices only.
+- **One colour per manager.** `lib/teamColors.js` holds the drawn art's ring colours (D216-D217), keyed by roster id. Maroon, indigo and white are lifted so they show on the dark card.
+- **A ticker.** An arena LED ribbon above the markets scrolls every posted line, pausing on hover. It is hidden from screen readers, since the same lines are listed below.
+- **Each market is a board.** It glows in its favourite's colour with a slow aurora behind it. The field is one bar of team-coloured slices. Each row runs a lane as long as its price against the favourite's, drawn as a soft wash with a bright rail along the bottom so it never cuts through a name. The favourite's row has a comet circling its edge, and every price flips in on split-flap tiles.
+- **Motion plays once,** when a board first scrolls into view. Without script, or with reduced motion, everything shows at rest.
+- **Public view.** Slice and lane sizes come from the posted price (`implied`), which anyone can convert. The model's own chance still prints only with the password (D162).
+- **A pretend ticket.** Tapping a row opens a ticket: pick $5, $20 or $100 and see what it returns at the posted price, stake included, counting up. It is labelled pretend money; the page already says no wagers are taken.
+- **The share image** is drawn in the same look: the arena glow in the favourite's colour, the field bar, coloured lanes with rails, the favourite outlined, and prices on split-flap tiles. It still prints no percentage (`marketImageLayout` carries colour, lane and slice widths only).
