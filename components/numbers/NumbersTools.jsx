@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Disclosure } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
+import { teamColor } from "@/lib/teamColors";
 import { POSITIONS, SORTS, STYLES, fmt1 } from "@/lib/numbers/view";
 
 /** A row of filter links (server navigation), the current one marked. */
@@ -29,7 +30,8 @@ function Pills({ label, items }) {
 
 const href = (q) => {
   const sp = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== ""));
-  return `/numbers?${sp.toString()}`;
+  const qs = sp.toString();
+  return qs ? `/numbers?${qs}` : "/numbers";
 };
 
 /**
@@ -64,9 +66,36 @@ function TierHead({ t, next }) {
   );
 }
 
+/** One player on the board: rank, face, name, position and NBA team, his fantasy owner in its colour, the value. */
+function PlayerRow({ r, me }) {
+  const mine = r.rosterId === me;
+  return (
+    <li className={cn("flex items-center gap-3 border-t border-border px-3 py-2.5", mine && "bg-accent-wash")} data-player-row data-tier={r.tier}>
+      <span className="figure w-6 shrink-0 text-right text-meta text-secondary">{r.rank}</span>
+      <PlayerAvatar name={r.name} team={r.nba} playerId={r.pid} size="sm" decorative />
+      <span className="min-w-0 flex-1">
+        <span className="block text-body font-semibold text-ink">{r.name}</span>
+        <span className="block text-micro text-secondary">
+          <span className="font-semibold text-accent-text">{r.pos}</span> · {r.nba ?? "FA"}
+          {r.style && (
+            <span className={cn("ml-1.5 rounded-full px-1.5 py-px font-medium", r.style === "swing" ? "bg-warn-wash text-warn" : "bg-info-wash text-info")} data-style={r.style}>
+              {STYLES[r.style].label}
+            </span>
+          )}
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5 text-micro text-secondary" data-owner={r.rosterId}>
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: teamColor(r.rosterId) }} />
+          {mine ? <span className="inline-block rounded-full bg-accent px-1.5 font-bold uppercase tracking-wide text-accent-ink">Your team</span> : <span className="font-medium text-ink/80">{r.team}</span>}
+        </span>
+      </span>
+      <span className="figure shrink-0 text-lede font-bold text-ink">{r.valueText}</span>
+    </li>
+  );
+}
+
 /** Lock Value: who banks the most in a slot, in tiers of players worth about the same (D166, D167). */
 export function LockValueTool({ v, query, me }) {
-  const base = { tab: "value", sort: query.sort, pos: query.pos, mine: query.mine, all: query.all };
+  const base = { sort: query.sort, pos: query.pos, mine: query.mine, all: query.all };
   const tierBy = new Map(v.tiers.map((t) => [t.n, t]));
   return (
     <div className="space-y-3 pt-3" data-numbers-tool="value">
@@ -84,35 +113,12 @@ export function LockValueTool({ v, query, me }) {
           {v.rows.map((r, i) => (
             <Fragment key={r.pid}>
               {(i === 0 || v.rows[i - 1].tier !== r.tier) && tierBy.has(r.tier) && <TierHead t={tierBy.get(r.tier)} next={r.tier + 1} />}
-              <li className={cn("flex items-center gap-3 border-t border-border px-3 py-2.5", r.rosterId === me && "bg-accent-wash")} data-player-row data-tier={r.tier}>
-                <span className="figure w-6 shrink-0 text-right text-meta text-secondary">{r.rank}</span>
-                <PlayerAvatar name={r.name} team={r.nba} playerId={r.pid} size="sm" decorative />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-body font-semibold text-ink">{r.name}</span>
-                  <span className="block text-micro text-secondary">
-                    <span className="font-semibold text-accent-text">{r.pos}</span> · {r.nba ?? "FA"}
-                    {r.style && (
-                      <span className={cn("ml-1.5 rounded-full px-1.5 py-px font-medium", r.style === "swing" ? "bg-warn-wash text-warn" : "bg-info-wash text-info")} data-style={r.style}>
-                        {STYLES[r.style].label}
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-micro text-faint">
-                    {r.rosterId === me ? <span className="mr-0.5 inline-block rounded-full bg-accent px-1.5 font-bold uppercase tracking-wide text-accent-ink">Your team</span> : r.team} · {r.sub}
-                  </span>
-                </span>
-                <span className="figure shrink-0 text-lede font-bold text-ink">{r.valueText}</span>
-              </li>
+              <PlayerRow r={r} me={me} />
             </Fragment>
           ))}
         </ol>
       ) : (
         <p className="text-note text-muted">No players match.</p>
-      )}
-      {!query.mine && v.rows.length >= 25 && (
-        <Link href={href({ ...base, all: query.all ? null : "1" })} scroll={false} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-note font-semibold text-accent-text transition-colors hover:bg-surface-2">
-          {query.all ? "Show the top 25" : "Show the top 100"}
-        </Link>
       )}
       <Disclosure summary="How these are figured" bodyClassName="space-y-2 text-note text-secondary">
         <p>
@@ -130,65 +136,6 @@ export function LockValueTool({ v, query, me }) {
         <p>
           <span className="font-semibold text-ink">{STYLES.swing.label}</span> and <span className="font-semibold text-ink">{STYLES.steady.label}</span> compare his lock edge with players of the same average: the top quarter ({STYLES.swing.note}) and the bottom quarter ({STYLES.steady.note}). Lock-in rewards spread, so at the same average the boom-or-bust player banks more; the steady one is the safer early lock.
         </p>
-      </Disclosure>
-    </div>
-  );
-}
-
-/** Weeks Ahead: every team's projected banked points by week (D166). */
-export function WeeksAheadTool({ v }) {
-  return (
-    <div className="space-y-3 pt-3" data-numbers-tool="weeks">
-      <div className="overflow-hidden rounded-card bg-surface">
-        <table className="w-full text-left">
-          <caption className="sr-only">Projected banked points by team and week</caption>
-          <thead>
-            <tr className="border-b border-border text-micro text-secondary">
-              <th scope="col" className="px-3 py-2 font-medium">Team</th>
-              {v.weeks.map((w) => (
-                <th key={w.week} scope="col" className="px-2 py-2 text-right font-medium">{w.short}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {v.rows.map((r) => (
-              <tr key={r.rosterId} className={cn(r.mine && "bg-accent-wash")} data-team-row={r.mine ? "mine" : undefined}>
-                <th scope="row" className="px-3 py-2 text-note font-semibold text-ink">{r.mine ? `${r.team} (you)` : r.team}</th>
-                {r.totals.map((t, i) => (
-                  <td key={i} className="px-2 py-2 text-right">
-                    <span className="figure block text-note font-bold text-ink">{Math.round(t)}</span>
-                    <span className={cn("figure block text-micro", r.ranks[i] <= 3 ? "text-positive" : r.ranks[i] >= v.rows.length - 2 ? "text-negative" : "text-secondary")}>#{r.ranks[i]}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-meta text-secondary">League average: {v.leagueMean.map((m, i) => `${v.weeks[i].short} ${Math.round(m)}`).join(" · ")}</p>
-      {v.mine && (
-        <section aria-labelledby="mine-weeks" className="rounded-card bg-surface p-3">
-          <h2 id="mine-weeks" className="text-body font-semibold text-ink">Your players, week by week</h2>
-          <ul className="mt-2 divide-y divide-border">
-            {v.mine.players.map((p) => (
-              <li key={p.pid} className="flex items-center gap-2 py-1.5">
-                <span className="min-w-0 flex-1 text-meta text-ink">
-                  {p.name} <span className="text-secondary">{p.pos}</span>
-                </span>
-                {p.games.map((g, i) => (
-                  <span key={i} className={cn("w-14 shrink-0 text-right", g === 0 ? "text-faint" : "text-ink")}>
-                    <span className="figure block text-micro text-secondary">{g}g</span>
-                    <span className="figure block text-meta font-semibold">{g ? fmt1(p.bank[i]) : "—"}</span>
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <Disclosure summary="How these are figured" bodyClassName="space-y-2 text-note text-secondary">
-        <p>Use it for when to push and when to stream or trade. A light week ahead is the time to add a player with four games; a heavy one is when to go for the win.</p>
-        <p>Each team&apos;s best seven in their slots, from the games each player has that week. The first week counts only the games still to play from the build date. Under your players, each week shows his games, then what a slot banks from him.</p>
       </Disclosure>
     </div>
   );

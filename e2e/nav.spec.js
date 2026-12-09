@@ -71,7 +71,7 @@ test("the Beta hub reaches every page behind the password in one tap, New first"
 test("the menu chip names the page, and says Beta on an older page (D163, D188)", async ({ page }) => {
   await primeLens(page);
   const chip = chipOf(page);
-  for (const [path, name] of [["/lockin", "Lock or Hold"], ["/odds", "EZ Bets"], ["/numbers", "Numbers"], ["/report-card", "Report card"], ["/beta", "Beta"], ["/league", "Beta"], ["/roster", "Beta"]]) {
+  for (const [path, name] of [["/lockin", "Lock or Hold"], ["/odds", "EZ Bets"], ["/numbers", "Lock Lab"], ["/report-card", "Report card"], ["/beta", "Beta"], ["/league", "Beta"], ["/roster", "Beta"]]) {
     await page.goto(path);
     await expect(chip).toHaveAccessibleName(new RegExp(`^Menu, viewing as .+, on ${name}$`));
     await expect(chip).toContainText(name);

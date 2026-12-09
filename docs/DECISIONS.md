@@ -9940,3 +9940,21 @@ Eric asked for EZ Bets to be the app's wild, modern page (9 Dec 2026): it is the
 - **Public view.** Slice and lane sizes come from the posted price (`implied`), which anyone can convert. The model's own chance still prints only with the password (D162).
 - **A pretend ticket.** Tapping a row opens a ticket: pick $5, $20 or $100 and see what it returns at the posted price, stake included, counting up. It is labelled pretend money; the page already says no wagers are taken.
 - **The share image** is drawn in the same look: the arena glow in the favourite's colour, the field bar, coloured lanes with rails, the favourite outlined, and prices on split-flap tiles. It still prints no percentage (`marketImageLayout` carries colour, lane and slice widths only).
+
+## D220. NUMBERS BECOMES LOCK LAB
+
+Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper doesn't offer, built on our own stats, and still useful. Numbers missed on packaging, not on idea: two tools behind tabs, with no question either one answered on sight. Eric chose the rework and the name, and kept manager-level grades (Lock IQ) behind the password. The route stays `/numbers`; the menu, guide and chip say Lock Lab.
+
+- **The hook.** Sleeper ranks players by season average. Lock-in scores the one game you keep, so spread is worth points and the two rankings disagree.
+- **The chart.** Every player's Sleeper average (across) against how far his lock value sits over or under what that average usually brings (up, in points, against a least-squares line over the board). Plotting lock value straight against average put every dot on one line and hid the story. Dots are in owner colours (D219), the five furthest from the line are named, and tapping near a dot opens that player.
+- **Our stats** (`labView` in `lib/numbers/view.js`):
+  - **Lock value:** level plus lock premium, if he plays. It leaves injuries out, like Sleeper's average, so the gap is the format and form, not the injury report. A first cut with play chance counted had injured stars as every faller.
+  - **Rank gap:** Sleeper rank minus lock rank.
+  - **Lock premium.**
+  - **Range:** p10 to p90.
+  - **Boom and bust.**
+  - **Bank this week:** at his play chance.
+- **Player card.** Behind every dot, leader and search result: one sentence ("Lock-in ranks him 77 places higher than Sleeper does"), then four tiles, his range drawn as a bar with his average marked, and this week's games.
+- **Leaders.** Six boards of five: risers, fallers, lock premium, ceiling, boom rate and bank this week. Risers, premium and boom draw from the top 120 by lock value, fallers from the top 120 by Sleeper average, so a bench player's jump never leads.
+- **Kept and cut.** The full tiered board (D167) stays one tap away (`?all=1` and its sorts and filters). Weeks Ahead is cut: the odds board already plays out the season, and a grid of projected points per week answered no question of its own. Its data still ships in the morning file, unused.
+- **Fix to D219.** The board rows' own `aria-label` did not contain their visible text (axe label-content-name-mismatch). Rows are now named by their content, with the price as screen-reader text.
