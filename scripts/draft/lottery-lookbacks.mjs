@@ -4,7 +4,11 @@
 import { writeFileSync } from "node:fs";
 import { TRUE_MAX_PF } from "../../lib/maxpf/trueMaxPf.data.js";
 import { oddsAfter, recordThrough, worstFirst } from "../../lib/draft/odds.js";
-import { firstPickOdds } from "../../lib/draft/lottery.js";
+import {
+  firstPickOdds,
+  LOTTERY_TEAMS,
+  MAXPF_SEEDED,
+} from "../../lib/draft/lottery.js";
 
 const API = "https://api.sleeper.app/v1";
 const get = async (p) => {
@@ -77,6 +81,17 @@ for (const [season, s] of Object.entries(TRUE_MAX_PF.seasons)) {
   );
   const rebuilt = worstFirst(rec);
   const lotteryChanged = official.slice(0, 6).some((r, i) => rebuilt[i] !== r);
+  // D215: a max-PF season keeps the same six lottery teams but seeds them by true max PF, lowest first
+  if (MAXPF_SEEDED.has(season)) {
+    const max = new Map(rids.map((r) => [r, 0]));
+    for (let w = 1; w <= R; w++)
+      for (const row of s.weeks[String(w)])
+        max.set(row[0], max.get(row[0]) + row[1]);
+    const six = official
+      .slice(0, LOTTERY_TEAMS)
+      .sort((a, b) => max.get(a) - max.get(b));
+    official.splice(0, LOTTERY_TEAMS, ...six);
+  }
   seasons[season] = {
     R,
     rids,
