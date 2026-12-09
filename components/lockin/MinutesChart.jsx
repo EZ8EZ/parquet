@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CHART_FAINT, CHART_GRID, CHART_INK, CHART_MARK, CHART_NEUTRAL } from "@/lib/chart-colors";
+import { CHART_ACCENT, CHART_FAINT, CHART_GRID, CHART_INK, CHART_MARK, CHART_NEUTRAL } from "@/lib/chart-colors";
 import { fmt } from "@/lib/lockin/view";
 import { AnnotationKey, AnnotationMark } from "./StateIcon";
 
@@ -25,6 +25,7 @@ export function MinutesChart({ g }) {
           {g.points.map((p) => (
             <line key={`s${p.i}`} x1={p.cx} x2={p.cx} y1={g.avg.y} y2={p.cy} stroke={p.i === sel ? CHART_INK : CHART_MARK} strokeWidth={p.i === sel ? 1.8 : 1.2} />
           ))}
+          {d && <circle key={`halo-${sel}`} className="pop" cx={d.cx} cy={d.cy} r="8" fill={CHART_ACCENT} opacity="0.25" />}
           <g color={CHART_INK}>
             {g.points.map((p) =>
               p.jump ? (
@@ -57,7 +58,9 @@ export function MinutesChart({ g }) {
         ))}
       </div>
       <p aria-live="polite" className="mt-1.5 min-h-5 text-meta leading-snug text-ink" data-minutes-readout>
-        <span className="figure">{d?.text}</span>
+        <span key={sel} className="swap-in inline-block figure">
+          {d?.text}
+        </span>
       </p>
       <figcaption className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-micro text-muted">
         <span className="flex items-center gap-1">

@@ -9970,3 +9970,33 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 - **Already tappable:** the Last 15 strip (D150s) and the Lock Lab scatter (D220).
 - **Left alone on purpose:** bar lists that print their value beside every bar (opponent history, slot rivals, call list, tonight). A tap there would only repeat a number already on screen.
 - Chart taps use the strip's pattern: real buttons over the marks, `aria-pressed`, and an `aria-live` readout. The text alternative moved from `role="img"` to a screen-reader paragraph, because a container with that role can't hold buttons.
+
+## D222: The EZ Bets motion, calmer, on every public page
+
+**Why.** The owner liked the EZ Bets board's feel (D219), in particular the smooth open after a tap, and asked for those touches on the rest of the public pages without the board's wildness. The rule kept is that motion answers a tap or a first sight. Nothing loops, and the flaps, comet, aurora and ticker stay on EZ Bets.
+
+- **Kit** (`components/ui/Motion.jsx`, plus "Motion kit" in `app/globals.css`):
+  - `CountUp`, moved out of the odds board and shared.
+  - `Reveal`: arms its bars on mount and plays them on first sight.
+  - CSS classes:
+    - `open-in`: what a tap opens unfolds from its top edge.
+    - `swap-in`: what a tap changes slides in.
+    - `pop`: a selected mark's halo.
+    - `zoom-in`.
+    - `press`: an eased give under the finger, scale 0.97.
+    - `bar-grow`: bars fill from the left, staggered. Not `grow`, which is Tailwind's flex-grow.
+  - Every other button gives 0.98 without easing, from the base layer.
+- **Lock or Hold:**
+  - Charts: the Last 15 strip, minutes and next-game charts pop a halo on the tapped mark and swap their readout in. The next-game percentage counts.
+  - Bars grow in on first sight: win bars under the call, slot rivals, opponent history, lock-history split and weeks, the tonight swap bar, and every `BarList`.
+  - A week's detail and every `Disclosure` body unfold.
+  - Player rows and what-if options press.
+- **Tabs** (shared): one indicator, underline or pill, glides to the open tab. Before it is measured, and without script, the open tab still draws its own underline or pill.
+- **Lock Lab:**
+  - The player card's header and verdict swap in. Its three numeric tiles count from the last player's figures to the new one's.
+  - The range bar and average marker slide between players.
+  - The scatter's selection ring pops, and search results unfold.
+  - Leaders and results press.
+- **Recap:** season chips and the art press; the full-screen art zooms in.
+- **Reduced motion:** every piece rests (no animation, no transition, no press scale), and `Reveal` never arms.
+- **Left as is:** the bottom sheet's rise and the tab panel's fade, which were already in this style. The Scoreboard win bar is unchanged: its soft edge would sit apart from a growing bar.

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/ui";
+import { CountUp } from "@/components/ui/Motion";
 import { fieldShares, marketImageLayout, marketText, payout, shownRows } from "@/lib/odds/share";
 import { teamColor } from "@/lib/teamColors";
 
@@ -183,33 +184,6 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g
 
 const STAKES = [5, 20, 100];
 const money = (x) => `$${x.toLocaleString("en-US", { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
-
-/** A number that counts up to its value whenever the value changes (or just shows it, with reduced motion). */
-function CountUp({ value, format }) {
-  const [shown, setShown] = useState(value);
-  const from = useRef(value);
-  useEffect(() => {
-    const start = from.current;
-    if (start === value || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      from.current = value;
-      setShown(value);
-      return undefined;
-    }
-    let raf;
-    const t0 = performance.now();
-    const step = (t) => {
-      const k = Math.min(1, (t - t0) / 600);
-      setShown(k < 1 ? start + (value - start) * (1 - (1 - k) ** 3) : value);
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(raf);
-      from.current = value;
-    };
-  }, [value]);
-  return format(shown);
-}
 
 /** A price on split-flap tiles; `d` staggers it after the rows above, each tile after the one before. */
 function Flaps({ text, d, className }) {

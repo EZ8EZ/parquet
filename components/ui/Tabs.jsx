@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/ui";
 import { useRail } from "./useRail";
 
@@ -36,6 +36,25 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
   const base = useId();
   const tabRefs = useRef([]);
   const [railRef, railStyle] = useRail(active);
+  // D222: one indicator slides to the open tab (measured after mount; before that, and without
+  // script, the open tab draws its own underline or pill)
+  const [ind, setInd] = useState(null);
+  const activeIdx = items.findIndex((t) => t.id === active);
+  useEffect(() => {
+    const measure = () => {
+      const el = tabRefs.current[activeIdx];
+      if (!el || el.offsetWidth === 0) return;
+      setInd((prev) => {
+        const next = { left: el.offsetLeft, width: el.offsetWidth, glide: prev != null };
+        return prev && prev.left === next.left && prev.width === next.width ? prev : next;
+      });
+    };
+    measure();
+    const rail = railRef.current;
+    const ro = typeof ResizeObserver !== "undefined" && rail ? new ResizeObserver(measure) : null;
+    ro?.observe(rail);
+    return () => ro?.disconnect();
+  }, [activeIdx, items.length, railRef]);
 
   const onKeyDown = (e, i) => {
     const last = items.length - 1;
@@ -64,6 +83,13 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
         )}
         style={railStyle}
       >
+        {ind && (
+          <span
+            aria-hidden="true"
+            className={cn("tab-ind pointer-events-none absolute left-0", seg ? "inset-y-1 rounded-full bg-accent-wash" : "bottom-0 h-0.5 rounded-full bg-accent", ind.glide && "tab-ind-glide")}
+            style={{ width: ind.width, transform: `translateX(${ind.left}px)` }}
+          />
+        )}
         {items.map((t, i) => {
           const selected = t.id === active;
           return (
@@ -82,11 +108,11 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
               className={cn(
                 "inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-note font-semibold transition-colors",
                 seg
-                  ? cn("flex-[1_0_0%] rounded-full px-3", selected ? "bg-accent-wash text-accent-text" : "text-secondary hover:text-ink")
+                  ? cn("relative flex-[1_0_0%] rounded-full px-3", selected ? cn(!ind && "bg-accent-wash", "text-accent-text") : "text-secondary hover:text-ink")
                   : cn(
                       "-mb-px shrink-0 border-b-2",
                       spread ? "px-0" : "px-0.5",
-                      selected ? "border-accent text-accent-text" : "border-transparent text-secondary hover:text-ink",
+                      selected ? cn(ind ? "border-transparent" : "border-accent", "text-accent-text") : "border-transparent text-secondary hover:text-ink",
                     ),
               )}
             >

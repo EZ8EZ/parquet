@@ -2,6 +2,7 @@ import { History } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { fmt } from "@/lib/lockin/view";
 import { Opp } from "./Opp";
+import { Reveal } from "@/components/ui/Motion";
 
 /**
  * Past meetings with every team he still faces this week, one block per game left: each
@@ -24,7 +25,7 @@ export function OpponentHistory({ v }) {
         </p>
       )}
       {v.ok ? (
-        <div className="mt-2 space-y-4">
+        <Reveal className="mt-2 space-y-4">
           {v.blocks.map((b) => (
             <div key={b.key}>
               <p className="flex items-baseline justify-between gap-2 text-note">
@@ -45,7 +46,7 @@ export function OpponentHistory({ v }) {
                       <span className="grid grid-cols-[5rem_1fr_3rem] items-center gap-2">
                         <span className="figure text-secondary">{r.label}</span>
                         <span className="block h-2 rounded-full bg-elevated" aria-hidden="true">
-                          <span className="block h-full rounded-full bg-secondary" style={{ width: `${r.widthPct}%` }} />
+                          <span className="bar-grow block h-full rounded-full bg-secondary" style={{ width: `${r.widthPct}%` }} />
                         </span>
                         <span className="figure text-right font-semibold text-ink">{fmt(r.fp)}</span>
                       </span>
@@ -64,7 +65,7 @@ export function OpponentHistory({ v }) {
             </div>
           ))}
           <p className="text-meta text-secondary">Not used in the forecast: no measurable signal (partial correlation 0.026, n=18,812).</p>
-        </div>
+        </Reveal>
       ) : (
         <p className="mt-1 text-note text-muted">{v.missing}</p>
       )}

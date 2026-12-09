@@ -21,7 +21,7 @@ function Chip({ href, on, children }) {
       href={href}
       aria-current={on ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-note font-semibold transition-colors",
+        "press inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-3 text-note font-semibold transition-colors",
         on ? "bg-accent-wash text-accent-text ring-1 ring-inset ring-accent-edge" : "bg-surface text-secondary hover:bg-surface-2 hover:text-ink",
       )}
     >

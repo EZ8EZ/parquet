@@ -101,7 +101,7 @@ export function AssumeTile({ tile, hint, children, className, detailsId = null }
               const current = o.current && !(o.state === "locked" && tile.typedScore != null);
               return (
                 <li key={String(o.state)}>
-                  <button type="button" onClick={() => choose(o.state)} aria-pressed={current} className="flex min-h-12 w-full items-center gap-3 px-3.5 text-left text-body font-semibold text-ink transition-colors hover:bg-elevated">
+                  <button type="button" onClick={() => choose(o.state)} aria-pressed={current} className="press flex min-h-12 w-full items-center gap-3 px-3.5 text-left text-body font-semibold text-ink transition-colors hover:bg-elevated">
                     <span className="flex-1">{o.label}</span>
                     {current && (
                       <span className="flex items-center gap-1 text-meta font-semibold text-accent-text">
