@@ -74,7 +74,7 @@ export function LastFifteenStrip({ g, name }) {
           />
         ))}
       </div>
-      <p aria-live="polite" className="mt-1.5 min-h-8 text-meta leading-snug text-ink">
+      <p aria-live="polite" className="mt-1.5 min-h-8 text-meta leading-snug text-ink" data-strip-readout>
         <span className="figure">{d?.text}</span>
         {d?.annotations.map((a) => (
           <span key={a.code + a.text} className="text-muted"> · {a.text}</span>

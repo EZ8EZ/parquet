@@ -60,12 +60,20 @@ test.describe("lock-or-hold board", () => {
     await expect(sheet.getByRole("heading", { name: "Bryce Holden" })).toBeVisible();
     // the sheet is three short tabs: Call first, then Form, Week (with past games vs this week's opponents)
     await expect(sheet.getByText(/Filled dots beat 31\.5/)).toBeVisible();
+    // D221: every chart answers a tap: the lowest column of the next-game plot is reached by every outcome
+    await sheet.locator("[data-next-game-chart] button").first().click();
+    await expect(sheet.locator("[data-next-game-chart] button").first()).toHaveAttribute("aria-pressed", "true");
+    await expect(sheet.locator("[data-next-game-readout]")).toContainText(/\+ pts: 100%/);
     await sheet.getByRole("tab", { name: "Week" }).click();
     await expect(sheet.getByText("History only")).toBeVisible();
     await sheet.getByRole("tab", { name: "Form" }).click();
     await expect(sheet.getByText("Last 15 games")).toBeVisible();
     await sheet.getByRole("button", { name: /Overtime game/ }).first().click();
-    await expect(sheet.locator("[aria-live=polite]")).toContainText("Overtime game");
+    await expect(sheet.locator("[data-strip-readout]")).toContainText("Overtime game");
+    const minutes = sheet.locator("[data-minutes-chart] button").first();
+    await minutes.click();
+    await expect(minutes).toHaveAttribute("aria-pressed", "true");
+    await expect(sheet.locator("[data-minutes-readout]")).toContainText(/(vs|at) .+ min/);
     await sheet.getByRole("button", { name: /^Next: / }).click();
     await expect(sheet.getByRole("heading", { level: 2 })).not.toHaveText("Bryce Holden");
     await page.keyboard.press("Escape");
@@ -308,6 +316,11 @@ test.describe("lock-or-hold board", () => {
     await expect(history).toContainText("Locked before a bigger game");
     await expect(history).toContainText("Held past a bigger score");
     await expect(history).toContainText("How you play");
+    // D221: a week's bar opens that week's split
+    const week = history.locator("[data-lock-weeks] button").first();
+    await week.click();
+    await expect(week).toHaveAttribute("aria-expanded", "true");
+    await expect(history.locator("[data-lock-week-detail]")).toBeVisible();
     await expect(history).not.toContainText(/mistake|too early|too long|should/i);
     // D147: last week, call by call, from the live copy, above the lock history
     const review = board.locator("[data-week-review]");

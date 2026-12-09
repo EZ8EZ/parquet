@@ -9958,3 +9958,15 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 - **Leaders.** Six boards of five: risers, fallers, lock premium, ceiling, boom rate and bank this week. Risers, premium and boom draw from the top 120 by lock value, fallers from the top 120 by Sleeper average, so a bench player's jump never leads.
 - **Kept and cut.** The full tiered board (D167) stays one tap away (`?all=1` and its sorts and filters). Weeks Ahead is cut: the odds board already plays out the season, and a grid of projected points per week answered no question of its own. Its data still ships in the morning file, unused.
 - **Fix to D219.** The board rows' own `aria-label` did not contain their visible text (axe label-content-name-mismatch). Rows are now named by their content, with the price as screen-reader text.
+
+## D221: Every public chart answers a tap
+
+**Why.** The owner's bar for a 2026 app: where people expect to tap, something happens. An audit of the four public pages turned up three charts that ignored a tap, plus the EZ Bets field bar.
+
+- **Next-game dot plot** (`distChart().columns`, `NextGameChart`). Each bin is a column. Tapping it shows the chance of reaching that score and how many outcomes land in the bin, e.g. "25.0+ pts: 43% · 7 of 30 outcomes land 25.0 to 30.0". It opens on the median bin.
+- **Minutes chart** (`minutesChart().points[].text`, `MinutesChart`). Each game is a column. Tapping it names the date and opponent, and gives the minutes against his last-10 average.
+- **Lock history by week** (`LockWeeks`). Each week's bar opens that week's split: points locked before a bigger game and points held past a bigger score. For weeks scored from Sleeper's official totals, it says the split isn't known.
+- **EZ Bets field bar.** Tapping a team's slice opens that team's row and pick slip, and dims the other slices. The bar stays `aria-hidden`; the rows are the keyboard and screen-reader route to the same thing.
+- **Already tappable:** the Last 15 strip (D150s) and the Lock Lab scatter (D220).
+- **Left alone on purpose:** bar lists that print their value beside every bar (opponent history, slot rivals, call list, tonight). A tap there would only repeat a number already on screen.
+- Chart taps use the strip's pattern: real buttons over the marks, `aria-pressed`, and an `aria-live` readout. The text alternative moved from `role="img"` to a screen-reader paragraph, because a container with that role can't hold buttons.
