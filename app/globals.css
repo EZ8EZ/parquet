@@ -432,3 +432,201 @@ html:has(.sheet[open]) {
 .call-card[data-call="lock_now"] { box-shadow: inset 3px 0 0 var(--color-accent); }
 .call-card[data-call="wait"] { box-shadow: inset 3px 0 0 var(--color-warn); }
 .call-card[data-call="hold"] { box-shadow: inset 3px 0 0 var(--color-info); }
+
+/*
+ * EZ Bets as a live board (D219). Each market glows in its favourite's colour; the field is one bar
+ * of team-coloured slices; every row runs a lane as long as its price against the favourite's, and
+ * its odds flip in on split-flap tiles. The motion plays once, when a board first scrolls into view
+ * (components/odds/OddsMarket.jsx sets data-armed on mount and data-live on sight), so without
+ * script, or with reduced motion, everything simply shows at rest.
+ */
+@property --bets-spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.bets-board {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in oklab, var(--fav) 26%, transparent), transparent 62%),
+    radial-gradient(90% 60% at 0% 100%, color-mix(in oklab, var(--fav) 10%, transparent), transparent 70%),
+    var(--color-surface);
+}
+.bets-board::before {
+  /* a slow aurora behind the rows */
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background: conic-gradient(from 0deg at 70% 30%, transparent 0deg, color-mix(in oklab, var(--fav) 14%, transparent) 60deg, transparent 140deg, color-mix(in oklab, var(--color-accent) 10%, transparent) 230deg, transparent 320deg);
+  filter: blur(40px);
+  animation: bets-drift 18s linear infinite;
+}
+@keyframes bets-drift {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bets-field {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.bets-slice {
+  min-width: 3px;
+  background: var(--team);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--team) 60%, transparent);
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out), opacity 300ms linear;
+  transition-delay: calc(var(--d, 0) * 45ms);
+}
+.bets-row {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-control, 12px);
+}
+.bets-lane {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.bets-lane > i {
+  display: block;
+  height: 100%;
+  width: calc(var(--lane) * 100%);
+  min-width: 6px;
+  /* a soft wash with a bright rail along the bottom, so the lane never cuts through a name */
+  background: linear-gradient(90deg, color-mix(in oklab, var(--team) 4%, transparent), color-mix(in oklab, var(--team) 20%, transparent));
+  box-shadow: inset 0 -3px 0 var(--team), 0 6px 14px -8px var(--team);
+  transform-origin: left center;
+  transition: transform 900ms var(--ease-out);
+  transition-delay: calc(120ms + var(--d, 0) * 55ms);
+}
+.bets-dot {
+  background: var(--team);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--team) 22%, transparent), 0 0 14px color-mix(in oklab, var(--team) 55%, transparent);
+}
+.flap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 0.78em;
+  height: 1.5em;
+  padding: 0 0.08em;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #232a3a 0 49%, #1a2030 51% 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 0 rgb(0 0 0 / 0.5);
+  position: relative;
+  transform-origin: center top;
+}
+.flap::after {
+  /* the hinge */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgb(0 0 0 / 0.55);
+}
+@keyframes flap-in {
+  0% {
+    transform: perspective(200px) rotateX(-95deg);
+    opacity: 0;
+  }
+  60% {
+    transform: perspective(200px) rotateX(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(200px) rotateX(0);
+  }
+}
+.bets-board[data-live] .flap {
+  animation: flap-in 520ms var(--ease-out) both;
+  animation-delay: calc(200ms + var(--d, 0) * 55ms + var(--c, 0) * 40ms);
+}
+.bets-board[data-armed]:not([data-live]) .flap {
+  opacity: 0;
+}
+.bets-board[data-armed]:not([data-live]) .bets-lane > i,
+.bets-board[data-armed]:not([data-live]) .bets-slice {
+  transform: scaleX(0);
+}
+.bets-chalk::before {
+  /* the favourite's ring: a slow comet in its colour */
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -2;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--bets-spin), transparent 0 70%, var(--team) 88%, white 92%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: bets-spin 4.5s linear infinite;
+}
+@keyframes bets-spin {
+  to {
+    --bets-spin: 360deg;
+  }
+}
+.bets-slip {
+  background:
+    radial-gradient(circle at 0 50%, transparent 7px, var(--color-surface-2) 7.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 7px, var(--color-surface-2) 7.5px) right / 51% 100% no-repeat;
+  animation: drop-in var(--motion-base) var(--ease-out);
+}
+.bets-ticker {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.bets-ticker > div {
+  display: flex;
+  width: max-content;
+  animation: bets-marquee var(--ticker-s, 40s) linear infinite;
+}
+.bets-ticker:hover > div {
+  animation-play-state: paused;
+}
+@keyframes bets-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bets-board::before,
+  .bets-chalk::before,
+  .bets-slip,
+  .bets-board[data-live] .flap {
+    animation: none;
+  }
+  .bets-slice,
+  .bets-lane > i {
+    transition: none;
+  }
+  .bets-board[data-armed]:not([data-live]) .flap {
+    opacity: 1;
+  }
+  .bets-board[data-armed]:not([data-live]) .bets-lane > i,
+  .bets-board[data-armed]:not([data-live]) .bets-slice {
+    transform: none;
+  }
+  .bets-ticker {
+    overflow-x: auto;
+  }
+  .bets-ticker > div {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bets-ticker [data-dup] {
+    display: none;
+  }
+}

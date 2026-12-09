@@ -101,12 +101,13 @@ So Parquet keeps its own record:
 - **EZ Bets** (`/odds`), the odds board: the 2026-27 champion, No. 1 seed and playoffs (Yes and No), the last
   manager to win a title and the first to two, counting past titles. Lines only where a book would post
   them. Fair prices with no house margin, re-priced every Monday, each shareable as text or a clean image.
-- **Numbers** (`/numbers`, beta): the app's own lock-in measures, each tool tied to a decision. Lock Value (what a
-  slot banks from each player this week, over a standard week, his lock edge and ceiling, in tiers of players worth
-  about the same, with boom-or-bust and steady tags) and Weeks Ahead (every team's projected banked points for the
-  next three weeks, from game counts). Rebuilt every morning.
+- **Lock Lab** (`/numbers`, beta): the stats Sleeper can't show. Sleeper ranks by average; lock-in scores the one
+  game you keep, so spread is worth points. A chart of every player's average against how far his lock value sits
+  over or under what that average usually brings, a stat card behind every player (lock value, rank gap, lock
+  premium, range, boom and bust, bank this week), leaders for each stat, and the full board in tiers one tap away.
+  Rebuilt every morning.
 - **The menu**, dropped from the chip at the top right (it names the page you are on): refresh, switch team, Lock or
-  Hold, EZ Bets, Numbers and, with the password, **Beta**: a hub holding the report card, true max PF, the trade
+  Hold, EZ Bets, Lock Lab and, with the password, **Beta**: a hub holding the report card, true max PF, the trade
   tracker and every older page (Team, Trade, League, search, the methodology). Older pages show a beaker and
   "Beta" in the chip. Among them:
   - **Recap** (`/recap`): each season told as a chapter in that season's team names, opening with a drawn scene of
@@ -115,7 +116,7 @@ So Parquet keeps its own record:
     Lineup awards are judged against the true max.
   - **Trade pages** (`/trades/[id]`): points banked since the trade, and each pick's lottery odds when it moved.
 
-Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`): without the password, only Lock or Hold, EZ Bets and Numbers open
+Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`): without the password, only Lock or Hold, EZ Bets, Lock Lab and the Season recap open
 (the list is `lib/publicPages.js`); every other page sends the visitor to the team picker, whose optional password
 field, at the bottom, opens the rest once a team is tapped. `/unlock` redirects there. With the password, the menu's
 "View as public" previews the public view without dropping it (D188).
@@ -179,11 +180,11 @@ pnpm e2e                            # Playwright, against the sample league
 | `CSV_DIR` | unset | CSV export directory, with `LEAGUE_PROVIDER=csv` |
 | `DATABASE_URL` | unset | Postgres, only for the decision ledger; unset, Prisma is never loaded on the read path |
 | `AUTH_SECRET` | unset | Unset is single-user mode; set, ledger writes need a signed seat (`pnpm claim-links <origin>`) |
-| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: Lock or Hold, EZ Bets, Numbers and the team picker are open; everything else needs the password, entered on the team picker |
+| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: Lock or Hold, EZ Bets, Lock Lab, the Season recap and the team picker are open; everything else needs the password, entered on the team picker |
 | `PARQUET_SNAPSHOT_BASE` | the `data` branch | Where the live copies are read from |
 | `PARQUET_INJURY_REPORT_URL` | the `data` branch | Where the newest official injury report is read from |
 | `PARQUET_ODDS_BOARD_URL` | the `data` branch | Where the weekly re-priced odds board is read from |
-| `PARQUET_NUMBERS_URL` | the `data` branch | Where the daily Numbers data is read from |
+| `PARQUET_NUMBERS_URL` | the `data` branch | Where the daily Lock Lab data is read from |
 | `NEXT_PUBLIC_USE_PLAYER_PHOTOS` | on | `false` turns Sleeper headshots off |
 | `PARQUET_DEBUG_TIMINGS` | unset | `1` logs the two heaviest loaders' times |
 | `LOCKIN_REPLAY_DIR` | unset | Development only: `?at=<id>` replays recorded Sleeper responses |
@@ -202,7 +203,7 @@ pages; it does not secure data, and `/api/*` stays open.
 Actions → *Snapshot lineups* → *Run workflow*). It needs `contents: write`. Locally:
 `SNAPSHOT_DIR=/tmp/lineups node scripts/snapshot-lineups.js`.
 
-**Numbers.** `.github/workflows/numbers.yml` rebuilds the Numbers data every morning
+**Numbers.** `.github/workflows/numbers.yml` rebuilds the Lock Lab data every morning
 (`scripts/numbers/make-numbers.mjs`, about 5 seconds) and keeps it on the `data` branch as `numbers/latest.json`,
 dated copies in `numbers/history/`; the page shows the newer of that and the bundled copy, and a file that fails
 `scripts/numbers/check-numbers.mjs` is never kept ([D166](docs/DECISIONS.md)). Run it by hand from Actions →

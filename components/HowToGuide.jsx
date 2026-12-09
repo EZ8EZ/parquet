@@ -110,7 +110,7 @@ function Drawing({ id }) {
   if (id === "more") {
     return (
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {[["/odds", "EZ Bets"], ["/numbers", "Numbers"]].map(([href, label]) => (
+        {[["/odds", "EZ Bets"], ["/numbers", "Lock Lab"]].map(([href, label]) => (
           <span key={href} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-2 text-note font-semibold text-ink">
             <StepIcon Icon={iconForSurface(href)} size={16} className="text-accent-text" />
             {label}
