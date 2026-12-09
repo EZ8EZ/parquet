@@ -9918,3 +9918,14 @@ All five chapters, 2026 included, now open with the round-2 scenes (made from th
 - The phone view no longer crops the scene into a 220 px swipe strip: the whole picture fits the card's width, so the season reads at a glance.
 - A tap opens a full-screen `<dialog>` (`components/recap/ArtViewer.jsx`) instead of the raw file in a new tab, which on a phone left no obvious way back. In portrait the scene is 62% of the screen tall and pans sideways; in landscape it fills the height. Close, Escape and the back gesture all return to the recap at the same scroll position (the viewer pushes one history entry).
 - Known flaws to replace when Eric re-runs them: 2022 shows Team zachgoldy's second head with the wrong robot, 2023 redrew Jalen Squadron's photo as just its sign, and 2024-2026 turned the 5-Year Plan's coral robot purple (the prompt misdescribed its background as lavender; fixed in the pack).
+
+## D218. THE RECAP GOES PUBLIC
+
+Eric opened the Season recap to everyone (9 Dec 2026). It joins Lock or Hold, EZ Bets and Numbers in `lib/publicPages.js`, with League history (`/awards`) as its other address, since the two read as one page (D214). Both move from the League hub to the menu.
+- A public page never ends on a password prompt: `Onward` drops steps a visitor without the password can't open. Recap trade and pick rows, and award entrants, stop being links while deal, draft and manager pages stay behind the password. The recap's own "Where next" is now public pages: League history, EZ Bets and Numbers.
+- Polish for public reading:
+  - Every chapter ends with the previous and next chapter (season and title), so the five seasons read as one story.
+  - The champion gets its own card with the final score set large. The awards grid drops the duplicate Champion tile.
+  - The page subtitle names the winner.
+  - The "Which season this is" disclosure is gone; the chip row already says "so far".
+  - A busy year's trade list shows six trades and folds the rest (2024-25 had 34).

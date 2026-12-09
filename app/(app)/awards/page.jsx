@@ -10,6 +10,7 @@ import { TeamAvatar } from "@/components/TeamAvatar";
 import { AwardBadge, GROUP_TONE, iconForAward } from "@/components/AwardBadge";
 import { AwardPoster } from "@/components/AwardTitleCard";
 import { Onward } from "@/components/Onward";
+import { isFocusLocked } from "@/lib/auth/focusServer";
 export const dynamic = "force-dynamic";
 /*
  * LEAGUE HISTORY (D213, folded into the recap D214): the recap's first tab. Titles first (each
@@ -77,7 +78,8 @@ function Records({ records }) {
  * A departed manager's dossier is keyed by owner id; the roster they left now
  * describes their successor. A former entrant with no owner id has no route.
  */
-function entrantHref(e) {
+function entrantHref(e, locked) {
+  if (locked) return undefined; // D218: manager pages stay behind the password
   if (e.isFormer) return e.ownerId ? `/managers/former/${e.ownerId}` : undefined;
   return `/managers/${e.rosterId}`;
 }
@@ -97,7 +99,7 @@ function EntrantBadge({ e, me }) {
   return null;
 }
 
-function AwardDetail({ award, meRosterId, userOf }) {
+function AwardDetail({ award, meRosterId, userOf, locked }) {
   const w = award.winner;
   const me = isMine(w, meRosterId);
   const user = userOf(w);
@@ -110,7 +112,7 @@ function AwardDetail({ award, meRosterId, userOf }) {
       <List className="mt-3 bg-surface-2" aria-label="Standings">
         <li>
           <ListRow
-            href={entrantHref(w)}
+            href={entrantHref(w, locked)}
             highlight={me}
             leading="1"
             avatar={<TeamAvatar name={w.label} avatarId={user?.avatar} teamLogoUrl={user?.teamLogoUrl} size="sm" isMe={me} />}
@@ -125,7 +127,7 @@ function AwardDetail({ award, meRosterId, userOf }) {
           return (
             <li key={`${r.ownerId ?? r.rosterId}-${r.partnerRosterId ?? ""}`}>
               <ListRow
-                href={entrantHref(r)}
+                href={entrantHref(r, locked)}
                 highlight={rme}
                 leading={String(i + 2)}
                 avatar={<TeamAvatar name={r.label} avatarId={ru?.avatar} teamLogoUrl={ru?.teamLogoUrl} size="sm" isMe={rme} />}
@@ -137,7 +139,7 @@ function AwardDetail({ award, meRosterId, userOf }) {
           );
         })}
       </List>
-      {w.partnerRosterId != null && (
+      {w.partnerRosterId != null && !locked && (
         <Link
           href={`/managers/${w.partnerRosterId}`}
           className="mt-1 inline-flex min-h-11 items-center gap-0.5 text-note font-semibold text-accent-text"
@@ -150,7 +152,7 @@ function AwardDetail({ award, meRosterId, userOf }) {
   );
 }
 
-function AwardRow({ award, meRosterId, userOf }) {
+function AwardRow({ award, meRosterId, userOf, locked }) {
   const w = award.winner;
   const me = isMine(w, meRosterId);
   return (
@@ -176,7 +178,7 @@ function AwardRow({ award, meRosterId, userOf }) {
           />
         }
       >
-        <AwardDetail award={award} meRosterId={meRosterId} userOf={userOf} />
+        <AwardDetail award={award} meRosterId={meRosterId} userOf={userOf} locked={locked} />
       </Sheet>
     </li>
   );
@@ -184,7 +186,7 @@ function AwardRow({ award, meRosterId, userOf }) {
 
 export default async function AwardsPage() {
   const h = await getLeagueHistory();
-  const [{ awards, summary }, room] = await Promise.all([awardsPageData(h), loadTrophyRoom(h).catch(() => ({ titles: [], records: [], seasons: [] }))]);
+  const [{ awards, summary }, room, locked] = await Promise.all([awardsPageData(h), loadTrophyRoom(h).catch(() => ({ titles: [], records: [], seasons: [] })), isFocusLocked().catch(() => false)]);
   const meRosterId = h.me.rosterId;
   const userOf = (entrant) => {
     if (entrant.ownerId) return h.usersById.get(entrant.ownerId);
@@ -237,7 +239,7 @@ export default async function AwardsPage() {
               content: (
                 <List aria-label={g.label}>
                   {g.items.map((a) => (
-                    <AwardRow key={a.id} award={a} meRosterId={meRosterId} userOf={userOf} />
+                    <AwardRow key={a.id} award={a} meRosterId={meRosterId} userOf={userOf} locked={locked} />
                   ))}
                 </List>
               ),
