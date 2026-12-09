@@ -91,7 +91,7 @@ export function useDeck() {
 export function DeckTrigger({ playerId, hint, className, children }) {
   const open = useContext(Deck);
   return (
-    <button type="button" aria-haspopup="dialog" onClick={() => open?.(playerId)} className={cn("block w-full text-left", className)}>
+    <button type="button" aria-haspopup="dialog" onClick={() => open?.(playerId)} className={cn("press block w-full text-left", className)}>
       {children}
       {hint && <span className="sr-only">{hint}</span>}
     </button>

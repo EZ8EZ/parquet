@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
 import { teamColor } from "@/lib/teamColors";
+import { CountUp } from "@/components/ui/Motion";
 
 const f1 = (x) => (x == null ? "—" : (Math.round(x * 10) / 10).toFixed(1));
 const pct = (x) => (x == null ? "—" : `${Math.round(x * 100)}%`);
@@ -101,7 +102,7 @@ function Scatter({ players, selected, onPick, labels }) {
       })}
       {sel && (
         <g pointerEvents="none">
-          <circle cx={sel.cx} cy={sel.cy} r="7" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" />
+          <circle key={`ring-${sel.p.pid}`} className="pop" cx={sel.cx} cy={sel.cy} r="7" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" />
           <circle cx={sel.cx} cy={sel.cy} r="4" fill={teamColor(sel.p.rosterId)} />
           {nameAt(sel, sel.p.name, true)}
         </g>
@@ -111,11 +112,11 @@ function Scatter({ players, selected, onPick, labels }) {
 }
 
 /** A stat on the player card: the figure large, its name small, an optional note under it. */
-function Tile({ label, value, note, tone }) {
+function Tile({ label, value, n = null, format = f1, note, tone }) {
   return (
     <div className="rounded-control bg-surface-2 px-3 py-2">
       <p className="text-micro text-secondary">{label}</p>
-      <p className={cn("figure text-lede font-bold", tone ?? "text-ink")}>{value}</p>
+      <p className={cn("figure text-lede font-bold", tone ?? "text-ink")}>{n != null ? <CountUp value={n} format={format} /> : value}</p>
       {note && <p className="text-micro text-muted">{note}</p>}
     </div>
   );
@@ -129,7 +130,7 @@ function PlayerCard({ p, total }) {
   const at = (v) => `${Math.max(0, Math.min(100, (v / span) * 100))}%`;
   return (
     <div className="rounded-card bg-surface p-4" data-lab-card={p.pid} aria-live="polite">
-      <div className="flex items-center gap-3">
+      <div key={p.pid} className="swap-in flex items-center gap-3">
         <PlayerAvatar name={p.name} team={p.nba} playerId={p.pid} size="md" decorative />
         <div className="min-w-0">
           <p className="text-lede font-bold text-ink">{p.name}</p>
@@ -142,7 +143,7 @@ function PlayerCard({ p, total }) {
           </p>
         </div>
       </div>
-      <p className="mt-3 text-note text-ink" data-lab-verdict>
+      <p key={`v-${p.pid}`} className="swap-in mt-3 text-note text-ink" data-lab-verdict>
         {p.gap > 0 ? (
           <>
             Lock-in ranks him <span className="font-bold text-positive">{p.gap} places higher</span> than Sleeper does: No. {p.lockRank} against No. {p.sleeperRank} of {total}.
@@ -156,9 +157,9 @@ function PlayerCard({ p, total }) {
         )}
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Tile label="Sleeper average" value={f1(p.avg)} note={`No. ${p.sleeperRank}`} />
-        <Tile label="Lock value" value={f1(p.value)} note={`No. ${p.lockRank}`} tone="text-accent-text" />
-        <Tile label="Lock premium" value={`+${f1(p.premium)}`} note="from his spread" />
+        <Tile label="Sleeper average" n={p.avg} note={`No. ${p.sleeperRank}`} />
+        <Tile label="Lock value" n={p.value} note={`No. ${p.lockRank}`} tone="text-accent-text" />
+        <Tile label="Lock premium" n={p.premium} format={(x) => `+${f1(x)}`} note="from his spread" />
         <Tile label="Boom / bust" value={`${pct(p.boom)} / ${pct(p.bust)}`} note="last 30 games" />
       </div>
       {/* his range: a bad game to a big one, with his level marked */}
@@ -170,8 +171,8 @@ function PlayerCard({ p, total }) {
           </span>
         </div>
         <div className="relative mt-1.5 h-2.5 rounded-full bg-surface-2">
-          <span className="absolute inset-y-0 rounded-full" style={{ left: at(lo), width: `calc(${at(hi)} - ${at(lo)})`, background: `linear-gradient(90deg, color-mix(in oklab, ${teamColor(p.rosterId)} 35%, transparent), ${teamColor(p.rosterId)})` }} />
-          <span className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-ink" style={{ left: at(p.avg) }} title="Sleeper average" />
+          <span className="absolute inset-y-0 rounded-full transition-[left,width] duration-500 ease-out motion-reduce:transition-none" style={{ left: at(lo), width: `calc(${at(hi)} - ${at(lo)})`, background: `linear-gradient(90deg, color-mix(in oklab, ${teamColor(p.rosterId)} 35%, transparent), ${teamColor(p.rosterId)})` }} />
+          <span className="absolute -top-1 h-[18px] w-0.5 rounded-full bg-ink transition-[left] duration-500 ease-out motion-reduce:transition-none" style={{ left: at(p.avg) }} title="Sleeper average" />
         </div>
       </div>
       <p className="mt-3 text-micro text-secondary">
@@ -237,10 +238,10 @@ export function LockLab({ lab, stats }) {
           )}
         </label>
         {matches.length > 0 && (
-          <ul className="overflow-hidden rounded-card bg-surface" aria-label="Matching players">
+          <ul className="open-in overflow-hidden rounded-card bg-surface" aria-label="Matching players">
             {matches.map((m) => (
               <li key={m.pid} className="border-t border-border first:border-t-0">
-                <button type="button" onClick={() => open(m.pid)} className="flex min-h-11 w-full items-center gap-2 px-4 text-left text-note text-ink hover:bg-surface-2">
+                <button type="button" onClick={() => open(m.pid)} className="press flex min-h-11 w-full items-center gap-2 px-4 text-left text-note text-ink hover:bg-surface-2">
                   <span aria-hidden="true" className="size-2 rounded-full" style={{ background: teamColor(m.rosterId) }} />
                   {m.name}
                   <span className="text-micro text-secondary">{m.pos}</span>
@@ -267,7 +268,7 @@ export function LockLab({ lab, stats }) {
                   const r = byPid.get(pid);
                   return (
                     <li key={pid}>
-                      <button type="button" onClick={() => open(pid, true)} aria-pressed={selected === pid} className={cn("flex min-h-10 w-full items-center gap-2 rounded-control px-1.5 text-left", selected === pid ? "bg-accent-wash" : "hover:bg-surface-2")}>
+                      <button type="button" onClick={() => open(pid, true)} aria-pressed={selected === pid} className={cn("press flex min-h-10 w-full items-center gap-2 rounded-control px-1.5 text-left", selected === pid ? "bg-accent-wash" : "hover:bg-surface-2")}>
                         <span className="figure w-3 text-micro text-muted">{i + 1}</span>
                         <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: teamColor(r.rosterId) }} />
                         <span className="min-w-0 flex-1 text-meta font-semibold text-ink">{r.name}</span>

@@ -4,6 +4,7 @@ import { fmt } from "@/lib/lockin/view";
 import { historyView } from "@/lib/lockin/matchupView";
 import { Habits } from "./Habits";
 import { LockWeeks } from "./LockWeeks";
+import { Reveal } from "@/components/ui/Motion";
 
 /**
  * "Your lock history" (D157: from the live copies): points a week between what you banked and the best game
@@ -28,10 +29,10 @@ export function LockHistory({ history, season, inTab = false }) {
           {/* design principle 6: the n stays on the surface; the definition is in "How this is counted" */}
           <p className="text-meta text-secondary">{v.nText}</p>
           {v.earlyPct != null && v.latePct != null && (
-            <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
-              <span style={{ width: `${v.earlyPct}%`, background: CHART_MARK }} />
-              <span style={{ width: `${v.latePct}%`, background: CHART_FIELD }} />
-            </div>
+            <Reveal className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
+              <span className="bar-grow" style={{ width: `${v.earlyPct}%`, background: CHART_MARK }} />
+              <span className="bar-grow" style={{ width: `${v.latePct}%`, background: CHART_FIELD, "--d": 4 }} />
+            </Reveal>
           )}
           <dl className="mt-3 grid grid-cols-2 gap-2">
             <div className="rounded-control bg-surface-2 p-3">

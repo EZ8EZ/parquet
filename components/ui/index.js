@@ -21,3 +21,4 @@ export { Tabs } from "./Tabs";
 export { Segmented } from "./Segmented";
 export { BarList } from "./BarList";
 export { RankStrip } from "./RankStrip";
+export { CountUp, Reveal } from "./Motion";

@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import { rivalsView } from "@/lib/lockin/view";
+import { Reveal } from "@/components/ui/Motion";
 
 /**
  * "If you let 24.5 go": everyone on the roster who could still fill this slot this week,
@@ -18,8 +19,8 @@ export function SlotRivals({ card, className, headingLevel = 4 }) {
         <Users size={15} aria-hidden="true" className="shrink-0 text-secondary" />
         If you let {v.x.toFixed(1)} go, who could beat it at {v.slotLabel}?
       </H>
-      <ul className="mt-2 space-y-2">
-        {v.rows.map((r) => (
+      <Reveal as="ul" className="mt-2 space-y-2">
+        {v.rows.map((r, i) => (
           <li key={r.playerId} className="text-meta">
             <div className="flex items-baseline justify-between gap-2">
               <span className="min-w-0 font-semibold text-ink">
@@ -32,7 +33,7 @@ export function SlotRivals({ card, className, headingLevel = 4 }) {
               <span className="figure shrink-0 font-semibold text-ink">{r.beatPct}</span>
             </div>
             <span className="mt-1 block h-1.5 rounded-full bg-elevated" aria-hidden="true">
-              <span className="block h-full rounded-full bg-secondary" style={{ width: `${r.beatWidth}%` }} />
+              <span className="bar-grow block h-full rounded-full bg-secondary" style={{ width: `${r.beatWidth}%`, "--d": i }} />
             </span>
             <span className="mt-0.5 block text-micro text-secondary">
               Plays {r.gamesText}
@@ -40,7 +41,7 @@ export function SlotRivals({ card, className, headingLevel = 4 }) {
             </span>
           </li>
         ))}
-      </ul>
+      </Reveal>
       {v.cannot.length > 0 && <p className="mt-2 text-micro text-secondary">Can&apos;t help: {v.cannot.join("; ")}.</p>}
       <p className="mt-2 text-note text-ink">
         At least one of them beats {v.x.toFixed(1)}: <span className="figure font-semibold">{v.anyPct}</span>

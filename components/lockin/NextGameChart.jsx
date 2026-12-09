@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CountUp } from "@/components/ui/Motion";
 import { CHART_ACCENT, CHART_FAINT, CHART_GRID, CHART_INK, CHART_MARK, CHART_NEUTRAL } from "@/lib/chart-colors";
 import { fmt, pct } from "@/lib/lockin/view";
 
@@ -16,7 +17,7 @@ export function NextGameChart({ g }) {
       <p className="sr-only">{g.alt}</p>
       <div className="relative" style={{ aspectRatio: `${g.W} / ${g.H}` }}>
         <svg viewBox={`0 0 ${g.W} ${g.H}`} className="absolute inset-0 block h-full w-full" aria-hidden="true">
-          {col && <rect x={col.hitX} y={g.plot.y0 - 4} width={col.hitW} height={g.plot.y1 - g.plot.y0 + 5} rx="3" fill={CHART_NEUTRAL} opacity="0.18" />}
+          {col && <rect key={`col-${sel}`} className="swap-in" x={col.hitX} y={g.plot.y0 - 4} width={col.hitW} height={g.plot.y1 - g.plot.y0 + 5} rx="3" fill={CHART_NEUTRAL} opacity="0.18" />}
           <line x1={g.plot.x0} x2={g.plot.x1} y1={g.plot.y1 + 1} y2={g.plot.y1 + 1} stroke={CHART_GRID} strokeWidth="0.8" />
           {g.dots.map((d, i) => {
             const on = col && d.b === col.b;
@@ -58,9 +59,9 @@ export function NextGameChart({ g }) {
       {col && (
         <p aria-live="polite" className="mt-1.5 text-meta leading-snug text-ink" data-next-game-readout>
           <span className="figure font-semibold">
-            {fmt(col.from)}+ pts: {pct(col.atLeast / g.n)}
+            {fmt(col.from)}+ pts: <CountUp value={Math.round((col.atLeast / g.n) * 100)} format={(n) => `${Math.round(n)}%`} />
           </span>
-          <span className="text-muted">
+          <span key={sel} className="swap-in inline-block text-muted">
             {" "}
             · {col.count} of {g.n} outcomes land {fmt(col.from)} to {fmt(col.to)}
           </span>

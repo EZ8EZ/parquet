@@ -9,7 +9,7 @@ const VARIANTS = {
 
 export function buttonClasses({ variant = "primary", size = "md", block } = {}) {
   return cn(
-    "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full font-semibold transition-colors disabled:opacity-50",
+    "press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full font-semibold transition-colors disabled:opacity-50",
     size === "sm" ? "px-3.5 text-note" : "px-5 text-body",
     VARIANTS[variant] ?? VARIANTS.primary,
     block && "w-full",

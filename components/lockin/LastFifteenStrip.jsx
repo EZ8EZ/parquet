@@ -32,6 +32,7 @@ export function LastFifteenStrip({ g, name }) {
               <AnnotationMark key={`${m.i}-${m.code}`} code={m.code} cx={m.cx} cy={m.cy} />
             ))}
           </g>
+          {d && !d.now && <circle key={`halo-${sel}`} className="pop" cx={d.cx} cy={d.cy} r="8" fill={CHART_ACCENT} opacity="0.25" />}
           {g.dots.map((p) =>
             p.now ? null : <circle key={p.i} cx={p.cx} cy={p.cy} r={p.i === sel ? 4.2 : 3.4} fill={CHART_MARK} stroke={p.i === sel ? CHART_INK : "none"} strokeWidth="1.2" />,
           )}
@@ -75,10 +76,12 @@ export function LastFifteenStrip({ g, name }) {
         ))}
       </div>
       <p aria-live="polite" className="mt-1.5 min-h-8 text-meta leading-snug text-ink" data-strip-readout>
-        <span className="figure">{d?.text}</span>
-        {d?.annotations.map((a) => (
-          <span key={a.code + a.text} className="text-muted"> · {a.text}</span>
-        ))}
+        <span key={sel} className="swap-in inline">
+          <span className="figure">{d?.text}</span>
+          {d?.annotations.map((a) => (
+            <span key={a.code + a.text} className="text-muted"> · {a.text}</span>
+          ))}
+        </span>
       </p>
       <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-micro text-muted" aria-label="Key">
         {g.now && (

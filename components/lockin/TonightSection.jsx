@@ -7,6 +7,7 @@ import { swapScale, tonightView } from "@/lib/lockin/tonightView";
 import { DeckTrigger } from "./PlayerDeck";
 import { Countdown, DECIDE_BUFFER_MIN, Deadline } from "./TonightClock";
 import { displayTz, stripZone } from "@/lib/lockin/time";
+import { Reveal } from "@/components/ui/Motion";
 
 function Face({ id, v, size = "sm" }) {
   const p = v.players[id];
@@ -48,10 +49,10 @@ function SwapBar({ a, v }) {
   const final = early?.status === "complete";
   return (
     <div className="mt-2">
-      <div className="relative h-3 rounded-full bg-elevated" aria-hidden="true">
-        {sc.pointsPct != null && <span className="absolute inset-y-0 left-0 rounded-full bg-secondary" style={{ width: `${sc.pointsPct}%` }} />}
+      <Reveal className="relative h-3 rounded-full bg-elevated" aria-hidden="true">
+        {sc.pointsPct != null && <span className="bar-grow absolute inset-y-0 left-0 rounded-full bg-secondary" style={{ width: `${sc.pointsPct}%` }} />}
         {sc.thresholdPct != null && <span className="absolute -inset-y-1 w-0.5 rounded-full bg-accent" style={{ left: `${sc.thresholdPct}%` }} />}
-      </div>
+      </Reveal>
       <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-meta text-secondary">
         <span>
           {line ? (

@@ -349,6 +349,120 @@ html:has(.sheet[open]) {
   }
 }
 
+/*
+ * Motion kit (D222, from the EZ Bets board): what a tap opens unfolds from its top edge; what a tap
+ * changes swaps in; a pressed control gives under the finger; bars grow in once on first sight
+ * (components/ui/Motion.jsx arms [data-reveal]). Nothing loops. Reduced motion: all at rest.
+ */
+@keyframes open-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+    clip-path: inset(0 0 100% 0 round var(--radius-control, 12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0 round var(--radius-control, 12px));
+  }
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.open-in,
+details[open] > .disclosure-body {
+  animation: open-in 320ms var(--ease-out) both;
+}
+.swap-in {
+  animation: swap-in 220ms var(--ease-out) both;
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.zoom-in {
+  animation: zoom-in 360ms var(--ease-out) both;
+}
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 360ms var(--ease-out) both;
+}
+.press {
+  transition:
+    scale 160ms var(--ease-out),
+    background-color 160ms linear,
+    color 160ms linear,
+    opacity 160ms linear;
+}
+.press:not(:disabled):active {
+  scale: 0.97;
+}
+/* every other button gives too, without the easing (a utility's transition wins inside a layer) */
+@layer base {
+  button:not(:disabled):active {
+    scale: 0.98;
+  }
+}
+.disclosure-chevron {
+  transition: transform 220ms var(--ease-out);
+}
+.tab-ind-glide {
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+}
+.bar-grow {
+  transform-origin: left center;
+  transition: transform 800ms var(--ease-out);
+  transition-delay: calc(80ms + var(--d, 0) * 50ms);
+}
+[data-reveal][data-armed]:not([data-live]) .bar-grow {
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .open-in,
+  details[open] > .disclosure-body,
+  .swap-in,
+  .zoom-in,
+  .pop {
+    animation: none;
+  }
+  .press:not(:disabled):active,
+  button:not(:disabled):active {
+    scale: none;
+  }
+  .bar-grow,
+  .tab-ind-glide,
+  .disclosure-chevron {
+    transition: none;
+  }
+}
+
 .tab-panel:not([hidden]) {
   animation: fade-in var(--motion-base) var(--ease-out);
 }

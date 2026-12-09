@@ -45,7 +45,7 @@ export function ArtViewer({ art, label, alt }) {
 
   return (
     <figure className="relative -mx-4 mt-3 sm:mx-0" data-testid="season-art">
-      <button type="button" onClick={show} className="block w-full" aria-label={`Enlarge the ${label} scene`}>
+      <button type="button" onClick={show} className="press block w-full" aria-label={`Enlarge the ${label} scene`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP set; next/image adds nothing here */}
         <img
           src={art.src}
@@ -82,7 +82,7 @@ export function ArtViewer({ art, label, alt }) {
               width={art.width}
               height={art.height}
               alt={alt}
-              className="mx-auto block h-full max-h-[857px] w-auto max-w-none portrait:h-[62dvh]"
+              className="zoom-in mx-auto block h-full max-h-[857px] w-auto max-w-none portrait:h-[62dvh]"
             />
           </div>
         )}
