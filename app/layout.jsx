@@ -4,6 +4,7 @@ import { APP_CONTENT_ID, Desk } from "@/components/Desk";
 import { AppHeader } from "@/components/shell/AppHeader";
 import { DataGapBanner } from "@/components/DataGapBanner";
 import { getDeskData } from "@/lib/desk";
+import { PageBeacon } from "@/components/PageBeacon";
 
 // Self-hosted (next/font/local): the build never reaches a font CDN.
 const inter = localFont({
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }) {
           </main>
         </div>
         <Desk data={desk} />
+        <PageBeacon />
       </body>
     </html>
   );
