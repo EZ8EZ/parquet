@@ -108,3 +108,17 @@ model LockReport {
   @@unique([leagueId, season, week, rosterId, playerId])
   @@index([leagueId, season, week])
 }
+
+/// One page a person opened (D223), for the usage read in Beta. Holds the page, the team
+/// picked on that device (parquet_roster) and whether the app ran from the home screen; no
+/// name, IP, user agent or device id. Also created on first use (lib/usage/store.js).
+model PageView {
+  id         BigInt   @id @default(autoincrement())
+  leagueId   String
+  path       String
+  rosterId   Int?
+  standalone Boolean  @default(false)
+  at         DateTime @default(now())
+
+  @@index([leagueId, at])
+}

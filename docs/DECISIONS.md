@@ -10000,3 +10000,13 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 - **Recap:** season chips and the art press; the full-screen art zooms in.
 - **Reduced motion:** every piece rests (no animation, no transition, no press scale), and `Reveal` never arms.
 - **Left as is:** the bottom sheet's rise and the tab panel's fade, which were already in this style. The Scoreboard win bar is unchanged: its soft edge would sit apart from a growing bar.
+
+## D223. Measure: count which teams open the app (2026-12-10)
+
+**Why.** The product had four public pages and twenty-odd Beta pages and no idea who opened any of them. Every roadmap call (push alerts, which Beta pages graduate, whether other leagues would want it) was a guess. The owner approved cookieless counting of page views and team picks, no names.
+
+**What.** `components/PageBeacon.jsx` (in the root layout) posts the path and a home-screen flag to `/api/hit` with `sendBeacon` once per path change, deduped for two seconds. The route adds the team cookie the app already sets (`parquet_roster`) and the league id, drops bots, cross-site posts, bad bodies and more than 60 hits a minute per instance, and writes after the response to a new `PageView` table (created on first use, like D195's `LockReport`; migration `20261210000000_page_view`). `lib/usage/summary.js` folds aliases (`/lockin` to `/`) and ids (`:id`), buckets by Eastern day, and returns teams over 7 and 28 days, teams per day, teams per page, per-team days active and how many teams run the app from the home screen (the precondition for push alerts). `/usage` in Beta shows it.
+
+**Kept out.** No IP, user agent, name or device id is stored, and nothing is written to the device. Automated browsers (`navigator.webdriver`, so the e2e suite too) and browsers sending Global Privacy Control or Do Not Track are not counted. The league id is on every row so the same read works if other leagues are ever let in.
+
+**Limits.** A team is whoever picked it on that device, not a verified person; the owner's own visits count. With no database the page says so instead of showing zeros.
