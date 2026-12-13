@@ -39,3 +39,4 @@
 {"at":"2026-12-13T10:27:36.794Z","season":"2026","week":8,"rosterId":6,"tz":"America/New_York","calls":[{"pid":"1957","name":"Shai Gilgeous-Alexander","slot":0,"x":25,"action":"hold","lean":"hold","conf":"moderate","conditional":true,"deadline":"2026-12-13T15:30:00-05:00"}]}
 {"at":"2026-12-13T23:32:46.481Z","season":"2026","week":8,"rosterId":6,"tz":"America/New_York","calls":[{"pid":"2445","name":"Jabari Smith Jr.","slot":6,"x":19,"action":"lock_now","lean":"lock","conf":"moderate","conditional":true,"deadline":"2026-12-13T18:00:00-05:00"}]}
 {"at":"2026-12-13T23:43:02.669Z","season":"2026","week":8,"rosterId":6,"tz":"America/New_York","calls":[]}
+{"at":"2026-12-13T23:53:13.529Z","season":"2026","week":8,"rosterId":6,"tz":"America/New_York","calls":[{"pid":"2722","name":"Stephon Castle","slot":1,"x":18,"action":"hold","lean":"hold","conf":"moderate","conditional":true,"deadline":"2026-12-13T19:00:00-05:00"}]}
