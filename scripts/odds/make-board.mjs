@@ -48,7 +48,7 @@ import { addToRecord, gradeWeek, lineWeek, priceGame } from "../../lib/odds/matc
 import { scheduleShift, scheduleWeeks } from "../../lib/odds/schedule.js";
 import { officialResults, pairsOf, scheduleStrength } from "../../lib/odds/sos.js";
 import { seedCopies, standingsByGames } from "../../lib/lockin/standings.js";
-import { firstPickOdds, LOTTERY_TEAMS, LOTTERY_WEIGHTS } from "../../lib/draft/lottery.js";
+import { chancesByHolder, firstPickOdds, firstRoundHolders, LOTTERY_TEAMS, LOTTERY_WEIGHTS } from "../../lib/draft/lottery.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -349,6 +349,26 @@ for (let s = 0; s < SIMS; s++) {
   else unresolved2++;
 }
 
+// D227: the No. 1 pick goes to whoever holds that first-round pick now (Sleeper's traded picks),
+// so a team holding several firsts carries the sum of their chances. The draft after this season is next year's.
+const DRAFT_SEASON = String(Number(season) + 1);
+let tradedPicks = [];
+try {
+  tradedPicks = await j(`${V1}/league/${LEAGUE}/traded_picks`);
+} catch (e) {
+  console.log(`traded picks not read (${e.message}); each first counted as its own team's`);
+}
+const pickHolders = chancesByHolder(
+  new Map([...firstPick].map(([rid, c]) => [rid, c / SIMS])),
+  firstRoundHolders(ids, tradedPicks, DRAFT_SEASON),
+);
+const holdsNote = (holder, picks) => {
+  const others = picks.filter((r) => r !== holder).map((r) => `${teamOf(r).team}'s`);
+  if (!others.length) return null;
+  const list = others.length === 1 ? others[0] : `${others.slice(0, -1).join(", ")} and ${others.at(-1)}`;
+  return picks.includes(holder) ? `Own pick + ${list}` : `${list} pick${others.length > 1 ? "s" : ""}`;
+};
+
 // ---------------------------------------------------------------- the official standings (D159)
 // Each copy filed by games played: the seed, the snapshot job's by-games file, and today's roster
 // objects (fpts with its decimals). Read once; the schedule section (D187) and the weekly grade
@@ -450,7 +470,10 @@ const board = {
     market("playoffs", TITLES.playoffs(), "Top 8 after the regular season", playoffs, SIMS, { twoWay: true }),
     market("last-to-win", TITLES["last-to-win"](), "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
     market("first-to-two", TITLES["first-to-two"](), `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
-    market("first-pick", TITLES["first-pick"](), `The rookie lottery: the ${LOTTERY_TEAMS} teams that miss the playoffs draw at ${LOTTERY_WEIGHTS.join("/")}, worst record first`, firstPick, SIMS),
+    (() => {
+      const mk = market("first-pick", TITLES["first-pick"](), `The rookie lottery: the ${LOTTERY_TEAMS} teams that miss the playoffs draw at ${LOTTERY_WEIGHTS.join("/")}, worst record first. Priced for whoever holds the pick.`, new Map([...pickHolders].map(([h, r]) => [h, r.p])), 1);
+      return { ...mk, rows: mk.rows.map((r) => { const note = holdsNote(r.rosterId, pickHolders.get(r.rosterId).picks); return note ? { ...r, note } : r; }) };
+    })(),
   ],
   ...(matchups ? { matchups } : {}),
   ...(sos ? { sos } : {}),
