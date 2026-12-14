@@ -1,6 +1,6 @@
 /**
- * THE ODDS BOARD, "EZ Bets" in the menu (D145, D148-D151, D163): fair lines on five futures markets, this
- * season's champion, No. 1 seed, the last manager to win a title and the first to two (D197: no playoffs market; the public sees the first three). Priced offline by scripts/odds/make-board.mjs into
+ * THE ODDS BOARD, "EZ Bets" in the menu (D145, D148-D151, D163): fair lines on the season futures, this
+ * season's champion, No. 1 seed, the last manager to win a title, the first to two and the rookie lottery's No. 1 pick (D197: no playoffs market; D226: the public sees all but first to two). Priced offline by scripts/odds/make-board.mjs into
  * lib/odds/board.data.js; every Monday a job re-prices it onto the data branch, and the page shows
  * the newer of the two (lib/odds/board.js, D164). D187: a Schedule section on the futures side shows who
  * each team has played and has left, and its wins against expected (components/odds/ScheduleBoard.jsx).
@@ -46,7 +46,8 @@ const SHOW_WEEKLY_LINES = false;
 // D197: "to make the playoffs" is gone; the public sees champion, No. 1 seed and last to win a title,
 // and the rest (first to two, the schedule) needs the unlocked view
 const HIDDEN_MARKETS = new Set(["playoffs"]);
-const PUBLIC_MARKETS = new Set(["champion", "top-seed", "last-to-win"]);
+// D226: the rookie lottery's No. 1 pick is public too
+const PUBLIC_MARKETS = new Set(["champion", "top-seed", "last-to-win", "first-pick"]);
 
 export default async function OddsPage({ searchParams }) {
   const [sp, board, me, locked] = await Promise.all([searchParams, loadBoard(), readLensRosterId().catch(() => null), isFocusLocked().catch(() => false)]);
@@ -110,6 +111,11 @@ export default async function OddsPage({ searchParams }) {
         <p>
           <span className="font-semibold text-ink">{showsFirstToTwo ? "Last to win a title, and first to two." : "Last to win a title."}</span> Each simulation plays this season as above, then season after season: a team&apos;s title chance rises with its strength, which starts as half this season&apos;s form and half its dynasty value (age-aware) and drifts year to year (persistence {m.rho}). {showsFirstToTwo ? "Both count past titles: last to win is the last manager to win a first title (the four past champions are out of it), and first to two is the first to a second (they need one more, everyone else two)." : "It counts past titles: last to win is the last manager to win a first title (the four past champions are out of it)."}
         </p>
+        {markets.some((mk) => mk.id === "first-pick") && (
+          <p>
+            <span className="font-semibold text-ink">No. 1 pick.</span> The same simulated seasons, to the end of the regular season: the six teams outside the top 8 go into the rookie lottery, worst record first (points break ties), and the first draw is weighted 20/20/20/15/15/10 from the worst up. A team&apos;s price is its chance of missing the playoffs in each spot times that spot&apos;s chance of the first draw. The draw itself happens after week 20, outside the app.
+          </p>
+        )}
         <p>
           <span className="font-semibold text-ink">From chances to prices.</span> Fair prices: each price says the simulation&apos;s chance, with no house margin, rounded to the nearest usual sportsbook step. A team that never won in the simulations gets the longest step.
         </p>

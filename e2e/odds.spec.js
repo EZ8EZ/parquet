@@ -36,12 +36,12 @@ test.describe("EZ Bets", () => {
     expectNoConsoleErrors(guard);
   });
 
-  // D197: no "to make the playoffs"; the public sees champion, No. 1 seed and last to win a title only
-  test("markets: no playoffs line; public sees three markets, the unlocked view adds first to two and the schedule", async ({ page }) => {
+  // D197: no "to make the playoffs"; the public sees champion, No. 1 seed, last to win a title and (D226) the No. 1 pick
+  test("markets: no playoffs line; public sees four markets, the unlocked view adds first to two and the schedule", async ({ page }) => {
     await primeLens(page, 1, { full: false });
     await page.goto("/odds");
     const ids = async () => page.locator("[data-odds-market]").evaluateAll((els) => els.map((e) => e.getAttribute("data-odds-market")));
-    expect(await ids()).toEqual(["champion", "top-seed", "last-to-win"]);
+    expect(await ids()).toEqual(["champion", "top-seed", "last-to-win", "first-pick"]);
     await expect(page.locator("[data-odds-sos]")).toHaveCount(0);
     await page.getByText("How these lines are set").click();
     await expect(page.getByText("first to two", { exact: false })).toHaveCount(0);
@@ -51,7 +51,7 @@ test.describe("EZ Bets", () => {
     await page.goto("/odds");
     const full = await ids();
     expect(full).not.toContain("playoffs");
-    expect(full).toEqual(expect.arrayContaining(["champion", "top-seed", "last-to-win", "first-to-two"]));
+    expect(full).toEqual(expect.arrayContaining(["champion", "top-seed", "last-to-win", "first-to-two", "first-pick"]));
     await expect(page.locator("[data-odds-sos]")).toHaveCount(1);
   });
 
