@@ -1,0 +1,104 @@
+{
+  "fetchedAt": "2026-12-14T10:57:53.609Z",
+  "season": "2026",
+  "rosters": [
+    {
+      "roster_id": 1,
+      "wins": 2,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 1446
+    },
+    {
+      "roster_id": 2,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "fpts": 1434.5
+    },
+    {
+      "roster_id": 3,
+      "wins": 2,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 954
+    },
+    {
+      "roster_id": 4,
+      "wins": 6,
+      "losses": 2,
+      "ties": 0,
+      "fpts": 1466
+    },
+    {
+      "roster_id": 5,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "fpts": 1425.5
+    },
+    {
+      "roster_id": 6,
+      "wins": 7,
+      "losses": 1,
+      "ties": 0,
+      "fpts": 1632
+    },
+    {
+      "roster_id": 7,
+      "wins": 6,
+      "losses": 2,
+      "ties": 0,
+      "fpts": 1655
+    },
+    {
+      "roster_id": 8,
+      "wins": 2,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 1125
+    },
+    {
+      "roster_id": 9,
+      "wins": 2,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 1083
+    },
+    {
+      "roster_id": 10,
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "fpts": 1463.5
+    },
+    {
+      "roster_id": 11,
+      "wins": 5,
+      "losses": 3,
+      "ties": 0,
+      "fpts": 1439.5
+    },
+    {
+      "roster_id": 12,
+      "wins": 3,
+      "losses": 5,
+      "ties": 0,
+      "fpts": 1401
+    },
+    {
+      "roster_id": 13,
+      "wins": 6,
+      "losses": 2,
+      "ties": 0,
+      "fpts": 1549.5
+    },
+    {
+      "roster_id": 14,
+      "wins": 4,
+      "losses": 4,
+      "ties": 0,
+      "fpts": 1499.5
+    }
+  ]
+}
