@@ -10024,3 +10024,11 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **Why.** The EZ Bets e2e test for a link to a market (`/odds#odds-last-to-win`) failed on #157 and #158 and about one local run in nine. Traced in the browser: on a slow load the page first paints the route's loading shell (844px tall), and the markets stream in about 300ms later. The browser makes its one jump to the link's target while the target is still in React's hidden streaming placeholder, so it jumps nowhere and never tries again. A reader opening a shared link hit the same thing.
 
 **What.** `components/HashLanding.jsx`, in the root layout, reads the link's `#target` after each page change. For up to four seconds it waits until the target is laid out, then scrolls it into view if it is off screen. It stops as soon as the reader scrolls, taps or types, so it never fights them. With the fix the same test passed 20 runs in 20 locally.
+
+## D226. EZ Bets: the No. 1 pick (lottery race) (2026-12-14)
+
+**Why.** The rookie lottery runs outside the app; the owner wants it shown. The order goes into Sleeper after week 20 (the regular season's end), since playoff teams are not in the lottery. Until then the live question is who is in line for the first pick.
+
+**What.** A sixth futures market, "No. 1 Pick", priced from the same simulated seasons as the champion line. In each run, the six teams outside the top 8 are put in order worst record first (points break ties), and each holds its spot's chance of the first draw (20/20/20/15/15/10, `lib/draft/lottery.js`). The price is that chance averaged over the runs, so the market sums to 1. It is public. The method note says the draw itself happens after week 20, outside the app. `MARKET_IDS` gains `first-pick`, so a board written before this change fails validation and the page uses the bundled board until Tuesday's re-price writes a new one.
+
+**Limits.** Not yet: the exact odds once the regular season ends (each team's chance at every slot) or the result once Sleeper shows the order. After week 20 the simulation has no weeks left to play, so the market already gives the exact first-draw odds.

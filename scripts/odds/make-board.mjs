@@ -48,6 +48,7 @@ import { addToRecord, gradeWeek, lineWeek, priceGame } from "../../lib/odds/matc
 import { scheduleShift, scheduleWeeks } from "../../lib/odds/schedule.js";
 import { officialResults, pairsOf, scheduleStrength } from "../../lib/odds/sos.js";
 import { seedCopies, standingsByGames } from "../../lib/lockin/standings.js";
+import { firstPickOdds, LOTTERY_TEAMS, LOTTERY_WEIGHTS } from "../../lib/draft/lottery.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "lib/odds/board.data.js");
@@ -70,6 +71,7 @@ const TITLES = {
   playoffs: () => "To Make the Playoffs",
   "last-to-win": () => "Last to Win a Title",
   "first-to-two": () => "First to Two Titles",
+  "first-pick": () => "No. 1 Pick",
 };
 
 /** One market's rows priced fair, favourites first; `offered` as a book would (D162), and a No price for a two-way market. */
@@ -277,6 +279,9 @@ const ids = teams.map((t) => t.rosterId);
 const title = new Map(ids.map((id) => [id, 0]));
 const playoffs = new Map(ids.map((id) => [id, 0]));
 const topSeed = new Map(ids.map((id) => [id, 0]));
+// D226: the rookie lottery's No. 1 pick: the six teams outside the top 8, worst record first (points
+// break ties), each holding its weighted chance of the first draw (lib/draft/lottery.js)
+const firstPick = new Map(ids.map((id) => [id, 0]));
 // D162: both count past titles: "last to win" is the last manager to win a first title (past champions
 // are out), "first to two" the first to a second
 const contenders = ids.filter((id) => !wonOwners.has(teamOf(id).ownerId));
@@ -310,6 +315,8 @@ for (let s = 0; s < SIMS; s++) {
   const seeds = [...ids].sort((a, b) => W.get(b) - W.get(a) || PF.get(b) - PF.get(a)).slice(0, 8);
   for (const id of seeds) playoffs.set(id, playoffs.get(id) + 1);
   topSeed.set(seeds[0], topSeed.get(seeds[0]) + 1);
+  const worst = [...ids].sort((a, b) => W.get(a) - W.get(b) || PF.get(a) - PF.get(b)).slice(0, LOTTERY_TEAMS);
+  worst.forEach((id, i) => firstPick.set(id, firstPick.get(id) + firstPickOdds(i)));
   const at = (k) => seeds[k - 1];
   const qf = CFG.bracket.map(([a, b]) => play(at(a), at(b)));
   const champ = play(play(qf[0], qf[1]), play(qf[2], qf[3]));
@@ -443,6 +450,7 @@ const board = {
     market("playoffs", TITLES.playoffs(), "Top 8 after the regular season", playoffs, SIMS, { twoWay: true }),
     market("last-to-win", TITLES["last-to-win"](), "The last manager to win one, counting past titles (the four past champions are out)", last, SIMS),
     market("first-to-two", TITLES["first-to-two"](), `Counting past titles (${champions.map((c) => teams.find((t) => t.ownerId === c.ownerId)?.team ?? "a former manager").join(", ")} have one each)`, firstTo2, SIMS),
+    market("first-pick", TITLES["first-pick"](), `The rookie lottery: the ${LOTTERY_TEAMS} teams that miss the playoffs draw at ${LOTTERY_WEIGHTS.join("/")}, worst record first`, firstPick, SIMS),
   ],
   ...(matchups ? { matchups } : {}),
   ...(sos ? { sos } : {}),
