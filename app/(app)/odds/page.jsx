@@ -113,7 +113,7 @@ export default async function OddsPage({ searchParams }) {
         </p>
         {markets.some((mk) => mk.id === "first-pick") && (
           <p>
-            <span className="font-semibold text-ink">No. 1 pick.</span> The same simulated seasons, to the end of the regular season: the six teams outside the top 8 go into the rookie lottery, worst record first (points break ties), and the first draw is weighted 20/20/20/15/15/10 from the worst up. A team&apos;s price is its chance of missing the playoffs in each spot times that spot&apos;s chance of the first draw. The draw itself happens after week 20, outside the app.
+            <span className="font-semibold text-ink">No. 1 pick.</span> The same simulated seasons, to the end of the regular season: the six teams outside the top 8 go into the rookie lottery, worst record first (points break ties), and the first draw is weighted 20/20/20/15/15/10 from the worst up. Each pick&apos;s chance is its team&apos;s chance of missing the playoffs in each spot times that spot&apos;s chance of the first draw. The price goes to whoever holds the pick now (Sleeper&apos;s traded picks), so a team holding several firsts carries their chances added together, and a team that traded its first away is not listed for it. The draw itself happens after week 20, outside the app.
           </p>
         )}
         <p>

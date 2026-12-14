@@ -364,6 +364,8 @@ export function OddsMarket({ board, market, meRosterId = null, showChance = true
                     {r.team}
                     {mine && <span className="ml-1.5 inline-block rounded-full bg-accent px-1.5 py-px align-[1px] text-micro font-bold uppercase tracking-wide text-accent-ink">you</span>}
                   </span>
+                  {/* D227: a No. 1 pick row holding other teams' firsts says whose */}
+                  {r.note && <span className="block text-micro text-secondary">{r.note}</span>}
                   {/* D162: the public view shows prices only; the model's chance needs the password */}
                   {showChance && <span className="block figure text-micro text-muted">{pct(r.fair)}</span>}
                 </span>

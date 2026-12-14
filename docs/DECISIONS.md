@@ -10032,3 +10032,9 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **What.** A sixth futures market, "No. 1 Pick", priced from the same simulated seasons as the champion line. In each run, the six teams outside the top 8 are put in order worst record first (points break ties), and each holds its spot's chance of the first draw (20/20/20/15/15/10, `lib/draft/lottery.js`). The price is that chance averaged over the runs, so the market sums to 1. It is public. The method note says the draw itself happens after week 20, outside the app. `MARKET_IDS` gains `first-pick`, so a board written before this change fails validation and the page uses the bundled board until Tuesday's re-price writes a new one.
 
 **Limits.** Not yet: the exact odds once the regular season ends (each team's chance at every slot) or the result once Sleeper shows the order. After week 20 the simulation has no weeks left to play, so the market already gives the exact first-draw odds.
+
+## D227. The No. 1 pick goes to whoever holds the pick (2026-12-14)
+
+**Why.** The owner pointed out that D226 priced the No. 1 pick by the team whose record earns it. The pick belongs to whoever holds that first-round pick now. Six 2027 firsts have changed hands, and two teams hold three or two firsts each.
+
+**What.** `firstRoundHolders` and `chancesByHolder` (`lib/draft/lottery.js`) read Sleeper's `/traded_picks` for the draft after this season (league season + 1), round 1. They map each original pick to its holder and sum each holder's chances. The market lists holders only. A row holding other teams' firsts says whose ("Own pick + mjrooney20's and Nate Ament Truther's"). If the traded picks cannot be read, each first counts as its own team's and the job logs it. Pick protections are not modelled; Sleeper has none to read.
