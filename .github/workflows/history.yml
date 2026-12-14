@@ -1,0 +1,63 @@
+name: League archive
+
+# The league archive (D228): every season of the league chain kept from Sleeper's public API as
+# plain JSON on the orphan `data` branch under history/ (scripts/history/backfill.mjs), with each
+# rostered player's game logs. Every Monday after the week closes it refreshes the live season;
+# run it by hand with "all seasons" to rebuild every season. Pushes to `data` trigger no workflows
+# and no Vercel build.
+on:
+  schedule:
+    # Monday, after the week closes and before the odds re-price
+    - cron: "23 13 * * 1"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Rebuild every season (not only the live one)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Keep the archive on the data branch
+        working-directory: app
+        env:
+          ALL: ${{ inputs.all }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin data:refs/remotes/origin/data  # full history: a shallow copy cannot rebase onto a newer push (D164)
+          git worktree add -B data ../data origin/data
+          if [ "${ALL:-false}" = "true" ]; then scope=""; else scope="--current"; fi
+          node scripts/history/backfill.mjs ../data --logs $scope
+          cd ../data
+          git add history
+          if git diff --cached --quiet; then echo "archive unchanged"; exit 0; fi
+          git commit -q -m "League archive $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+          # the snapshot job pushes to data every 10 minutes; the jobs write different folders,
+          # so a rebase onto its latest commit never conflicts
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin data && git push -q origin data && exit 0
+            sleep $((i * 10))
+          done
+          echo "could not push the archive" >&2
+          exit 1

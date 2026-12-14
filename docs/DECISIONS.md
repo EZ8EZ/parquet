@@ -10038,3 +10038,13 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **Why.** The owner pointed out that D226 priced the No. 1 pick by the team whose record earns it. The pick belongs to whoever holds that first-round pick now. Six 2027 firsts have changed hands, and two teams hold three or two firsts each.
 
 **What.** `firstRoundHolders` and `chancesByHolder` (`lib/draft/lottery.js`) read Sleeper's `/traded_picks` for the draft after this season (league season + 1), round 1. They map each original pick to its holder and sum each holder's chances. The market lists holders only. A row holding other teams' firsts says whose ("Own pick + mjrooney20's and Nate Ament Truther's"). If the traded picks cannot be read, each first counts as its own team's and the job logs it. Pick protections are not modelled; Sleeper has none to read.
+
+## D228. The league archive: every season kept from Sleeper (2026-12-14)
+
+**Why.** The owner asked to backfill the history that matters now and later. Sleeper is the only copy of most of it, and for lock-in weeks it already re-serves past weeks with recomputed scores (D146, D157, D190).
+
+**What.** `scripts/history/backfill.mjs` walks the league chain (2022 to 2026) and writes JSON under `history/<season>/` on the `data` branch. Per season it keeps league settings, users, rosters, traded picks, both brackets, drafts with picks, every week's transactions and matchups, and with `--logs` each rostered player's game-by-game box scores. `results.json` takes each regular-season game's winner from the rosters' official record strings (`metadata.record`, one W/L/T per week). It marks where the re-served scores pick the other side. `.github/workflows/history.yml` refreshes the live season every Monday; a manual run with "all seasons" rebuilds everything.
+
+**Found on the first run.** The re-served scores pick the wrong winner in 21 of 140 games in 2025, 4 of 140 in 2024, 6 of 56 so far in 2026, and none in 2022 or 2023. A season record rebuilt from those points is wrong unless it is checked against the official one. The lottery lookbacks already do this (D210), and the odds board settles past weeks from the standings (D159). `results.json` now gives every game's official winner in one place.
+
+**Limits.** The record strings give winners, not each week's official points. Exact past weekly totals exist only for weeks the standings snapshots bracket (D159). Sizes: about 350 KB per season without logs, about 11 MB with them.
