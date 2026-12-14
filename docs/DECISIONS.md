@@ -10010,3 +10010,17 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **Kept out.** No IP, user agent, name or device id is stored, and nothing is written to the device. Automated browsers (`navigator.webdriver`, so the e2e suite too) and browsers sending Global Privacy Control or Do Not Track are not counted. The league id is on every row so the same read works if other leagues are ever let in.
 
 **Limits.** A team is whoever picked it on that device, not a verified person; the owner's own visits count. With no database the page says so instead of showing zeros.
+
+## D224. A finished starter is done, not locked (2026-12-14)
+
+**Why.** The owner read a starter whose last game of the week had finished as locked: the tile was a green check labelled "Final score stands" and the card said there was no decision. Finishing the week does not lock a player. Unless he was locked, a bench player eligible for the slot with a game left can still be subbed in, and that player's games replace the score.
+
+**What.** The board math already treated these slots as swappable (the policy chain's `final` kind, open slots in `sequence.js`). Only the screen changed. The tile is now neutral with a finish flag and reads "Done for the week". The opponent strip uses the same flag and counts "done". When an eligible bench player still has a game left, the card gets the new code `final_swappable`: "Done for the week. If he isn't locked, a bench player with a game left can still take this slot". With no such bench player it keeps "No games left this week, so there is no decision."
+
+**Limits.** Sleeper still exposes no lock flag, so the app cannot tell a locked finished starter from an unlocked one. The copy says "if he isn't locked" rather than guessing.
+
+## D225. Links to a spot on a page land on it (2026-12-14)
+
+**Why.** The EZ Bets e2e test for a link to a market (`/odds#odds-last-to-win`) failed on #157 and #158 and about one local run in nine. Traced in the browser: on a slow load the page first paints the route's loading shell (844px tall), and the markets stream in about 300ms later. The browser makes its one jump to the link's target while the target is still in React's hidden streaming placeholder, so it jumps nowhere and never tries again. A reader opening a shared link hit the same thing.
+
+**What.** `components/HashLanding.jsx`, in the root layout, reads the link's `#target` after each page change. For up to four seconds it waits until the target is laid out, then scrolls it into view if it is off screen. It stops as soon as the reader scrolls, taps or types, so it never fights them. With the fix the same test passed 20 runs in 20 locally.
