@@ -1,4 +1,4 @@
-import { Check, Lock, PencilLine, RotateCcw } from "lucide-react";
+import { Flag, Lock, PencilLine, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { StateIcon } from "./StateIcon";
@@ -7,8 +7,9 @@ import { AssumeTile } from "./AssumeTile";
 
 const FACE = {
   locked: "tile-locked text-accent-text",
-  // D172: a score that stands is done, in the positive wash; before his game, an info outline
-  final: "bg-positive-wash text-ink",
+  // D224: done for the week is not a lock (a bench player can still take an unlocked slot), so
+  // it sits in the plain raised surface with a finish flag, apart from the lock's violet; before his game, an info outline
+  final: "bg-elevated text-ink",
   yet: "bg-transparent text-info ring-1 ring-inset ring-info-edge",
   // sunken, no outline: the dashed outline belongs to assumed tiles alone
   empty: "bg-bg text-faint",
@@ -18,7 +19,7 @@ const FACE = {
 function Glyph({ k, assumed = null }) {
   if (assumed) return <PencilLine size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />;
   if (k === "locked") return <Lock size={11} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />;
-  if (k === "final") return <Check size={11} strokeWidth={3} aria-hidden="true" className="shrink-0 text-positive" />;
+  if (k === "final") return <Flag size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />;
   if (k === "reset" || k === "benched") return <RotateCcw size={11} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-faint" />;
   if (k === "live" || k === "unresolved") return <StateIcon state={k} className="size-[11px]" />;
   return null;
@@ -27,7 +28,7 @@ function Glyph({ k, assumed = null }) {
 /**
  * The seven slots as tiles (slotTiles(desk)): label above, the player's face, then the
  * score, or the tip time ("7p") / day when he has not played. State is in the tile: a
- * violet wash and lock when locked, a check when the score stands, a reset glyph, a
+ * violet wash and lock when locked, a finish flag when his week is done (D224), a reset glyph, a
  * hairline outline before his game. A violet underline marks a slot whose lock-or-hold
  * call is open. A slot the viewer can make an assumption about opens the what-if
  * choice (AssumeTile); an assumed slot shows a dashed outline and a pencil, never the

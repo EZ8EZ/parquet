@@ -1,4 +1,4 @@
-import { Check, Clock, Lock, PencilLine, RotateCcw } from "lucide-react";
+import { Clock, Flag, Lock, PencilLine, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { fmt } from "@/lib/lockin/view";
 import { AssumeTile } from "./AssumeTile";
@@ -21,7 +21,7 @@ function Face({ s, label = false }) {
     >
       {s.assumed && <PencilLine size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />}
       {!s.assumed && s.key === "locked" && <Lock size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />}
-      {s.key === "final" && <Check size={10} strokeWidth={3} aria-hidden="true" className="shrink-0" />}
+      {s.key === "final" && <Flag size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />}
       {s.key === "reset" && <RotateCcw size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-faint" />}
       {s.key === "yet" && !s.assumed && <Clock size={11} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />}
       {label && <span className="sr-only">Their {s.label} </span>}

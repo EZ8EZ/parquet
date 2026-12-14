@@ -31,7 +31,7 @@ const DEMO_TILES = [
   { index: 0, label: "PG", key: "unknown", text: "33.0", call: true, spoken: "PG 33.0, score on the table, your lock-or-hold call is open" },
   { index: 1, label: "SG", key: "yet", text: "7p", spoken: "SG, has not played, plays at 7:00 PM" },
   { index: 2, label: "SF", key: "locked", text: "40.0", spoken: "SF 40.0, locked" },
-  { index: 3, label: "PF", key: "final", text: "21.0", spoken: "PF 21.0, final score stands" },
+  { index: 3, label: "PF", key: "final", text: "21.0", spoken: "PF 21.0, done for the week" },
   { index: 4, label: "C", key: "reset", text: "0.0", spoken: "C 0.0, reset to 0" },
   { index: 5, label: "UTIL", key: "unknown", text: "35.0", call: true, flag: "out", spoken: "UTIL 35.0, listed Out, your lock-or-hold call is open" },
   { index: 6, label: "UTIL", key: "empty", text: "—", spoken: "UTIL, empty" },

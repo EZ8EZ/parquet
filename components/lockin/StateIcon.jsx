@@ -18,7 +18,13 @@ const PATHS = {
       <path d="M2.4 2.2v3.2h3.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
     </>
   ),
-  final: <path d="M2.5 7L5.2 11L11.5 3" fill="none" stroke="currentColor" strokeWidth="1.6" />,
+  // D224: a finish flag, not a check: his week is done, which is not the same as locked
+  final: (
+    <>
+      <path d="M3.5 12.5V2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M3.5 2.5h7.5l-1.9 2.6 1.9 2.6H3.5z" fill="currentColor" />
+    </>
+  ),
   empty: <rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 1.5" />,
   yet: (
     <>
