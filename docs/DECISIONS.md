@@ -10251,3 +10251,37 @@ Odds and true max PF both need the post-week standings copy, so neither is re-ru
 **D239 follow-up: the first real run read nothing.** The watchdog's own checkout was sparse, and a git worktree inherits that, so the `data` copy came out empty. Every artifact read as missing, and the watchdog re-ran three jobs that were already current: the league archive, Lock Lab and the snapshotter. All three are idempotent, and the snapshotter's concurrency queue absorbed the extra run, so no data changed. Two fixes:
 - The checkout is full.
 - A read where every artifact is missing now counts as a broken read, not stale data. It re-runs nothing and fails the job, so the failure shows instead of acting blind.
+
+## D242. Usage tracks what people do, and every trade someone prices (2026-12-15)
+
+**Why (owner).** "Anything else we can track about other users, add it." And: "an invisible way behind the scenes to track the trades people try in the app," viewable on Usage, which is always behind the password.
+
+**Trades people tried.**
+- Each tap of Evaluate in the trade tool stores the package: who asked, the team holding the players they asked for, both sides' labels and values, the model's read (buying, selling or lateral), and when.
+- The trade tool doesn't show or mention this. The record is written after the response, so it can never slow down or break a trade evaluation.
+- Usage lists the latest 25 packages and counts distinct packages and teams.
+- It also shows **most asked about**: the players other teams keep pricing, which is the closest thing to a want list the league will ever give you.
+
+**What people do.** The page beacon also counts a short list of actions:
+- opening and finishing the guide;
+- opening What if, using a preset, applying it;
+- marking a lock;
+- switching lock board tabs, by tap or by swipe;
+- opening a player card.
+
+The server accepts only those kinds and only short machine labels, and drops anything else. The same opt-outs apply as for page counts: automated browsers, Global Privacy Control and Do Not Track are skipped.
+
+**Who and on what.**
+- New tiles: teams new in the last 7 days, and teams that came back on two or more days.
+- A Devices list: iPhone, Android, iPad or desktop, worked out from the user agent. Only that bucket is stored, never the agent string or the IP.
+
+**Storage.** Two new tables (`UsageEvent`, `TradeAttempt`) and a `platform` column on `PageView`. All are created on first use, like the other usage tables, so a deploy needs no migration step. The migration file records the same statements.
+
+**Checked.**
+- Against a real local Postgres:
+  - the migrations apply from empty;
+  - a page view stores `iphone`;
+  - an unknown event kind and a malformed detail are dropped;
+  - a priced trade stores both sides and finds the right partner (the team holding the players asked for).
+- Unit tests cover the filters and summaries.
+- The lock-in, guide, trades, nav and home e2e suites pass (33 tests). They caught a server-to-client function prop, now passed as a plain `trackAs` label.

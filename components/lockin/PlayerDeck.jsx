@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { useSwipe } from "@/components/ui/useSwipe";
+import { track } from "@/lib/usage/track";
 
 /**
  * One controlled Sheet for every player on the board, with previous / next in its
@@ -24,6 +25,7 @@ export function PlayerDeck({ panels, initialOpen = null, children }) {
     if (i < 0) return;
     setIdx(i);
     setOpen(true);
+    track("deck_open");
   };
 
   const p = idx >= 0 ? panels[idx] : null;

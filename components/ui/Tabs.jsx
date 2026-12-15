@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/ui";
 import { useRail } from "./useRail";
 import { useSwipe } from "./useSwipe";
+import { track } from "@/lib/usage/track";
 
 /**
  * Tabs within a page. `items` = [{ id, label, count?, content }], content rendered
@@ -17,7 +18,7 @@ import { useSwipe } from "./useSwipe";
  * running off it; a rail that still does not fit scrolls from the start as before. `swipe` lets a
  * thumb swipe the panel to the next or previous tab, which slides in from that side (D236).
  */
-export function Tabs({ items, label, defaultId, value, onChange, param = null, variant = "underline", spread = false, swipe = false, className, panelClassName }) {
+export function Tabs({ items, label, defaultId, value, onChange, trackAs = null, param = null, variant = "underline", spread = false, swipe = false, className, panelClassName }) {
   const [inner, setInner] = useState(defaultId ?? items[0]?.id);
   const active = value ?? inner;
   const setActive = (id) => {
@@ -78,6 +79,7 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
     if (!to) return;
     setSlide(d > 0 ? "slide-from-right" : "slide-from-left");
     setActive(to.id);
+    if (trackAs) track(`${trackAs}_swipe`, to.id);
     // a swipe from deep in a long panel lands at the top of the new one, under the sticky header
     const top = railRef.current?.getBoundingClientRect().top;
     if (top != null && top < 0) window.scrollBy({ top: top - 72 });
@@ -120,6 +122,7 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
               onClick={() => {
                 setSlide(null);
                 setActive(t.id);
+                if (trackAs) track(`${trackAs}_tab`, t.id);
               }}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(

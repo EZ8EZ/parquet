@@ -118,7 +118,37 @@ model PageView {
   path       String
   rosterId   Int?
   standalone Boolean  @default(false)
+  /// D242: coarse platform from the user agent ("iphone", "android", "desktop", "other"); the agent itself is not kept
+  platform   String?
   at         DateTime @default(now())
+
+  @@index([leagueId, at])
+}
+
+/// D242: one thing a person did in the app (opened the guide, applied a what-if, switched a tab).
+model UsageEvent {
+  id       BigInt   @id @default(autoincrement())
+  leagueId String
+  rosterId Int?
+  kind     String
+  detail   String?
+  at       DateTime @default(now())
+
+  @@index([leagueId, at])
+}
+
+/// D242: one package someone priced in the trade tool. Behind the password on the usage page only.
+model TradeAttempt {
+  id        BigInt   @id @default(autoincrement())
+  leagueId  String
+  rosterId  Int?
+  partnerId Int?
+  give      Json
+  get       Json
+  giveTotal Float
+  getTotal  Float
+  direction String?
+  at        DateTime @default(now())
 
   @@index([leagueId, at])
 }

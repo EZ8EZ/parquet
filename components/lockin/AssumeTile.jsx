@@ -8,6 +8,7 @@ import { assumeFromSearch, assumeHref, parseTypedScore, withAssume } from "@/lib
 import { useDeck } from "./PlayerDeck";
 import { SAVED_ASSUME_COOKIE, encodeSaved, weekEndMs } from "@/lib/lockin/savedAssume";
 import { shareFor } from "@/lib/lockin/shareLock";
+import { track } from "@/lib/usage/track";
 
 /** Replace the page's ?assume= in place (scroll kept), returning [go, pending]. */
 // D141: lock and play-on marks stay until changed (lib/lockin/savedAssume.js); the team is the
@@ -35,6 +36,7 @@ function shareMark(side, slot, prev, next) {
   try {
     const rosterId = /(?:^|;\s*)parquet_roster=(\d+)/.exec(document.cookie)?.[1];
     if (!rosterId) return;
+    track("lock_mark", state);
     fetch("/api/lockin/locks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rosterId: Number(rosterId), side, slot, state }), keepalive: true }).catch(() => {});
   } catch {
     // sharing is a bonus; the mark itself still works

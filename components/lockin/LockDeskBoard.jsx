@@ -288,6 +288,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           swipe
           defaultId={start}
           param="tab"
+          trackAs="board"
           items={[
             { id: "next", label: "Up next", count: groups.live.length + starts.length || undefined, content: upNext },
             { id: "week", label: "Week", content: <div>{week}<PlayerFormList desk={desk} /></div> },

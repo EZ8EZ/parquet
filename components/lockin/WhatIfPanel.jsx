@@ -5,6 +5,7 @@ import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { parseTypedScore } from "@/lib/lockin/assumeView";
 import { useAssumeNav } from "./AssumeTile";
+import { track } from "@/lib/usage/track";
 
 const keyOf = (t) => `${t.side}:${t.index}`;
 
@@ -57,6 +58,7 @@ export function WhatIfPanel({ mine, theirs, themName, compact = false }) {
     window.addEventListener("popstate", fire, { once: true });
     setTimeout(fire, 400);
     setOpen(false);
+    track("whatif_apply", String(list.length));
   };
 
   const set = (t, patch) => setSel((m) => ({ ...m, [keyOf(t)]: { ...m[keyOf(t)], ...patch } }));
@@ -144,7 +146,10 @@ export function WhatIfPanel({ mine, theirs, themName, compact = false }) {
   return (
     <Sheet
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(v) => {
+        if (v) track("whatif_open", compact ? "scoreboard" : "foot");
+        setOpen(v);
+      }}
       trigger={
         compact ? (
           <span className={cn("inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2.5 text-meta font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} data-whatif-open>
@@ -172,7 +177,10 @@ export function WhatIfPanel({ mine, theirs, themName, compact = false }) {
         <section aria-label="Quick what-ifs">
           <div className="flex flex-wrap gap-1.5">
             {presets.map((p) => (
-              <button key={p.id} type="button" onClick={p.run} data-whatif-preset={p.id} className="min-h-10 rounded-full bg-surface-2 px-3 text-meta font-semibold text-ink ring-1 ring-inset ring-border hover:bg-elevated">
+              <button key={p.id} type="button" onClick={() => {
+                track("whatif_preset", p.id);
+                p.run();
+              }} data-whatif-preset={p.id} className="min-h-10 rounded-full bg-surface-2 px-3 text-meta font-semibold text-ink ring-1 ring-inset ring-border hover:bg-elevated">
                 {p.label}
               </button>
             ))}
