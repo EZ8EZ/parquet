@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CountUp } from "@/components/ui/Motion";
 import { CHART_ACCENT, CHART_FAINT, CHART_GRID, CHART_INK, CHART_MARK, CHART_NEUTRAL } from "@/lib/chart-colors";
 import { fmt, pct } from "@/lib/lockin/view";
@@ -14,11 +14,38 @@ const pctY = (v, H) => `${(v / H) * 100}%`;
 export function NextGameChart({ g, brief = false }) {
   const [sel, setSel] = useState(g.start ?? 0);
   const col = g.columns?.[sel] ?? null;
+  // A fingertip covers about two columns on a phone, so the plot also scrubs: press and slide
+  // sideways and the readout follows the finger. `touch-action: pan-y` keeps vertical scrolling.
+  const scrubbing = useRef(false);
+  const pick = (e) => {
+    const cols = g.columns ?? [];
+    if (!cols.length) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * g.W;
+    let best = 0;
+    cols.forEach((c, i) => {
+      const d = Math.abs(c.hitX + c.hitW / 2 - x);
+      if (d < Math.abs(cols[best].hitX + cols[best].hitW / 2 - x)) best = i;
+    });
+    setSel(best);
+  };
   const lineLeft = g.xLine ? g.xLine.x / g.W > 0.6 : false;
   return (
     <figure className="m-0" data-next-game-chart>
       <p className="sr-only">{g.alt}</p>
-      <div className="relative" style={{ aspectRatio: `${g.W} / ${g.H}` }}>
+      <div
+        className="relative touch-pan-y select-none"
+        style={{ aspectRatio: `${g.W} / ${g.H}` }}
+        data-scrub
+        onPointerDown={(e) => {
+          scrubbing.current = true;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          pick(e);
+        }}
+        onPointerMove={(e) => scrubbing.current && pick(e)}
+        onPointerUp={() => (scrubbing.current = false)}
+        onPointerCancel={() => (scrubbing.current = false)}
+      >
         <svg viewBox={`0 0 ${g.W} ${g.H}`} className="absolute inset-0 block h-full w-full" aria-hidden="true">
           {col && <rect key={`col-${sel}`} className="swap-in" x={col.hitX} y={g.plot.y0 - 4} width={col.hitW} height={g.plot.y1 - g.plot.y0 + 5} rx="3" fill={CHART_NEUTRAL} opacity="0.18" />}
           <line x1={g.plot.x0} x2={g.plot.x1} y1={g.plot.y1 + 1} y2={g.plot.y1 + 1} stroke={CHART_GRID} strokeWidth="0.8" />

@@ -10301,3 +10301,30 @@ The server accepts only those kinds and only short machine labels, and drops any
 - On roster 6, weeks 4–8, the replayed rule beat the calls actually made by +69.5 points in total. Weeks 5 (+29.5) and 6 (+22) were the biggest. This is the number to watch as the rule changes.
 
 **Storage.** One new table, created on first use like the usage tables; the migration file records the same statement. Fixture desks and desks with no finished weeks are never stored.
+
+## D244. iPhone pass, measured; the guide catches up with the board (2026-12-15)
+
+**Why (owner).** "Optimize for iPhone usage." "Also work on the guide." "Make sure the improvements made apply to all teams' views."
+
+**Measured first.** I loaded every main page as an iPhone 15 (15 pages × 3 teams, then the public pages for all 12 teams). For each load I checked horizontal overflow, tap targets, text fields under 16px, console errors and the HTTP status. Most of it was already right: no overflow, no errors, every page 200, and safe areas, `viewport-fit=cover` and the home-screen manifest were already in place. Two real defects:
+- **Zoom on focus.** Search and text fields on the team picker, Beta, Lock Lab and Values were 13–14px. iOS Safari zooms the page when such a field takes focus and doesn't zoom back. On touch screens every text field is now at least 16px. The rule is unlayered so it beats Tailwind's `text-sm`; desktop keeps the denser size.
+- **Chart columns too thin for a thumb.** The next-game plot's columns are 21–22px wide and touch each other, so a bigger hit box isn't possible. A fingertip covers about two of them. The plot now scrubs: press and slide sideways and the readout follows. `touch-action: pan-y` keeps vertical scrolling, and the per-column buttons remain for keyboard and screen readers.
+
+**The guide.** It still described the board from before D232–D243. Two new cards:
+- **Swipe the board:** the Up next / Week / History tabs, with a fingertip animation. Swiping is the one gesture nobody discovers alone.
+- **What if:** the presets and the win chance they move.
+
+Three cards changed:
+- **Lock or Hold** now says decide by 5 minutes before tip (D237).
+- **Win chance** now draws the projection-first scoreboard (D238): the big number is the projected finish, banked sits under it.
+- The guide's own cards swipe sideways, like the board.
+
+Still a title and one line each (≤110 characters, tested).
+
+**Checked.**
+- e2e:
+  - the guide walks all nine cards and swipes both ways;
+  - the chart scrub moves the readout and lands on the last column;
+  - the lock-in, nav and home suites pass.
+- Unit tests pass.
+- After the change, the zoom audit is clean on all four pages.

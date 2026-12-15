@@ -794,3 +794,45 @@ details[open] > .disclosure-body {
     display: none;
   }
 }
+
+/*
+ * iOS Safari zooms the page when a field under 16px takes focus, and doesn't zoom back. On touch
+ * screens every text field is at least 16px. Unlayered on purpose, so it beats a `text-sm` utility
+ * (Tailwind's utilities sit in a layer); desktop keeps the denser size.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* The guide's "Swipe the board" card: a fingertip sliding left and back (D244). */
+@keyframes guide-swipe {
+  0%,
+  15% {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(-40px);
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+.guide-swipe {
+  animation: guide-swipe 1.8s var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-swipe {
+    animation: none;
+  }
+}

@@ -13,7 +13,7 @@ test.describe("How-to guide", () => {
     await expect(sheet.locator("[data-guide-step]")).toHaveAttribute("data-guide-step", "lockin");
     // public visitor: how Lock or Hold works and how to lock, then the other pages; no Beta card
     const next = sheet.getByRole("button", { name: "Next" });
-    for (const id of ["call", "sleeper", "mark", "win", "more"]) {
+    for (const id of ["call", "sleeper", "mark", "board", "whatif", "win", "more"]) {
       await next.click();
       await expect(sheet.locator("[data-guide-step]")).toHaveAttribute("data-guide-step", id);
       // the link needs a Sleeper league id; the fixture league has none, so it is absent here
@@ -37,12 +37,31 @@ test.describe("How-to guide", () => {
     await expect(sheet).toBeHidden();
     await page.getByRole("button", { name: "How to" }).first().click();
     await expect(sheet).toBeVisible();
-    await expect(sheet).toContainText("1 of 7");
+    await expect(sheet).toContainText("1 of 9");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await page.getByRole("button", { name: /^Menu/ }).click();
     await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "How to" }).click();
     await expect(sheet).toBeVisible();
+  });
+
+  test("the cards swipe sideways, like the lock board", async ({ page }) => {
+    await primeLens(page, 6, { guide: true });
+    await page.goto("/");
+    const sheet = page.getByRole("dialog", { name: "How to" });
+    const card = sheet.locator("[data-guide-step]");
+    await expect(card).toHaveAttribute("data-guide-step", "lockin");
+    const swipe = async (from, to) => {
+      const b = await card.boundingBox();
+      await page.mouse.move(b.x + b.width * from, b.y + 60);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width * to, b.y + 66, { steps: 6 });
+      await page.mouse.up();
+    };
+    await swipe(0.85, 0.15);
+    await expect(card).toHaveAttribute("data-guide-step", "call");
+    await swipe(0.15, 0.85);
+    await expect(card).toHaveAttribute("data-guide-step", "lockin");
   });
 
   test("has no automated accessibility violations", async ({ page }) => {
