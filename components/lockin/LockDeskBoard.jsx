@@ -20,13 +20,14 @@ import { WeekGrid } from "./WeekGrid";
 import { MethodNote } from "./MethodNote";
 import { TonightSection } from "./TonightSection";
 import { tonightView } from "@/lib/lockin/tonightView";
-import { callRows, historyView, tonightLine } from "@/lib/lockin/matchupView";
+import { callRows, historyView, nextCall, tonightLine } from "@/lib/lockin/matchupView";
 import { displayTz } from "@/lib/lockin/time";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
 import { keptAssume, withChoices } from "@/lib/lockin/assumeView";
 import { CallList } from "./CallList";
 import { AlreadyLocked } from "./AssumeTile";
 import { PlayerFormList } from "./PlayerFormList";
+import { NextCallBar } from "./NextCallBar";
 
 function Gaps({ desk }) {
   const lines = gapLines(desk);
@@ -108,7 +109,7 @@ function panelsFor(desk, methodHref) {
 /**
  * The lock-or-hold board for one roster. mode "compact" is Home's week section: the
  * seven slots, the most urgent decision in full, the other live ones as rows. mode
- * "full" is /lockin: the scoreboard, then Tonight / Calls / Players / Win % / Week / History tabs.
+ * "full" is /lockin: the scoreboard, then Up next / Week / History tabs (D233).
  * Every player opens in one sheet with previous / next.
  */
 export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null, record = null }) {
@@ -191,7 +192,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
               </li>
             )}
             <li>
-              <ListRow href={`${fullHref}${sep}tab=players`} title="Your players: form and opponents" meta="Last 10 games and past games vs each team left this week" chevron />
+              <ListRow href={`${fullHref}${sep}tab=week`} title="Your players: form and opponents" meta="Last 10 games and past games vs each team left this week" chevron />
             </li>
             <li>
               <ListRow href={`${fullHref}${sep}tab=week`} title="Every night" meta={desk.slotPressure?.summary ? `${desk.slotPressure.summary.playersStillToPlay} players still to play, ${desk.slotPressure.summary.gamesRemaining} games left` : null} chevron />
@@ -202,9 +203,11 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
     );
   }
 
-  // The lock board: the same scoreboard as Home (no Tonight footer: Tonight is a tab),
-  // then Tonight · Calls · Win % · Week · History. Calls holds the decisions and the bench
-  // moves the hero's win chance assumes (whatIf.plan "then_start"), in decide-by order.
+  // The lock board: the same scoreboard as Home, then Up next · Week · History (D233).
+  // Up next is one feed in decide-by order: the next call pinned with a countdown (or
+  // tonight's run-through while tonight still has calls), then every decision and the bench
+  // moves the hero's win chance assumes (whatIf.plan "then_start"), then the win chance by
+  // call behind a tap. Week holds the nights grid and the players' form.
   const allRows = callRows(desk);
   const rowsById = new Map(allRows.filter((r) => r.kind !== "start").map((r) => [r.playerId, r]));
   const starts = allRows.filter((r) => r.kind === "start");
@@ -243,9 +246,26 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
       )}
     </div>
   );
-  const ids = ["tonight", "calls", "players", "options", "week", "history"];
-  const wanted = tab === "decide" ? "calls" : tab === "nights" ? "week" : tab;
-  const start = ids.includes(wanted) && (wanted !== "tonight" || tv) && (wanted !== "options" || desk.whatIf) ? wanted : tv?.next ? "tonight" : "calls";
+  // D233: six tabs became three; the old addresses still land on the tab that holds them
+  const ids = ["next", "week", "history"];
+  const ALIAS = { tonight: "next", calls: "next", decide: "next", options: "next", players: "week", nights: "week" };
+  const wanted = ALIAS[tab] ?? tab;
+  const start = ids.includes(wanted) ? wanted : "next";
+  const nowMs = frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt);
+  const upcoming = nextCall(allRows, nowMs);
+  const tonightLive = !!tv && (tv.toDecide ?? 0) > 0;
+  const upNext = (
+    <div className="pt-1">
+      {/* one clock at a time: tonight's run-through while tonight has calls, else the next call */}
+      {tonightLive ? <div className="pt-2">{tonightFull}</div> : <NextCallBar n={upcoming} tz={displayTz(desk)} frozenAt={frozenAt} nowMs={nowMs} />}
+      {calls}
+      {desk.whatIf && (
+        <Disclosure summary="Win chance by call" open={tab === "options" || undefined} className="mt-4" bodyClassName="bg-transparent p-0">
+          <WinTable desk={desk} />
+        </Disclosure>
+      )}
+    </div>
+  );
   const board =
     mv && mv.state !== "none" ? (
       <Scoreboard v={mv} desk={desk} slots={<SlotCells tiles={withChoices(slotTiles(desk), desk, "mine")} />} />
@@ -268,11 +288,8 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           defaultId={start}
           param="tab"
           items={[
-            ...(tv ? [{ id: "tonight", label: "Tonight", count: tv.toDecide || undefined, content: <div className="pt-1">{tonightFull}</div> }] : []),
-            { id: "calls", label: "Calls", count: groups.live.length + starts.length, content: calls },
-            { id: "players", label: "Players", content: <PlayerFormList desk={desk} /> },
-            ...(desk.whatIf ? [{ id: "options", label: "Win %", content: <WinTable desk={desk} /> }] : []),
-            { id: "week", label: "Week", content: week },
+            { id: "next", label: "Up next", count: groups.live.length + starts.length || undefined, content: upNext },
+            { id: "week", label: "Week", content: <div>{week}<PlayerFormList desk={desk} /></div> },
             { id: "history", label: "History", content: <div className="pt-1"><Scorecard scorecard={desk.scorecard} /><WeekReview review={desk.review} /><LockHistory history={desk.history} season={desk.season} inTab /></div> },
           ]}
         />
