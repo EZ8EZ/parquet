@@ -1,5 +1,6 @@
 import { Disclosure, SectionHeader } from "@/components/ui";
 import { scorecardView } from "@/lib/lockin/callLog";
+import { regradeLine } from "@/lib/lockin/regrade";
 import { cn } from "@/lib/ui";
 
 /**
@@ -10,6 +11,8 @@ import { cn } from "@/lib/ui";
 export function Scorecard({ scorecard }) {
   const v = scorecardView(scorecard);
   if (!v) return null;
+  // D243: which rules graded this, and which finished weeks moved when they last changed
+  const rules = scorecard.graded ? regradeLine(scorecard.regrade) : null;
   return (
     <section aria-labelledby="scorecard-title" data-scorecard>
       <SectionHeader id="scorecard-title" title="Scorecard" className="mt-2" />
@@ -39,6 +42,31 @@ export function Scorecard({ scorecard }) {
                 </li>
               ))}
             </ul>
+            {rules && (
+              <div className="mt-2 border-t border-border pt-2" data-regrade>
+                <p className="text-meta text-secondary">{rules.text}</p>
+                {rules.moved.length > 0 && (
+                  <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Weeks whose grade moved under today's rules">
+                    {rules.moved.map((m) => (
+                      <li key={m.week} className="figure rounded-full bg-warn-wash px-2 py-0.5 text-micro font-semibold text-warn">
+                        Wk {m.week} {m.before > 0 ? "+" : m.before < 0 ? "−" : ""}
+                        {Math.abs(m.before).toFixed(1)} → {m.after > 0 ? "+" : m.after < 0 ? "−" : ""}
+                        {Math.abs(m.after).toFixed(1)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {rules.why.length > 0 && (
+                  <ul className="mt-1.5 space-y-0.5" aria-label="What changed in the rules">
+                    {rules.why.map((w) => (
+                      <li key={w} className="text-micro text-secondary">
+                        {w}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         )}
         <Disclosure summary="How these are counted" className="mt-1">
