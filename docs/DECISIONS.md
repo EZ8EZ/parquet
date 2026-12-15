@@ -10048,3 +10048,11 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **Found on the first run.** The re-served scores pick the wrong winner in 21 of 140 games in 2025, 4 of 140 in 2024, 6 of 56 so far in 2026, and none in 2022 or 2023. A season record rebuilt from those points is wrong unless it is checked against the official one. The lottery lookbacks already do this (D210), and the odds board settles past weeks from the standings (D159). `results.json` now gives every game's official winner in one place.
 
 **Limits.** The record strings give winners, not each week's official points. Exact past weekly totals exist only for weeks the standings snapshots bracket (D159). Sizes: about 350 KB per season without logs, about 11 MB with them.
+
+## D229. Head to head from the archive's official winners (2026-12-15)
+
+**What.** Each manager's Record tab now lists their all-time head-to-head record against every other manager. The regular season comes from the archive's `results.json` (D228): each game's winner is read from the official record strings. Playoff games come from the winners bracket. Every game is credited to the person who held the roster that season, so a roster that changed hands doesn't pass one manager's games to the next. `lib/archive/headToHead.js` does the counting (pure, tested) and `lib/archive/load.js` reads the data branch, cached for an hour. Seasons whose league id isn't in the chain being read are ignored, so the fixture league shows nothing.
+
+**Checked.** For all 15 managers, the head-to-head wins, losses and ties add up exactly to their official regular-season records, 2022 to 2026.
+
+**What didn't need moving.** Season records and standings already come from Sleeper's official roster settings. The recap's best week and final score come from the true max PF record, which already avoids the re-served scores (D146). Schedule luck stays on its Pythagorean read: an all-play count would need weekly points, and for lock-in weeks Sleeper only re-serves recomputed ones.
