@@ -10310,6 +10310,8 @@ The server accepts only those kinds and only short machine labels, and drops any
 - **Zoom on focus.** Search and text fields on the team picker, Beta, Lock Lab and Values were 13–14px. iOS Safari zooms the page when such a field takes focus and doesn't zoom back. On touch screens every text field is now at least 16px. The rule is unlayered so it beats Tailwind's `text-sm`; desktop keeps the denser size.
 - **Chart columns too thin for a thumb.** The next-game plot's columns are 21–22px wide and touch each other, so a bigger hit box isn't possible. A fingertip covers about two of them. The plot now scrubs: press and slide sideways and the readout follows. `touch-action: pan-y` keeps vertical scrolling, and the per-column buttons remain for keyboard and screen readers.
 
+- **The selected week or season half off-screen.** Every season and week picker (10 of them, one component) is a sideways-scrolling pill row. On a phone a later week sat past the right edge, so the report card opened with "Wee…" cut off. The row now slides itself so the selected pill is in view; only the row scrolls, never the page.
+
 **The guide.** It still described the board from before D232–D243. Two new cards:
 - **Swipe the board:** the Up next / Week / History tabs, with a fingertip animation. Swiping is the one gesture nobody discovers alone.
 - **What if:** the presets and the win chance they move.

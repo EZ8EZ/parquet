@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/ui";
+import { KeepActiveInView } from "./KeepActiveInView";
 
 /**
  * A season picker that navigates: one pill per season, the active one marked with
@@ -30,6 +31,7 @@ export function SeasonLinks({ seasons, active, hrefFor, label = "Season", classN
           );
         })}
       </ul>
+      <KeepActiveInView />
     </nav>
   );
 }
