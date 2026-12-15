@@ -21,7 +21,7 @@ function initial(t) {
  * the page with the new ?assume= (marks are kept until changed, D141; typed scores are not). The
  * same choices the slot tiles offer, gathered so several can be set at once.
  */
-export function WhatIfPanel({ mine, theirs, themName }) {
+export function WhatIfPanel({ mine, theirs, themName, compact = false }) {
   const rows = [...mine.map((t) => ({ ...t, side: "mine" })), ...theirs.map((t) => ({ ...t, side: "theirs" }))].filter((t) => t.choices);
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(() => Object.fromEntries(rows.map((t) => [keyOf(t), initial(t)])));
@@ -60,6 +60,26 @@ export function WhatIfPanel({ mine, theirs, themName }) {
   };
 
   const set = (t, patch) => setSel((m) => ({ ...m, [keyOf(t)]: { ...m[keyOf(t)], ...patch } }));
+  // D238: the questions people actually ask, one tap each. Their unknown slots are the board's biggest
+  // blind spot (Sleeper never says what they locked), so "all locked" against "all playing on" is the
+  // honest spread of the matchup.
+  const unknown = rows.filter((t) => t.side === "theirs" && t.key === "unknown");
+  const myScores = rows.filter((t) => t.side === "mine" && t.value != null && canLockAsIs(t) && t.key !== "locked");
+  const preset = (pick) =>
+    setSel((m) => {
+      const out = { ...m };
+      for (const t of rows) {
+        const want = pick(t);
+        if (want !== undefined) out[keyOf(t)] = { state: want, score: "" };
+      }
+      return out;
+    });
+  const presets = [
+    unknown.length > 0 && { id: "opp-locked", label: `Their ${unknown.length} unknown: all locked`, run: () => preset((t) => (unknown.includes(t) && canLockAsIs(t) ? "locked" : undefined)) },
+    unknown.length > 0 && { id: "opp-open", label: `Their ${unknown.length} unknown: all playing on`, run: () => preset((t) => (unknown.includes(t) && canOpen(t) ? "open" : undefined)) },
+    myScores.length > 0 && { id: "lock-mine", label: `Lock my ${myScores.length} scores as they stand`, run: () => preset((t) => (myScores.includes(t) ? "locked" : undefined)) },
+    { id: "model", label: "Back to the model", run: () => preset(() => null) },
+  ].filter(Boolean);
   const section = (side, title) => {
     const list = rows.filter((t) => t.side === side);
     if (!list.length) return null;
@@ -126,19 +146,39 @@ export function WhatIfPanel({ mine, theirs, themName }) {
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <span className={cn("mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 text-note font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")}>
-          <SlidersHorizontal size={15} aria-hidden="true" />
-          <span>
-            What if… lock players or type scores
-            <span className="sr-only">, on either side</span>
+        compact ? (
+          <span className={cn("inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2.5 text-meta font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} data-whatif-open>
+            <SlidersHorizontal size={13} aria-hidden="true" />
+            <span>
+              What if
+              <span className="sr-only">: lock players or type scores, on either side</span>
+            </span>
           </span>
-        </span>
+        ) : (
+          <span className={cn("mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 text-note font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} data-whatif-open>
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>
+              What if… lock players or type scores
+              <span className="sr-only">, on either side</span>
+            </span>
+          </span>
+        )
       }
-      triggerClassName="block w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      triggerClassName={cn("rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent", compact ? "inline-flex" : "block w-full")}
       title="What if?"
-      subtitle="Set any slot, then apply. Locked and playing-on marks stay until you change them or press Reset; typed scores are for this visit only."
+      subtitle="Try a quick one or set any slot, then apply. Marks stay until you change them or press Reset; typed scores last this visit."
     >
       <div className="space-y-4" data-whatif-panel>
+        <section aria-label="Quick what-ifs">
+          <div className="flex flex-wrap gap-1.5">
+            {presets.map((p) => (
+              <button key={p.id} type="button" onClick={p.run} data-whatif-preset={p.id} className="min-h-10 rounded-full bg-surface-2 px-3 text-meta font-semibold text-ink ring-1 ring-inset ring-border hover:bg-elevated">
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1.5 text-micro text-secondary">Sets the rows below. Nothing changes until Apply.</p>
+        </section>
         {section("mine", "Your slots")}
         {section("theirs", themName ? `${themName}'s slots` : "Their slots")}
         <p className="text-meta text-secondary">Locked: the slot keeps that score for the week and its later games stop counting. Playing on: the slot is not locked and keeps playing. Every number on the page follows: rough win chance, projections, the model&apos;s calls.</p>
