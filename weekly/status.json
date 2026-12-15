@@ -1,0 +1,151 @@
+{
+  "checkedAt": "2026-12-15T06:05:19.309Z",
+  "season": "2026",
+  "week": 9,
+  "seasonType": "regular",
+  "rows": [
+    {
+      "id": "history",
+      "label": "League archive (scores, matchups, transactions)",
+      "workflow": "history.yml",
+      "pages": [
+        "Season recap",
+        "Awards",
+        "Managers",
+        "Lock or Hold history"
+      ],
+      "path": "history/2026/matchups.json",
+      "needs": [],
+      "have": 8,
+      "want": 8,
+      "fresh": true,
+      "missing": false,
+      "due": true,
+      "blocked": []
+    },
+    {
+      "id": "standings",
+      "label": "Official standings copy after the week",
+      "workflow": "snapshot-lineups.yml",
+      "pages": [
+        "Lock or Hold history",
+        "Report card",
+        "True max PF",
+        "EZ Bets"
+      ],
+      "path": "snapshots/rosters/2026/",
+      "needs": [],
+      "have": "2026-12-14T10:57:53.000Z",
+      "want": "2026-12-14T09:00:00.000Z",
+      "fresh": true,
+      "missing": false,
+      "due": true,
+      "blocked": []
+    },
+    {
+      "id": "maxpf",
+      "label": "True max PF record",
+      "workflow": "maxpf.yml",
+      "pages": [
+        "True max PF",
+        "Report card",
+        "Season recap"
+      ],
+      "path": "maxpf/trueMaxPf.json",
+      "needs": [
+        "standings"
+      ],
+      "have": 8,
+      "want": 8,
+      "fresh": true,
+      "missing": false,
+      "due": true,
+      "blocked": []
+    },
+    {
+      "id": "odds",
+      "label": "EZ Bets board (futures re-priced after the week)",
+      "workflow": "reprice-odds.yml",
+      "pages": [
+        "EZ Bets"
+      ],
+      "path": "odds/board.json",
+      "needs": [
+        "standings"
+      ],
+      "have": 8,
+      "want": 8,
+      "fresh": true,
+      "missing": false,
+      "due": true,
+      "blocked": []
+    },
+    {
+      "id": "numbers",
+      "label": "Lock Lab figures (daily)",
+      "workflow": "numbers.yml",
+      "pages": [
+        "Lock Lab"
+      ],
+      "path": "numbers/latest.json",
+      "needs": [],
+      "have": "2026-12-15",
+      "want": "within 36 hours",
+      "fresh": true,
+      "missing": false,
+      "due": true,
+      "blocked": []
+    },
+    {
+      "id": "calls",
+      "label": "Logged lock calls for this week",
+      "workflow": "snapshot-lineups.yml",
+      "pages": [
+        "Season scorecard"
+      ],
+      "path": "snapshots/calls/2026/",
+      "needs": [],
+      "have": "week-09",
+      "want": "week-09",
+      "fresh": true,
+      "missing": false,
+      "due": true,
+      "blocked": []
+    }
+  ],
+  "lastRuns": [
+    {
+      "workflow": "history.yml",
+      "status": "completed",
+      "conclusion": "success",
+      "at": "2026-12-15T05:51:02Z"
+    },
+    {
+      "workflow": "snapshot-lineups.yml",
+      "status": "in_progress",
+      "conclusion": null,
+      "at": "2026-12-15T05:51:04Z"
+    },
+    {
+      "workflow": "maxpf.yml",
+      "status": "completed",
+      "conclusion": "success",
+      "at": "2026-12-15T05:38:12Z"
+    },
+    {
+      "workflow": "reprice-odds.yml",
+      "status": "completed",
+      "conclusion": "success",
+      "at": "2026-12-15T05:38:10Z"
+    },
+    {
+      "workflow": "numbers.yml",
+      "status": "completed",
+      "conclusion": "success",
+      "at": "2026-12-15T05:51:05Z"
+    }
+  ],
+  "stale": [],
+  "dispatched": [],
+  "errors": []
+}
