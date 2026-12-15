@@ -94,6 +94,39 @@ test.describe("lock-or-hold board", () => {
     expectNoConsoleErrors(guard);
   });
 
+  test("swipe: the lock board's panels page between tabs, and the player sheet pages between players (D236)", async ({ page }) => {
+    await primeLens(page);
+    await page.goto("/lockin");
+    // a horizontal touch drag on the element itself (the hook reads touchstart and touchend)
+    const swipe = (loc, dx) =>
+      loc.evaluate((el, dx) => {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + Math.min(40, r.height / 2);
+        const t = (cx) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: y });
+        el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [t(x)], changedTouches: [t(x)] }));
+        el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(x + dx)] }));
+      }, dx);
+    const upNext = page.getByRole("tab", { name: /Up next/ });
+    await expect(upNext).toHaveAttribute("aria-selected", "true");
+    await swipe(page.locator('[role="tabpanel"]:not([hidden])'), -120);
+    await expect(page.getByRole("tab", { name: "Week" })).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/tab=week/);
+    await swipe(page.locator('[role="tabpanel"]:not([hidden])'), 120);
+    await expect(upNext).toHaveAttribute("aria-selected", "true");
+    // a mostly vertical drag is a scroll, not a swipe: nothing changes on a short sideways move either
+    await swipe(page.locator('[role="tabpanel"]:not([hidden])'), -20);
+    await expect(upNext).toHaveAttribute("aria-selected", "true");
+    // the sheet: swipe left for the next player
+    await page.locator("article.call-card").first().getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
+    const sheet = page.locator("dialog[open]");
+    const first = await sheet.getByRole("heading", { level: 2 }).innerText();
+    await swipe(sheet.locator("[data-deck-panel]"), -120);
+    await expect(sheet.getByRole("heading", { level: 2 })).not.toHaveText(first);
+    await swipe(sheet.locator("[data-deck-panel]"), 120);
+    await expect(sheet.getByRole("heading", { level: 2 })).toHaveText(first);
+  });
+
   test("This Week is the lock page (D144): the scoreboard, then every call with the model's lean and rough win chances", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);

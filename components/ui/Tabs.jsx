@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/ui";
 import { useRail } from "./useRail";
+import { useSwipe } from "./useSwipe";
 
 /**
  * Tabs within a page. `items` = [{ id, label, count?, content }], content rendered
@@ -13,9 +14,10 @@ import { useRail } from "./useRail";
  * open tab in that query parameter with the History API (no server round trip, D169), so a
  * reload, a shared link or the back button lands on the same tab. `spread` (underline only) sets the
  * tabs edge to edge with a tighter gap, so five or six short tabs fit a 390px screen instead of
- * running off it; a rail that still does not fit scrolls from the start as before.
+ * running off it; a rail that still does not fit scrolls from the start as before. `swipe` lets a
+ * thumb swipe the panel to the next or previous tab, which slides in from that side (D236).
  */
-export function Tabs({ items, label, defaultId, value, onChange, param = null, variant = "underline", spread = false, className, panelClassName }) {
+export function Tabs({ items, label, defaultId, value, onChange, param = null, variant = "underline", spread = false, swipe = false, className, panelClassName }) {
   const [inner, setInner] = useState(defaultId ?? items[0]?.id);
   const active = value ?? inner;
   const setActive = (id) => {
@@ -70,6 +72,18 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
     tabRefs.current[next]?.focus();
   };
 
+  const [slide, setSlide] = useState(null);
+  const step = (d) => {
+    const to = items[activeIdx + d];
+    if (!to) return;
+    setSlide(d > 0 ? "slide-from-right" : "slide-from-left");
+    setActive(to.id);
+    // a swipe from deep in a long panel lands at the top of the new one, under the sticky header
+    const top = railRef.current?.getBoundingClientRect().top;
+    if (top != null && top < 0) window.scrollBy({ top: top - 72 });
+  };
+  const swipeHandlers = useSwipe({ onLeft: () => step(1), onRight: () => step(-1) });
+
   const seg = variant === "segmented";
   return (
     <div className={className}>
@@ -103,7 +117,10 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
               aria-controls={`${base}-panel-${t.id}`}
               tabIndex={selected ? 0 : -1}
               data-active={selected ? "true" : undefined}
-              onClick={() => setActive(t.id)}
+              onClick={() => {
+                setSlide(null);
+                setActive(t.id);
+              }}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
                 "inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-note font-semibold transition-colors",
@@ -138,7 +155,8 @@ export function Tabs({ items, label, defaultId, value, onChange, param = null, v
           id={`${base}-panel-${t.id}`}
           aria-labelledby={`${base}-tab-${t.id}`}
           hidden={t.id !== active}
-          className={cn("tab-panel pt-3", panelClassName)}
+          className={cn("tab-panel pt-3", panelClassName, swipe && t.id === active && slide)}
+          {...(swipe ? swipeHandlers : null)}
         >
           {t.content}
         </div>
