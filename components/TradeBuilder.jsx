@@ -18,10 +18,10 @@
  * league, so routing on every add/remove tap would pay for that whole render
  * again, per tap.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeftRight, Loader2, Plus, X } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Loader2, Plus, X } from "lucide-react";
 import { parseTradeParams, tradeQueryString } from "@/lib/trade/url";
 import { fmtValue, fold } from "@/lib/ui";
 import { OpenInSleeper } from "@/components/OpenInSleeper";
@@ -29,6 +29,7 @@ import { sleeperTradeUrl } from "@/lib/sleeperLinks";
 import { ManagerRail } from "@/components/ManagerRail";
 import { Button, Disclosure } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { consensusLine, sidesOnConsensus, spreadSentence, spreadTokens } from "@/lib/rankings/consensusView";
 function PickerModal({
   title,
   items,
@@ -114,26 +115,60 @@ function PickerModal({
     </div>
   );
 }
-function AssetRow({ label, meta, value, onRemove }) {
+function AssetRow({ label, meta, value, onRemove, footer }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-1.5 rounded-control bg-surface-2 py-1 pl-2">
-      <span className="flex min-w-0 items-center gap-1.5">
-        <span className="min-w-0">
-          <span className="block text-body font-semibold leading-tight text-ink">{label}</span>
-          <span className="block figure text-meta leading-tight text-secondary">
-            {meta ? `${meta} · ` : ""}
-            {fmtValue(value)}
+    <div className="rounded-control bg-surface-2 py-1 pl-2">
+      <div className="flex min-h-11 items-center justify-between gap-1.5">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0">
+            <span className="block text-body font-semibold leading-tight text-ink">{label}</span>
+            <span className="block figure text-meta leading-tight text-secondary">
+              {meta ? `${meta} · ` : ""}
+              {fmtValue(value)}
+            </span>
           </span>
         </span>
-      </span>
-      <button
-        onClick={onRemove}
-        aria-label={`Remove ${label}`}
-        className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:text-negative"
-      >
-        <X size={14} aria-hidden="true" />
-      </button>
+        <button
+          onClick={onRemove}
+          aria-label={`Remove ${label}`}
+          className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:text-negative"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+      {footer && <div className="pb-1 pr-2">{footer}</div>}
     </div>
+  );
+}
+/**
+ * One player's public consensus under his row (D241): "C 12" in the field's blue, then
+ * each source's rank. Streams in: `promise` resolves when the public rankings arrive,
+ * and to null when they could not be read, which prints "unknown" rather than a guess
+ * (D19). The compact tokens are hidden from screen readers in favour of one sentence.
+ */
+function ConsensusLine({ promise, id }) {
+  const data = use(promise);
+  const c = data?.players?.[id] ?? null;
+  const head = !data || !c ? "C unknown" : c.rank != null ? `C ${c.rank}` : "C thin";
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 figure text-meta leading-snug">
+      <span className="sr-only">{data ? spreadSentence(c) : "Consensus unavailable: the public rankings did not load."}</span>
+      <span aria-hidden="true" className="font-semibold text-info">{head}</span>
+      {c &&
+        spreadTokens(c.ranks).map((t) => (
+          <span key={t.id} aria-hidden="true" className="whitespace-nowrap">
+            <span className="text-faint">{t.short}</span> <span className="text-muted">{t.rank}</span>
+          </span>
+        ))}
+    </p>
+  );
+}
+function ConsensusSlot({ promise, id }) {
+  if (!promise) return null;
+  return (
+    <Suspense fallback={<span aria-hidden="true" className="skeleton mt-1 block h-3 w-24 rounded-full" />}>
+      <ConsensusLine promise={promise} id={id} />
+    </Suspense>
   );
 }
 function SideColumn({
@@ -145,6 +180,7 @@ function SideColumn({
   onAddPick,
   onRemovePick,
   total,
+  consensus,
 }) {
   return (
     <div className="rounded-card bg-surface p-2">
@@ -173,6 +209,7 @@ function SideColumn({
               .join(" · ")}
             value={p.value}
             onRemove={() => onRemovePlayer(p.id)}
+            footer={consensus ? <ConsensusSlot promise={consensus} id={p.id} /> : null}
           />
         ))}
         {picks.map((pk) => (
@@ -204,6 +241,7 @@ export function TradeBuilder({
   myPicks,
   otherPicks,
   leagueId,
+  consensus,
 }) {
   // Every player/pick id in the URL is resolved against the UNION of both sides'
   // pools, not just "my" pool - that's what lets a shared link reproduce the same
@@ -243,6 +281,9 @@ export function TradeBuilder({
   const [getPicks, setGetPicks] = useState(initial.getPicks);
   const [picker, setPicker] = useState(null);
   const [result, setResult] = useState(null);
+  // The package as it stood when it was evaluated, so the consensus line under the
+  // answer describes the same deal the answer does, not later edits to the columns.
+  const [evaluated, setEvaluated] = useState(null);
   // Counts evaluations, and exists only to KEY the result panel: a new number on
   // this key remounts <TradeResult>, which is what makes the receipt reveal
   // (`.receipt`, interaction.css - M8's second signature moment) replay for a
@@ -296,6 +337,7 @@ export function TradeBuilder({
       });
       if (!res.ok) throw new Error(`evaluation failed (${res.status})`);
       setResult(await res.json());
+      setEvaluated({ give, get, givePicks, getPicks });
       setEvalSeq((s) => s + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : "evaluation failed");
@@ -384,6 +426,7 @@ export function TradeBuilder({
           players={give}
           picks={givePicks}
           total={giveTotal}
+          consensus={consensus}
           onAddPlayer={() => setPicker({ side: "give", kind: "player" })}
           onRemovePlayer={(id) => setGive((x) => x.filter((p) => p.id !== id))}
           onAddPick={() => setPicker({ side: "give", kind: "pick" })}
@@ -396,6 +439,7 @@ export function TradeBuilder({
           players={get}
           picks={getPicks}
           total={getTotal}
+          consensus={consensus}
           onAddPlayer={() => setPicker({ side: "get", kind: "player" })}
           onRemovePlayer={(id) => setGet((x) => x.filter((p) => p.id !== id))}
           onAddPick={() => setPicker({ side: "get", kind: "pick" })}
@@ -445,6 +489,8 @@ export function TradeBuilder({
             r={result}
             leagueId={leagueId}
             counterparty={counterpartyOf([...get, ...getPicks])}
+            consensus={consensus}
+            evaluated={evaluated}
           />
         )}
       </div>
@@ -538,7 +584,7 @@ function BalanceBeam({ give, get, className }) {
     </div>
   );
 }
-function TradeResult({ r, leagueId, counterparty }) {
+function TradeResult({ r, leagueId, counterparty, consensus, evaluated }) {
   // The evaluation leads with figures: what each side totals and the difference.
   // The difference is ink, never green/red: value gained is not the verdict (D6).
   // The theses and history checks sit behind one Disclosure.
@@ -573,6 +619,12 @@ function TradeResult({ r, leagueId, counterparty }) {
           ))}
         </div>
       </section>
+
+      {consensus && evaluated && (
+        <Suspense fallback={<div aria-hidden="true" className="skeleton h-28 rounded-card" />}>
+          <ConsensusSays promise={consensus} pkg={evaluated} />
+        </Suspense>
+      )}
 
       <Disclosure summary="What each side is betting on" bodyClassName="space-y-3 text-body">
         <Block title="What you're betting on">{r.yourBet}</Block>
@@ -624,6 +676,53 @@ function TradeResult({ r, leagueId, counterparty }) {
         <OpenInSleeper href={sleeperTradeUrl(leagueId)} label="Open Sleeper to send" className="w-full" />
       )}
     </div>
+  );
+}
+/**
+ * WHAT THE PUBLIC CONSENSUS SAYS ABOUT THE SAME PACKAGE (D241). Each side's players at
+ * their consensus rank on the app's own base curve, summed: the market's scale, not
+ * ours. The share is a fact about the package, never a verdict on it (D6), and what it
+ * cannot price (picks, players too few sources rank) is named under it.
+ */
+function ConsensusSays({ promise, pkg }) {
+  const data = use(promise);
+  if (!data) {
+    return (
+      <section aria-label="Consensus says" className="rounded-card bg-surface p-3">
+        <p className="text-meta font-medium text-secondary">Consensus says</p>
+        <p className="mt-0.5 text-note text-muted">Unknown: the public rankings did not load.</p>
+      </section>
+    );
+  }
+  const sides = sidesOnConsensus(pkg.give, pkg.get, data.players, {
+    givePicks: pkg.givePicks.length,
+    getPicks: pkg.getPicks.length,
+  });
+  const line = consensusLine(sides, fmtValue);
+  if (!line) return null;
+  const sourceList = data.sources.map((s) => s.short).join(" · ");
+  return (
+    <section aria-label="Consensus says" className="rounded-card bg-surface p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-meta font-medium text-secondary">Consensus says</p>
+        <Link
+          href="/consensus"
+          className="-my-2 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 px-2 text-note font-semibold text-accent-text"
+        >
+          Board
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="figure text-display font-bold tracking-tight text-ink">{line.pct}%</span>
+        <span className="text-note text-muted">of the package comes your way</span>
+      </p>
+      <BalanceBeam give={sides.give.total} get={sides.get.total} className="mt-2" />
+      <p className="mt-1.5 text-meta text-secondary">
+        {sourceList}
+        {line.leftOut ? ` · ${line.leftOut}` : ""}
+      </p>
+    </section>
   );
 }
 /**

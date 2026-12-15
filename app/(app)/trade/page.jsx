@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getLeagueHistory } from "@/lib/history";
 import { analyzeRoster, leagueValueRanking } from "@/lib/roster";
 import { leagueTimelines } from "@/lib/metrics/duration";
+import { consensusForIds, loadConsensus } from "@/lib/rankings/consensus";
 import { Disclosure, List, ListRow, PageHeader, SectionHeader } from "@/components/ui";
 import { PostureTag } from "@/components/PostureTag";
 import { TeamAvatar } from "@/components/TeamAvatar";
@@ -58,6 +59,13 @@ export default async function TradePage() {
       ),
     )
     .sort((a, b) => b.value - a.value);
+  // D241: the public consensus for every player in either pool. NOT awaited: the builder
+  // renders at once and each asset's consensus line streams in when the public rankings
+  // arrive (a day-cached read; at worst an 8-second timeout per source). The promise
+  // never rejects - a failure resolves to null and the lines say "unknown".
+  const consensus = loadConsensus(h)
+    .then((c) => consensusForIds(c, [...myPlayers, ...otherPlayers].map((p) => p.id)))
+    .catch(() => null);
   const partners = ranking
     .filter((r) => r.rosterId !== rosterId)
     .map((r) => {
@@ -92,6 +100,7 @@ export default async function TradePage() {
           myPicks={myPicks}
           otherPicks={otherPicks}
           leagueId={h.currentLeague.leagueId}
+          consensus={consensus}
         />
       </Suspense>
 
