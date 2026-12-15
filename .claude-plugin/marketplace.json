@@ -1,0 +1,16 @@
+{
+  "name": "powerhouse-kit",
+  "owner": {
+    "name": "Powerhouse Ventures"
+  },
+  "metadata": {
+    "description": "Claude Code plugins distilled from Powerhouse Ventures projects."
+  },
+  "plugins": [
+    {
+      "name": "ship-kit",
+      "source": "./plugins/ship-kit",
+      "description": "Ship loop over the GitHub REST API, phone audit, measure-first rules, stack gotchas, a new-project checklist and a read-only red-team reviewer."
+    }
+  ]
+}
