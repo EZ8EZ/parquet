@@ -1,4 +1,4 @@
-import { AlertTriangle, CornerDownRight } from "lucide-react";
+import { AlertTriangle, CornerDownRight, MoveRight, TrendingDown, TrendingUp } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
@@ -43,6 +43,23 @@ export function WinPair({ win, className }) {
           {win.situation.text} <span className="text-secondary">({win.gainText})</span>
         </span>
       )}
+    </span>
+  );
+}
+
+const FORM_ICON = { hot: TrendingUp, cold: TrendingDown, steady: MoveRight };
+const FORM_TONE = { hot: "text-positive", cold: "text-negative", steady: "text-secondary" };
+
+/** D230: his form in one line on the closed card: the trend, his last-5 average, and how often he beat this score. */
+export function FormLine({ form, xText }) {
+  const Icon = FORM_ICON[form.trend];
+  return (
+    <span className="mt-2 flex items-center gap-1.5 text-meta text-secondary" data-call-form={form.trend}>
+      <Icon size={14} aria-hidden="true" className={cn("shrink-0", FORM_TONE[form.trend])} />
+      <span>
+        <span className="font-semibold text-ink">{form.label}</span> · {form.l5} over his last 5
+        {form.hit && <span> · beat {xText} in {form.hit}</span>}
+      </span>
     </span>
   );
 }
@@ -94,6 +111,7 @@ function CallBody({ r }) {
           <span>{r.hazard}</span>
         </span>
       )}
+      {r.kind !== "start" && r.form && <FormLine form={r.form} xText={r.xText} />}
       {r.lean && (
         <span className="mt-2.5 block">
           <LeanChip lean={r.lean} hideConditional prefix={r.leanPrefix} />

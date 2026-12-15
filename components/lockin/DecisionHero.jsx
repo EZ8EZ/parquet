@@ -10,7 +10,7 @@ import { NextGameChart } from "./NextGameChart";
 import { SlotRivals } from "./SlotRivals";
 import { ProfileBar } from "./ProfileBar";
 import { AvailabilityDots } from "./AvailabilityDots";
-import { WinPair } from "./CallList";
+import { FormLine, WinPair } from "./CallList";
 import { LockLines } from "./LockLines";
 import { AlreadyLocked } from "./AssumeTile";
 
@@ -121,6 +121,7 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
 
       {/* the decision's own figures first: the rough win chance both ways sits beside the lean (DESIGN.md), then the three numbers behind it */}
       {row?.win && <WinPair win={row.win} className="mt-3" />}
+      {row?.form && <FormLine form={row.form} xText={row.xText} />}
 
       {n && (
         <div className="mt-3 grid grid-cols-3 gap-2">

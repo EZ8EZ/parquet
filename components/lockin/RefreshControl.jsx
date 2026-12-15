@@ -5,10 +5,29 @@ import { Check, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { refreshLockDesk } from "@/lib/lockin/refresh";
 
-/** While one of the roster's games is in progress: refresh every 2 minutes, tab visible only. */
-export const LIVE_REFRESH_MS = 120_000;
-/** When a slot's score is still catching up: one refresh shortly after load. */
+/** While one of the roster's games is in progress: refresh every minute, tab visible only (D230). */
+export const LIVE_REFRESH_MS = 60_000;
+/** When a slot's score is still catching up: first refresh shortly after load, then every 30 s. */
 const CATCH_UP_MS = 8_000;
+export const UPDATING_REFRESH_MS = 30_000;
+/** After the last game goes final (or the last score catches up), keep checking this long. */
+export const GRACE_MS = 10 * 60_000;
+/** A score stuck "updating" longer than this stops driving the 30 s checks (Sleeper never caught up). */
+export const UPDATING_CAP_MS = 20 * 60_000;
+
+/**
+ * When the next automatic refresh is due, or null for none (D230). A finished game's call
+ * card waits on Sleeper's box score, which can land minutes after the final buzzer; polling
+ * that stopped the moment no game was live left the card at "score updating" until a tap.
+ * `hotUntil` is when the grace after the last live or updating board runs out.
+ */
+export function pollDelay({ live, updating, hotUntil = 0, now = Date.now(), first = false, updatingSince = null }) {
+  const stuck = updating && updatingSince != null && now - updatingSince > UPDATING_CAP_MS;
+  if (updating && !stuck) return first ? CATCH_UP_MS : UPDATING_REFRESH_MS;
+  if (live) return LIVE_REFRESH_MS;
+  if (now < hotUntil) return LIVE_REFRESH_MS;
+  return null;
+}
 
 /**
  * Refresh: one round button in the board's top bar, carrying the "as of" time and the
@@ -16,7 +35,7 @@ const CATCH_UP_MS = 8_000;
  * One tap expires tonight's data (server action, rate-limited to once per roster per
  * 20 s) and re-renders; when the new board lands, a short note says what changed
  * ("Updated 5:12 PM ET · win chance 27% → 31%"), announced politely. Polls only while
- * a game is live and the tab is visible; never outside a live window.
+ * a game is live, a score is catching up, or for ten minutes after either (D230), tab visible only.
  */
 export const REFRESH_EVENT = "parquet:refresh";
 export const REFRESH_STATE_EVENT = "parquet:refresh-state";
@@ -34,7 +53,9 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
   const [note, setNote] = useState(null);
   const [done, setDone] = useState(null);
   const busy = useRef(false);
-  const catchUps = useRef(0);
+  const hotUntil = useRef(0);
+  const armed = useRef(false);
+  const updatingSince = useRef(null);
   const manual = useRef(null);
 
   // When a manual refresh's new board arrives (asOf changes), say what moved, briefly.
@@ -65,29 +86,32 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
     });
   };
 
+  // D230: one schedule for every automatic refresh. Re-armed whenever a new board lands
+  // (asOf), so each board decides the next check: live games every minute, a score still
+  // catching up every 30 s, and for ten minutes after the last of either, every minute.
   useEffect(() => {
-    if (disabled || !updating || catchUps.current >= 3) return;
-    catchUps.current += 1;
-    const t = setTimeout(() => run(true), CATCH_UP_MS);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asOf, updating, disabled]);
-
-  useEffect(() => {
-    if (disabled || !live) return;
-    let id = null;
+    if (disabled) return;
+    const now = Date.now();
+    if (!updating) updatingSince.current = null;
+    else updatingSince.current ??= now;
+    const stuck = updating && now - updatingSince.current > UPDATING_CAP_MS;
+    if (live || (updating && !stuck)) hotUntil.current = now + GRACE_MS;
+    const delay = pollDelay({ live, updating, hotUntil: hotUntil.current, now, first: updating && !armed.current, updatingSince: updatingSince.current });
+    armed.current = true;
+    if (delay == null) return;
+    let t = null;
     const arm = () => {
-      clearInterval(id);
-      id = document.visibilityState === "visible" ? setInterval(() => run(true), LIVE_REFRESH_MS) : null;
+      clearTimeout(t);
+      t = document.visibilityState === "visible" ? setTimeout(() => run(true), delay) : null;
     };
     arm();
     document.addEventListener("visibilitychange", arm);
     return () => {
-      clearInterval(id);
+      clearTimeout(t);
       document.removeEventListener("visibilitychange", arm);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, disabled]);
+  }, [asOf, live, updating, disabled]);
 
   // D156: with inMenu, the button lives in the menu (components/Desk.jsx): say what to show there,
   // and run when it is tapped; the polling and the note stay on the page

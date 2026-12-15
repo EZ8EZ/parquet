@@ -10056,3 +10056,27 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **Checked.** For all 15 managers, the head-to-head wins, losses and ties add up exactly to their official regular-season records, 2022 to 2026.
 
 **What didn't need moving.** Season records and standings already come from Sleeper's official roster settings. The recap's best week and final score come from the true max PF record, which already avoids the re-served scores (D146). Schedule luck stays on its Pythagorean read: an all-play count would need weekly points, and for lock-in weeks Sleeper only re-serves recomputed ones.
+
+## D230. Call cards arrive sooner, the Call tab leads with one verdict, and the Form tab reads at a glance (2026-12-15)
+
+**Why cards were late.** The lock-in page stopped polling the moment no game was in progress, and its catch-up only re-checked the box score three times, 8 seconds apart. When Sleeper's box score lagged the final whistle, the card sat on "score updating" until someone tapped refresh.
+
+**Polling now** (`pollDelay` in `components/lockin/RefreshControl.jsx`, pure and tested):
+- A score marked updating is re-checked after 8 seconds, then every 30 seconds, for up to 20 minutes.
+- Live games are polled every 60 seconds (was 120).
+- Polling carries on for 10 minutes after the last game ends.
+- It only polls while the tab is visible, and picks up again when the tab comes back. The server's 20-second refresh limit still applies.
+
+**Call tab.** One verdict panel holds the model's call, the lean and the win-chance bars. The lean and win figures used to appear three times on the same sheet; now they appear once.
+
+**Form tab.** `formSummary` in `lib/lockin/view.js` reads the last 15 games:
+- A trend headline (hot, cold or steady): the last-5 average against the last-15 average. The cut is 2.5 points or 10% of the last-15 average, whichever is bigger.
+- Three tiles: last 5, last 15, and minutes.
+- How often he beat the score on the table, shown as a line of pills. The game being decided now is left out.
+- How steady he is, from the spread of his scores against their average.
+
+**The chart** is now bars instead of dots. A bar is coloured when he beat the score on the table, or his own average when there is no score on the table. The last five games are shaded, and the expected score if held is a dashed rule. Only overtime and minutes-jump markers stay on the chart. Everything else, including "usual starter did not start", moved to the readout under it.
+
+**Closed cards.** Lock and hold rows carry a one-line form summary, shown on the call list and on the decision hero.
+
+**Checked.** Vitest covers `pollDelay`, the bars and reference line, and `formSummary`, including thin data and the hot case. The lock-in e2e now opens the Form tab and runs axe on it.

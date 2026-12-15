@@ -1,47 +1,57 @@
 "use client";
 import { useState } from "react";
-import { CHART_ACCENT, CHART_FAINT, CHART_GRID, CHART_INK, CHART_MARK, CHART_NEUTRAL } from "@/lib/chart-colors";
+import { CHART_ACCENT, CHART_FAINT, CHART_GRID, CHART_INK, CHART_NEUTRAL } from "@/lib/chart-colors";
+import { fmt } from "@/lib/lockin/view";
 import { AnnotationKey, AnnotationMark } from "./StateIcon";
 
 const pctX = (v, W) => `${(v / W) * 100}%`;
 const pctY = (v, H) => `${(v / H) * 100}%`;
 
 function defaultIndex(g) {
-  for (let i = g.dots.length - 1; i >= 0; i--) if (g.dots[i].annotations.length) return i;
   return g.now ? g.now.i : g.dots.length - 1;
 }
 
-/** Last-15 strip. `g` is stripChart() output; tap or focus a column for that game. */
+/**
+ * Last-15 bars (D230). `g` is stripChart() output. A bar in the accent beat the reference
+ * line (the score on the table, else his last-15 average); the last five sit on a shaded
+ * strip. Tap or focus a bar for that game's line, with anything notable about it.
+ */
 export function LastFifteenStrip({ g, name }) {
   const [sel, setSel] = useState(() => defaultIndex(g));
   const d = g.dots[sel] ?? g.dots[g.dots.length - 1];
-  const nowAbove = g.now && g.now.cy - 16 > g.plot.lane;
+  const refName = g.ref.kind === "table" ? `beat the ${fmt(g.ref.value)} on the table` : "above his average";
   return (
     <figure className="m-0">
       <p className="sr-only">{g.alt}</p>
       <div className="relative" style={{ aspectRatio: `${g.W} / ${g.H}` }}>
         <svg viewBox={`0 0 ${g.W} ${g.H}`} className="absolute inset-0 block h-full w-full" aria-hidden="true">
+          <rect x={g.recent.x} y={g.plot.y0 - 2} width={g.recent.w} height={Math.max(0, g.plot.y1 - g.plot.y0 + 2)} fill={CHART_NEUTRAL} opacity="0.2" rx="3" />
           {g.ticks.map((t) => (
             <line key={t.value} x1={g.plot.x0} x2={g.plot.x1} y1={t.y} y2={t.y} stroke={CHART_GRID} strokeWidth="0.6" />
           ))}
-          {g.band && <rect x={g.plot.x0} y={g.band.y} width={Math.max(0, g.plot.x1 - g.plot.x0)} height={g.band.h} fill={CHART_NEUTRAL} opacity="0.32" />}
+          {g.dots.map((p) => (
+            <rect
+              key={p.i}
+              className="bar-grow-y"
+              x={p.barX}
+              y={p.barY}
+              width={p.barW}
+              height={p.barH}
+              rx="2"
+              fill={p.beat || p.now ? CHART_ACCENT : CHART_NEUTRAL}
+              opacity={p.now ? 0.55 : p.i === sel ? 1 : 0.85}
+              stroke={p.i === sel || p.now ? CHART_INK : "none"}
+              strokeWidth={p.i === sel ? 1.4 : 1}
+              strokeDasharray={p.now && p.i !== sel ? "3 2" : undefined}
+            />
+          ))}
+          <line x1={g.plot.x0} x2={g.plot.x1} y1={g.ref.y} y2={g.ref.y} stroke={CHART_ACCENT} strokeWidth="1.4" />
           {g.rule && <line x1={g.plot.x0} x2={g.plot.x1} y1={g.rule.y} y2={g.rule.y} stroke={CHART_INK} strokeWidth="1.2" strokeDasharray="4 3" />}
-          {d && <rect x={d.hitX} y={g.plot.lane} width={d.hitW} height={Math.max(0, g.H - g.plot.lane)} fill={CHART_NEUTRAL} opacity="0.18" />}
           <g color={CHART_INK}>
             {g.markers.map((m) => (
               <AnnotationMark key={`${m.i}-${m.code}`} code={m.code} cx={m.cx} cy={m.cy} />
             ))}
           </g>
-          {d && !d.now && <circle key={`halo-${sel}`} className="pop" cx={d.cx} cy={d.cy} r="8" fill={CHART_ACCENT} opacity="0.25" />}
-          {g.dots.map((p) =>
-            p.now ? null : <circle key={p.i} cx={p.cx} cy={p.cy} r={p.i === sel ? 4.2 : 3.4} fill={CHART_MARK} stroke={p.i === sel ? CHART_INK : "none"} strokeWidth="1.2" />,
-          )}
-          {g.now && (
-            <>
-              <circle cx={g.now.cx} cy={g.now.cy} r="6.5" fill="none" stroke={CHART_ACCENT} strokeWidth="1.6" />
-              <circle cx={g.now.cx} cy={g.now.cy} r="4" fill={CHART_ACCENT} />
-            </>
-          )}
         </svg>
         {g.ticks.map((t) => (
           <span key={t.value} className="figure pointer-events-none absolute left-0 -translate-y-1/2 text-micro leading-none" style={{ top: pctY(t.y, g.H), color: CHART_FAINT }} aria-hidden="true">
@@ -49,19 +59,15 @@ export function LastFifteenStrip({ g, name }) {
           </span>
         ))}
         {g.labels.map((l) => (
-          <span key={l.key} className="figure pointer-events-none absolute -translate-y-1/2 whitespace-nowrap text-micro leading-none text-ink" style={{ top: pctY(l.y, g.H), left: pctX(g.plot.x1 + 10, g.W) }} aria-hidden="true">
+          <span
+            key={l.key}
+            className="figure pointer-events-none absolute -translate-y-1/2 whitespace-nowrap text-micro font-semibold leading-none"
+            style={{ top: pctY(l.y, g.H), left: pctX(g.plot.x1 + 6, g.W), color: l.key === "ref" ? CHART_ACCENT : CHART_INK }}
+            aria-hidden="true"
+          >
             {l.text}
           </span>
         ))}
-        {g.now && (
-          <span
-            className="figure pointer-events-none absolute whitespace-nowrap text-micro font-semibold leading-none text-ink"
-            style={{ top: pctY(nowAbove ? g.now.cy - 10 : g.now.cy + 10, g.H), left: pctX(g.now.cx, g.W), transform: "translate(-100%, -50%)" }}
-            aria-hidden="true"
-          >
-            {g.now.text}
-          </span>
-        )}
         {g.dots.map((p) => (
           <button
             key={p.i}
@@ -75,38 +81,46 @@ export function LastFifteenStrip({ g, name }) {
           />
         ))}
       </div>
-      <p aria-live="polite" className="mt-1.5 min-h-8 text-meta leading-snug text-ink" data-strip-readout>
-        <span key={sel} className="swap-in inline">
-          <span className="figure">{d?.text}</span>
+      <div className="mt-1 flex justify-between text-micro text-muted" aria-hidden="true">
+        <span>{g.dots[0].text.split(":")[0]}</span>
+        <span>{g.dots[g.dots.length - 1].text.split(":")[0]}</span>
+      </div>
+      <p aria-live="polite" className="mt-2 min-h-12 rounded-control bg-surface-2 px-3 py-2 text-meta leading-snug text-ink" data-strip-readout>
+        <span key={sel} className="swap-in block">
+          <span className="figure font-semibold">{d?.text}</span>
+          {d?.now && <span className="text-secondary"> · the score on the table</span>}
           {d?.annotations.map((a) => (
-            <span key={a.code + a.text} className="text-muted"> · {a.text}</span>
+            <span key={a.code + a.text} className="block text-muted">
+              {a.text}
+            </span>
           ))}
         </span>
       </p>
-      <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-micro text-muted" aria-label="Key">
-        {g.now && (
-          <li className="flex items-center gap-1">
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <circle cx="6" cy="6" r="4.8" fill="none" stroke={CHART_ACCENT} strokeWidth="1.3" />
-              <circle cx="6" cy="6" r="2.8" fill={CHART_ACCENT} />
-            </svg>
-            score on the table
-          </li>
-        )}
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-micro text-muted" aria-label="Key">
+        <li className="flex items-center gap-1">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <rect width="10" height="10" rx="2" fill={CHART_ACCENT} />
+          </svg>
+          {refName}
+        </li>
+        <li className="flex items-center gap-1">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+            <rect width="10" height="10" rx="2" fill={CHART_NEUTRAL} />
+          </svg>
+          below it
+        </li>
+        <li className="flex items-center gap-1">
+          <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true">
+            <rect width="12" height="10" rx="2" fill={CHART_NEUTRAL} opacity="0.35" />
+          </svg>
+          last {g.recent.n} shaded
+        </li>
         {g.rule && (
           <li className="flex items-center gap-1">
             <svg width="14" height="6" viewBox="0 0 14 6" aria-hidden="true">
               <line x1="0" x2="14" y1="3" y2="3" stroke={CHART_INK} strokeWidth="1.2" strokeDasharray="4 3" />
             </svg>
             expected if held
-          </li>
-        )}
-        {g.band && (
-          <li className="flex items-center gap-1">
-            <svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true">
-              <rect width="12" height="10" fill={CHART_NEUTRAL} opacity="0.5" />
-            </svg>
-            next game, 8 in 10
           </li>
         )}
         {g.legend.map((l) => (
