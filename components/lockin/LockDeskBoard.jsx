@@ -28,6 +28,9 @@ import { CallList } from "./CallList";
 import { AlreadyLocked } from "./AssumeTile";
 import { PlayerFormList } from "./PlayerFormList";
 import { NextCallBar } from "./NextCallBar";
+import { after } from "next/server";
+import { activeLeagueId } from "@/lib/providers";
+import { readPreviousGrades, recordGrades, regradeShift } from "@/lib/lockin/regrade";
 
 function Gaps({ desk }) {
   const lines = gapLines(desk);
@@ -107,6 +110,25 @@ function panelsFor(desk, methodHref) {
 }
 
 /**
+ * D243: today's replay grades, stored per rules version, and what moved since the last version this
+ * roster was graded under. Fixture desks and replays are left alone. Never throws.
+ */
+async function withRegrade(desk) {
+  const weeks = desk.scorecard?.season?.weeks;
+  if (!weeks?.length || desk.rosterId == null || !desk.season || isFixtureDesk(desk)) return desk.scorecard;
+  let leagueId;
+  try {
+    leagueId = activeLeagueId();
+  } catch {
+    return desk.scorecard;
+  }
+  const key = { leagueId, rosterId: desk.rosterId, season: desk.season };
+  const previous = await readPreviousGrades(key);
+  after(() => recordGrades({ ...key, weeks }));
+  return { ...desk.scorecard, regrade: regradeShift(weeks, previous), graded: true };
+}
+
+/**
  * The lock-or-hold board for one roster. mode "compact" is Home's week section: the
  * seven slots, the most urgent decision in full, the other live ones as rows. mode
  * "full" is /lockin: the scoreboard, then Up next / Week / History tabs (D233).
@@ -115,6 +137,7 @@ function panelsFor(desk, methodHref) {
 export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null, record = null }) {
   const desk = given ?? (await loadLockDesk({ rosterId, players, replay }));
   const compact = mode === "compact";
+  const scorecard = compact ? desk.scorecard : await withRegrade(desk);
   const methodHref = `${fullHref}${fullHref.includes("?") ? "&" : "?"}method=open#lockin-method`;
   const common = { "data-lockin-board": mode, "data-status": desk.status, "data-requests": `${desk.requests.count}/${desk.requests.budget}`, "data-engine-ms": desk.requests.wallMs ?? "" };
 
@@ -292,7 +315,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           items={[
             { id: "next", label: "Up next", count: groups.live.length + starts.length || undefined, content: upNext },
             { id: "week", label: "Week", content: <div>{week}<PlayerFormList desk={desk} /></div> },
-            { id: "history", label: "History", content: <div className="pt-1"><Scorecard scorecard={desk.scorecard} /><WeekReview review={desk.review} /><LockHistory history={desk.history} season={desk.season} inTab /></div> },
+            { id: "history", label: "History", content: <div className="pt-1"><Scorecard scorecard={scorecard} /><WeekReview review={desk.review} /><LockHistory history={desk.history} season={desk.season} inTab /></div> },
           ]}
         />
         <MethodNote model={desk.model} record={desk.leanRecord} open={methodOpen} />

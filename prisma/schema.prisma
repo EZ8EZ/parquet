@@ -152,3 +152,19 @@ model TradeAttempt {
 
   @@index([leagueId, at])
 }
+
+/// D243: each lock rules version's replay grade per roster and finished week (lib/lockin/regrade.js),
+/// so History can show which weeks moved when the rules changed.
+model LockGrade {
+  leagueId    String
+  rosterId    Int
+  season      String
+  week        Int
+  version     String
+  diff        Float
+  banked      Float?
+  modelBanked Float?
+  at          DateTime @default(now())
+
+  @@id([leagueId, rosterId, season, week, version])
+}

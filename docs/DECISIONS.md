@@ -10285,3 +10285,19 @@ The server accepts only those kinds and only short machine labels, and drops any
   - a priced trade stores both sides and finds the right partner (the team holding the players asked for).
 - Unit tests cover the filters and summaries.
 - The lock-in, guide, trades, nav and home e2e suites pass (33 tests). They caught a server-to-client function prop, now passed as a plain `trackAs` label.
+
+## D243. Past weeks re-grade themselves whenever the lock rule changes (2026-12-15)
+
+**Why (owner).** "Whenever we update the lock or call mechanics that would have affected previous weeks this szn, go back and correct the model's calls vs my decision so that I get as accurate of an idea as possible."
+
+**How it works.**
+- `lib/lockin/mechanics.js` is a ledger of lock-rule versions (R1, R2, …). Each entry has a date, the decisions behind it, whether it changes how finished weeks grade, and a fingerprint of the rule's output.
+- History always replays every finished week with today's rule. It already did this; now it says so ("Graded with today's rules (R2, Dec 15)").
+- Each team's grade per week is stored with the rule version (`LockGrade`, written after the response). When a newer version grades a week differently from an older one by more than 0.05, History lists the weeks that moved ("Wk 5 +18.0 → +29.5") and the ledger lines that explain why.
+- `mechanics.test.js` runs the rule over a fixed made-up player across a grid of games left, play chances and scores, and compares a hash with the newest ledger entry. Change what the rule decides without adding an entry and CI fails, telling you what to add. "Whenever mechanics change" is therefore enforced, not remembered.
+
+**What it found.**
+- D234 and D237 (play chance on the next game, decide-by at 5 minutes) changed no past grade. The same fingerprint comes out of the code from before D234. So R2 is marked `affectsPast: false`, and no week moved.
+- On roster 6, weeks 4–8, the replayed rule beat the calls actually made by +69.5 points in total. Weeks 5 (+29.5) and 6 (+22) were the biggest. This is the number to watch as the rule changes.
+
+**Storage.** One new table, created on first use like the usage tables; the migration file records the same statement. Fixture desks and desks with no finished weeks are never stored.
