@@ -82,9 +82,9 @@ describe("focus mode (PARQUET_FULL_ACCESS_PASSWORD)", () => {
       expect(loc.searchParams.get("next")).toBe("/trade/finder?x=1");
     });
   });
-  it("sends a public visitor on Max PF, Report card and Trades to /teams?next= (owner's choice, D188)", async () => {
+  it("sends a public visitor on Max PF and Trades to /teams?next= (owner's choice, D188)", async () => {
     await withPw(async () => {
-      for (const path of ["/odds", "/numbers", "/max-pf", "/report-card?week=5", "/trades", "/trades/1408259317710295040", "/beta"]) {
+      for (const path of ["/odds", "/numbers", "/max-pf", "/trades", "/trades/1408259317710295040", "/beta"]) {
         const loc = new URL((await proxy(request(path, "3"))).headers.get("location"));
         expect(loc.pathname, path).toBe("/teams");
         expect(loc.searchParams.get("next"), path).toBe(path);

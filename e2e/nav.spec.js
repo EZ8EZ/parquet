@@ -47,7 +47,7 @@ test("a public visitor sees no Beta tab, and a page behind the password sends th
   }
   await expect(dialog.getByRole("link", { name: /^Beta/ })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "View as public" })).toHaveCount(0);
-  for (const path of ["/odds", "/max-pf", "/report-card", "/trades", "/beta", "/league"]) {
+  for (const path of ["/odds", "/max-pf", "/trades", "/beta", "/league"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/teams\?next=/);
     expect(new URL(page.url()).searchParams.get("next")).toBe(path);

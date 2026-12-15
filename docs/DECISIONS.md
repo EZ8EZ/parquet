@@ -10215,3 +10215,35 @@ Odds and true max PF both need the post-week standings copy, so neither is re-ru
 - The grace window is tested: nothing fires at 10:00 Monday.
 - The input hold is tested: odds and max PF wait on the standings copy.
 - The script, run against the current `data` branch, reports everything current.
+
+## D240. The report card goes public; nothing else leaves Beta yet (2026-12-15)
+
+**Why (owner).** "If after all of this you think something in beta is ready for public go ahead and move to public." This reverses the owner's D188 choice for one page, on the owner's say-so.
+
+**The test for a public page.** D231 set it: does the page help a manager decide whether to lock or hold? The report card passes as the other half of that loop. It tells every manager how last week's lock calls compared with the rule the lock board recommends ("−7.0 vs the lock rule"), and how much of their true max they kept. A manager who keeps grading D on lock calls has a reason to follow the board. Nothing else in the app tells them that.
+
+**Why it's ready now, when it wasn't at D188.**
+- It grades from the official standings change (D229), not Sleeper's re-served scores.
+- The bench half comes from the true max record, which the weekly watchdog (D239) now keeps current.
+- It works the same for all 14 rosters. It was checked as a non-owner team (6-Month Plan): both halves are graded and every roster is ranked.
+
+**What stays in Beta, and why.**
+
+| Page | Why it stays |
+|---|---|
+| True max PF | A season stat; it doesn't change a decision this week. |
+| EZ Bets | Moved to Beta yesterday by the owner. |
+| Trades | The owner wants real legwork first (consensus rankings, PDV). |
+| Lock Lab | Failed the D231 test; nothing has changed since. |
+| Usage | Private by design. |
+
+**What changed.**
+- `/report-card` is in `lib/publicPages.js`, between Lock or Hold and the recap.
+- Its onward link to EZ Bets now goes to the recap.
+- The recap links back to it.
+- The guide's "Also here" chips are built from the public list, so the next promotion needs no guide edit.
+- The guide's Beta card no longer names the report card.
+
+**Checked.**
+- Vitest passes (2,156 tests), including the rule that public pages only link to public pages.
+- The nav, guide, report card and recap e2e suites pass (20 tests).
