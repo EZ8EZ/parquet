@@ -12,6 +12,7 @@ import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { iconForSurface } from "./nav-icons";
 import { PUBLIC_PAGES } from "@/lib/publicPages";
+import { track } from "@/lib/usage/track";
 
 function rememberSeen() {
   try {
@@ -148,6 +149,7 @@ export function HowToGuide({ hasTeam, full, pathname, sleeperHref = null }) {
       rememberSeen();
       setAt(0);
       setOpen(true);
+      track("guide_open", "auto");
     });
     return () => cancelAnimationFrame(frame);
   }, [hasTeam, pathname]);
@@ -158,6 +160,7 @@ export function HowToGuide({ hasTeam, full, pathname, sleeperHref = null }) {
       rememberSeen();
       setAt(0);
       setOpen(true);
+      track("guide_open", "asked");
     };
     window.addEventListener(GUIDE_EVENT, onAsk);
     return () => window.removeEventListener(GUIDE_EVENT, onAsk);
@@ -191,7 +194,12 @@ export function HowToGuide({ hasTeam, full, pathname, sleeperHref = null }) {
           </span>
           <button
             type="button"
-            onClick={() => (last ? setOpen(false) : setAt(i + 1))}
+            onClick={() => {
+              if (last) {
+                track("guide_done");
+                setOpen(false);
+              } else setAt(i + 1);
+            }}
             className="flex min-h-11 items-center gap-1 rounded-full bg-accent px-4 text-note font-semibold text-accent-ink transition-colors hover:bg-accent-strong"
           >
             {last ? "Done" : "Next"}

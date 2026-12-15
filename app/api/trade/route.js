@@ -1,4 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { LENS_COOKIE, parseLens } from "@/lib/auth/entry";
+import { activeLeagueId } from "@/lib/providers";
+import { partnerOf, sideForLog } from "@/lib/usage/activity";
+import { recordTradeAttempt } from "@/lib/usage/events";
 import { z } from "zod";
 import { getLeagueHistory } from "@/lib/history";
 import { isPickSeasonSpent } from "@/lib/picks";
@@ -50,5 +54,25 @@ export async function POST(req) {
     );
   }
   const evaluation = evaluateTrade(h, parsed.data);
+  // D242: keep the package for the owner's usage page (password only); after the response, never fails it
+  const rosterId = parseLens(req.cookies.get(LENS_COOKIE)?.value);
+  after(() => {
+    let leagueId;
+    try {
+      leagueId = activeLeagueId();
+    } catch {
+      return;
+    }
+    return recordTradeAttempt({
+      leagueId,
+      rosterId,
+      partnerId: partnerOf(parsed.data.get.playerIds, [...(h.rostersById?.values() ?? [])], rosterId),
+      give: sideForLog(evaluation.give),
+      get: sideForLog(evaluation.get),
+      giveTotal: evaluation.give?.total,
+      getTotal: evaluation.get?.total,
+      direction: evaluation.direction ?? null,
+    });
+  });
   return NextResponse.json(evaluation);
 }
