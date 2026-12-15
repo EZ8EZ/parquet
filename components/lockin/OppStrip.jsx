@@ -9,16 +9,31 @@ import { AssumeTile } from "./AssumeTile";
  * dot before his game, a dash for an empty slot. Spans only: it sits inside the
  * opponent sheet's trigger, which carries the spoken summary.
  */
+const initialsOf = (name) =>
+  String(name || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
 function Face({ s, label = false }) {
+  const live = s.key === "live" && !s.assumed;
   return (
     <span
       data-slot-state={s.key}
       data-assumed={s.assumed ?? undefined}
       className={cn(
-        "flex h-7 min-w-0 items-center justify-center gap-px rounded-control figure text-meta font-semibold",
-        s.assumed ? "bg-surface-2 text-ink outline-1 -outline-offset-1 outline-dashed outline-secondary" : s.key === "locked" ? "bg-them-wash text-them-text" : s.key === "final" ? "bg-elevated text-ink" : s.key === "empty" ? "bg-bg text-faint" : "text-muted",
+        "flex h-10 min-w-0 flex-col items-center justify-center rounded-control figure text-meta font-semibold",
+        s.assumed ? "bg-surface-2 text-ink outline-1 -outline-offset-1 outline-dashed outline-secondary" : s.key === "locked" ? "bg-them-wash text-them-text" : s.key === "final" ? "bg-elevated text-ink" : s.key === "empty" ? "bg-bg text-faint" : live ? "bg-surface-2 text-ink" : "text-muted",
       )}
     >
+      {/* D235: whose slot it is, so the row reads as their lineup rather than seven bare numbers */}
+      <span aria-hidden="true" className="flex items-center gap-0.5 text-micro font-semibold tracking-wide text-faint">
+        {live && <span className="size-1.5 rounded-full bg-negative motion-safe:animate-pulse" data-opp-live />}
+        {s.playerId ? initialsOf(s.name) : "—"}
+      </span>
+      <span className="flex items-center gap-px">
       {s.assumed && <PencilLine size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />}
       {!s.assumed && s.key === "locked" && <Lock size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />}
       {s.key === "final" && <Flag size={10} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-secondary" />}
@@ -31,6 +46,7 @@ function Face({ s, label = false }) {
           : {s.name ?? "empty"}, {s.assumed ? `you assumed ${s.assumed === "locked" ? "locked" : "playing on"}` : s.stateLong ?? s.key}
         </span>
       )}
+      </span>
     </span>
   );
 }

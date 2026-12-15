@@ -10138,3 +10138,19 @@ The link to the sheet now says what's there: "Lock lines, who else could beat it
 The old tab links (tonight, calls, options, players, nights) still work as aliases, so saved and shared links land on the right tab.
 
 **Checked.** Vitest passes, including two new tests for `nextCall`, and lint passes. The lock-in, home, week and guide e2e suites pass, 16 tests in total.
+
+## D234. Three numbers the math review caught (2026-12-15)
+
+A mathematician's review of the lock-in model, plus an NBA analytics review, found three figures that were wrong as shown.
+
+- **"Running hot" and "Cooling off" fired too easily.** The cut was the larger of 2.5 points or 10% of his average. For most players that is about one standard deviation, so roughly a third of players got a label with no real change in form. This corrects my own D230 work. A trend is now named only when his last 5 sit two standard errors away from his last n. The gap's spread is sd·√(1/5 − 1/n), because the last 5 are part of the last n. Everything else reads "Steady".
+- **"A later game beats it" ignored his listing.** It used his season play rate for every remaining game, even when he was listed OUT for the next one. "Expected if held" already used the listing, so the two figures beside each other on the card disagreed. Example: OUT next game, 2 games left. The card counted 2 chances; it now counts 1. Now OUT counts 0 for the next game, and Questionable or Doubtful counts the measured listed play rate. Players who aren't listed keep the season rate, which is what the recalibration was fitted on.
+- **"About the same either way" was judged on unrounded numbers.** For example, 52.54% vs 47.57% was greyed as no real difference, even though the card shows 53 vs 48, a 5-point gap. The check now uses the whole percentages the card displays, plus the existing two-standard-error test.
+
+**Left for later (on the roadmap):**
+- "A later game beats it" is not the same as "holding ends above x". Under the rule he can pass up scores between x and his reservation value, so the label overstates the payoff from holding. That could explain the measured overstatement of up to 13 points in the 0.6–0.8 bin. The fix is to relabel or to show P(banked > x | hold), and it comes with the calibration work.
+- The call log records no probabilities. Calibration needs pBeat, k, q and the win-chance pair logged at each snapshot.
+
+## D235. The opponent's row says whose slot it is (2026-12-15)
+
+Under the scoreboard, the opponent's lineup was seven bare numbers. Nothing said whose slot each was, or that three of those games were live. Each slot now shows the player's initials above the score. A slot whose game is in progress gets a pulsing dot on a raised tile, so a live 18.5 no longer looks the same as a settled 15.0. The full names and states stay in the screen-reader text and in the opponent sheet.
