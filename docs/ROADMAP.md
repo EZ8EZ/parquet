@@ -5,10 +5,10 @@ Ranked by impact on that decision, then by cost. Status: `now` (being built), `n
 
 | # | Item | Why it ranks here | Status |
 |---|------|-------------------|--------|
-| 1 | **Up next timeline**: Tonight and Calls merge into one feed in deadline order, with a pinned countdown to the next decision. Six tabs become Up next · Week · History. | Tonight sits first and usually says "every decision point tonight has passed". The decision order is the product. | now (owner approved) |
-| 2 | **Hero clarity**: label the opponent's slot row, and make the score and win chance easier to scan. | The row of 15.0 / 16.5 / 15.5 under the opponent has no label. | now (owner approved) |
-| 3 | **Win chance only when it matters**: the Win % tab folds into each call. Show the lock/hold pair only when the two differ meaningfully. | When you're up 56, every cell reads 98%. The threshold comes from the math review. | now (with 1) |
-| 4 | **Swipe**: swipe a call card to mark "I already locked", swipe between Up next, Week and History, swipe between players in the sheet. | Owner asked for it. Logging a lock becomes one gesture. | next |
+| 1 | **Up next timeline**: Tonight and Calls merge into one feed in deadline order, with a pinned countdown to the next decision. Six tabs become Up next · Week · History. | Tonight sits first and usually says "every decision point tonight has passed". The decision order is the product. | shipped (D233) |
+| 2 | **Hero clarity**: label the opponent's slot row, and make the score and win chance easier to scan. | The row of 15.0 / 16.5 / 15.5 under the opponent has no label. | shipped: opponent row (D235); more hero work next |
+| 3 | **Win chance only when it matters**: the Win % tab folds into each call. Show the lock/hold pair only when the two differ meaningfully. | When you're up 56, every cell reads 98%. The threshold comes from the math review. | shipped: folded in (D233); threshold judged on shown % (D234) |
+| 4 | **Swipe**: swipe a call card to mark "I already locked", swipe between Up next, Week and History, swipe between players in the sheet. | Owner asked for it. Logging a lock becomes one gesture. | shipped: tabs and sheet (D236); swipe-to-lock held back until it has an undo |
 | 5 | **Motion**: a "Locked" stamp when you mark a lock, flip digits when a banked score lands, a live-activity countdown. | Reuses the EZ Bets flip kit (D222). | next |
 | 6 | **History absorbs Report card and Week by week**: "the model's rule vs your calls" leads, and a one-line result appears on the board when the week closes. | Three pages tell one story. The model-vs-you number is the app's strongest hook. | next |
 | 7 | **Terminal mode** (toggle): a dense, monospace "Bloomberg terminal" for lock-in. Every slot, every live number, deadlines, form and win chance in one grid. | Owner asked to see it. Spec from the NBA analytics review. | next |

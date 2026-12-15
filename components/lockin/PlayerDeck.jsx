@@ -3,13 +3,14 @@ import { createContext, useContext, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
+import { useSwipe } from "@/components/ui/useSwipe";
 
 /**
  * One controlled Sheet for every player on the board, with previous / next in its
  * footer so a manager can compare players without closing it. Triggers anywhere on
  * the board open it through context (DeckTrigger). Panels are rendered on the server
  * and passed in; only the open one is mounted. Focus returns to the trigger on close
- * (native modal <dialog>).
+ * (native modal <dialog>). On a phone, swiping the panel sideways pages too (D236).
  */
 const Deck = createContext(null);
 
@@ -28,6 +29,15 @@ export function PlayerDeck({ panels, initialOpen = null, children }) {
   const p = idx >= 0 ? panels[idx] : null;
   const prev = idx > 0 ? panels[idx - 1] : null;
   const next = idx >= 0 && idx < panels.length - 1 ? panels[idx + 1] : null;
+  // D236: swipe left for the next player, right for the previous; the panel slides in from that side
+  const [dir, setDir] = useState(null);
+  const go = (d) => {
+    const to = d === "next" ? next : prev;
+    if (!to) return;
+    setDir(d);
+    setIdx(idx + (d === "next" ? 1 : -1));
+  };
+  const swipe = useSwipe({ onLeft: () => go("next"), onRight: () => go("prev") });
   return (
     <Deck.Provider value={open}>
       {children}
@@ -40,13 +50,15 @@ export function PlayerDeck({ panels, initialOpen = null, children }) {
         footer={
           p && panels.length > 1 ? (
             <nav aria-label="Other players" className="grid w-full grid-cols-2 gap-2">
-              <PageButton panel={prev} dir="prev" onGo={() => setIdx(idx - 1)} />
-              <PageButton panel={next} dir="next" onGo={() => setIdx(idx + 1)} />
+              <PageButton panel={prev} dir="prev" onGo={() => go("prev")} />
+              <PageButton panel={next} dir="next" onGo={() => go("next")} />
             </nav>
           ) : null
         }
       >
-        <div key={p?.id}>{p?.content}</div>
+        <div key={p?.id} {...swipe} data-deck-panel className={dir === "next" ? "slide-from-right" : dir === "prev" ? "slide-from-left" : undefined}>
+          {p?.content}
+        </div>
       </Sheet>
     </Deck.Provider>
   );

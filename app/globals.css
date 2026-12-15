@@ -394,6 +394,39 @@ details[open] > .disclosure-body {
 .swap-in {
   animation: swap-in 220ms var(--ease-out) both;
 }
+/* D236: a swiped-to player slides in from the side the thumb came from */
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.slide-from-right {
+  animation: slide-from-right 240ms var(--ease-out) both;
+}
+.slide-from-left {
+  animation: slide-from-left 240ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-from-right,
+  .slide-from-left {
+    animation: fade-in var(--motion-fast) linear both;
+  }
+}
 @keyframes zoom-in {
   from {
     opacity: 0;

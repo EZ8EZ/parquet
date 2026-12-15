@@ -10154,3 +10154,14 @@ A mathematician's review of the lock-in model, plus an NBA analytics review, fou
 ## D235. The opponent's row says whose slot it is (2026-12-15)
 
 Under the scoreboard, the opponent's lineup was seven bare numbers. Nothing said whose slot each was, or that three of those games were live. Each slot now shows the player's initials above the score. A slot whose game is in progress gets a pulsing dot on a raised tile, so a live 18.5 no longer looks the same as a settled 15.0. The full names and states stay in the screen-reader text and in the opponent sheet.
+
+## D236. Swipe on the lock board (2026-12-15)
+
+- **Between tabs.** On the lock board, swiping a tab panel left opens the next tab (Up next → Week → History), and swiping right goes back. The new panel slides in from the side the thumb moved toward. If the swipe started deep in a long panel, the page scrolls to the top of the new one.
+- **Between players.** In the player sheet, swiping left or right moves to the next or previous player, the same as the footer buttons.
+
+A swipe only counts when the touch moves at least 56px sideways, at least 1.8 times as far sideways as down, within 0.8 seconds. Vertical scrolling is never taken over. Touches that start on charts (tap-to-read SVGs), sliders, inputs or horizontal scroll rails are ignored, so those keep their own gestures. Under reduced motion the slide becomes a fade. The tabs and buttons remain the keyboard and screen-reader route.
+
+**Not done, on purpose:** swiping a call card to mark it locked. A misfired swipe would record a lock you didn't make, and one tap on "I already locked" already does the job (D168). If swipe-to-lock comes later, it needs an undo.
+
+**Checked.** A new e2e test swipes the tabs both ways and checks that a short drag does nothing. It also swipes the sheet to the next player and back. The lock-in suite passes.
