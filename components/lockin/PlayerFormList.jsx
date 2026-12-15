@@ -17,8 +17,9 @@ export function PlayerFormList({ desk }) {
   const byId = new Map(desk.cards.map((c) => [c.playerId, c]));
   const order = [...new Set([...starters, ...desk.cards.map((c) => c.playerId)])].map((id) => byId.get(id)).filter(Boolean);
   return (
-    <div className="pt-3">
-      <h2 className="sr-only">Players</h2>
+    <div className="pt-6">
+      {/* D233: below the nights grid on the Week tab */}
+      <h2 className="mb-2 text-lede font-semibold text-ink">Your players</h2>
       <ul className="divide-y divide-border overflow-hidden rounded-card bg-surface">
         {order.map((c) => {
           const f = playerFormRow(c);

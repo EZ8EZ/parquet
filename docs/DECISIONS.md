@@ -10125,3 +10125,16 @@ The link to the sheet now says what's there: "Lock lines, who else could beat it
 **Result.** On live data the cards measure 840–930px, down from about 1,500.
 
 **Checked.** Vitest and lint pass. The lock-in e2e now checks that the lock lines and rivals are no longer on the card, then finds them in the sheet. The lock-in and home suites pass.
+
+## D233. The lock board runs on a timeline: Up next, Week, History (2026-12-15)
+
+**Why.** The board opened on a "Tonight" tab, which is empty most of the day. A separate Win % tab mostly showed the same 98% on both sides once a matchup was decided. The Players tab sat apart from the week it describes.
+
+**Three tabs now:**
+- **Up next** (the default) leads with the next call that hasn't tipped, in a sticky bar: the player, what's on the table, the decide-by time, and a live countdown. If games are live tonight, the Tonight panel takes the bar's place. The calls follow. The win chance for each call is in a disclosure underneath instead of a tab of its own.
+- **Week** shows the nights of the week, with the players' form list under them as "Your players".
+- **History** is unchanged.
+
+The old tab links (tonight, calls, options, players, nights) still work as aliases, so saved and shared links land on the right tab.
+
+**Checked.** Vitest passes, including two new tests for `nextCall`, and lint passes. The lock-in, home, week and guide e2e suites pass, 16 tests in total.

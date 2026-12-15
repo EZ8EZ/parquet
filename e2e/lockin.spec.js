@@ -19,9 +19,10 @@ test.describe("lock-or-hold board", () => {
     await expect(board).toHaveAttribute("data-status", "in_season");
     await expect(page.getByText("Sample week, invented players")).toBeVisible();
     await expect(board.locator('ol[aria-label="Your starting slots this week"] > li')).toHaveCount(7);
-    // Tonight opens first: the next listed start as a deadline, with a ticking countdown
-    await expect(page.getByRole("tab", { name: /Tonight/ })).toHaveAttribute("aria-selected", "true");
-    // D178: all six tabs fit the 390px screen; none runs off the edge
+    // D233: Up next opens first, and while tonight has calls it leads with tonight's run-through
+    await expect(page.getByRole("tab", { name: /Up next/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab")).toHaveCount(3);
+    // D178: the tabs fit the 390px screen; none runs off the edge
     const rail = page.getByRole("tablist", { name: "Lock-in views" });
     expect(await rail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     // (0.95: the rail clips the active underline's 1px overhang, which reads as a sliver out of view)
@@ -42,7 +43,7 @@ test.describe("lock-or-hold board", () => {
     await tonight.getByText("How tonight's order is worked out").click();
     await expect(tonight).toContainText("+0.88");
     await expect(tonight).toContainText("listed start time");
-    await page.getByRole("tab", { name: /Calls/ }).click();
+    await page.getByRole("tab", { name: /Up next/ }).click();
     await expect(board.locator('li[data-call="then_start"]').first()).toContainText(/Then start Ike Novak at C/);
     const holden = board.locator("#lk-lk02");
     await expect(holden).toContainText("31.5");
@@ -84,7 +85,7 @@ test.describe("lock-or-hold board", () => {
     await page.goBack();
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     // the open tab stays in the URL without a round trip (D169), so the back button keeps it
-    await expect(page).toHaveURL(/\/lockin\?tab=calls$/);
+    await expect(page).toHaveURL(/\/lockin\?tab=next$/);
     await page.getByRole("tab", { name: "Week" }).click();
     await expect(page.getByRole("table", { name: /games this week/ })).toBeVisible();
     await page.locator("#lockin-method summary").click();
@@ -102,7 +103,7 @@ test.describe("lock-or-hold board", () => {
     await expect(board.locator('ol[aria-label="Your starting slots this week"] > li')).toHaveCount(7);
     // state lives in the tiles: no "0.0" for a player who has not played
     await expect(board.locator('[data-slot-state="yet"]').first()).not.toContainText("0.0");
-    await page.getByRole("tab", { name: /^Calls/ }).click();
+    await page.getByRole("tab", { name: /^Up next/ }).click();
     const panel = page.getByRole("tabpanel");
     // each lock-or-hold call is a card with the model's lean and the rough win chance both ways
     await expect(panel).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
@@ -113,7 +114,7 @@ test.describe("lock-or-hold board", () => {
     await expect(move).toContainText(/Then start Ike Novak at C from Fri 7:30 PM/);
     await expect(move).toContainText(/by Fri 7:20 PM · tips 7:30/);
     await expect(move).toContainText(/If Eli Brandt's score tonight is under 16\.9/);
-    for (const name of ["Players", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
+    for (const name of ["Up next", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
     await panel.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
     await expect(page.locator("dialog[open]")).toContainText("Boom or bust");
     await page.keyboard.press("Escape");
@@ -287,7 +288,8 @@ test.describe("lock-or-hold board", () => {
     await expect(lines).toContainText(/any score|listed out|[\d.]+\+/);
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
-    await page.getByRole("tab", { name: "Players" }).click();
+    // D233: the players' form sits under the nights grid on the Week tab
+    await page.getByRole("tab", { name: "Week" }).click();
     const first = page.getByRole("button", { name: /Charts and past games$/ }).first();
     await expect(first).toBeVisible();
     await first.click();
@@ -296,13 +298,14 @@ test.describe("lock-or-hold board", () => {
     expectNoConsoleErrors(guard);
   });
 
-  test("/lockin: every option in the Win % tab, the lock history, and boom/bust in the player sheet", async ({ page }) => {
+  test("/lockin: every option in the win chance table, the lock history, and boom/bust in the player sheet", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/lockin?tab=options");
     const board = page.locator('[data-lockin-board="full"]');
     await expect(board.locator("[data-matchup]")).toHaveAttribute("data-matchup", "win");
-    await expect(page.getByRole("tab", { name: /Win %/ })).toHaveAttribute("aria-selected", "true");
+    // D233: the old Win % address opens Up next with the win chance table unfolded
+    await expect(page.getByRole("tab", { name: /Up next/ })).toHaveAttribute("aria-selected", "true");
     const table = board.locator('[data-whatif="full"]');
     // one row per call, three cells each; exactly one cell per row is the model's call
     const rows = table.locator("tbody tr");
@@ -340,7 +343,7 @@ test.describe("lock-or-hold board", () => {
     await expect(card.locator("[data-scorecard-calls]")).not.toContainText(/Recording since/);
     await expect(card.getByText(/Recording since/)).toBeHidden();
     await expect(card.locator("[data-scorecard-season]")).toContainText(/Across 3 finished weeks/);
-    await page.getByRole("tab", { name: /Calls/ }).click();
+    await page.getByRole("tab", { name: /Up next/ }).click();
     const holden = board.locator("#lk-lk02");
     // win chances sit beside the lean (which rests on points) as information
     await expect(holden.locator("[data-win-compare]")).toContainText("Rough win chance");
