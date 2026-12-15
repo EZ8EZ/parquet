@@ -2,6 +2,15 @@
 
 Lessons from past tasks, newest first. Read before starting; append when done.
 
+## 2026-12-15 (consensus dynasty ranking, D241)
+- Run an EM/weighting spec on the live data before trusting it. Written as specced (residuals against the full θ, weights 1/σ²), the weighted median handed the heaviest source zero residuals, σ hit the floor and Sleeper's ADP took 397 of ~430 weight: the "consensus" was a copy of one list. Leave-one-out residuals, from the OTHER sources' observed cells only (imputed cells carry the full θ back in), fixed it. A synthetic test pins it, and I checked it fails with the fix reverted.
+- Synthetic noise built from `(r * 7 + k) % 5` is degenerate: the median of three cyclic offsets landed on the truth for 3 of 5 players. Use a sin-hash or similar continuous deterministic noise.
+- `valuePlayer` prices unknown players at the placeholder rank 260, so 1,154 of 1,646 "valued" players sit above real rank-300 players. Any ordinal built from `value` must drop `marketRank == null && !productionBacked`. That quirk is still live in the valuation: flagged, not fixed.
+- Pages over 2 MB (Hashtag Basketball is 3.7 MB) do not fit Next's fetch cache: download `no-store` and `unstable_cache` the parsed rows. Throw inside the cached function on failure so a failure is never cached for a day.
+- Passing an un-awaited promise from a server page into a client component, with `use()` inside a local `<Suspense>`, streams slow outside data into an interactive builder without blocking it. The promise must never reject (`.catch(() => null)`).
+- A temporary vitest file under lib/ with `process.env.LEAGUE_PROVIDER = "sleeper"` and a dynamic import is the quickest live probe of the corpus (it needs `pnpm db:generate` once in a fresh worktree). Run it with `--reporter=verbose` or console output is swallowed. Delete the folder before committing.
+- `cat > file 2>/dev/null;` with no heredoc waits on stdin and hangs the shell for 2 minutes. Pass `< /dev/null` to long vitest runs too.
+
 ## 2026-12-07 (guide design language into the live UI, D198)
 - A fresh worktree has no node_modules and no generated Prisma client: `pnpm install --frozen-lockfile` then `DATABASE_URL=<placeholder> pnpm db:generate`, and restart the dev server afterwards (it caches the failed module; identical PNG sizes across routes were the tell).
 - The fixture's roster 6 has no matchup ("No matchup this week"); shoot the lock board with roster 1. The brief's cookie was for the guide, not the board.
