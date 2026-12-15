@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
-// Lock Lab (D220; was Numbers, D166, D167, public since D188): the stats Sleeper can't show.
+// Lock Lab (D220; was Numbers, D166, D167; public D188-D230, behind the password again since D231).
 test.describe("Lock Lab", () => {
   test("the scatter, a player card behind every dot, search and leaders; the full board one tap away", async ({ page }) => {
     const guard = watchConsole(page);
