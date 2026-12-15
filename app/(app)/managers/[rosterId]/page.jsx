@@ -8,6 +8,8 @@ import { titleSummariesByOwner } from "@/lib/dossier/titles";
 import { getPrincipals } from "@/lib/principals";
 import { partnerIdentity } from "@/lib/dossier/partners";
 import { scheduleLuckForRoster } from "@/lib/metrics/scheduleLuck";
+import { loadArchiveResults } from "@/lib/archive/load";
+import { headToHead } from "@/lib/archive/headToHead";
 import { windowLabel, windowsByRoster } from "@/lib/metrics/window";
 import { dealHref, managerDealsHref } from "@/lib/tradegraph/url";
 import { buybacksByRoster, pickDepartures } from "@/lib/agency";
@@ -31,8 +33,11 @@ export default async function ManagerDetailPage({ params }) {
   if (!h.rostersById.has(rosterId)) notFound();
   const principals = await getPrincipals(h);
   const d = buildDossier(h, rosterId, principals);
-  const luck = await scheduleLuckForRoster(h, principals, rosterId);
+  const [luck, archive] = await Promise.all([scheduleLuckForRoster(h, principals, rosterId), loadArchiveResults(h.chain)]);
   const p = d.profile;
+  // D229: all-time head-to-head from the archive's official winners, credited to the person.
+  const h2h = archive && p.userId ? headToHead(archive, principals.ownerAt, p.userId) : [];
+  const recStr = (w, l, t) => `${w}-${l}${t ? `-${t}` : ""}`;
   const tradesData = p.tradesBySeason.map((s) => ({
     label: s.season,
     value: s.count,
@@ -169,6 +174,42 @@ export default async function ManagerDetailPage({ params }) {
         </>
       ) : (
         <p className="text-note text-muted">No completed games on record.</p>
+      )}
+      {h2h.length > 0 && (
+        <>
+          <SectionHeader title="Head to head" />
+          <List aria-label="Head to head">
+            {h2h.map((r) => {
+              const t = partnerIdentity(h, principals, r);
+              const playoffs = r.playoffWins + r.playoffLosses;
+              const last = r.last.result === "W" ? "won" : r.last.result === "L" ? "lost" : "tied";
+              return (
+                <li key={r.ownerId}>
+                  <ListRow
+                    href={t.href}
+                    aria-label={`Dossier: ${t.name}`}
+                    avatar={
+                      <TeamAvatar
+                        name={t.name}
+                        avatarId={t.avatarId}
+                        teamLogoUrl={t.teamLogoUrl}
+                        size="sm"
+                        isMe={!t.isFormer && h.me.rosterId === r.rosterId}
+                      />
+                    }
+                    title={t.name}
+                    meta={`Last: ${last}, ${r.last.label}`}
+                    value={recStr(r.wins, r.losses, r.ties)}
+                    valueSub={playoffs ? `${recStr(r.playoffWins, r.playoffLosses, 0)} playoffs` : undefined}
+                  />
+                </li>
+              );
+            })}
+          </List>
+          <p className="mt-2 text-note text-muted">
+            Winners from the official standings, not Sleeper&apos;s re-served scores.
+          </p>
+        </>
       )}
       {p.afterLoss && p.afterLoss.total > 0 && (
         <Card pad="sm" className="mt-2">
