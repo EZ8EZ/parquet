@@ -10350,3 +10350,27 @@ Still a title and one line each (≤110 characters, tested).
   - the lock-in, nav and home suites pass.
 - Unit tests pass.
 - After the change, the zoom audit is clean on all four pages.
+
+## D245. No placeholder prices: an unknown player is unranked, not #260 (2026-12-15)
+
+**What changed.** When the model had no rank of any kind for a player, it priced him as if he were ranked #260. "No rank of any kind" means no in-league production, no market ordinal and no Sleeper search rank. Now that player is `unranked`: rank null, value 0, every multiplier neutral, market source `"none"`.
+
+**Why.** The consensus work (D241) found that the placeholder did real damage. Measured on the live league on 2026-12-15:
+- 1,154 players were priced on the placeholder, all of them unknown free agents.
+- Their prices sorted above 206 genuinely ranked players.
+- Example: Jarace Walker, market rank 318, priced at 9, sat beneath strangers priced at 12 to 26.
+
+An invented rank is a fabricated number, and D19 already says the model states a fallback rather than inventing one.
+
+**What did not change.**
+- No rostered player was on the placeholder: 0 of the 260 rostered players. So no roster value, trade value, grade or tier moved.
+- Rookies are unaffected. The rookie prior (D118) reorders players who already hold a market ordinal, so a ranked rookie keeps his rank.
+
+**Downstream.**
+- /values already drops rows at value 0.
+- The market-gap view and the roster rank chips already skip a null rank.
+- The consensus "Ours" ordinal no longer needs its own workaround. It now filters on `unranked`, and keeps the zero filter as well.
+
+**Checked by.**
+- New unit tests: an unranked player is priced 0 with rank null, and never sorts above a real player at rank 400.
+- The full vitest suite and lint pass.
