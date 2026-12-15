@@ -444,6 +444,17 @@ details[open] > .disclosure-body {
 [data-reveal][data-armed]:not([data-live]) .bar-grow {
   transform: scaleX(0);
 }
+/* D230: SVG bars rise from their baseline when a chart first shows */
+.bar-grow-y {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bar-rise 520ms var(--ease-out) both;
+}
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .open-in,
   details[open] > .disclosure-body,
@@ -460,6 +471,9 @@ details[open] > .disclosure-body {
   .tab-ind-glide,
   .disclosure-chevron {
     transition: none;
+  }
+  .bar-grow-y {
+    animation: none;
   }
 }
 

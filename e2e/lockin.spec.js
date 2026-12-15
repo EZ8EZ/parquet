@@ -376,6 +376,12 @@ test.describe("lock-or-hold board", () => {
     await page.goto("/lockin?open=lk02");
     await expect(page.locator("dialog[open]")).toBeVisible();
     expect(axeList(await new AxeBuilder({ page }).analyze())).toEqual([]);
+    // D230: the Form tab's read (trend, three figures, the hit rate) and its bars
+    const sheet = page.locator("dialog[open]");
+    await sheet.getByRole("tab", { name: "Form" }).click();
+    await expect(sheet.locator("[data-form-read]")).toContainText(/last 5/);
+    await expect(sheet.locator("[data-form-hit]")).toContainText(/Beat the 31\.5 on the table in \d+ of \d+/);
+    expect(axeList(await new AxeBuilder({ page }).analyze())).toEqual([]);
     await page.keyboard.press("Escape");
     // Closing pops the history entry the sheet pushed (components/ui/Sheet.jsx), and
     // history.back() is asynchronous: wait for it to land, or the next goto races it.
