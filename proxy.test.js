@@ -84,7 +84,7 @@ describe("focus mode (PARQUET_FULL_ACCESS_PASSWORD)", () => {
   });
   it("sends a public visitor on Max PF, Report card and Trades to /teams?next= (owner's choice, D188)", async () => {
     await withPw(async () => {
-      for (const path of ["/numbers", "/max-pf", "/report-card?week=5", "/trades", "/trades/1408259317710295040", "/beta"]) {
+      for (const path of ["/odds", "/numbers", "/max-pf", "/report-card?week=5", "/trades", "/trades/1408259317710295040", "/beta"]) {
         const loc = new URL((await proxy(request(path, "3"))).headers.get("location"));
         expect(loc.pathname, path).toBe("/teams");
         expect(loc.searchParams.get("next"), path).toBe(path);
@@ -93,7 +93,7 @@ describe("focus mode (PARQUET_FULL_ACCESS_PASSWORD)", () => {
   });
   it("leaves the public pages, the picker and the claim link open", async () => {
     await withPw(async () => {
-      for (const path of ["/lockin", "/lockin?tab=players", "/odds", "/recap", "/teams", "/teams?next=/max-pf", "/claim"]) {
+      for (const path of ["/lockin", "/lockin?tab=players", "/recap", "/teams", "/teams?next=/max-pf", "/claim"]) {
         const res = await proxy(request(path, "3"));
         expect(res.headers.get("location"), path).toBeNull();
       }
@@ -156,7 +156,7 @@ describe("view as public (D188): a preview that keeps the password", () => {
         expect(loc.pathname, path).toBe("/teams");
         expect(loc.searchParams.get("next"), path).toBe(path);
       }
-      expect((await proxy(await full("/odds", "1"))).headers.get("location")).toBeNull();
+      expect((await proxy(await full("/recap", "1"))).headers.get("location")).toBeNull();
       expect(new URL((await proxy(await full("/", "1"))).headers.get("x-middleware-rewrite")).pathname).toBe("/lockin");
     });
   });

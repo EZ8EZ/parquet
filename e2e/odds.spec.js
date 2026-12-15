@@ -36,15 +36,12 @@ test.describe("EZ Bets", () => {
     expectNoConsoleErrors(guard);
   });
 
-  // D197: no "to make the playoffs"; the public sees champion, No. 1 seed, last to win a title and (D226) the No. 1 pick
-  test("markets: no playoffs line; public sees four markets, the unlocked view adds first to two and the schedule", async ({ page }) => {
+  // D197: no "to make the playoffs". D237: EZ Bets is behind the password, so a public visitor is sent to the picker
+  test("markets: no playoffs line; behind the password since D237, with first to two and the schedule", async ({ page }) => {
     await primeLens(page, 1, { full: false });
     await page.goto("/odds");
+    await expect(page).toHaveURL(/\/teams\?next=%2Fodds/);
     const ids = async () => page.locator("[data-odds-market]").evaluateAll((els) => els.map((e) => e.getAttribute("data-odds-market")));
-    expect(await ids()).toEqual(["champion", "top-seed", "last-to-win", "first-pick"]);
-    await expect(page.locator("[data-odds-sos]")).toHaveCount(0);
-    await page.getByText("How these lines are set").click();
-    await expect(page.getByText("first to two", { exact: false })).toHaveCount(0);
 
     await page.context().clearCookies();
     await primeLens(page, 1);

@@ -7,7 +7,7 @@ test.describe("How-to guide", () => {
   test("opens once on a first visit, walks the cards, and stays shut after", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page, 6, { full: false, guide: true });
-    await page.goto("/odds");
+    await page.goto("/recap");
     const sheet = page.getByRole("dialog", { name: "How to" });
     await expect(sheet).toBeVisible();
     await expect(sheet.locator("[data-guide-step]")).toHaveAttribute("data-guide-step", "lockin");
@@ -25,7 +25,7 @@ test.describe("How-to guide", () => {
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(sheet).toBeHidden();
     await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "EZ Bets" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(page.getByRole("dialog", { name: "How to" })).toBeHidden();
     expectNoConsoleErrors(guard);
   });
