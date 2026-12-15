@@ -5,8 +5,8 @@
  * "How to" row or the header's "?" (GUIDE_EVENT). The drawings are small mock-ups in the app's own
  * tokens, not screenshots, so they never go stale; they are decorative (aria-hidden).
  */
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ExternalLink, Lock } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ExternalLink, Lock, SlidersHorizontal } from "lucide-react";
 import { GUIDE_COOKIE, GUIDE_EVENT, guideSeen, guideSteps, shouldAutoOpen } from "@/lib/guide";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
@@ -52,16 +52,63 @@ function MockSlot({ label, value, state }) {
   );
 }
 
+/** The scoreboard as the lock board draws it (D238): projected finish big, banked small, then the win bar. */
 function WinBar() {
   return (
     <div className="w-full max-w-64">
-      <div className="flex items-baseline justify-between px-1">
-        <span className="text-note text-secondary">Win chance</span>
-        <span className="figure text-lede font-bold text-ink">64%</span>
+      <div className="flex items-end justify-between px-1">
+        <span className="flex flex-col">
+          <span className="figure text-lede font-bold leading-none text-ink">118</span>
+          <span className="mt-1 text-micro text-secondary">
+            <span className="figure font-semibold text-ink">68.0</span> banked
+          </span>
+        </span>
+        <span className="figure text-lede font-bold text-accent-text">64%</span>
+        <span className="flex flex-col items-end">
+          <span className="figure text-lede font-bold leading-none text-ink">109</span>
+          <span className="mt-1 text-micro text-secondary">
+            <span className="figure font-semibold text-ink">74.5</span> banked
+          </span>
+        </span>
       </div>
-      <div className="mx-1 mt-2 h-2 overflow-hidden rounded-full bg-them-wash">
+      <div className="mx-1 mt-2.5 h-2 overflow-hidden rounded-full bg-them-wash">
         <div className="h-full w-[64%] rounded-full bg-accent" />
       </div>
+    </div>
+  );
+}
+
+/** The lock board's three tabs, with a finger sliding across to show they swipe. */
+function MockTabs() {
+  return (
+    <div className="w-full max-w-64">
+      <div className="flex rounded-full bg-surface p-1 text-micro font-semibold">
+        <span className="flex-1 rounded-full bg-accent py-1.5 text-center text-accent-ink">Up next</span>
+        <span className="flex-1 py-1.5 text-center text-secondary">Week</span>
+        <span className="flex-1 py-1.5 text-center text-secondary">History</span>
+      </div>
+      <div className="relative mx-auto mt-4 flex h-8 w-40 items-center justify-between text-secondary">
+        <ChevronLeft size={16} />
+        <span className="guide-swipe absolute left-1/2 top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/30 ring-2 ring-accent" />
+        <ChevronRight size={16} />
+      </div>
+    </div>
+  );
+}
+
+/** What if: the button, two presets, and the win chance it moves. */
+function MockWhatIf() {
+  return (
+    <div className="flex w-full max-w-64 flex-col items-center gap-2">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-micro font-semibold text-accent-text">
+        <SlidersHorizontal size={13} />
+        What if
+      </span>
+      <span className="rounded-full bg-accent-wash px-3 py-1.5 text-micro font-semibold text-accent-text ring-1 ring-inset ring-accent-edge">Lock my 3 scores as they stand</span>
+      <span className="rounded-full bg-surface px-3 py-1.5 text-micro font-semibold text-secondary">Their 2 unknown: all locked</span>
+      <span className="figure text-note font-semibold text-ink">
+        52% <span className="text-secondary">→</span> <span className="text-accent-text">64%</span>
+      </span>
     </div>
   );
 }
@@ -108,6 +155,8 @@ function Drawing({ id }) {
       </span>
     );
   }
+  if (id === "board") return <MockTabs />;
+  if (id === "whatif") return <MockWhatIf />;
   if (id === "win") return <WinBar />;
   if (id === "more") {
     return (
@@ -167,6 +216,18 @@ export function HowToGuide({ hasTeam, full, pathname, sleeperHref = null }) {
   }, []);
 
   const i = Math.min(at, steps.length - 1);
+  // the cards swipe like the lock board's tabs: sideways past 48px, and clearly more sideways than down
+  const swipe = useRef(null);
+  const onSwipeEnd = (e) => {
+    const s0 = swipe.current;
+    swipe.current = null;
+    if (!s0) return;
+    const dx = e.clientX - s0.x;
+    const dy = e.clientY - s0.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && i < steps.length - 1) setAt(i + 1);
+    if (dx > 0 && i > 0) setAt(i - 1);
+  };
   const step = steps[i];
   const icon = step.id === "more" ? null : iconForSurface(step.href);
   const last = i === steps.length - 1;
@@ -208,7 +269,14 @@ export function HowToGuide({ hasTeam, full, pathname, sleeperHref = null }) {
         </div>
       }
     >
-      <div data-guide-step={step.id} className="pb-2">
+      <div
+        key={step.id}
+        data-guide-step={step.id}
+        className="swap-in touch-pan-y pb-2"
+        onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY })}
+        onPointerUp={onSwipeEnd}
+        onPointerCancel={() => (swipe.current = null)}
+      >
         <div aria-hidden="true" className="flex h-40 items-center justify-center rounded-card bg-[radial-gradient(120%_90%_at_50%_0%,var(--color-accent-wash),transparent_70%)] px-4">
           <Drawing id={step.id} />
         </div>

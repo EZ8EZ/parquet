@@ -65,6 +65,14 @@ test.describe("lock-or-hold board", () => {
     await sheet.locator("[data-next-game-chart] button").first().click();
     await expect(sheet.locator("[data-next-game-chart] button").first()).toHaveAttribute("aria-pressed", "true");
     await expect(sheet.locator("[data-next-game-readout]")).toContainText(/\+ pts: 100%/);
+    // D244: on a phone a fingertip covers two columns, so the plot scrubs: slide right and the readout follows
+    const plot = await sheet.locator("[data-next-game-chart] [data-scrub]").boundingBox();
+    await page.mouse.move(plot.x + plot.width * 0.1, plot.y + plot.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(plot.x + plot.width * 0.9, plot.y + plot.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(sheet.locator("[data-next-game-readout]")).not.toContainText(/\+ pts: 100%/);
+    await expect(sheet.locator("[data-next-game-chart] button").last()).toHaveAttribute("aria-pressed", "true");
     await sheet.getByRole("tab", { name: "Week" }).click();
     await expect(sheet.getByText("History only")).toBeVisible();
     await sheet.getByRole("tab", { name: "Form" }).click();
