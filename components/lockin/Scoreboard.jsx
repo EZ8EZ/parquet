@@ -39,13 +39,39 @@ function RoughBody({ desk }) {
   );
 }
 
-function Side({ team, banked, sub, right = false, isMe = false }) {
+/**
+ * One team's side (D238): the projected final is the big number, because it is the one that moves
+ * when you lock, hold or try a what-if; the banked score sits under it with a thin bar for how much
+ * of the projection is already in the bank. Without a projection the banked score stays big.
+ */
+function Side({ team, banked, projected, record, right = false, isMe = false }) {
+  const proj = Number.isFinite(projected) ? Math.round(projected) : null;
+  const share = proj && Number.isFinite(banked) ? Math.max(0, Math.min(1, banked / proj)) : null;
   return (
-    <div className={cn("flex min-w-0 flex-col gap-0.5", right && "items-end text-right")}>
+    <div className={cn("flex min-w-0 flex-col gap-0.5", right && "items-end text-right")} data-side={isMe ? "mine" : "theirs"}>
       <TeamAvatar name={team.name} avatarId={team.avatarId} teamLogoUrl={team.teamLogoUrl} size="sm" isMe={isMe} />
-      <span className="mt-1 text-meta font-semibold text-muted">{isMe ? "You" : team.name}</span>
-      <span className="figure text-score font-bold text-ink">{banked == null ? "—" : fmt(banked)}</span>
-      <span className="text-micro text-secondary">{sub}</span>
+      <span className="mt-1 max-w-full text-meta font-semibold text-muted [overflow-wrap:anywhere]">{isMe ? "You" : team.name}</span>
+      {proj != null ? (
+        <>
+          <span className="figure text-score font-bold text-ink" data-projected>
+            {proj}
+            <span className="sr-only"> projected</span>
+          </span>
+          <span className="text-micro text-secondary">
+            <span className="figure font-semibold text-ink" data-banked>{banked == null ? "—" : fmt(banked)}</span> banked{record ? ` · ${record}` : ""}
+          </span>
+          {share != null && (
+            <span aria-hidden="true" className="mt-0.5 h-[3px] w-14 overflow-hidden rounded-full bg-surface-2">
+              <span className={cn("block h-full rounded-full", isMe ? "bg-accent" : "bg-them")} style={{ width: `${Math.round(share * 100)}%`, marginLeft: right ? "auto" : undefined }} />
+            </span>
+          )}
+        </>
+      ) : (
+        <>
+          <span className="figure text-score font-bold text-ink">{banked == null ? "—" : fmt(banked)}</span>
+          <span className="text-micro text-secondary">banked{record ? ` · ${record}` : ""}</span>
+        </>
+      )}
     </div>
   );
 }
@@ -142,7 +168,7 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
         </div>
       )}
       <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
-        <Side team={v.me} banked={v.me.banked} sub={record ? `banked · ${record}` : "banked"} isMe />
+        <Side team={v.me} banked={v.me.banked} projected={v.me.range?.mean} record={record} isMe />
         <div className="relative isolate pt-1 text-center">
           {/* D198: the how-to guide's stage, a soft violet pool the hero figure sits on */}
           <span aria-hidden="true" className="pointer-events-none absolute -inset-x-8 -inset-y-3 -z-10 bg-[radial-gradient(closest-side,var(--color-accent-wash),transparent)]" />
@@ -168,6 +194,8 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
                   <RoughBody desk={desk} />
                 </Sheet>
               </div>
+              {/* D238: the what-if sits under the number it changes, not at the foot of the card */}
+              <WhatIfPanel compact mine={withChoices(slotTiles(desk), desk, "mine")} theirs={withChoices(v.oppSlots, desk, "theirs")} themName={them.name} />
             </>
           ) : (
             <p className="pt-2 text-note font-semibold text-muted" data-win-prob="unknown">
@@ -177,7 +205,7 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
             </p>
           )}
         </div>
-        <Side team={them} banked={them.banked} sub={them.record ? `banked · ${them.record}` : "banked"} right />
+        <Side team={them} banked={them.banked} projected={them.range?.mean} record={them.record} right />
       </div>
 
       {pctNum != null && (
@@ -187,14 +215,6 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
           <span className="absolute inset-y-0 w-8 -translate-x-1/2 bg-gradient-to-r from-accent to-them blur-[3px]" style={{ left: `${pctNum}%` }} />
         </div>
       )}
-      <div className="mt-1.5 flex justify-between text-meta text-secondary">
-        <span>
-          Projected <span className="figure font-bold text-ink">{v.me.range ? Math.round(v.me.range.mean) : "—"}</span>
-        </span>
-        <span>
-          <span className="figure font-bold text-ink">{them.range ? Math.round(them.range.mean) : "—"}</span> projected
-        </span>
-      </div>
 
       <div className="mt-3">{slots}</div>
 
@@ -218,7 +238,7 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
         <OpponentBody v={v} desk={desk} />
       </Sheet>
       <OppStrip slots={withChoices(v.oppSlots, desk, "theirs")} />
-      <WhatIfPanel mine={withChoices(slotTiles(desk), desk, "mine")} theirs={withChoices(v.oppSlots, desk, "theirs")} themName={them.name} />
+      {pctNum == null && <WhatIfPanel mine={withChoices(slotTiles(desk), desk, "mine")} theirs={withChoices(v.oppSlots, desk, "theirs")} themName={them.name} />}
       {footer}
     </section>
   );

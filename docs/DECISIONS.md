@@ -10175,3 +10175,20 @@ A swipe only counts when the touch moves at least 56px sideways, at least 1.8 ti
 **Checked.**
 - Vitest passes; the tests with hard-coded decide-by clock times were moved to the 5-minute times.
 - The odds, guide, nav, lockin, home and week e2e suites pass (37 tests).
+
+## D238. The scoreboard leads with the projection; the what-if moves under the win chance (2026-12-15)
+
+**Projected final is the big number (owner).** Each side's big figure is now the projected final, because that's the number that moves when you lock, hold or try a what-if. The banked score sits under it ("126.5 banked · 2-6"), with a thin bar showing how much of the projection is already in the bank. The separate "Projected 208 / 159 projected" row under the win bar is gone; it would only repeat the big numbers. Without a projection, the banked score stays big as before.
+
+**The opponent's row has photos, like yours (owner).** It replaces D235's initials with the same player photo your tiles use. The live dot moves to the tile's corner.
+
+**What if moves to sit under the win chance.** It used to be a full-width button at the foot of the card, far from the number it changes, and easy to read as an unrelated feature. It's now a small "What if" button in the centre column, under "to win · rough". The panel also opens with one-tap presets for the questions people actually ask:
+- "Their N unknown: all locked" and "Their N unknown: all playing on". Sleeper never says what the opponent locked, so the gap between these two is the honest spread of the matchup.
+- "Lock my N scores as they stand".
+- "Back to the model".
+
+The presets only set the rows; nothing changes until Apply, so a tap can't silently change the board.
+
+**Checked.** The lock-in, home and week e2e suites pass. The scoreboard test now checks the projected and banked figures, and the what-if test opens the panel from its new place and uses a preset.
+
+**Also in this change:** persona definitions for the lock-in mathematician and the NBA analyst (`.claude/agents/`), and their notebooks (`docs/agents/`). Future instances read the notebook first and add to it.

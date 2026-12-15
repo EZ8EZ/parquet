@@ -167,7 +167,9 @@ test.describe("lock-or-hold board", () => {
     await expect(matchup).toContainText("to win");
     await expect(matchup).toContainText("rough");
     await expect(matchup).toContainText("banked");
-    await expect(matchup).toContainText("Projected");
+    // D238: the projected final is the big number on each side, the banked score under it
+    await expect(matchup.locator('[data-side="mine"] [data-projected]')).toHaveText(/^\d+ projected$/);
+    await expect(matchup.locator('[data-side="theirs"] [data-banked]')).toHaveText(/^[\d.]+$/);
     // first screen: the week heading, the win chance, both rows, Tonight
     // D156: the heading is for screen readers; the visible line is the week and as-of time
     await expect(page.getByRole("heading", { level: 1, name: "Lock or Hold" })).toHaveCount(1);
@@ -293,8 +295,11 @@ test.describe("lock-or-hold board", () => {
     await primeLens(page);
     await page.goto("/");
     const before = await page.locator("[data-win-prob]").first().innerText();
-    await page.getByRole("button", { name: /^What if… lock players or type scores/ }).click();
+    // D238: the what-if sits under the win chance it changes
+    await page.getByRole("button", { name: /^What if ?: lock players or type scores/ }).click();
     const panel = page.locator("dialog[open] [data-whatif-panel]");
+    // quick what-ifs set the rows; nothing applies until Apply
+    await panel.locator('[data-whatif-preset="model"]').click();
     const row = panel.locator("li").first();
     await row.getByRole("button", { name: "Locked" }).click();
     await row.locator("input").fill("0");
