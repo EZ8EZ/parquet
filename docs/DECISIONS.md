@@ -10080,3 +10080,17 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
 **Closed cards.** Lock and hold rows carry a one-line form summary, shown on the call list and on the decision hero.
 
 **Checked.** Vitest covers `pollDelay`, the bars and reference line, and `formSummary`, including thin data and the hot case. The lock-in e2e now opens the Form tab and runs axe on it.
+
+## D231. Lock Lab goes back behind the password (2026-12-15)
+
+**Why.** The owner's test for a public page: does it help a manager decide, this week, whether to lock or hold? Lock Lab is an interesting stats page, but it doesn't pass that test yet. It ranks players by the format, not by your decision tonight.
+
+**What changed.**
+- The public pages are now Lock or Hold, EZ Bets and the Season recap.
+- `/numbers` is listed under Beta's New section, and a visitor without the password is sent to the team picker.
+- The public pages that linked to Lock Lab now link elsewhere:
+  - EZ Bets now links to the recap.
+  - The recap now links to the lock board.
+  - The guide's "Also here" card now shows the recap.
+
+**Checked.** Vitest passes, including tests that keep every link on a public page pointing at another public page. The nav, Lock Lab and guide e2e suites pass.
