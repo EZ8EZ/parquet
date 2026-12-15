@@ -10165,3 +10165,13 @@ A swipe only counts when the touch moves at least 56px sideways, at least 1.8 ti
 **Not done, on purpose:** swiping a call card to mark it locked. A misfired swipe would record a lock you didn't make, and one tap on "I already locked" already does the job (D168). If swipe-to-lock comes later, it needs an undo.
 
 **Checked.** A new e2e test swipes the tabs both ways and checks that a short drag does nothing. It also swipes the sheet to the next player and back. The lock-in suite passes.
+
+## D237. Decide five minutes before tip; EZ Bets moves to Beta (2026-12-15)
+
+**Decide-by is 5 minutes before tip, not 10 (owner).** `DECIDE_BUFFER_MIN` drives every "By 7:25 PM" line, the Up next countdown, Tonight, the scorebug and the ntfy alerts, so one constant changed them all. Lineups and inactives land about 30 minutes before tip, so 5 minutes still leaves time to act in Sleeper and gives up less information. The engine's own deadlines, sequencing and swap thresholds stay at the tip, as before.
+
+**EZ Bets is behind the password (owner).** The public set is now Lock or Hold and the Season recap. EZ Bets joins Beta's New row, next to Lock Lab. A public visitor who opens /odds is sent to the picker with `?next=`. The recap's onward links no longer point to /odds, and the guide's "Also here" card follows the public list on its own. The Beta card now names EZ Bets.
+
+**Checked.**
+- Vitest passes; the tests with hard-coded decide-by clock times were moved to the 5-minute times.
+- The odds, guide, nav, lockin, home and week e2e suites pass (37 tests).

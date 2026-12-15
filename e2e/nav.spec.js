@@ -40,14 +40,14 @@ test("with the password, the menu holds the public pages then Beta, lit on an ol
 
 test("a public visitor sees no Beta tab, and a page behind the password sends them to the picker", async ({ page }) => {
   await primeLens(page, 1, { full: false });
-  await page.goto("/odds");
+  await page.goto("/recap");
   const dialog = await openMenu(page);
   for (const r of menuRows(false)) {
     await expect(dialog.getByRole("link", { name: new RegExp(`^${r.label}`) }).first()).toHaveAttribute("href", r.href);
   }
   await expect(dialog.getByRole("link", { name: /^Beta/ })).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: "View as public" })).toHaveCount(0);
-  for (const path of ["/max-pf", "/report-card", "/trades", "/beta", "/league"]) {
+  for (const path of ["/odds", "/max-pf", "/report-card", "/trades", "/beta", "/league"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/teams\?next=/);
     expect(new URL(page.url()).searchParams.get("next")).toBe(path);

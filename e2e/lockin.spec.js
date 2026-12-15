@@ -145,7 +145,7 @@ test.describe("lock-or-hold board", () => {
     // the bench move the hero's win chance assumes is a call too, with its decide-by time and condition
     const move = panel.locator('li[data-call="then_start"]').first();
     await expect(move).toContainText(/Then start Ike Novak at C from Fri 7:30 PM/);
-    await expect(move).toContainText(/by Fri 7:20 PM · tips 7:30/);
+    await expect(move).toContainText(/by Fri 7:25 PM · tips 7:30/);
     await expect(move).toContainText(/If Eli Brandt's score tonight is under 16\.9/);
     for (const name of ["Up next", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
     await panel.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
