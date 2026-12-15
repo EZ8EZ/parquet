@@ -55,7 +55,7 @@ test.describe("lock-or-hold board", () => {
     expect(winY).toBeLessThan(chartY);
     // a wait's lean is the call at the deadline
     await expect(holden).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
-    await holden.getByRole("button", { name: /Charts, record and method/ }).click();
+    await holden.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
     const sheet = page.locator("dialog[open]");
     await expect(sheet.getByRole("heading", { name: "Bryce Holden" })).toBeVisible();
     // the sheet is three short tabs: Call first, then Form, Week (with past games vs this week's opponents)
@@ -79,7 +79,7 @@ test.describe("lock-or-hold board", () => {
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     // the back button closes an open sheet and stays on the page
-    await holden.getByRole("button", { name: /Charts, record and method/ }).click();
+    await holden.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
     await expect(page.locator("dialog[open]")).toBeVisible();
     await page.goBack();
     await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -114,7 +114,7 @@ test.describe("lock-or-hold board", () => {
     await expect(move).toContainText(/by Fri 7:20 PM · tips 7:30/);
     await expect(move).toContainText(/If Eli Brandt's score tonight is under 16\.9/);
     for (const name of ["Players", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
-    await panel.getByRole("button", { name: /Charts, record and method/ }).first().click();
+    await panel.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
     await expect(page.locator("dialog[open]")).toContainText("Boom or bust");
     await page.keyboard.press("Escape");
     await board.locator('ol[aria-label="Your starting slots this week"] button').first().click();
@@ -273,15 +273,20 @@ test.describe("lock-or-hold board", () => {
     await expect(bar.locator("[data-whatif-change]")).toContainText(before.replace(/\s+/g, ""));
     // a bad score is refused in the tile sheet, a good one applies
     await page.goto("/lockin?tab=calls");
-    const rivals = page.locator("[data-rivals]").first();
+    // D232: the card keeps the call; who else could beat it and the lock lines are in his sheet
+    await expect(page.locator("article.call-card [data-rivals], article.call-card [data-lock-lines]")).toHaveCount(0);
+    await page.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
+    const rivals = page.locator("dialog[open] [data-rivals]").first();
     await expect(rivals).toContainText(/If you let [\d.]+ go, who could beat it at/);
     await expect(rivals).toContainText(/his own games/);
     await expect(rivals).toContainText(/At least one of them beats [\d.]+: \d+%/);
     // D165: the score each remaining game must reach to be worth locking
-    const lines = page.locator("[data-lock-lines]:visible").first();
+    const lines = page.locator("dialog[open] [data-lock-lines]").first();
     await expect(lines).toContainText("Worth locking at");
     await expect(lines).toContainText(/Now: [\d.]+ on the table against a line of [\d.]+/);
     await expect(lines).toContainText(/any score|listed out|[\d.]+\+/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
     await page.getByRole("tab", { name: "Players" }).click();
     const first = page.getByRole("button", { name: /Charts and past games$/ }).first();
     await expect(first).toBeVisible();
@@ -344,7 +349,7 @@ test.describe("lock-or-hold board", () => {
     await expect(holden.locator("[data-win-need]")).toHaveCount(2);
     await expect(holden.locator("[data-win-compare]")).toContainText(/if lock\s*\d+%/);
     await expect(holden.locator("[data-win-compare]")).not.toContainText("model leans");
-    await holden.getByRole("button", { name: /Charts, record and method/ }).click();
+    await holden.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
     const sheet = page.locator("dialog[open]");
     await expect(sheet.getByRole("heading", { name: "Boom or bust" })).toBeVisible();
     await expect(sheet.locator("[data-profile]")).toContainText(/Boom \d+% · [\d.]+\+ pts/);

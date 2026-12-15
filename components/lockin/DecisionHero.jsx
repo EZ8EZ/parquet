@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronRight, CornerDownRight, Hourglass, Lock } from "lucide-react";
-import { Chip } from "@/components/ui";
+import { Chip, Disclosure } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { decisionNumbers, distChart, fmt, pct, playerSubtitle } from "@/lib/lockin/view";
 import { Hazards, LeanChip } from "./Decision";
@@ -7,11 +7,8 @@ import { heldNote } from "@/lib/lockin/matchupView";
 import { DeckTrigger } from "./PlayerDeck";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { NextGameChart } from "./NextGameChart";
-import { SlotRivals } from "./SlotRivals";
-import { ProfileBar } from "./ProfileBar";
 import { AvailabilityDots } from "./AvailabilityDots";
 import { FormLine, WinPair } from "./CallList";
-import { LockLines } from "./LockLines";
 import { AlreadyLocked } from "./AssumeTile";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
@@ -33,25 +30,26 @@ function TriggerGauge({ t }) {
   );
 }
 
-function Tile({ label, value, sub }) {
+/** One of the two numbers the call turns on, inline: label, figure, a short note. */
+function Gist({ label, value, sub }) {
   return (
-    <div className="min-w-0 rounded-control bg-surface-2 p-2.5">
-      <p className="text-micro leading-tight text-secondary">{label}</p>
-      <p className="mt-1 figure text-lede font-bold text-ink">{value}</p>
-      {sub && <p className="text-micro text-faint">{sub}</p>}
-    </div>
+    <p className="min-w-0 flex-1 rounded-control bg-surface-2 px-3 py-2">
+      <span className="block text-micro leading-tight text-secondary">{label}</span>
+      <span className="figure text-lede font-bold text-ink">{value}</span>
+      {sub && <span className="ml-1.5 text-micro text-faint">{sub}</span>}
+    </p>
   );
 }
 
 /**
- * A lock-or-hold card on the lock board. The call leads, in a banner: the headline with
- * its decide-by time ("Wait until 7:20 PM, then lock · locks at 7:30"), the model's lean
- * (from points, with an "At the deadline:" prefix under a wait), why that deadline, and
- * what would change the call with a gauge from the current margin to the flip. Then the
- * rough win chances both ways (beside the lean, D178), three figures, the picture that
- * explains the lean (his next game's outcomes against the score on the table), the lock
- * lines, who else could beat the score, boom/bust and his chance to play, and the
- * player's sheet one tap away. `row` is this card's callRows entry.
+ * A lock-or-hold card on the lock board (D232: one card, one decision). The call leads, in a
+ * banner: the headline with its decide-by time, the model's lean, why that deadline, what
+ * would change the call (with a gauge from the margin to the flip) and the one-tap "I already
+ * locked". Then only what the call turns on: the rough win chance both ways (D178), his form
+ * in a line (D230), the two numbers (expected if held, a later game beats it), the picture of
+ * his next game against the score on the table, and his chance to play. The lock lines, who
+ * else could beat the score, the range bar and the method sit one tap away in his sheet,
+ * which already holds them. `row` is this card's callRows entry.
  */
 export function DecisionHero({ card, row, winProb = null, applied = null }) {
   void winProb;
@@ -96,8 +94,12 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
               <LeanChip lean={row.lean} hideConditional prefix={row.leanPrefix} />
             </p>
           )}
-          {/* when the points basis and win chance disagree the chip reads marginal; say why on the card */}
-          {row.leanWhy && <p className="mt-1.5 text-meta text-muted" data-lean-why>{row.leanWhy}</p>}
+          {/* when the points basis and win chance disagree the chip reads marginal: why, one tap away */}
+          {row.leanWhy && (
+            <Disclosure summary="Why it's close" className="mt-1" bodyClassName="text-meta">
+              <p data-lean-why>{row.leanWhy}</p>
+            </Disclosure>
+          )}
           {row.reason && <p className="mt-2 text-meta text-muted">Deadline: {row.reason}.</p>}
           {row.triggers.length > 0 && (
             <ul className="mt-2 space-y-2" aria-label="What would change the call">
@@ -119,15 +121,14 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
         </div>
       )}
 
-      {/* the decision's own figures first: the rough win chance both ways sits beside the lean (DESIGN.md), then the three numbers behind it */}
+      {/* the decision's own figures first: the rough win chance both ways sits beside the lean (DESIGN.md), then the two numbers it turns on */}
       {row?.win && <WinPair win={row.win} className="mt-3" />}
       {row?.form && <FormLine form={row.form} xText={row.xText} />}
 
       {n && (
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <Tile label="Expected if held" value={fmt(n.held)} sub={heldNote(card) ? `(${heldNote(card)})` : n.listedOut ? "listed out next game" : `${n.k} ${n.k === 1 ? "game" : "games"} left`} />
-          <Tile label="Later game beats it" value={pct(n.pIfPlays)} sub="if he plays" />
-          <Tile label="Next game, 8 in 10" value={n.range ? `${fmt(n.range.p10)}–${fmt(n.range.p90)}` : "unknown"} sub={`n=${n.n} games`} />
+        <div className="mt-3 flex gap-2" data-call-gist>
+          <Gist label="Expected if held" value={fmt(n.held)} sub={heldNote(card) ? `(${heldNote(card)})` : n.listedOut ? "listed out next game" : `${n.k} ${n.k === 1 ? "game" : "games"} left`} />
+          <Gist label="Later game beats it" value={pct(n.pIfPlays)} sub="if he plays" />
         </div>
       )}
 
@@ -137,16 +138,11 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
             <span className="text-note font-semibold text-ink">His next game vs {fmt(n.x)} now</span>
             <span className="text-micro text-secondary">{dist.n} equally likely outcomes</span>
           </p>
-          <NextGameChart g={dist} />
+          <NextGameChart g={dist} brief />
         </div>
       )}
 
-      <LockLines card={card} className="mt-3" />
-
-      <SlotRivals card={card} className="mt-4 rounded-control bg-surface-2 p-3" />
-
-      <div className="mt-3 space-y-2">
-        {card.profile && <ProfileBar profile={card.profile} x={card.stopping?.x ?? null} compact />}
+      <div className="mt-3">
         <AvailabilityDots card={card} />
       </div>
 
@@ -154,7 +150,7 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
         <span className="flex min-h-12 items-center justify-between px-3.5 text-note font-semibold text-accent-text">
           <span>
             <span className="sr-only">{card.name}: </span>
-            Charts, record and method
+            Lock lines, who else could beat it, form
           </span>
           <ChevronRight size={18} aria-hidden="true" />
         </span>

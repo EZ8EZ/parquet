@@ -7,8 +7,11 @@ import { fmt, pct } from "@/lib/lockin/view";
 const pctX = (v, W) => `${(v / W) * 100}%`;
 const pctY = (v, H) => `${(v / H) * 100}%`;
 
-/** Next-game quantile dot plot. `g` is distChart() output; tap a column for the odds of reaching it (D221). */
-export function NextGameChart({ g }) {
+/**
+ * Next-game quantile dot plot. `g` is distChart() output; tap a column for the odds of reaching it (D221).
+ * `brief` (the lock board's card, D232) drops the caption's later-game chance: the card shows it just above.
+ */
+export function NextGameChart({ g, brief = false }) {
   const [sel, setSel] = useState(g.start ?? 0);
   const col = g.columns?.[sel] ?? null;
   const lineLeft = g.xLine ? g.xLine.x / g.W > 0.6 : false;
@@ -70,8 +73,13 @@ export function NextGameChart({ g }) {
       <figcaption className="mt-1 text-meta leading-snug text-muted">
         {g.xLine ? (
           <>
-            <span className="text-ink">Filled dots beat {fmt(g.xLine.value)}.</span> Chance a later game beats it, if he plays:{" "}
-            <span className="figure font-semibold text-ink">{pct(g.pIfPlays)}</span> ({g.k} {g.k === 1 ? "game" : "games"} left).
+            <span className="text-ink">Filled dots beat {fmt(g.xLine.value)}.</span>
+            {!brief && (
+              <>
+                {" "}
+                Chance a later game beats it, if he plays: <span className="figure font-semibold text-ink">{pct(g.pIfPlays)}</span> ({g.k} {g.k === 1 ? "game" : "games"} left).
+              </>
+            )}
           </>
         ) : (
           <>Each dot is one of {g.n} equally likely outcomes.</>
