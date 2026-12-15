@@ -10192,3 +10192,26 @@ The presets only set the rows; nothing changes until Apply, so a tap can't silen
 **Checked.** The lock-in, home and week e2e suites pass. The scoreboard test now checks the projected and banked figures, and the what-if test opens the panel from its new place and uses a preset.
 
 **Also in this change:** persona definitions for the lock-in mathematician and the NBA analyst (`.claude/agents/`), and their notebooks (`docs/agents/`). Future instances read the notebook first and add to it.
+
+## D239. Weekly data has a registry and a watchdog that re-runs whatever is behind (2026-12-15)
+
+**Why (owner).** Each Monday you had to come in and ask what needed updating. This week the odds board and true max PF both stayed on week 7 after week 8 ended: GitHub runs scheduled jobs hours late or skips them. Both were re-run by hand and now cover week 8.
+
+**One list of everything that depends on a new week.** `lib/weekly/registry.js` names each weekly artifact on the `data` branch, with:
+- the job that writes it;
+- the pages that read it;
+- how to tell whether it covers the last finished week (from Sleeper's state);
+- how long after the Monday rollover its own schedule should have produced it;
+- which other artifacts it's built from.
+
+Odds and true max PF both need the post-week standings copy, so neither is re-run while that copy is behind. Adding a weekly artifact means adding one entry; the test checks every entry is wired.
+
+**A watchdog, so nobody has to come in.** `.github/workflows/weekly-watchdog.yml` runs every hour Monday to Wednesday. It re-runs the job behind anything that is past its grace window and not waiting on an input. It never re-runs a job that is already running or that started in the last 90 minutes. It writes `weekly/status.json` to `data`.
+
+**You can see it.** Beta, then Usage, has a Weekly data panel: each artifact, what week it has, what it feeds, and whether it's current, due later, waiting on an input, behind, or being re-run.
+
+**Checked.**
+- Registry tests replay this week's real state (odds and max PF on week 7, flagged and re-run).
+- The grace window is tested: nothing fires at 10:00 Monday.
+- The input hold is tested: odds and max PF wait on the standings copy.
+- The script, run against the current `data` branch, reports everything current.

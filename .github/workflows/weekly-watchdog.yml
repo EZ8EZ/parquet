@@ -1,0 +1,60 @@
+name: Weekly watchdog
+
+# D239: after each week ends, make sure everything that depends on it actually got rebuilt.
+# GitHub runs scheduled jobs hours late or skips them (the odds board and true max PF both missed
+# week 8 until they were re-run by hand). Every hour Monday to Wednesday this job reads the list of
+# weekly artifacts (lib/weekly/registry.js), compares each one on the `data` branch with the last
+# finished week from Sleeper, re-runs the job behind anything still behind (never one already
+# running or started in the last 90 minutes), and keeps weekly/status.json on `data`, which the Beta
+# Usage page shows. Needs nothing installed: the registry has no dependencies.
+on:
+  schedule:
+    - cron: "27 * * * 1,2,3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: weekly-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: app
+          fetch-depth: 1
+          sparse-checkout: |
+            lib/weekly
+            scripts/weekly
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Check, re-run what is behind, keep the status
+        working-directory: app
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin data:refs/remotes/origin/data  # full history: a shallow copy cannot rebase onto a newer push (D164)
+          git worktree add -B data ../data origin/data
+          node scripts/weekly/watchdog.mjs --data ../data --dispatch --out ../data/weekly/status.json
+          cd ../data
+          git add weekly
+          if git diff --cached --quiet; then echo "status unchanged"; exit 0; fi
+          git commit -q -m "Weekly status $(date -u +%FT%H:%MZ) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin data && git push -q origin data && exit 0
+            sleep $((i * 10))
+          done
+          echo "could not push the status" >&2
+          exit 1

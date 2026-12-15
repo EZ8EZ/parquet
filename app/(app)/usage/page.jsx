@@ -5,12 +5,14 @@
  * corpus; a row is a team picked on a device, not a verified person.
  */
 import { BarChart3 } from "lucide-react";
+import { WeeklyData } from "@/components/usage/WeeklyData";
 import { BarList, EmptyState, PageHeader, SectionHeader, StatTile } from "@/components/ui";
 import { getLeagueHistory } from "@/lib/history";
 import { activeLeagueId } from "@/lib/providers";
 import { PUBLIC_PAGES } from "@/lib/publicPages";
 import { readViews } from "@/lib/usage/store";
 import { summarizeUsage } from "@/lib/usage/summary";
+import { loadWeeklyStatus } from "@/lib/weekly/load";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Usage" };
@@ -28,15 +30,16 @@ function pageName(path) {
 /** The read, outside render: the clock decides the window. */
 async function loadUsage() {
   const now = Date.now();
-  const [{ rows, status }, h] = await Promise.all([
+  const [{ rows, status }, h, weekly] = await Promise.all([
     readViews({ leagueId: activeLeagueId(), since: new Date(now - (DAYS + 1) * 86_400_000) }),
     getLeagueHistory().catch(() => null),
+    loadWeeklyStatus(),
   ]);
-  return { status, h, u: summarizeUsage(rows, { now, days: DAYS }) };
+  return { status, h, weekly, u: summarizeUsage(rows, { now, days: DAYS }) };
 }
 
 export default async function UsagePage() {
-  const { status, h, u } = await loadUsage();
+  const { status, h, weekly, u } = await loadUsage();
   const nameOf = (id) => {
     const r = h?.rostersById?.get(id);
     const user = r?.ownerId ? h.usersById.get(r.ownerId) : null;
@@ -55,6 +58,7 @@ export default async function UsagePage() {
               ? "This deployment has no database, so visits are not counted."
               : "The database did not answer. Visits are still counted when it does."}
         </EmptyState>
+        <WeeklyData status={weekly} />
       </div>
     );
   }
@@ -103,6 +107,8 @@ export default async function UsagePage() {
         ))}
       </ul>
       <p className="mt-3 text-meta text-secondary">A team is the one picked on a device, not a verified person. No names, addresses or devices are stored.</p>
+
+      <WeeklyData status={weekly} />
     </div>
   );
 }
