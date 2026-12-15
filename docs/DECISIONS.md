@@ -10094,3 +10094,34 @@ Eric's brief for the tab, restated (9 Dec 2026): a stats-nerd utility Sleeper do
   - The guide's "Also here" card now shows the recap.
 
 **Checked.** Vitest passes, including tests that keep every link on a public page pointing at another public page. The nav, Lock Lab and guide e2e suites pass.
+
+## D232. One card, one decision on the lock board (2026-12-15)
+
+**Why.** Each open call card on the board was about 1,500px tall, nearly two phone screens, and it repeated itself:
+- His next-game range appeared three times: a tile, the dot chart, the range bar.
+- "A later game beats it" appeared three times.
+- The "why it's marginal" reason was a long paragraph.
+
+The best decision apps today work the other way: one question per card, the answer first, the evidence one tap away.
+
+**The card now keeps only what the call turns on:**
+- The verdict banner: headline and decide-by time, the lean, the deadline, what would change the call, and "I already locked".
+- The rough win chance both ways (D178), and his form in one line (D230).
+- Two numbers: expected if held, and the chance a later game beats the score.
+- The 30-outcome chart against the score on the table.
+- His chance to play each game.
+
+The "why it's close" reason sits behind a tap.
+
+**Moved to his sheet**, which already shows all of them:
+- the lock lines
+- who else could beat the score
+- the range bar
+- the "next game, 8 in 10" tile
+- the chart's later-game sentence
+
+The link to the sheet now says what's there: "Lock lines, who else could beat it, form".
+
+**Result.** On live data the cards measure 840–930px, down from about 1,500.
+
+**Checked.** Vitest and lint pass. The lock-in e2e now checks that the lock lines and rivals are no longer on the card, then finds them in the sheet. The lock-in and home suites pass.
