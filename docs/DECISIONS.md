@@ -10247,3 +10247,7 @@ Odds and true max PF both need the post-week standings copy, so neither is re-ru
 **Checked.**
 - Vitest passes (2,156 tests), including the rule that public pages only link to public pages.
 - The nav, guide, report card and recap e2e suites pass (20 tests).
+
+**D239 follow-up: the first real run read nothing.** The watchdog's own checkout was sparse, and a git worktree inherits that, so the `data` copy came out empty. Every artifact read as missing, and the watchdog re-ran three jobs that were already current: the league archive, Lock Lab and the snapshotter. All three are idempotent, and the snapshotter's concurrency queue absorbed the extra run, so no data changed. Two fixes:
+- The checkout is full.
+- A read where every artifact is missing now counts as a broken read, not stale data. It re-runs nothing and fails the job, so the failure shows instead of acting blind.

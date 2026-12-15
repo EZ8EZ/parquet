@@ -76,7 +76,10 @@ async function main() {
       }
     }
   }
-  const todo = jobsToRun(rows, recent);
+  // a blind read (no data checkout, wrong path) makes every entry look missing: never act on it
+  const blind = rows.every((r) => r.missing);
+  if (blind) errors.push(`nothing readable under ${dataDir}: no jobs re-run`);
+  const todo = blind ? [] : jobsToRun(rows, recent);
   if (dispatch && token) {
     for (const wf of todo) {
       try {
@@ -100,7 +103,11 @@ async function main() {
     errors,
   };
   for (const r of status.rows) console.log(`${r.fresh ? "ok   " : !r.due ? "wait " : r.blocked.length ? "held " : "STALE"} ${r.id.padEnd(9)} have ${r.have ?? "-"} want ${r.want ?? "-"}  (${r.workflow})`);
-  console.log(ran.length ? `re-ran: ${ran.join(", ")}` : todo.length ? `stale, not re-run: ${todo.join(", ")}` : "everything current");
+  if (!blind) console.log(ran.length ? `re-ran: ${ran.join(", ")}` : todo.length ? `stale, not re-run: ${todo.join(", ")}` : "everything current");
+  if (blind) {
+    console.error(errors.at(-1));
+    process.exit(1);
+  }
   if (out) {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, `${JSON.stringify(status, null, 2)}\n`);
