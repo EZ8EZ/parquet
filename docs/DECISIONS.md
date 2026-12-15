@@ -10374,3 +10374,7 @@ An invented rank is a fabricated number, and D19 already says the model states a
 **Checked by.**
 - New unit tests: an unranked player is priced 0 with rank null, and never sorts above a real player at rank 400.
 - The full vitest suite and lint pass.
+
+## D246. The league board's tabs take the keyboard, through the same key function as <Tabs> (2026-12-15)
+
+The Windows board on /league (`components/LeagueBoard.jsx`) drew its own `role="tablist"` but had no arrow, Home or End handling, and both tabs sat in the tab order. It now follows the WAI-ARIA tabs pattern: only the open tab has `tabIndex=0`, ArrowLeft/ArrowRight step and wrap, Home and End jump, each move selects and writes `?board=` exactly as a tap does, and the tabs are wired to one `role="tabpanel"` by `aria-controls`/`aria-labelledby`. It does not render `<Tabs>` itself, because its buttons are two-line questions with an axis sub-label (`BOARD_TABS` in `lib/league/url.js`) that `<Tabs>`'s rail does not draw, and bending `<Tabs>` to draw them would have changed both components' look. The key logic was instead pulled out of `components/ui/Tabs.jsx` into `components/ui/tabKeys.js` (`tabKeyTarget`), which both now call, so there is still exactly one copy. No visual or swipe change: the board has no swipe, and the panel wrapper is an unstyled block. Checked by a unit test of `tabKeyTarget`, a new e2e (`e2e/league-board.spec.js`) that fails on the old component and passes on the new, the full vitest and Playwright suites, and eslint.
