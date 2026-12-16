@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/ui";
 import { useRail } from "./useRail";
 import { useSwipe } from "./useSwipe";
+import { tabKeyTarget } from "./tabKeys";
 import { track } from "@/lib/usage/track";
 
 /**
@@ -60,13 +61,7 @@ export function Tabs({ items, label, defaultId, value, onChange, trackAs = null,
   }, [activeIdx, items.length, railRef]);
 
   const onKeyDown = (e, i) => {
-    const last = items.length - 1;
-    const next =
-      e.key === "ArrowRight" ? (i === last ? 0 : i + 1)
-      : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1)
-      : e.key === "Home" ? 0
-      : e.key === "End" ? last
-      : null;
+    const next = tabKeyTarget(e.key, i, items.length);
     if (next == null) return;
     e.preventDefault();
     setActive(items[next].id);

@@ -36,7 +36,7 @@
  * keeps the roster - which is the property that makes two lenses worth having, since
  * reading one roster on both is the only thing neither chart can do alone.
  */
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CoherenceFragilityQuadrant } from "@/components/CoherenceFragilityQuadrant";
 import { MetricGloss } from "@/components/MetricGloss";
@@ -46,6 +46,7 @@ import { BOARD_TABS, boardSearch, readBoard } from "@/lib/league/url";
 import { RosterChip, useLeagueSelection } from "@/components/LeagueSelection";
 import { cn } from "@/lib/ui";
 import { Disclosure } from "@/components/ui";
+import { tabKeyTarget } from "@/components/ui/tabKeys";
 export function LeagueBoard({ windows, view, crossed }) {
   // Seeded from the query string exactly once, through `useSearchParams` so the SERVER
   // render already has the right board and a shared /league?board=fragility link opens
@@ -66,6 +67,19 @@ export function LeagueBoard({ windows, view, crossed }) {
       `${pathname}${boardSearch(search, next)}${hash}`,
     );
   }
+  // Keyboard: the same WAI-ARIA tabs pattern as <Tabs>, through its shared key function
+  // rather than a copy (D246). <Tabs> itself is not used here because these buttons are
+  // two-line questions with an axis sub-label, which its tab rail does not draw. Only the
+  // open tab is in the tab order (roving tabIndex); arrows, Home and End move and select.
+  const base = useId();
+  const tabRefs = useRef([]);
+  function onTabKey(e, i) {
+    const next = tabKeyTarget(e.key, i, BOARD_TABS.length);
+    if (next == null) return;
+    e.preventDefault();
+    choose(BOARD_TABS[next].id);
+    tabRefs.current[next]?.focus();
+  }
   return (
     <div>
       <div
@@ -73,14 +87,19 @@ export function LeagueBoard({ windows, view, crossed }) {
         aria-label="Board"
         className="mb-2 flex gap-1 rounded-full bg-surface p-1"
       >
-        {BOARD_TABS.map((t) => {
+        {BOARD_TABS.map((t, i) => {
           const on = t.id === board;
           return (
             <button
               key={t.id}
+              ref={(el) => (tabRefs.current[i] = el)}
               type="button"
               role="tab"
+              id={`${base}-tab-${t.id}`}
               aria-selected={on}
+              aria-controls={`${base}-panel`}
+              tabIndex={on ? 0 : -1}
+              onKeyDown={(e) => onTabKey(e, i)}
               onClick={() => choose(t.id)}
               className={cn(
                 "flex min-h-11 flex-1 flex-col items-center justify-center rounded-full px-2 py-1 text-center transition-colors",
@@ -107,6 +126,8 @@ export function LeagueBoard({ windows, view, crossed }) {
         })}
       </div>
 
+      {/* One panel whose content follows the open tab; a plain block, so it adds no layout. */}
+      <div role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${board}`}>
       {board === "windows" ? (
         <div className="rounded-card bg-surface p-3">
           <WindowMap
@@ -259,6 +280,7 @@ export function LeagueBoard({ windows, view, crossed }) {
           onSelect={select}
         />
       )}
+      </div>
 
       {/*
           THE ONE SENTENCE THAT NEEDS BOTH LENSES, and the only place on this page where
