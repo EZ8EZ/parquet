@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-21T15:53:30.665Z",
+  "checkedAt": "2026-12-21T23:10:01.245Z",
   "season": "2026",
   "week": 10,
   "seasonType": "regular",
@@ -59,7 +59,7 @@
       "want": 9,
       "fresh": true,
       "missing": false,
-      "due": false,
+      "due": true,
       "blocked": []
     },
     {
@@ -77,7 +77,7 @@
       "want": 9,
       "fresh": true,
       "missing": false,
-      "due": false,
+      "due": true,
       "blocked": []
     },
     {
@@ -89,7 +89,7 @@
       ],
       "path": "numbers/latest.json",
       "needs": [],
-      "have": "2026-12-20",
+      "have": "2026-12-21",
       "want": "within 36 hours",
       "fresh": true,
       "missing": false,
@@ -118,31 +118,31 @@
       "workflow": "history.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T15:11:50Z"
+      "at": "2026-12-21T21:45:12Z"
     },
     {
       "workflow": "snapshot-lineups.yml",
       "status": "in_progress",
       "conclusion": null,
-      "at": "2026-12-21T07:51:40Z"
+      "at": "2026-12-21T17:18:09Z"
     },
     {
       "workflow": "maxpf.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T15:11:53Z"
+      "at": "2026-12-21T21:00:54Z"
     },
     {
       "workflow": "reprice-odds.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T15:11:51Z"
+      "at": "2026-12-21T22:38:01Z"
     },
     {
       "workflow": "numbers.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-20T18:48:13Z"
+      "at": "2026-12-21T22:12:44Z"
     }
   ],
   "stale": [],
