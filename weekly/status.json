@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T03:22:44.658Z",
+  "checkedAt": "2026-12-21T05:58:17.709Z",
   "season": "2026",
   "week": 9,
   "seasonType": "regular",
@@ -89,7 +89,7 @@
       ],
       "path": "numbers/latest.json",
       "needs": [],
-      "have": "2026-12-16",
+      "have": "2026-12-20",
       "want": "within 36 hours",
       "fresh": true,
       "missing": false,
@@ -105,7 +105,7 @@
       ],
       "path": "snapshots/calls/2026/",
       "needs": [],
-      "have": "week-09",
+      "have": "week-10",
       "want": "week-09",
       "fresh": true,
       "missing": false,
@@ -124,7 +124,7 @@
       "workflow": "snapshot-lineups.yml",
       "status": "pending",
       "conclusion": null,
-      "at": "2026-12-17T02:43:56Z"
+      "at": "2026-12-21T01:36:20Z"
     },
     {
       "workflow": "maxpf.yml",
@@ -142,7 +142,7 @@
       "workflow": "numbers.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-16T22:19:53Z"
+      "at": "2026-12-20T18:48:13Z"
     }
   ],
   "stale": [],
