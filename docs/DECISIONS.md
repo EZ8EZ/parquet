@@ -10375,11 +10375,30 @@ An invented rank is a fabricated number, and D19 already says the model states a
 - New unit tests: an unranked player is priced 0 with rank null, and never sorts above a real player at rank 400.
 - The full vitest suite and lint pass.
 
-## D246. The league board's tabs take the keyboard, through the same key function as <Tabs> (2026-12-15)
+## D246. The watchdog counts a week that settled before 09:00 UTC (2026-12-21)
+
+**The problem.**
+- The watchdog treated a standings copy as current only if it was stamped after Monday 09:00 UTC.
+- The copier writes a copy only when the standings change.
+- Sleeper settled weeks 7 and 9 at 08:46 UTC. After that the standings did not change again, so no later copy was ever written.
+- As a result, the watchdog would have marked standings out of date all week. It would also have blocked the EZ Bets re-price and true max PF, which both need standings, from re-running on their own.
+
+**What changed.**
+- The standings entry also reads the copier's `by-games.json`.
+- A copy whose records show the last finished week's games played now counts as current, whenever it was written. A copy stamped after the rollover still counts too.
+
+**This week.**
+- GitHub ran only one of Monday's hourly watchdog runs (05:58 UTC) and skipped the 13:23 archive schedule.
+- So week 9's archive, true max PF and EZ Bets re-price were started by hand at 15:12 UTC.
+
+**Checked by.**
+- A unit test on the 21 Dec state, which fails without the fix: an 08:46 copy showing 9 games played is current; without it, odds stay blocked.
+
+## D247. The league board's tabs take the keyboard, through the same key function as <Tabs> (2026-12-15)
 
 The Windows board on /league (`components/LeagueBoard.jsx`) drew its own `role="tablist"` but had no arrow, Home or End handling, and both tabs sat in the tab order. It now follows the WAI-ARIA tabs pattern: only the open tab has `tabIndex=0`, ArrowLeft/ArrowRight step and wrap, Home and End jump, each move selects and writes `?board=` exactly as a tap does, and the tabs are wired to one `role="tabpanel"` by `aria-controls`/`aria-labelledby`. It does not render `<Tabs>` itself, because its buttons are two-line questions with an axis sub-label (`BOARD_TABS` in `lib/league/url.js`) that `<Tabs>`'s rail does not draw, and bending `<Tabs>` to draw them would have changed both components' look. The key logic was instead pulled out of `components/ui/Tabs.jsx` into `components/ui/tabKeys.js` (`tabKeyTarget`), which both now call, so there is still exactly one copy. No visual or swipe change: the board has no swipe, and the panel wrapper is an unstyled block. Checked by a unit test of `tabKeyTarget`, a new e2e (`e2e/league-board.spec.js`) that fails on the old component and passes on the new, the full vitest and Playwright suites, and eslint.
 
-## D247. Trades backtested against the price at the time: the market calls the winner about 7 times in 10, and the app prices picks 2-3x too low (2026-12-16)
+## D248. Trades backtested against the price at the time: the market calls the winner about 7 times in 10, and the app prices picks 2-3x too low (2026-12-16)
 
 **Why (owner).** "How do we continue to refine the trade mechanisms and statistical base?" Before refining the price, measure whether it predicts anything. A study only; no value, trade or finder code changed.
 
