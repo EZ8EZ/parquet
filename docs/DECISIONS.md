@@ -10449,3 +10449,7 @@ The Windows board on /league (`components/LeagueBoard.jsx`) drew its own `role="
 **The curve itself is not refit.** On the live basis (blend rank in each class's snapshot, `baseAtRank`, rookie ratio 0.825, quasi-Poisson WLS, the 256 by-class resamples), rookie drafts 2023-2026 give top 1,500 [750, 2,100], decay 0.265 [0.215, 0.305], floor 25 [15, 40], 5-95%. D117's 1,700 / 0.270 / 24 sit inside every interval, so they stay.
 
 **Checked.** Three new unit tests: an unslotted pick equals its round's average, a far-future pick regresses to that average discounted, and a slotted pick is unchanged. The first two fail on the old code. Full vitest, eslint and the e2e suite pass.
+
+## D251. The weekly data jobs also run early Monday morning UTC (2026-12-21)
+
+The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC Monday re-price. The last Sunday NBA game is over by about 06:00 UTC, so the week can be read hours earlier. History now also runs at 08:23 UTC Monday, the odds re-price at 09:17 and true max PF at 09:41. Each keeps its later run as a retry should Sleeper settle late, and a run with nothing new writes nothing. GitHub may start a scheduled run late; the weekly watchdog (D246, D247) still flags a week that never lands.
