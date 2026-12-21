@@ -10374,3 +10374,22 @@ An invented rank is a fabricated number, and D19 already says the model states a
 **Checked by.**
 - New unit tests: an unranked player is priced 0 with rank null, and never sorts above a real player at rank 400.
 - The full vitest suite and lint pass.
+
+## D246. The watchdog counts a week that settled before 09:00 UTC (2026-12-21)
+
+**The problem.**
+- The watchdog treated a standings copy as current only if it was stamped after Monday 09:00 UTC.
+- The copier writes a copy only when the standings change.
+- Sleeper settled weeks 7 and 9 at 08:46 UTC. After that the standings did not change again, so no later copy was ever written.
+- As a result, the watchdog would have marked standings out of date all week. It would also have blocked the EZ Bets re-price and true max PF, which both need standings, from re-running on their own.
+
+**What changed.**
+- The standings entry also reads the copier's `by-games.json`.
+- A copy whose records show the last finished week's games played now counts as current, whenever it was written. A copy stamped after the rollover still counts too.
+
+**This week.**
+- GitHub ran only one of Monday's hourly watchdog runs (05:58 UTC) and skipped the 13:23 archive schedule.
+- So week 9's archive, true max PF and EZ Bets re-price were started by hand at 15:12 UTC.
+
+**Checked by.**
+- A unit test on the 21 Dec state, which fails without the fix: an 08:46 copy showing 9 games played is current; without it, odds stay blocked.

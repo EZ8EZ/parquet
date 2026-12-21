@@ -59,7 +59,7 @@ async function main() {
   const inputs = {};
   for (const e of WEEKLY) {
     const p = join(dataDir, e.path.replace("{season}", season));
-    inputs[e.id] = e.path.endsWith("/") ? { files: list(p) ?? undefined } : { doc: readJson(p) ?? undefined };
+    inputs[e.id] = e.path.endsWith("/") ? { files: list(p) ?? undefined, doc: (e.index && readJson(join(p, e.index))) || undefined } : { doc: readJson(p) ?? undefined };
   }
   const rows = weeklyStatus({ state, inputs, nowMs, weekStartMs: weekStart(nowMs) });
 
