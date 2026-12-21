@@ -14,6 +14,8 @@ on:
   schedule:
     # Lock-in weeks end Sunday night (US). Monday, then Tuesday and Wednesday in case a game or the
     # standings settle late; a run with nothing new writes nothing. GitHub may start a run hours late.
+    # 09:41 UTC Monday adds an early pass (D251).
+    - cron: "41 9 * * 1"
     - cron: "41 17 * * 1,2,3"
   workflow_dispatch:
 

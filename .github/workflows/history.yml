@@ -8,6 +8,8 @@ name: League archive
 on:
   schedule:
     # Monday, after the week closes and before the odds re-price
+    # 08:23 UTC catches the week a few hours after the last Sunday game (D251); 13:23 is the retry.
+    - cron: "23 8 * * 1"
     - cron: "23 13 * * 1"
   workflow_dispatch:
     inputs:

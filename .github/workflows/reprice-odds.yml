@@ -13,6 +13,8 @@ on:
   schedule:
     # Monday and, should Sleeper be slow to settle the week, Tuesday mornings (US Eastern).
     # GitHub may start a scheduled run hours late; any time Monday is fine.
+    # 09:17 UTC Monday prices the new week before most people open the app (D251).
+    - cron: "17 9 * * 1"
     - cron: "17 15 * * 1,2"
   workflow_dispatch:
 
