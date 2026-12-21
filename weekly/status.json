@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-21T05:58:17.709Z",
+  "checkedAt": "2026-12-21T15:23:57.119Z",
   "season": "2026",
-  "week": 9,
+  "week": 10,
   "seasonType": "regular",
   "rows": [
     {
@@ -16,8 +16,8 @@
       ],
       "path": "history/2026/matchups.json",
       "needs": [],
-      "have": 8,
-      "want": 8,
+      "have": 9,
+      "want": 9,
       "fresh": true,
       "missing": false,
       "due": true,
@@ -35,8 +35,8 @@
       ],
       "path": "snapshots/rosters/2026/",
       "needs": [],
-      "have": "2026-12-14T10:57:53.000Z",
-      "want": "2026-12-14T09:00:00.000Z",
+      "have": "2026-12-21T08:46:09.000Z",
+      "want": "2026-12-21T09:00:00.000Z",
       "fresh": true,
       "missing": false,
       "due": true,
@@ -55,11 +55,11 @@
       "needs": [
         "standings"
       ],
-      "have": 8,
-      "want": 8,
+      "have": 9,
+      "want": 9,
       "fresh": true,
       "missing": false,
-      "due": true,
+      "due": false,
       "blocked": []
     },
     {
@@ -73,11 +73,11 @@
       "needs": [
         "standings"
       ],
-      "have": 8,
-      "want": 8,
+      "have": 9,
+      "want": 9,
       "fresh": true,
       "missing": false,
-      "due": true,
+      "due": false,
       "blocked": []
     },
     {
@@ -106,7 +106,7 @@
       "path": "snapshots/calls/2026/",
       "needs": [],
       "have": "week-10",
-      "want": "week-09",
+      "want": "week-10",
       "fresh": true,
       "missing": false,
       "due": true,
@@ -118,25 +118,25 @@
       "workflow": "history.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-15T05:51:02Z"
+      "at": "2026-12-21T15:11:50Z"
     },
     {
       "workflow": "snapshot-lineups.yml",
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "at": "2026-12-21T01:36:20Z"
+      "at": "2026-12-21T07:51:40Z"
     },
     {
       "workflow": "maxpf.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-16T23:32:43Z"
+      "at": "2026-12-21T15:11:53Z"
     },
     {
       "workflow": "reprice-odds.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-16T07:23:30Z"
+      "at": "2026-12-21T15:11:51Z"
     },
     {
       "workflow": "numbers.yml",
