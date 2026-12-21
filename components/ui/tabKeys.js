@@ -1,6 +1,6 @@
 /**
  * The WAI-ARIA tabs keyboard pattern as one pure function, shared by <Tabs> and by any
- * tablist that draws its own buttons (components/LeagueBoard.jsx, D247). Given the key
+ * tablist that draws its own buttons (components/LeagueBoard.jsx, D248). Given the key
  * pressed on tab `i` of `count`, returns the index to move to, or null when the key is
  * not a tab key: ArrowRight/ArrowLeft step and wrap, Home and End jump to the ends.
  */

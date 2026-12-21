@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
 /**
- * D247: the /league Windows board's own two tabs follow the WAI-ARIA tabs keyboard
+ * D248: the /league Windows board's own two tabs follow the WAI-ARIA tabs keyboard
  * pattern (the same key function as <Tabs>): one tab stop, arrows wrap, Home and End
  * jump, and each move selects and writes ?board= like a tap does.
  */

@@ -1,4 +1,4 @@
-// Pick-curve refit (D248). Draft-night conversion on the live pricing basis: each rookie-draft
+// Pick-curve refit (D250). Draft-night conversion on the live pricing basis: each rookie-draft
 // pick 2023-2026 (the startup draft held out, D27) is worth the model's value of the player taken
 // there, ranked in that season's frozen Sleeper snapshot with the app's dynasty/redraft blend
 // (D116), run through baseAtRank (D117) and the rookie multiplier ratio 0.825 (D117). Fit

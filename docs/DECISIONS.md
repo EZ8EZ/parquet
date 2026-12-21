@@ -10394,30 +10394,51 @@ An invented rank is a fabricated number, and D19 already says the model states a
 **Checked by.**
 - A unit test on the 21 Dec state, which fails without the fix: an 08:46 copy showing 9 games played is current; without it, odds stay blocked.
 
-## D247. The league board's tabs take the keyboard, through the same key function as <Tabs> (2026-12-15)
+## D247. A Vercel schedule starts the weekly watchdog (2026-12-21)
+
+**Why.**
+- GitHub skipped most of Monday's hourly watchdog runs. On 21 Dec only the 05:58 run fired, and the 13:23 archive job did not start.
+- The watchdog exists to make up for skipped GitHub schedules, but it is a GitHub schedule itself.
+
+**What.**
+- A static Vercel schedule, `weekly-watchdog-kick`, runs at :52 every hour on Monday, Tuesday and Wednesday (UTC).
+- Its target is `app/api/weekly-kick/route.js`, a private function. It has the `schedule/v1beta` trigger and no public URL.
+- The function asks GitHub's API to start `weekly-watchdog.yml` on main.
+- The watchdog decides what is behind. When everything is current it does nothing.
+- The GitHub schedule stays in place as well. The two sources overlap safely: the watchdog runs one at a time and never re-runs a job that is running or just ran.
+
+**Needs.**
+- `GITHUB_DISPATCH_TOKEN` in Vercel production. It should be a fine-grained token for this one repository with Actions: read and write, and no other access.
+- Until it is set, each run fails with a clear message in the schedule's history. It never prints a response body.
+
+**Checked by.**
+- Unit tests check the dispatch request, that a missing token or a non-204 answer fails, and the `vercel.json` wiring.
+- A production build lists `/api/weekly-kick`.
+
+## D248. The league board's tabs take the keyboard, through the same key function as <Tabs> (2026-12-15)
 
 The Windows board on /league (`components/LeagueBoard.jsx`) drew its own `role="tablist"` but had no arrow, Home or End handling, and both tabs sat in the tab order. It now follows the WAI-ARIA tabs pattern: only the open tab has `tabIndex=0`, ArrowLeft/ArrowRight step and wrap, Home and End jump, each move selects and writes `?board=` exactly as a tap does, and the tabs are wired to one `role="tabpanel"` by `aria-controls`/`aria-labelledby`. It does not render `<Tabs>` itself, because its buttons are two-line questions with an axis sub-label (`BOARD_TABS` in `lib/league/url.js`) that `<Tabs>`'s rail does not draw, and bending `<Tabs>` to draw them would have changed both components' look. The key logic was instead pulled out of `components/ui/Tabs.jsx` into `components/ui/tabKeys.js` (`tabKeyTarget`), which both now call, so there is still exactly one copy. No visual or swipe change: the board has no swipe, and the panel wrapper is an unstyled block. Checked by a unit test of `tabKeyTarget`, a new e2e (`e2e/league-board.spec.js`) that fails on the old component and passes on the new, the full vitest and Playwright suites, and eslint.
 
-## D248. Trades backtested against the price at the time: the market calls the winner about 7 times in 10, and the league pays about 2.4x the model's price for picks (2026-12-21)
+## D249. Trades backtested against the price at the time: the market calls the winner about 7 times in 10, and the league pays about 2.4x the model's price for picks (2026-12-21)
 
-**Why (owner).** "How do we continue to refine the trade mechanisms and statistical base?" Before refining the price, measure whether it predicts anything. A study; the one code change it led to is D249.
+**Why (owner).** "How do we continue to refine the trade mechanisms and statistical base?" Before refining the price, measure whether it predicts anything. A study; the one code change it led to is D250.
 
-**Method** (`scripts/calibration/trades/study.mjs`). Every completed two-team trade in the data branch, 2022-2026 (96 of 97). Each side is priced at the time of the trade: players at their rank in Sleeper's frozen snapshot for that season (the D116 point-in-time snapshots; the 2023 one reads as preseason 2023-24), ranked with the live 0.45 dynasty/redraft blend and run through `baseAtRank` (D117); picks with `pickValue` (14 teams, no standing). Two outcomes: each side's received assets held to today and priced on today's snapshot (a used pick is followed to the player taken with it), and fantasy points scored since. Intervals are 95%, bootstraps by trade. All figures are after D249.
+**Method** (`scripts/calibration/trades/study.mjs`). Every completed two-team trade in the data branch, 2022-2026 (96 of 97). Each side is priced at the time of the trade: players at their rank in Sleeper's frozen snapshot for that season (the D116 point-in-time snapshots; the 2023 one reads as preseason 2023-24), ranked with the live 0.45 dynasty/redraft blend and run through `baseAtRank` (D117); picks with `pickValue` (14 teams, no standing). Two outcomes: each side's received assets held to today and priced on today's snapshot (a used pick is followed to the player taken with it), and fantasy points scored since. Intervals are 95%, bootstraps by trade. All figures are after D250.
 
 **Results.**
 - **The price at the time predicts who ends ahead, modestly.** Spearman between a side's price share and its value-now share: 0.47 [0.28, 0.62]; the side priced at least 55/45 is ahead today in 56 of 78 trades (72%). Points since: 0.41 [0.23, 0.60]. The 2022-24 trades alone: 0.29 [0.01, 0.52] and 0.42 [0.16, 0.66].
 - **This league trades far from the model.** The median trade gives the bigger side 67% of the value; 60 of 96 are past 60/40.
 - **The tilt is picks.** In 41 of the 57 trades lopsided past 60/40, the side taking more picks is the one priced lower. Pricing every pick at 2.40x [1.70, 3.25] evens the league's trades best (58 still past 60/40: picks set the direction, not the spread).
-- **What picks became does not back that premium.** Rookie drafts 2023-2026 (startup held out, D27): the players taken are worth 1.59x [0.94, 2.38] the round-1 price and 1.58x [1.01, 2.31] the round-2 price today, before D117's 0.825 rookie multiplier (about 1.3x after it) and including years of development for the older classes. Draft-night conversion on the live basis (`scripts/calibration/picks/refit.mjs`) puts the current curve inside its intervals (D249).
+- **What picks became does not back that premium.** Rookie drafts 2023-2026 (startup held out, D27): the players taken are worth 1.59x [0.94, 2.38] the round-1 price and 1.58x [1.01, 2.31] the round-2 price today, before D117's 0.825 rookie multiplier (about 1.3x after it) and including years of development for the older classes. Draft-night conversion on the live basis (`scripts/calibration/picks/refit.mjs`) puts the current curve inside its intervals (D250).
 - So the league pays more for picks than they have turned into. A candidate edge for selling picks here, not a pricing error; the intervals touch near 2x, so it is not established.
 
-**Correction to this entry's first draft.** It read the gap as "the app prices picks 2-3x too low". Most of that came from pricing every pick with no standing at the middle slot's value (D249), and the rest from comparing rookies without the rookie multiplier and after development.
+**Correction to this entry's first draft.** It read the gap as "the app prices picks 2-3x too low". Most of that came from pricing every pick with no standing at the middle slot's value (D250), and the rest from comparing rookies without the rookie multiplier and after development.
 
 **Caveats.** One league, 96 trades. 53 trades still hold a pick for 2026 or later, valued with the same `pickValue` (circular). Value now is a hold-to-today counterfactual. Points since cannot see unused picks. The per-manager table in the output (5-32 trades each) is not a finding.
 
 **Re-run** after each rookie draft: the command is in the script's header.
 
-## D249. A pick whose slot is unknown is priced at its round's average, not at the middle slot (2026-12-21)
+## D250. A pick whose slot is unknown is priced at its round's average, not at the middle slot (2026-12-21)
 
 **The bug.** `pickValue`'s own comment says a pick is worth the expected value across its slot distribution, not the value at the expected slot. Two paths broke that: `slotDistribution` with no standing returned the single slot 7.5, and the far-future regression target ("neutral") was the value at the middle slot. On a convex curve the middle slot is worth much less than the average: an unslotted first was 314 against a 518 average (1.65x), a second 31 against 35.
 

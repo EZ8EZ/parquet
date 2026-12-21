@@ -1,6 +1,6 @@
-// Trade backtest (D248). Does the market price at the time of a trade say which side came out
+// Trade backtest (D249). Does the market price at the time of a trade say which side came out
 // ahead? Inputs: the data branch's history (HIST) and Sleeper's frozen per-season dynasty ADP
-// snapshots (SNAP: projNNNN.json). Read-only; prints a report. See docs/DECISIONS.md D248.
+// snapshots (SNAP: projNNNN.json). Read-only; prints a report. See docs/DECISIONS.md D249.
 // Run: for each season y, `git show origin/data:history/$y/{transactions,matchups,drafts}.json` into
 // $HIST/$y-<name>.json, and curl https://api.sleeper.app/v1/projections/nba/regular/$y into
 // $SNAP/proj$y.json; then `HIST=... SNAP=... BLEND=1 node scripts/calibration/trades/study.mjs`.

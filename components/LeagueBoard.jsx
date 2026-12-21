@@ -68,7 +68,7 @@ export function LeagueBoard({ windows, view, crossed }) {
     );
   }
   // Keyboard: the same WAI-ARIA tabs pattern as <Tabs>, through its shared key function
-  // rather than a copy (D247). <Tabs> itself is not used here because these buttons are
+  // rather than a copy (D248). <Tabs> itself is not used here because these buttons are
   // two-line questions with an axis sub-label, which its tab rail does not draw. Only the
   // open tab is in the tab order (roving tabIndex); arrows, Home and End move and select.
   const base = useId();
