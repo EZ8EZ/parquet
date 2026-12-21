@@ -10393,3 +10393,24 @@ An invented rank is a fabricated number, and D19 already says the model states a
 
 **Checked by.**
 - A unit test on the 21 Dec state, which fails without the fix: an 08:46 copy showing 9 games played is current; without it, odds stay blocked.
+
+## D247. A Vercel schedule starts the weekly watchdog (2026-12-21)
+
+**Why.**
+- GitHub skipped most of Monday's hourly watchdog runs. On 21 Dec only the 05:58 run fired, and the 13:23 archive job did not start.
+- The watchdog exists to make up for skipped GitHub schedules, but it is a GitHub schedule itself.
+
+**What.**
+- A static Vercel schedule, `weekly-watchdog-kick`, runs at :52 every hour on Monday, Tuesday and Wednesday (UTC).
+- Its target is `app/api/weekly-kick/route.js`, a private function. It has the `schedule/v1beta` trigger and no public URL.
+- The function asks GitHub's API to start `weekly-watchdog.yml` on main.
+- The watchdog decides what is behind. When everything is current it does nothing.
+- The GitHub schedule stays in place as well. The two sources overlap safely: the watchdog runs one at a time and never re-runs a job that is running or just ran.
+
+**Needs.**
+- `GITHUB_DISPATCH_TOKEN` in Vercel production. It should be a fine-grained token for this one repository with Actions: read and write, and no other access.
+- Until it is set, each run fails with a clear message in the schedule's history. It never prints a response body.
+
+**Checked by.**
+- Unit tests check the dispatch request, that a missing token or a non-204 answer fails, and the `vercel.json` wiring.
+- A production build lists `/api/weekly-kick`.
