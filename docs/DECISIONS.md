@@ -10453,3 +10453,19 @@ The Windows board on /league (`components/LeagueBoard.jsx`) drew its own `role="
 ## D251. The weekly data jobs also run early Monday morning UTC (2026-12-21)
 
 The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC Monday re-price. The last Sunday NBA game is over by about 06:00 UTC, so the week can be read hours earlier. History now also runs at 08:23 UTC Monday, the odds re-price at 09:17 and true max PF at 09:41. Each keeps its later run as a retry should Sleeper settle late, and a run with nothing new writes nothing. GitHub may start a scheduled run late; the weekly watchdog (D246, D247) still flags a week that never lands.
+
+## D252. The league's price for later picks: seconds and thirds go for about 3x the market here (2026-12-22)
+
+**Why (owner).** Roadmap item 12, a trade tool that is actually new. D249 found this league pays about 2.4x the market for picks, which could have been one or two managers' habit. This tests that first, and builds only what passes.
+
+**The gate** (`scripts/calibration/trades/gate.mjs`, 95 two-team trades with value on both sides, 2022-2026).
+- **It is the league.** Leaving out any one manager gives 2.10x to 2.95x. The lowest with two left out is 1.75x. Resampling managers gives 2.40 [1.40, 4.20]. 12 of 14 managers have taken the pick-heavier side while short on market price.
+- **It is the later rounds.** Fitted together, firsts are 1.55x [0.88, 2.18] and rounds 2+ are 3.84x [2.44, 6.78].
+- **The estimator leans high, so it was checked.** On trades rebuilt to be fair at 1x with the real spread, it returns 1.05 [0.70, 1.45] for firsts and 1.25 [0.85, 1.95] for rounds 2+. Rounds 2+ clear that; firsts do not. Divided by 1.25, the later-round premium is about 3x, 2x to 5x.
+- **It explains little of any one trade.** With a manager's trades held out, the median gap between sides goes from 1.99x to 1.84x. Later picks are 2.6% of the market value traded.
+
+**What shipped.** `lib/trade/leaguePrice.js` holds the premium as a fixed, sourced constant. The deal check adds "At this league's prices" when a round 2+ pick is in the package: your share at 3x, with the 2x to 5x range and the market share beside it. `/trade` lists your own seconds and thirds at both prices, and the three managers who most often came out of a trade with more of them. `pickValue` and every other surface are unchanged: this is what the league has paid, not what a pick is worth.
+
+**Not built: "where the market misprices this format".** D180 tested a lock-in value signal against the market and found no detectable gain (rho 0.559 to 0.566, interval through zero). A mispricing score would dress that null up as an edge.
+
+**Checked.** Six unit tests (share, range order, sender's side, firsts excluded, evaluator assets, takers) and an e2e spec. Re-run the gate after each rookie draft.

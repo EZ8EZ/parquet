@@ -9,6 +9,8 @@ import { TeamAvatar } from "@/components/TeamAvatar";
 import { Onward } from "@/components/Onward";
 import { TradeBuilder } from "@/components/TradeBuilder";
 import { TabIndex } from "@/components/TabIndex";
+import { LaterPicks } from "@/components/trade/LaterPicks";
+import { laterPickTakers } from "@/lib/trade/leaguePrice";
 import { PartnersRow, TradeJobs } from "@/components/trade/TradeHub";
 export const dynamic = "force-dynamic";
 export default async function TradePage() {
@@ -78,6 +80,13 @@ export default async function TradePage() {
         teamLogoUrl: user?.teamLogoUrl ?? null,
       };
     });
+  // D252: your round 2+ picks at this league's price, and who has collected the most of them.
+  const laterPicks = myPicks.filter((p) => p.round >= 2).sort((a, b) => b.value - a.value);
+  const partnerById = new Map(partners.map((p) => [p.rosterId, p]));
+  const takers = laterPickTakers(h, { except: rosterId })
+    .filter((t) => partnerById.has(t.rosterId))
+    .slice(0, 3)
+    .map((t) => ({ ...partnerById.get(t.rosterId), trades: t.trades }));
   // The most motivated partners on the board: lowest timeline coherence. A
   // straddling roster has to pick a direction eventually, and either direction
   // means a trade.
@@ -103,6 +112,8 @@ export default async function TradePage() {
           consensus={consensus}
         />
       </Suspense>
+
+      <LaterPicks picks={laterPicks} takers={takers} />
 
       {/* Below the builder: who to actually call. Lowest-TCI rosters are the
             league's most motivated partners - their assets disagree about when they
