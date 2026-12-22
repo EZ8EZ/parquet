@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T03:59:55.501Z",
+  "checkedAt": "2026-12-22T11:52:56.418Z",
   "season": "2026",
   "week": 10,
   "seasonType": "regular",
@@ -122,9 +122,9 @@
     },
     {
       "workflow": "snapshot-lineups.yml",
-      "status": "in_progress",
+      "status": "pending",
       "conclusion": null,
-      "at": "2026-12-21T23:38:57Z"
+      "at": "2026-12-22T11:35:56Z"
     },
     {
       "workflow": "maxpf.yml",
