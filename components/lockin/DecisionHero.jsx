@@ -8,7 +8,8 @@ import { DeckTrigger } from "./PlayerDeck";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { NextGameChart } from "./NextGameChart";
 import { AvailabilityDots } from "./AvailabilityDots";
-import { FormLine, WinPair } from "./CallList";
+import { FormLine } from "./CallList";
+import { WinDuel } from "./WinDuel";
 import { AlreadyLocked } from "./AssumeTile";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
@@ -51,7 +52,7 @@ function Gist({ label, value, sub }) {
  * else could beat the score, the range bar and the method sit one tap away in his sheet,
  * which already holds them. `row` is this card's callRows entry.
  */
-export function DecisionHero({ card, row, winProb = null, applied = null }) {
+export function DecisionHero({ card, row, winProb = null, applied = null, lead = false }) {
   void winProb;
   const n = decisionNumbers(card);
   const dist = distChart(card);
@@ -122,7 +123,7 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
       )}
 
       {/* the decision's own figures first: the rough win chance both ways sits beside the lean (DESIGN.md), then the two numbers it turns on */}
-      {row?.win && <WinPair win={row.win} className="mt-3" />}
+      {row?.win && <WinDuel playerId={card.playerId} win={row.win} className="mt-3" />}
       {row?.form && <FormLine form={row.form} xText={row.xText} />}
 
       {n && (
@@ -132,19 +133,13 @@ export function DecisionHero({ card, row, winProb = null, applied = null }) {
         </div>
       )}
 
-      {dist.ok && n && (
-        <div className="mt-4">
-          <p className="mb-1 flex items-baseline justify-between gap-2">
-            <span className="text-note font-semibold text-ink">His next game vs {fmt(n.x)} now</span>
-            <span className="text-micro text-secondary">{dist.n} equally likely outcomes</span>
-          </p>
-          <NextGameChart g={dist} brief />
+      {/* D253: the picture of his next game is open on the first call and one tap away on the rest, so the calls fit in one scroll */}
+      <Disclosure summary={dist.ok && n && dist.above != null ? `His next game: ${dist.above} of ${dist.n} outcomes beat ${fmt(n.x)}` : "His next game and chance to play"} open={lead || undefined} className="mt-2" bodyClassName="bg-transparent p-0">
+        {dist.ok && n && <NextGameChart g={dist} brief />}
+        <div className="mt-3">
+          <AvailabilityDots card={card} />
         </div>
-      )}
-
-      <div className="mt-3">
-        <AvailabilityDots card={card} />
-      </div>
+      </Disclosure>
 
       <DeckTrigger playerId={card.playerId} hint="Show details" className="-mx-3.5 -mb-3.5 mt-3 rounded-b-card border-t border-border">
         <span className="flex min-h-12 items-center justify-between px-3.5 text-note font-semibold text-accent-text">

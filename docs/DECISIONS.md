@@ -10468,4 +10468,23 @@ The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC 
 
 **Not built: "where the market misprices this format".** D180 tested a lock-in value signal against the market and found no detectable gain (rho 0.559 to 0.566, interval through zero). A mispricing score would dress that null up as an edge.
 
-**Checked.** Six unit tests (share, range order, sender's side, firsts excluded, evaluator assets, takers) and an e2e spec. Re-run the gate after each rookie draft.
+**Checked.** Five unit tests (share, range order, sender's side, firsts excluded, evaluator assets, takers) and an e2e spec. Re-run the gate after each rookie draft.
+
+## D253. What if goes live, and the board says what it cannot know (2026-12-22)
+
+**Why (owner).** The lock-or-hold cards are the feature people use, and the scenario builder was a form: set rows, press Apply, wait for the page. It should answer while you decide, for your locks and for theirs.
+
+**What the old one got wrong.** One of its presets did nothing. The model already reads an opponent's unknown score as not locked (D152), so "their unknowns: all playing on" always returned the page's own number. The other end does move: on a live week 10 board the hero said 80%, and 98% with their four unknown scores locked. The hero was one end of a range and did not say so.
+
+**What shipped.**
+- **Live figures.** `GET /api/lockin/scenario?roster=&assume=` builds the same desk as `?assume=` and returns the win chance, both projections and lock/hold for each open call (`lib/lockin/scenarioDesk.js`). About 0.1 s of engine time once the week is loaded. The browser never simulates, so the sheet and the page cannot disagree. The desk cache is now capped at 80 boards; it used to keep every assumption list for the life of the process.
+- **The sheet.** Lock switches on both sides, a score you drag, and one switch for their unknown scores that never overrides a slot you set. The result stays pinned at the top, and your calls sit on one line each, so you see which move. "Keep on my board" writes the same marks as before (D141). Nothing else changes until then.
+- **The hero** shows both ends when their unknown scores matter: a paler stretch of the bar and "98% if their 4 unknown scores are already locked".
+- **Each call** has the same switch, shared by all cards, with how far lock and hold each moved. It never names a pick (D6), and the lean still rests on points.
+- **A one-tap lock can be undone** for ten seconds. This is what D236 was waiting for before swipe-to-lock; that is still not built.
+- **Shorter cards.** The next-game chart and availability are open on the first call and one tap away on the rest.
+- **Motion.** Numbers count while their bars slide, a lock lands with a stamp, the switch glides. Only `translate`, `transform` and opacity, 0.16 to 0.7 s, nothing loops except the thin line while a scenario loads, and all of it is still under reduced motion.
+
+**Not done.** React's `<ViewTransition>`: it animates between pages, and the wait here was inside one. "They lock some of them" is set slot by slot; there is no probability on how many they locked, because the share fitted earlier made past projections worse (D152).
+
+**Checked.** Unit tests for the list rules, the endpoint's figures against the board's, the no-op preset and the cache cap; e2e for the sheet, the shared switch, undo and accessibility.

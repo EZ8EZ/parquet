@@ -477,6 +477,120 @@ details[open] > .disclosure-body {
 [data-reveal][data-armed]:not([data-live]) .bar-grow {
   transform: scaleX(0);
 }
+/*
+ * Live scenarios (D253). A figure and the thing it measures move together: the bar slides to its new
+ * share while the number counts, a lock lands with a stamp, the switch's thumb glides. `translate`
+ * only, so none of it touches layout. The spring (a linear() curve, one small overshoot) is kept to
+ * the small parts; the full-width bar settles without one.
+ */
+:root {
+  --ease-settle: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+}
+.tug {
+  transition:
+    translate 600ms var(--ease-out),
+    background-color 300ms linear;
+}
+.tug-x {
+  transition: translate 700ms var(--ease-settle);
+}
+.fork-thumb {
+  transition: translate 420ms var(--ease-settle);
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.86) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.stamp {
+  animation: stamp 340ms var(--ease-out) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+.toast-in {
+  animation: toast-in 320ms var(--ease-out) both;
+}
+/* a scenario on its way: one thin light crosses under the figures, only while waiting */
+.scan {
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent) no-repeat 0 0 / 40% 100%;
+  animation: scan 700ms linear infinite;
+}
+@keyframes scan {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+.score-range {
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.score-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent) var(--at), var(--color-elevated) var(--at));
+}
+.score-range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent) var(--at), var(--color-elevated) var(--at));
+}
+.score-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  transition: scale 160ms var(--ease-out);
+}
+.score-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+.score-range:active::-webkit-slider-thumb {
+  scale: 1.18;
+}
+.score-range:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tug,
+  .tug-x,
+  .fork-thumb,
+  .score-range::-webkit-slider-thumb {
+    transition: none;
+  }
+  .stamp,
+  .toast-in,
+  .scan {
+    animation: none;
+  }
+}
 /* D230: SVG bars rise from their baseline when a chart first shows */
 .bar-grow-y {
   transform-box: fill-box;

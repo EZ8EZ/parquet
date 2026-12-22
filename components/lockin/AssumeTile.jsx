@@ -1,59 +1,12 @@
 "use client";
-import { useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Check, ChevronRight, Lock, RotateCcw } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
-import { assumeFromSearch, assumeHref, parseTypedScore, withAssume } from "@/lib/lockin/assumeView";
+import { parseTypedScore, withAssume } from "@/lib/lockin/assumeView";
 import { useDeck } from "./PlayerDeck";
-import { SAVED_ASSUME_COOKIE, encodeSaved, weekEndMs } from "@/lib/lockin/savedAssume";
-import { shareFor } from "@/lib/lockin/shareLock";
-import { track } from "@/lib/usage/track";
-
-/** Replace the page's ?assume= in place (scroll kept), returning [go, pending]. */
-// D141: lock and play-on marks stay until changed (lib/lockin/savedAssume.js); the team is the
-// one the viewer picked (the parquet_roster cookie, readable by design)
-function rememberMarks(list) {
-  try {
-    const roster = /(?:^|;\s*)parquet_roster=(\d+)/.exec(document.cookie)?.[1];
-    const value = roster ? encodeSaved(roster, list) : null;
-    document.cookie = value
-      ? `${SAVED_ASSUME_COOKIE}=${encodeURIComponent(value)}; path=/; max-age=${Math.ceil((weekEndMs() - Date.now()) / 1000)}; samesite=lax`
-      : `${SAVED_ASSUME_COOKIE}=; path=/; max-age=0; samesite=lax`;
-  } catch {
-    // cookies blocked: the what-if still works for this visit
-  }
-}
-
-/**
- * D195: a plain lock mark (no typed score) is what the Sleeper app shows, so it is shared with
- * every viewer; another choice for that slot clears it. Fire and forget: the viewer's own mark
- * already drives their board, and with no database the server answers shared: false.
- */
-function shareMark(side, slot, prev, next) {
-  const state = shareFor(prev, next);
-  if (!state) return;
-  try {
-    const rosterId = /(?:^|;\s*)parquet_roster=(\d+)/.exec(document.cookie)?.[1];
-    if (!rosterId) return;
-    track("lock_mark", state);
-    fetch("/api/lockin/locks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rosterId: Number(rosterId), side, slot, state }), keepalive: true }).catch(() => {});
-  } catch {
-    // sharing is a bonus; the mark itself still works
-  }
-}
-
-export function useAssumeNav() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const search = useSearchParams();
-  const [pending, start] = useTransition();
-  const go = (list) => {
-    rememberMarks(list);
-    start(() => router.replace(assumeHref(pathname, search?.toString() ?? "", list), { scroll: false }));
-  };
-  return { go, pending, list: assumeFromSearch(search?.toString() ?? "") };
-}
+import { shareMark, useAssumeNav } from "./assumeNav";
+import { useScenarios } from "./Scenarios";
 
 /**
  * A slot tile that opens the what-if choice: "Treat as locked at 33.0" / "Treat as
@@ -232,14 +185,18 @@ export function ResetAssume({ className }) {
  */
 export function AlreadyLocked({ slotIndex, score, name = null, applied = null, className }) {
   const { go, pending, list } = useAssumeNav();
+  const scenarios = useScenarios();
   if (slotIndex == null || !(score > 0)) return null;
-  const label = `I already locked ${name ? name.split(" ")[0] : "him"} at ${(Math.round(score * 10) / 10).toFixed(1)}`;
+  const at = (Math.round(score * 10) / 10).toFixed(1);
+  const label = `I already locked ${name ? name.split(" ")[0] : "him"} at ${at}`;
   return (
     <button
       type="button"
       onClick={() => {
+        const before = applied ?? list;
         shareMark("mine", slotIndex, null, { side: "mine", slot: slotIndex, state: "locked" });
-        go(withAssume(applied ?? list, "mine", slotIndex, "locked"));
+        go(withAssume(before, "mine", slotIndex, "locked"));
+        scenarios?.offerUndo({ text: `${name ?? "Score"} locked at ${at}`, slotIndex, before });
       }}
       disabled={pending}
       data-already-locked
@@ -248,8 +205,8 @@ export function AlreadyLocked({ slotIndex, score, name = null, applied = null, c
         className,
       )}
     >
-      <Lock size={15} aria-hidden="true" className={cn("shrink-0 text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} />
-      {pending ? "Marking…" : label}
+      <Lock size={15} aria-hidden="true" className={cn("shrink-0 text-accent-text", pending && "stamp")} />
+      {pending ? `Locked at ${at}` : label}
     </button>
   );
 }

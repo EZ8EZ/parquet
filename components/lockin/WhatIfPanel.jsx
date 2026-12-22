@@ -1,53 +1,252 @@
 "use client";
-import { useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ChevronDown, Lock, LockOpen, Minus, Plus, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Sheet } from "@/components/ui";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
-import { parseTypedScore } from "@/lib/lockin/assumeView";
-import { useAssumeNav } from "./AssumeTile";
+import { ASSUME_SCORE_MAX } from "@/lib/lockin/assume";
+import { clearPick, deltaText, lockAt, lockable, modelLocked, scenarioKey, slotIn, toggleLock, unknownScores, withFork } from "@/lib/lockin/scenario";
+import { useAssumeNav } from "./assumeNav";
+import { Fork } from "./Fork";
+import { useScenario, useScenarios } from "./Scenarios";
+import { Tick, TugBar, WinFigure } from "./WinMeter";
 import { track } from "@/lib/usage/track";
 
 const keyOf = (t) => `${t.side}:${t.index}`;
+const one = (n) => Number(n).toFixed(1);
+// a single game past this is off any NBA scoring sheet; the text field on the tile still takes up to 150
+const SLIDER_MAX = Math.min(100, ASSUME_SCORE_MAX);
 
-/** Starting state of one row from the board: the assumption already applied, if any. */
-function initial(t) {
-  if (t.assumed === "locked") return { state: "locked", score: t.typedScore != null ? String(t.typedScore) : "" };
-  if (t.assumed === "open") return { state: "open", score: "" };
-  return { state: null, score: "" };
+/** The result, pinned to the top of the sheet while the slots scroll under it. */
+function Readout({ data, pending, failed, base, themName }) {
+  const d = deltaText(data.win, base.win);
+  return (
+    <div className="sticky top-0 z-10 -mx-4 bg-surface px-4 pb-3 pt-1" data-scenario-readout data-pending={pending ? "" : undefined}>
+      <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+        <p className="text-meta text-secondary">
+          You
+          <span className="figure block text-lede font-bold text-ink">{data.mine == null ? "—" : <Tick value={data.mine} />}</span>
+        </p>
+        <p className="text-center">
+          <span className="figure block text-hero font-extrabold leading-none tracking-tight" data-scenario-win>
+            <WinFigure value={data.win} />
+          </span>
+          <span className="mt-1 block text-micro text-secondary">
+            rough · {d ? <><span className="figure font-semibold text-ink">{d}</span> on no what-ifs</> : "same as no what-ifs"}
+          </span>
+        </p>
+        <p className="min-w-0 text-right text-meta text-secondary">
+          <span className="line-clamp-1">{themName ?? "Them"}</span>
+          <span className="figure block text-lede font-bold text-ink">{data.theirs == null ? "—" : <Tick value={data.theirs} />}</span>
+        </p>
+      </div>
+      <TugBar value={data.win} className="mt-2" />
+      <span aria-hidden="true" className={cn("mt-1 block h-0.5 rounded-full", pending && "scan")} />
+      <p className="sr-only" aria-live="polite">{pending ? "" : `Rough win chance ${Math.round(data.win * 100)} percent`}</p>
+      {failed && <p className="text-meta text-warn">That one did not load; these are the last figures. Change anything to try again.</p>}
+    </div>
+  );
+}
+
+/** Lock and hold for each open call on one 0 to 100 line, so what moves is visible across all of them. */
+function CallLines({ calls }) {
+  if (!calls.length) return null;
+  return (
+    <section aria-labelledby="scenario-calls">
+      <h3 id="scenario-calls" className="text-note font-semibold text-ink">Your calls in this scenario</h3>
+      <ul className="mt-1.5 space-y-3 rounded-card bg-surface-2 p-3">
+        {calls.map((c) => {
+          const lock = Math.round(c.win.lock * 100);
+          const hold = Math.round(c.win.hold * 100);
+          return (
+            <li key={c.playerId} data-scenario-call={c.playerId}>
+              <p className="flex items-baseline justify-between gap-2 text-meta">
+                <span className="min-w-0 font-semibold text-ink">{c.name}</span>
+                <span className="figure shrink-0 text-secondary">
+                  lock <span className="font-semibold text-accent-text"><Tick value={lock} />%</span> · hold <span className="font-semibold text-info"><Tick value={hold} />%</span>
+                </span>
+              </p>
+              <div aria-hidden="true" className="mt-2 overflow-x-clip px-1.5">
+                <div className="relative h-3">
+                <span className="absolute inset-x-0 top-1/2 h-px bg-border-strong" />
+                <span className="tug-x absolute inset-0" style={{ translate: `${hold}%` }}><span className="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-info bg-surface-2" /></span>
+                <span className="tug-x absolute inset-0" style={{ translate: `${lock}%` }}><span className="absolute left-0 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" /></span>
+                </div>
+              </div>
+              {!c.win.real && <p className="mt-1 text-micro text-secondary">Too close to call</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** One slot: a lock switch that answers at once, and a score you can drag. */
+function SlotRow({ t, now, onToggle, onScore, onClear }) {
+  const [open, setOpen] = useState(now.score != null);
+  const value = t.value ?? t.banked ?? null;
+  const score = now.score ?? (value > 0 ? value : t.bench?.occupant?.expected ?? 30);
+  const set = (v) => onScore(Math.round(Math.max(0, Math.min(SLIDER_MAX, v)) * 10) / 10);
+  const canToggle = lockable(t) || modelLocked(t) || now.pinned;
+  const id = `score-${keyOf(t)}`;
+  const who = `${t.side === "mine" ? "Your" : "Their"} ${t.label}`;
+  const left = t.gamesLeft == null ? null : t.gamesLeft === 0 ? "no games left" : `${t.gamesLeft} ${t.gamesLeft === 1 ? "game" : "games"} left`;
+  return (
+    <li className="px-3 py-2.5" data-scenario-slot={keyOf(t)}>
+      <div className="flex items-center gap-2.5">
+        <PlayerAvatar name={t.name ?? t.playerId} team={t.team} playerId={t.playerId} size="sm" decorative />
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} className="flex min-h-11 min-w-0 flex-1 items-center gap-1 text-left">
+          <span className="min-w-0 flex-1">
+            <span className="block text-note font-semibold leading-tight text-ink">{t.name}</span>
+            <span className="block text-micro text-secondary">
+              <span className="sr-only">{who}, </span>
+              <span aria-hidden="true">{t.label} · </span>
+              {now.score != null ? <span className="figure font-semibold text-accent-text">locked at {one(now.score)}</span> : value > 0 ? <span className="figure">has {one(value)}</span> : "no score yet"}
+              {left && ` · ${left}`}
+            </span>
+          </span>
+          <ChevronDown size={16} aria-hidden="true" className={cn("shrink-0 text-secondary transition-transform duration-200", open && "rotate-180")} />
+          <span className="sr-only">Try a score</span>
+        </button>
+        {canToggle && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={now.locked}
+            aria-label={`${who} locked`}
+            onClick={onToggle}
+            className={cn("inline-flex min-h-11 w-24 shrink-0 items-center justify-center gap-1.5 rounded-full text-meta font-semibold transition-colors duration-200", now.locked ? (t.side === "mine" ? "bg-accent-wash text-accent-text ring-1 ring-inset ring-accent-edge" : "bg-them-wash text-them-text ring-1 ring-inset ring-them") : "bg-elevated text-muted")}
+          >
+            {now.locked ? <Lock key="on" size={14} aria-hidden="true" className="stamp" /> : <LockOpen key="off" size={14} aria-hidden="true" />}
+            {now.locked ? "Locked" : "Open"}
+          </button>
+        )}
+      </div>
+      {open && (
+        <div id={id} className="open-in mt-1.5 rounded-control bg-bg px-3 py-2">
+          <div className="flex items-center justify-between gap-2 text-meta text-secondary">
+            <label htmlFor={`${id}-r`}>{t.side === "mine" ? "What if you lock him at" : "What if they lock him at"}</label>
+            <output htmlFor={`${id}-r`} className="figure text-lede font-bold text-ink">{one(score)}</output>
+          </div>
+          <div className="mt-1 flex items-center gap-2">
+            <button type="button" aria-label="Half a point less" onClick={() => set(score - 0.5)} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink"><Minus size={16} aria-hidden="true" /></button>
+            <input id={`${id}-r`} type="range" min={0} max={SLIDER_MAX} step={0.5} value={Math.min(SLIDER_MAX, score)} aria-valuetext={`${one(score)} points`} onChange={(e) => set(Number(e.target.value))} className="score-range min-w-0 flex-1" style={{ "--at": `${(Math.min(SLIDER_MAX, score) / SLIDER_MAX) * 100}%` }} />
+            <button type="button" aria-label="Half a point more" onClick={() => set(score + 0.5)} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink"><Plus size={16} aria-hidden="true" /></button>
+          </div>
+          {now.score != null && (
+            <button type="button" onClick={onClear} className="min-h-11 text-meta font-semibold text-accent-text">Back to what he has</button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The sheet's body. Mounted fresh each time the sheet opens, so it always starts from the board's own marks. */
+function Lab({ mine, theirs, store, themName, onKeep }) {
+  const rows = useMemo(() => [...mine, ...theirs].filter((t) => t.choices && t.playerId), [mine, theirs]);
+  const [pins, setPins] = useState(store.applied);
+  const [fork, setFork] = useState("open");
+  const unknown = useMemo(() => unknownScores(rows), [rows]);
+  // the fork speaks only for the scores the viewer has not
+  const loose = unknown.filter((t) => !pins.some((a) => a.side === t.side && a.slot === t.index));
+  const list = useMemo(() => withFork(pins, unknown, fork), [pins, unknown, fork]);
+  const live = useScenario(list, { load: store.load, wait: 140 });
+  const data = live.data ?? store.board;
+  const changed = scenarioKey(list) !== store.board.key;
+  const myScores = rows.filter((t) => t.side === "mine" && lockable(t) && !modelLocked(t));
+  const allMine = myScores.length > 0 && myScores.every((t) => slotIn(t, pins, unknown, fork).locked);
+  const pick = (next) => {
+    setPins(next);
+    track("whatif_pick");
+  };
+  const section = (side, title) => {
+    const l = rows.filter((t) => t.side === side);
+    if (!l.length) return null;
+    return (
+      <section aria-label={title}>
+        <h3 className="text-note font-semibold text-ink">{title}</h3>
+        <ul className="mt-1.5 divide-y divide-border overflow-hidden rounded-card bg-surface-2">
+          {l.map((t) => (
+            <SlotRow key={keyOf(t)} t={t} now={slotIn(t, pins, unknown, fork)} onToggle={() => pick(toggleLock(pins, t, unknown, fork))} onScore={(v) => setPins((p) => lockAt(p, t, v))} onClear={() => pick(clearPick(pins, t))} />
+          ))}
+        </ul>
+      </section>
+    );
+  };
+  return (
+    <div className="space-y-4 text-left" data-whatif-panel>
+      <Readout data={data} pending={live.pending} failed={live.failed} base={store.board.base} themName={themName} />
+      {(loose.length > 0 || fork === "locked") && (
+        <section aria-label="Their unknown scores">
+          <h3 className="text-note font-semibold text-ink">
+            {loose.length === 1 ? "Their 1 unknown score is" : `Their ${loose.length} unknown scores are`}
+          </h3>
+          <Fork
+            className="mt-1.5"
+            label="Their unknown scores"
+            value={fork}
+            onChange={(f) => {
+              setFork(f);
+              track("whatif_preset", `opp-${f}`);
+            }}
+            options={[
+              { value: "open", label: "Not locked", icon: <LockOpen size={14} aria-hidden="true" /> },
+              { value: "locked", label: "All locked", icon: <Lock size={14} aria-hidden="true" /> },
+            ]}
+          />
+          <p className="mt-1.5 text-micro text-secondary">Sleeper hides their locks. The page assumes not locked; slots you set yourself stay as you set them.</p>
+        </section>
+      )}
+      <CallLines calls={data.calls} />
+      {section("mine", "Your slots")}
+      {myScores.length > 1 && !allMine && (
+        <button type="button" data-whatif-preset="lock-mine" onClick={() => pick(myScores.reduce((p, t) => (slotIn(t, p, unknown, fork).locked ? p : toggleLock(p, t, unknown, fork)), pins))} className="min-h-11 w-full rounded-full bg-surface-2 text-note font-semibold text-ink">
+          Lock all {myScores.length} of mine as they stand
+        </button>
+      )}
+      {section("theirs", themName ? `${themName}'s slots` : "Their slots")}
+      <div className="sticky bottom-[calc((env(safe-area-inset-bottom)+1.25rem)*-1)] -mx-4 -mb-[calc(env(safe-area-inset-bottom)+1.25rem)] flex gap-2 border-t border-border bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3">
+        <button
+          type="button"
+          data-whatif-preset="model"
+          disabled={!list.length}
+          onClick={() => {
+            setPins([]);
+            setFork("open");
+            track("whatif_preset", "model");
+          }}
+          className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-elevated px-4 text-note font-semibold text-ink disabled:opacity-50"
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+          Clear
+        </button>
+        <button type="button" onClick={() => onKeep(list, changed)} className="min-h-12 flex-1 rounded-full bg-accent text-body font-semibold text-accent-ink transition-colors hover:bg-accent-strong">
+          {changed ? "Keep on my board" : "Done"}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /**
- * Every slot on both sides in one list: leave it to the model, treat it as locked (at
- * the score it holds, or a score you type), or treat it as playing on. Apply re-renders
- * the page with the new ?assume= (marks are kept until changed, D141; typed scores are not). The
- * same choices the slot tiles offer, gathered so several can be set at once.
+ * What if, live (D253). Flip a lock on either side, drag a score, or switch the reading of the
+ * scores nobody can see: the win chance, both projections and every open call answer as you go.
+ * Nothing outside the sheet changes until "Keep on my board", which puts the picks in ?assume= as
+ * before (marks are kept until changed, D141; chosen scores last the visit).
  */
 export function WhatIfPanel({ mine, theirs, themName, compact = false }) {
-  const rows = [...mine.map((t) => ({ ...t, side: "mine" })), ...theirs.map((t) => ({ ...t, side: "theirs" }))].filter((t) => t.choices);
   const [open, setOpen] = useState(false);
-  const [sel, setSel] = useState(() => Object.fromEntries(rows.map((t) => [keyOf(t), initial(t)])));
+  const [visit, setVisit] = useState(0);
   const { go, pending } = useAssumeNav();
-  const canLockAsIs = (t) => t.choices.options.some((o) => o.state === "locked");
-  const canOpen = (t) => t.choices.options.some((o) => o.state === "open");
+  const store = useScenarios();
+  if (!store?.board || ![...mine, ...theirs].some((t) => t.choices)) return null;
 
-  const problems = rows.filter((t) => {
-    const s = sel[keyOf(t)];
-    if (s?.state !== "locked") return false;
-    const typed = s.score.trim() === "" ? null : parseTypedScore(s.score);
-    return (s.score.trim() !== "" && typed == null) || (typed == null && !canLockAsIs(t));
-  });
-
-  const apply = () => {
-    const list = [];
-    for (const t of rows) {
-      const s = sel[keyOf(t)];
-      if (!s?.state) continue;
-      if (s.state === "open") list.push({ side: t.side, slot: t.index, state: "open" });
-      else {
-        const typed = s.score.trim() === "" ? null : parseTypedScore(s.score);
-        list.push(typed != null ? { side: t.side, slot: t.index, state: "locked", score: typed } : { side: t.side, slot: t.index, state: "locked" });
-      }
-    }
+  const keep = (list, changed) => {
+    setOpen(false);
+    if (!changed) return;
+    track("whatif_apply", String(list.length));
     // closing the sheet pops its history entry first (Sheet.jsx); navigate after that lands
     let done = false;
     const fire = () => {
@@ -57,144 +256,31 @@ export function WhatIfPanel({ mine, theirs, themName, compact = false }) {
     };
     window.addEventListener("popstate", fire, { once: true });
     setTimeout(fire, 400);
-    setOpen(false);
-    track("whatif_apply", String(list.length));
   };
 
-  const set = (t, patch) => setSel((m) => ({ ...m, [keyOf(t)]: { ...m[keyOf(t)], ...patch } }));
-  // D238: the questions people actually ask, one tap each. Their unknown slots are the board's biggest
-  // blind spot (Sleeper never says what they locked), so "all locked" against "all playing on" is the
-  // honest spread of the matchup.
-  const unknown = rows.filter((t) => t.side === "theirs" && t.key === "unknown");
-  const myScores = rows.filter((t) => t.side === "mine" && t.value != null && canLockAsIs(t) && t.key !== "locked");
-  const preset = (pick) =>
-    setSel((m) => {
-      const out = { ...m };
-      for (const t of rows) {
-        const want = pick(t);
-        if (want !== undefined) out[keyOf(t)] = { state: want, score: "" };
-      }
-      return out;
-    });
-  const presets = [
-    unknown.length > 0 && { id: "opp-locked", label: `Their ${unknown.length} unknown: all locked`, run: () => preset((t) => (unknown.includes(t) && canLockAsIs(t) ? "locked" : undefined)) },
-    unknown.length > 0 && { id: "opp-open", label: `Their ${unknown.length} unknown: all playing on`, run: () => preset((t) => (unknown.includes(t) && canOpen(t) ? "open" : undefined)) },
-    myScores.length > 0 && { id: "lock-mine", label: `Lock my ${myScores.length} scores as they stand`, run: () => preset((t) => (myScores.includes(t) ? "locked" : undefined)) },
-    { id: "model", label: "Back to the model", run: () => preset(() => null) },
-  ].filter(Boolean);
-  const section = (side, title) => {
-    const list = rows.filter((t) => t.side === side);
-    if (!list.length) return null;
-    return (
-      <section>
-        <h3 className="text-note font-semibold text-ink">{title}</h3>
-        <ul className="mt-1.5 divide-y divide-border overflow-hidden rounded-card bg-surface-2">
-          {list.map((t) => {
-            const s = sel[keyOf(t)] ?? { state: null, score: "" };
-            const seg = (state, label, enabled = true) => (
-              <button
-                type="button"
-                disabled={!enabled}
-                aria-pressed={s.state === state}
-                onClick={() => set(t, { state })}
-                className={cn("min-h-10 flex-1 rounded-control px-2 text-meta font-semibold transition-colors disabled:opacity-40", s.state === state ? "bg-accent text-accent-ink" : "text-muted hover:bg-elevated")}
-              >
-                {label}
-              </button>
-            );
-            return (
-              <li key={keyOf(t)} className="px-3 py-2.5">
-                <p className="flex items-baseline justify-between gap-2 text-note">
-                  <span className="min-w-0">
-                    <span className="mr-1.5 text-micro font-semibold text-secondary">{t.label}</span>
-                    <span className="font-semibold text-ink">{t.name ?? "empty"}</span>
-                  </span>
-                  <span className="figure shrink-0 text-meta text-secondary">{t.value != null ? `has ${Number(t.value).toFixed(1)}` : "not played yet"}</span>
-                </p>
-                <div className="mt-1.5 flex gap-1 rounded-control bg-bg p-1" role="group" aria-label={`${t.label} ${t.name ?? ""}: treat as`}>
-                  {seg(null, "Model")}
-                  {seg("locked", "Locked")}
-                  {seg("open", "Playing on", canOpen(t))}
-                </div>
-                {s.state === "locked" && (
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <label htmlFor={`wi-${keyOf(t)}`} className="text-meta text-secondary">
-                      at
-                    </label>
-                    <input
-                      id={`wi-${keyOf(t)}`}
-                      type="text"
-                      inputMode="decimal"
-                      autoComplete="off"
-                      value={s.score}
-                      onChange={(e) => set(t, { score: e.target.value })}
-                      placeholder={canLockAsIs(t) && t.value != null ? `${Number(t.value).toFixed(1)} (now)` : "type a score"}
-                      className="figure min-h-10 w-32 rounded-control bg-bg px-3 text-note text-ink outline-1 outline-border-strong focus-visible:outline-2 focus-visible:outline-accent"
-                    />
-                    <span className="text-micro text-secondary">{canLockAsIs(t) ? "blank = the score it holds" : "needs a score"}</span>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    );
-  };
-
-  if (!rows.length) return null;
   return (
     <Sheet
       open={open}
       onOpenChange={(v) => {
-        if (v) track("whatif_open", compact ? "scoreboard" : "foot");
+        if (v) {
+          track("whatif_open", compact ? "scoreboard" : "foot");
+          setVisit((n) => n + 1);
+        }
         setOpen(v);
       }}
       trigger={
-        compact ? (
-          <span className={cn("inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2.5 text-meta font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} data-whatif-open>
-            <SlidersHorizontal size={13} aria-hidden="true" />
-            <span>
-              What if
-              <span className="sr-only">: lock players or type scores, on either side</span>
-            </span>
+        <span className={cn("inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-accent-wash px-3.5 text-meta font-semibold text-accent-text ring-1 ring-inset ring-accent-edge", pending && "animate-pulse motion-reduce:animate-none")} data-whatif-open>
+          <SlidersHorizontal size={14} aria-hidden="true" />
+          <span>
+            What if
+            <span className="sr-only">: lock players or try scores, on either side</span>
           </span>
-        ) : (
-          <span className={cn("mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-surface-2 px-3 text-note font-semibold text-accent-text", pending && "animate-pulse motion-reduce:animate-none")} data-whatif-open>
-            <SlidersHorizontal size={15} aria-hidden="true" />
-            <span>
-              What if… lock players or type scores
-              <span className="sr-only">, on either side</span>
-            </span>
-          </span>
-        )
+        </span>
       }
-      triggerClassName={cn("rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent", compact ? "inline-flex" : "block w-full")}
+      triggerClassName="inline-flex w-auto rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       title="What if?"
-      subtitle="Try a quick one or set any slot, then apply. Marks stay until you change them or press Reset; typed scores last this visit."
     >
-      <div className="space-y-4" data-whatif-panel>
-        <section aria-label="Quick what-ifs">
-          <div className="flex flex-wrap gap-1.5">
-            {presets.map((p) => (
-              <button key={p.id} type="button" onClick={() => {
-                track("whatif_preset", p.id);
-                p.run();
-              }} data-whatif-preset={p.id} className="min-h-10 rounded-full bg-surface-2 px-3 text-meta font-semibold text-ink ring-1 ring-inset ring-border hover:bg-elevated">
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-1.5 text-micro text-secondary">Sets the rows below. Nothing changes until Apply.</p>
-        </section>
-        {section("mine", "Your slots")}
-        {section("theirs", themName ? `${themName}'s slots` : "Their slots")}
-        <p className="text-meta text-secondary">Locked: the slot keeps that score for the week and its later games stop counting. Playing on: the slot is not locked and keeps playing. Every number on the page follows: rough win chance, projections, the model&apos;s calls.</p>
-        {problems.length > 0 && <p className="text-meta text-warn">Type a score from 0 to 150 for {problems.map((t) => `${t.label} ${t.name ?? ""}`.trim()).join(", ")}.</p>}
-        <button type="button" onClick={apply} disabled={problems.length > 0 || pending} className="min-h-12 w-full rounded-full bg-accent text-body font-semibold text-accent-ink shadow-[var(--shadow-pop)] transition-colors hover:bg-accent-strong disabled:opacity-50">
-          Apply
-        </button>
-      </div>
+      <Lab key={visit} mine={mine} theirs={theirs} store={store} themName={themName} onKeep={keep} />
     </Sheet>
   );
 }
