@@ -25,6 +25,8 @@ import { displayTz } from "@/lib/lockin/time";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
 import { keptAssume, withChoices } from "@/lib/lockin/assumeView";
 import { CallList } from "./CallList";
+import { ScenarioProvider } from "./Scenarios";
+import { scenarioOf } from "@/lib/lockin/scenarioDesk";
 import { AlreadyLocked } from "./AssumeTile";
 import { PlayerFormList } from "./PlayerFormList";
 import { NextCallBar } from "./NextCallBar";
@@ -175,6 +177,10 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const tonight = tv ? <TonightSection desk={desk} compact fullHref={fullHref} frozenAt={frozenAt} /> : null;
   const tonightFull = tv ? <TonightSection desk={desk} fullHref={fullHref} frozenAt={frozenAt} inTab /> : null;
 
+  // D253: every scenario control on the board shares one store, seeded with the board itself
+  const kept = keptAssume(desk);
+  const scenarios = { rosterId: desk.rosterId ?? rosterId, stamp: desk.generatedAt, board: scenarioOf(desk, kept), applied: kept, theirs: withChoices(mv?.oppSlots ?? [], desk, "theirs"), themName: mv?.them?.name ?? null };
+
   if (compact) {
     // Home (direction A): the scoreboard with Tonight in its footer, then Your calls.
     const rows = callRows(desk);
@@ -186,6 +192,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
     const hv = historyView(desk.history);
     const anyConditional = rows.some((r) => r.conditional);
     return (
+      <ScenarioProvider {...scenarios}>
       <PlayerDeck panels={panels} initialOpen={open}>
         <section aria-label="Lock-in" {...common}>
           <Gaps desk={desk} />
@@ -223,6 +230,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           </List>
         </section>
       </PlayerDeck>
+      </ScenarioProvider>
     );
   }
 
@@ -236,6 +244,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const starts = allRows.filter((r) => r.kind === "start");
   const heroById = new Map(heroes.map((c) => [c.playerId, c]));
   const ordered = allRows.filter((r) => r.kind === "start" || heroById.has(r.playerId));
+  const leadId = ordered.find((r) => r.kind !== "start")?.playerId ?? null;
   const calls = (
     <div className="space-y-3 pt-3">
       <h2 className="sr-only">Calls to make</h2>
@@ -244,7 +253,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
         r.kind === "start" ? (
           <CallList key={`start-${r.playerId}`} rows={[r]} />
         ) : (
-          <DecisionHero key={r.playerId} card={heroById.get(r.playerId)} row={rowsById.get(r.playerId)} winProb={winProb} applied={keptAssume(desk)} />
+          <DecisionHero key={r.playerId} card={heroById.get(r.playerId)} row={rowsById.get(r.playerId)} winProb={winProb} applied={keptAssume(desk)} lead={r.playerId === leadId} />
         ),
       )}
       {!groups.live.length && !starts.length && (fu ? <FirstUp fu={fu} tappable className="mt-2" /> : <EmptyState icon={<CalendarDays size={28} aria-hidden="true" />} title="Nothing to decide">No score is waiting on a lock-or-hold call.</EmptyState>)}
@@ -300,6 +309,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
     );
 
   return (
+    <ScenarioProvider {...scenarios}>
     <PlayerDeck panels={panels} initialOpen={open}>
       <section aria-label="Lock-in" {...common}>
         <Gaps desk={desk} />
@@ -321,5 +331,6 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
         <MethodNote model={desk.model} record={desk.leanRecord} open={methodOpen} />
       </section>
     </PlayerDeck>
+    </ScenarioProvider>
   );
 }

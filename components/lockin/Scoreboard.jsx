@@ -11,6 +11,7 @@ import { OpponentBody } from "./Matchup";
 import { OppStrip } from "./OppStrip";
 import { ResetAssume } from "./AssumeTile";
 import { WhatIfPanel } from "./WhatIfPanel";
+import { HeroMeter, Tick, WinFigure } from "./WinMeter";
 import { slotTiles } from "@/lib/lockin/view";
 import { whatIfBar, withChoices } from "@/lib/lockin/assumeView";
 import { Countdown } from "./TonightClock";
@@ -54,7 +55,7 @@ function Side({ team, banked, projected, record, right = false, isMe = false }) 
       {proj != null ? (
         <>
           <span className="figure text-score font-bold text-ink" data-projected>
-            {proj}
+            <Tick value={proj} />
             <span className="sr-only"> projected</span>
           </span>
           <span className="text-micro text-secondary">
@@ -134,7 +135,7 @@ export function TonightFoot({ line, tz, frozenAt = null, nowMs = null, href = "/
 /**
  * Home's scoreboard (direction A): your banked score and theirs either side of the rough
  * win chance (one tap explains "rough"), a tug bar whose soft edge says it is not
- * precise, both projected finals as means only (their range is too narrow to print;
+ * precise (and, when their unknown scores could swing it, both ends of the range, D253), both projected finals as means only (their range is too narrow to print;
  * it is in the opponent sheet with that caveat), your seven slot tiles and their row
  * (tap it for the opponent), then Tonight in one line. Renders [data-scoreboard], which
  * moves the status-bar scorebug aside on this page.
@@ -174,9 +175,8 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
           <span aria-hidden="true" className="pointer-events-none absolute -inset-x-8 -inset-y-3 -z-10 bg-[radial-gradient(closest-side,var(--color-accent-wash),transparent)]" />
           {pctNum != null ? (
             <>
-              <p className={cn("figure text-hero font-extrabold leading-none tracking-tight", pctNum >= 55 ? "text-positive" : pctNum <= 45 ? "text-negative" : "text-ink")} data-win-prob>
-                {pctNum}
-                <span className="text-display font-bold">%</span>
+              <p className="figure text-hero font-extrabold leading-none tracking-tight" data-win-prob>
+                <WinFigure value={win} />
               </p>
               <div className="mt-0.5 flex items-center justify-center gap-1 whitespace-nowrap text-note text-muted">
                 <span>to win ·</span>
@@ -208,13 +208,7 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
         <Side team={them} banked={them.banked} projected={them.range?.mean} record={them.record} right />
       </div>
 
-      {pctNum != null && (
-        <div role="img" aria-label={`Rough win chance ${pctNum} percent`} className="relative mt-3 h-2 overflow-hidden rounded-full bg-them">
-          <span className="absolute inset-y-0 left-0 bg-accent" style={{ width: `${pctNum}%` }} />
-          {/* a soft edge: the estimate is rough, so the boundary is not drawn sharp */}
-          <span className="absolute inset-y-0 w-8 -translate-x-1/2 bg-gradient-to-r from-accent to-them blur-[3px]" style={{ left: `${pctNum}%` }} />
-        </div>
-      )}
+      {pctNum != null && <HeroMeter win={win} />}
 
       <div className="mt-3">{slots}</div>
 
@@ -238,7 +232,6 @@ export function Scoreboard({ v, desk, slots, record = null, footer = null }) {
         <OpponentBody v={v} desk={desk} />
       </Sheet>
       <OppStrip slots={withChoices(v.oppSlots, desk, "theirs")} />
-      {pctNum == null && <WhatIfPanel mine={withChoices(slotTiles(desk), desk, "mine")} theirs={withChoices(v.oppSlots, desk, "theirs")} themName={them.name} />}
       {footer}
     </section>
   );

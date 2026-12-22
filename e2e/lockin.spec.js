@@ -52,7 +52,7 @@ test.describe("lock-or-hold board", () => {
     await expect(holden).toContainText(/if not already locked/i);
     // D178: the rough win chance both ways sits right under the call, above the evidence
     const winY = (await holden.locator("[data-win-compare]").boundingBox()).y;
-    const chartY = (await holden.getByText(/His next game vs/).boundingBox()).y;
+    const chartY = (await holden.getByText(/His next game/).first().boundingBox()).y;
     expect(winY).toBeLessThan(chartY);
     // a wait's lean is the call at the deadline
     await expect(holden).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
@@ -293,9 +293,38 @@ test.describe("lock-or-hold board", () => {
     // your own mark is a lock, not a what-if: lock wash with a ring, no pencil
     await expect(page.locator('[data-marked][data-slot-state="locked"]')).toHaveCount(1);
     await expect(page.getByRole("button", { name: "I already locked Cal at 35.0" })).toHaveCount(0);
-    await page.locator("[data-whatif-bar]").first().getByRole("button", { name: "Reset" }).click();
+    // D253: a mis-tap is one tap to take back
+    await page.locator("[data-lock-undo]").getByRole("button", { name: "Undo" }).click();
     await page.waitForURL((u) => !u.search.includes("assume"), { waitUntil: "commit" });
     expectNoConsoleErrors(guard);
+  });
+
+  test("one switch reads every call with their unknown scores locked or not, and the scoreboard says what it cannot know (D253)", async ({ page }) => {
+    const guard = watchConsole(page);
+    await primeLens(page);
+    await page.goto("/lockin");
+    await expect(page.locator("[data-lock-range]")).toContainText(/unknown score/);
+    await expect(page.locator("[data-lock-range]")).not.toContainText("Checking");
+    const duels = page.locator("[data-win-duel]");
+    await expect(duels.first()).toHaveAttribute("data-win-duel", "open");
+    await duels.first().getByText("All locked").click();
+    // every card follows the one switch
+    for (const d of await duels.all()) await expect(d).toHaveAttribute("data-win-duel", "locked");
+    await expect(duels.first().locator("[data-duel-move]")).toContainText(/Lock .+, hold .+/);
+    await duels.first().getByText("Not locked").click();
+    await expect(duels.last()).toHaveAttribute("data-win-duel", "open");
+    expectNoConsoleErrors(guard);
+  });
+
+  test("the what-if sheet has no accessibility violations", async ({ page }) => {
+    await primeLens(page);
+    await page.goto("/lockin");
+    await page.getByRole("button", { name: /^What if ?: lock players or try scores/ }).click();
+    const panel = page.locator("dialog[open] [data-whatif-panel]");
+    await panel.getByRole("button", { name: /Try a score/ }).first().click();
+    await page.waitForTimeout(600);
+    const r = await new AxeBuilder({ page }).include("dialog[open]").analyze();
+    expect(axeList(r)).toEqual([]);
   });
 
   test("what-if panel: lock a slot at a typed score, see it on the tile and in the bar; Players tab and past games vs each opponent", async ({ page }) => {
@@ -304,14 +333,26 @@ test.describe("lock-or-hold board", () => {
     await page.goto("/");
     const before = await page.locator("[data-win-prob]").first().innerText();
     // D238: the what-if sits under the win chance it changes
-    await page.getByRole("button", { name: /^What if ?: lock players or type scores/ }).click();
+    await page.getByRole("button", { name: /^What if ?: lock players or try scores/ }).click();
     const panel = page.locator("dialog[open] [data-whatif-panel]");
-    // quick what-ifs set the rows; nothing applies until Apply
-    await panel.locator('[data-whatif-preset="model"]').click();
-    const row = panel.locator("li").first();
-    await row.getByRole("button", { name: "Locked" }).click();
-    await row.locator("input").fill("0");
-    await panel.getByRole("button", { name: "Apply" }).click();
+    const win = panel.locator("[data-scenario-win]");
+    await expect(win).toHaveText(before);
+    // D253: a dragged score answers inside the sheet at once, and leaves the page alone until it is kept
+    const row = panel.locator('[data-scenario-slot="mine:0"]');
+    await row.getByRole("button", { name: /Try a score/ }).click();
+    const answered = page.waitForResponse((r) => r.url().includes("/api/lockin/scenario") && r.url().includes("m0L0") && r.ok());
+    await row.getByRole("slider").fill("0");
+    await answered;
+    await expect(row).toContainText("locked at 0.0");
+    await expect(page).not.toHaveURL(/assume=/);
+    // a lock switch on their side, and back
+    const theirs = panel.getByRole("switch", { name: "Their PG locked" });
+    await expect(theirs).toHaveAttribute("aria-checked", "true");
+    await theirs.click();
+    await expect(theirs).toHaveAttribute("aria-checked", "false");
+    await theirs.click();
+    await expect(theirs).toHaveAttribute("aria-checked", "true");
+    await panel.getByRole("button", { name: "Keep on my board" }).click();
     await expect(page).toHaveURL(/assume=m0L0(?:&|$)/);
     const bar = page.locator("[data-whatif-bar]");
     await expect(bar).toContainText(/locked at 0\.0 \(typed\)/);

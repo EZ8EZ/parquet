@@ -1,9 +1,13 @@
+"use client";
 import { AlertTriangle, CornerDownRight, MoveRight, TrendingDown, TrendingUp } from "lucide-react";
 import { Chip } from "@/components/ui";
+import { CountUp } from "@/components/ui/Motion";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
 import { LeanChip } from "./Decision";
 import { DeckTrigger } from "./PlayerDeck";
+
+const whole = (n) => `${Math.round(n)}%`;
 
 /**
  * Rough win chance if lock / if hold as two neutral bars on a 0-100 scale. Information
@@ -15,10 +19,10 @@ function Bar({ label, pctText, value, real, need = null }) {
     <span className="flex min-w-0 flex-col gap-1" data-win-bar={label}>
       <span className="flex items-baseline justify-between gap-2">
         <span className="text-meta text-secondary">{label}</span>
-        <span className={cn("figure text-body", real ? "font-bold text-ink" : "font-semibold text-secondary")}>{pctText}</span>
+        <span className={cn("figure text-body", real ? "font-bold text-ink" : "font-semibold text-secondary")}>{/^\d+%$/.test(pctText) ? <CountUp value={Math.round(value * 100)} format={whole} /> : pctText}</span>
       </span>
       <span aria-hidden="true" className="relative block h-2 overflow-hidden rounded-full bg-elevated">
-        <span className={cn("bar-grow absolute inset-y-0 left-0 rounded-full", real ? "bg-muted" : "bg-border-strong")} style={{ width: `${Math.round(value * 100)}%` }} />
+        <span className={cn("tug absolute inset-0 rounded-full", real ? "bg-muted" : "bg-border-strong")} style={{ translate: `${Math.round(value * 100) - 100}%` }} />
       </span>
       {need && <span className="text-micro text-secondary" data-win-need>{need.text}</span>}
     </span>
