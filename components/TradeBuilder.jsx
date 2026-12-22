@@ -23,6 +23,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeftRight, ChevronRight, Loader2, Plus, X } from "lucide-react";
 import { parseTradeParams, tradeQueryString } from "@/lib/trade/url";
+import { LATER_PICK_PREMIUM, shareAtLeaguePrice } from "@/lib/trade/leaguePrice";
 import { fmtValue, fold } from "@/lib/ui";
 import { OpenInSleeper } from "@/components/OpenInSleeper";
 import { sleeperTradeUrl } from "@/lib/sleeperLinks";
@@ -626,6 +627,8 @@ function TradeResult({ r, leagueId, counterparty, consensus, evaluated }) {
         </Suspense>
       )}
 
+      <LeaguePrice give={r.give} get={r.get} />
+
       <Disclosure summary="What each side is betting on" bodyClassName="space-y-3 text-body">
         <Block title="What you're betting on">{r.yourBet}</Block>
         <Block title="What they're betting on">{r.theirBet}</Block>
@@ -676,6 +679,28 @@ function TradeResult({ r, leagueId, counterparty, consensus, evaluated }) {
         <OpenInSleeper href={sleeperTradeUrl(leagueId)} label="Open Sleeper to send" className="w-full" />
       )}
     </div>
+  );
+}
+/**
+ * THE SAME PACKAGE AT WHAT THIS LEAGUE PAYS FOR LATER PICKS (D252). Only when a round 2+ pick
+ * is in the deal; players and firsts stay at the market price. A share, never a verdict (D6).
+ */
+function LeaguePrice({ give, get }) {
+  const s = shareAtLeaguePrice(give, get);
+  if (!s) return null;
+  const range = s.from === s.to ? "" : ` (${s.from} to ${s.to}%)`;
+  return (
+    <section aria-label="At this league's prices" className="rounded-card bg-surface p-3">
+      <p className="text-meta font-medium text-secondary">At this league&apos;s prices</p>
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="figure text-display font-bold tracking-tight text-ink">{s.mid}%</span>
+        <span className="text-note text-muted">of the package comes your way{range}</span>
+      </p>
+      <BalanceBeam give={s.give} get={s.get} className="mt-2" />
+      <p className="mt-1.5 text-meta text-secondary">
+        {s.market}% at market. This league has paid about {LATER_PICK_PREMIUM.mid}x for seconds and thirds.
+      </p>
+    </section>
   );
 }
 /**
