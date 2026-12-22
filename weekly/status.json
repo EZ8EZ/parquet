@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-21T23:10:01.245Z",
+  "checkedAt": "2026-12-22T03:59:55.501Z",
   "season": "2026",
   "week": 10,
   "seasonType": "regular",
@@ -124,13 +124,13 @@
       "workflow": "snapshot-lineups.yml",
       "status": "in_progress",
       "conclusion": null,
-      "at": "2026-12-21T17:18:09Z"
+      "at": "2026-12-21T23:38:57Z"
     },
     {
       "workflow": "maxpf.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T21:00:54Z"
+      "at": "2026-12-21T23:47:35Z"
     },
     {
       "workflow": "reprice-odds.yml",
