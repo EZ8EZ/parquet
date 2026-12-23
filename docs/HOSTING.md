@@ -34,7 +34,7 @@ CPU counts work, not waiting: time spent on Sleeper or the database is free, but
 | `/` with everything it triggers, cold data | 1.24 s | 387 |
 | Building one board (the range measured for D254) | 0.5 to 1.3 s | 370 to 960 |
 | Board already in memory | 0.09 s | 5,300 |
-| Report card visit | 0.07 s | 6,800 |
+| Film Room visit (was the report card) | 0.07 s | 6,800 |
 
 **Rule of thumb: anything that builds a board every 10 minutes costs 0.6 to 1.6 hours a month.** Three of those took us down.
 

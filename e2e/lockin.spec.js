@@ -529,9 +529,10 @@ test.describe("lock-or-hold board", () => {
     await expect(week).toHaveAttribute("aria-expanded", "true");
     await expect(history.locator("[data-lock-week-detail]")).toBeVisible();
     await expect(history).not.toContainText(/mistake|too early|too long|should/i);
-    // D147: last week, call by call, from the live copy, above the lock history
+    // D147, D261: last week in two lines, above the lock history; the games are in the Film Room
     const review = board.locator("[data-week-review]");
-    await expect(review.getByRole("heading", { name: "Week 3, call by call" })).toBeVisible();
+    await expect(review.getByRole("heading", { name: "Week 3" })).toBeVisible();
+    await expect(review.getByRole("link", { name: /Film Room/ })).toHaveAttribute("href", "/report-card?week=3");
     await expect(review).toContainText(/Won|Lost|Tied/);
     await expect(review).toContainText(/model's rule/);
     await expect(review).not.toContainText(/mistake|should/i);

@@ -107,7 +107,7 @@ So Parquet keeps its own record:
   premium, range, boom and bust, bank this week), leaders for each stat, and the full board in tiers one tap away.
   Rebuilt every morning.
 - **The menu**, dropped from the chip at the top right (it names the page you are on): refresh, switch team, Lock or
-  Hold, EZ Bets, Lock Lab and, with the password, **Beta**: a hub holding the report card, true max PF, the trade
+  Hold, EZ Bets, Lock Lab and, with the password, **Beta**: a hub holding the Film Room, true max PF, the trade
   tracker and every older page (Team, Trade, League, search, the methodology). Older pages show a beaker and
   "Beta" in the chip. Among them:
   - **Recap** (`/recap`): each season told as a chapter in that season's team names, opening with a drawn scene of

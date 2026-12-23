@@ -78,7 +78,7 @@ export function Scorecard({ scorecard }) {
             Parquet&apos;s own calls: every ten minutes the call the board shows is saved. For each player and tip-off the call standing just before the tip is graded. Lock is right when the score on the table was at least what holding went on to bank; hold is right when holding banked more. What holding banked follows the model&apos;s rule for the rest of his week, so a hold call is not judged by later choices.
           </p>
           <p className="mt-1">
-            The replay is the weekly review&apos;s rule (per player, night by night, only what was known then) over every finished week with a live copy. It is not the in-app call, which also weighs the lineup and the matchup; nothing recorded those before the log began. Players who have since left the roster are left out.
+            The replay is the weekly review&apos;s rule (per player, night by night, only what was known then) over every finished week with a live copy. It is not the in-app call, which also weighs the lineup and the matchup; nothing recorded those before the log began. Banked is the official weekly total where the standings give one.
           </p>
         </Disclosure>
       </div>

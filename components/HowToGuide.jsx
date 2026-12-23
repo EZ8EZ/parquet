@@ -105,7 +105,7 @@ function Key() {
     ["fold", <ChevronDown key="fold" size={22} className="text-secondary" />, "Tap a call for the reasons"],
     ["whatif", <span key="whatif" className="inline-flex items-center gap-1.5 rounded-full bg-accent-wash px-2.5 py-1.5 text-micro font-semibold text-accent-text ring-1 ring-inset ring-accent-edge"><SlidersHorizontal size={13} />What if</span>, "Try a lock before you make it"],
     ["banked", <span key="banked" className="text-micro text-secondary"><span className="figure text-note font-bold text-ink">68.0</span> banked</span>, "Points already safe"],
-    ["menu", <span key="menu" className="inline-flex items-center gap-1 rounded-full bg-surface py-1 pl-1 pr-2"><span className="size-6 rounded-full bg-accent" /><ChevronDown size={14} className="text-secondary" /></span>, "Report card, recap, switch team"],
+    ["menu", <span key="menu" className="inline-flex items-center gap-1 rounded-full bg-surface py-1 pl-1 pr-2"><span className="size-6 rounded-full bg-accent" /><ChevronDown size={14} className="text-secondary" /></span>, "Film Room, recap, switch team"],
   ];
   return (
     <ul className="divide-y divide-border rounded-card bg-surface-2 px-3">
