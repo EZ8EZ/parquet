@@ -52,7 +52,11 @@ jobs:
       - name: Install
         working-directory: app
         continue-on-error: true
-        run: pnpm install --frozen-lockfile
+        # the engine imports the database client, which a fresh install does not have until it is
+        # generated; no database is ever reached from here
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm prisma generate
 
       - name: Check out the data branch (create it as an orphan on first run)
         working-directory: app

@@ -10510,3 +10510,5 @@ The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC 
 **Measured (server CPU, local production build).** Board, repeat open 150 -> 90 ms; `/` with everything it triggers 2,280 -> 1,240 ms from cold data; report card visit 930 -> 70 ms and 8 requests -> 1. The robot's share goes to roughly nothing.
 
 **Also fixed.** The "rough win chance" note ran off the side of a phone: sheets inherited `nowrap` from the text that opens them.
+
+**Corrected (2026-12-23).** The first run on GitHub logged no calls and sent no alerts: a fresh install lacks the generated Prisma client the engine imports, and the script treated that as a quiet skip. The job now runs `prisma generate`, and a board that cannot be built shows as a warning on the run.
