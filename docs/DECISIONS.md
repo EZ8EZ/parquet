@@ -10578,3 +10578,20 @@ Gone: the separate cards for swiping, win chance, the other pages and Beta. It s
 Both seen on the live board while checking D257.
 - **Matchups are read three times and voted on (D168).** One failed read raised "Incomplete Sleeper data" though the others had loaded, and when all three failed the page had no board at all. Now a read that loaded settles the others' gaps (the reason goes to the server log), and when all fail the board asks once more. Likely cause: a cold server right after a deploy missing its own 5 s limit; Sleeper answered 12 of 12 direct reads minutes later.
 - **"Swap in Murray if Shai is heading under -60.0."** -60 is the bottom of the solver's search, reached when the bench player adds nothing over the slot's later games. Such swaps are no longer listed.
+
+## D260. The matchup box is seven duels, and a what-if is never a fact (2026-12-23)
+
+**Why (owner).** "Deeply dissect this element... how users interact with it is not super intuitive or sleek."
+
+**What was wrong.** Your seven were tiles, theirs a separate strip, in two visual languages with no pairing by slot. A tap did different things on each side. And trying "what if I lock him" on a player wrote a lock report for the whole league.
+
+**What.**
+- **One row per slot**: your player, the slot, theirs, mirrored. Games left under each name. State is one badge on the face: a lock, "?" (Sleeper hides it), a pencil (your what-if), a bar (it counts but cannot be locked), a reset.
+- **Any player opens the same sheet**: his lock-or-hold line, a switch, a score to drag. The win chance answers as you go.
+- **The bar shows what nobody can know**: hatched ground between "their unknown scores are open" and "all locked".
+
+**Facts and what-ifs are separate marks.** `L` in `?assume=` is a what-if. `R` is "I locked this in Sleeper": saved for the league, undone in one tap. A what-if never posts, clears a report, or wears the lock badge. One that hides a call says so at the top of the box. Cookies from before this read `mL` as `mR`, since that is what it meant then.
+
+**From QA.** An impossible score ("151", "1e2") used to be cut to a valid one; now it changes nothing and cannot be kept. A chance close to certain prints ">99%". Names stay at 11px or more and are cut with an ellipsis.
+
+**Known.** The two managers in one matchup can see chances that do not add to 100: each board assumes the other side's hidden scores are open.

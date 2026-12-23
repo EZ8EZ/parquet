@@ -27,7 +27,7 @@ test.describe("lock-or-hold board", () => {
     const board = page.locator('[data-lockin-board="full"]');
     await expect(board).toHaveAttribute("data-status", "in_season");
     await expect(page.getByText("Sample week, invented players")).toBeVisible();
-    await expect(board.locator('ol[aria-label="Your starting slots this week"] > li')).toHaveCount(7);
+    await expect(board.locator('ol[aria-label="Starting slots this week, yours and theirs"] > li')).toHaveCount(7);
     // D233: Up next opens first, and while tonight has calls it leads with tonight's run-through
     await expect(page.getByRole("tab", { name: /Up next/ })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("tab")).toHaveCount(3);
@@ -150,7 +150,7 @@ test.describe("lock-or-hold board", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/(lockin)?$/);
     const board = page.locator('[data-lockin-board="full"]');
-    await expect(board.locator('ol[aria-label="Your starting slots this week"] > li')).toHaveCount(7);
+    await expect(board.locator('ol[aria-label="Starting slots this week, yours and theirs"] > li')).toHaveCount(7);
     // state lives in the tiles: no "0.0" for a player who has not played
     await expect(board.locator('[data-slot-state="yet"]').first()).not.toContainText("0.0");
     await page.getByRole("tab", { name: /^Up next/ }).click();
@@ -168,7 +168,7 @@ test.describe("lock-or-hold board", () => {
     await panel.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
     await expect(page.locator("dialog[open]")).toContainText("Boom or bust");
     await page.keyboard.press("Escape");
-    await board.locator('ol[aria-label="Your starting slots this week"] button').first().click();
+    await board.locator('ol[aria-label="Starting slots this week, yours and theirs"] button').first().click();
     await expect(page.locator("dialog[open]")).toBeVisible();
     expectNoConsoleErrors(guard);
   });
@@ -181,25 +181,24 @@ test.describe("lock-or-hold board", () => {
     const matchup = board.locator("[data-scoreboard]");
     await expect(matchup).toHaveAttribute("data-matchup", "win");
     await expect(matchup.locator("[data-win-prob]")).toHaveText(/^\d{1,3}%$/);
-    await expect(matchup).toContainText("to win");
-    await expect(matchup).toContainText("rough");
+    await expect(matchup).toContainText("rough win chance");
     await expect(matchup).toContainText("banked");
     // D238: the projected final is the big number on each side, the banked score under it
-    await expect(matchup.locator('[data-side="mine"] [data-projected]')).toHaveText(/^\d+ projected$/);
+    await expect(matchup.locator('[data-side="mine"] [data-projected]')).toHaveText(/^\d+ proj$/);
     await expect(matchup.locator('[data-side="theirs"] [data-banked]')).toHaveText(/^[\d.]+$/);
     // first screen: the week heading, the win chance, both rows, Tonight
     // D156: the heading is for screen readers; the visible line is the week and as-of time
     await expect(page.getByRole("heading", { level: 1, name: "Lock or Hold" })).toHaveCount(1);
     await expect(page.getByText(/^Week 4/).first()).toBeInViewport();
     await expect(matchup.locator("[data-win-prob]")).toBeInViewport();
-    await expect(board.locator('ol[aria-label="Your starting slots this week"]')).toBeInViewport();
-    const oppTrigger = matchup.getByRole("button", { name: /^Synthetic Sixers · .*Show details$/ });
+    await expect(board.locator('ol[aria-label="Starting slots this week, yours and theirs"]')).toBeInViewport();
+    const oppTrigger = matchup.getByRole("button", { name: /^Synthetic Sixers.*Show their week$/ });
     await expect(oppTrigger).toBeInViewport();
     await expect(board.locator("[data-tonight]").first()).toBeVisible();
     // the scorebug steps aside on the scoreboard page
     await expect(page.locator(".desk-statusbar")).toBeHidden();
     // "rough" explains itself
-    await matchup.getByRole("button", { name: /^rough\s*: what the win chance is/ }).click();
+    await matchup.getByRole("button", { name: /rough win chance\s*: what it is and is not/ }).click();
     await expect(page.locator("dialog[open]")).toContainText("did not win more matchups");
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -230,23 +229,23 @@ test.describe("lock-or-hold board", () => {
     await expect(board.locator("[data-whatif-bar]")).toHaveCount(0);
     // their PG (locked by inference): treat it as playing on
     await board.getByRole("button", { name: /^Their PG .*What if$/ }).click();
-    const sheet = page.locator("dialog[open] [data-assume-sheet]");
-    await expect(sheet.getByRole("button", { name: "Treat as playing on" })).toBeVisible();
-    await sheet.getByRole("button", { name: "Treat as playing on" }).click();
+    const sheet = page.locator("dialog[open] [data-whatif-panel]");
+    await sheet.getByRole("switch", { name: "Their PG locked" }).click();
+    await sheet.getByRole("button", { name: "Keep on my board" }).click();
     await page.waitForURL(/assume=t0O/, { waitUntil: "commit" });
     const bar = board.locator("[data-whatif-bar]");
     await expect(bar).toContainText("1 assumed");
-    await expect(bar).toContainText(/Rough win chance \d+% → \d+% with your assumptions/);
+    await expect(bar).toContainText(/rough win chance \d+% → \d+%/);
     await expect(bar).toContainText("The app had this slot as locked; you're treating it as playing on");
     // their 45.0 clears what the slot is worth after it, so playing on keeps it and the win
     // chance holds (D142: no per-slot shift to move it); the bar still reports both figures
     await expect(board.locator("[data-win-prob]")).toHaveText(before);
     // the assumed tile is marked as an assumption, never with the lock glyph
     await expect(board.locator('[data-assumed="open"]')).toHaveCount(1);
-    // your own unknown slot does not offer "playing on", and says why
-    await board.getByRole("button", { name: /^SG .*What if$/ }).click();
-    await expect(page.locator("dialog[open] [data-assume-sheet]")).toContainText("Playing on changes nothing here");
-    await expect(page.locator("dialog[open] [data-assume-sheet]").getByRole("button", { name: "Treat as playing on" })).toHaveCount(0);
+    // the same sheet opens on your own player: lock or hold first, then things to try
+    await board.getByRole("button", { name: /^Your SG .*What if$/ }).click();
+    await expect(sheet.getByRole("switch", { name: "Your SG locked" })).toHaveAttribute("aria-checked", "false");
+    await expect(sheet.getByRole("button", { name: "Try other players too" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     // closing pops the history entry the sheet pushed, asynchronously: let it land before the
@@ -276,7 +275,8 @@ test.describe("lock-or-hold board", () => {
     await page.goto("/");
     const board = page.locator('[data-lockin-board="full"]');
     await board.getByRole("button", { name: /^Their PG .*What if$/ }).click();
-    await page.locator("dialog[open] [data-assume-sheet]").getByRole("button", { name: "Treat as playing on" }).click();
+    await page.getByRole("switch", { name: "Their PG locked" }).click();
+    await page.getByRole("button", { name: "Keep on my board" }).click();
     await page.waitForURL(/assume=t0O/, { waitUntil: "commit" });
     await expect(board.locator("[data-whatif-bar]")).toContainText("1 assumed");
     // no ?assume= in the URL: the kept mark still applies, on Home and on the lock board
@@ -299,7 +299,7 @@ test.describe("lock-or-hold board", () => {
     await openCall(page.locator("article.call-card").filter({ has: page.locator("button[data-already-locked]", { hasText: "I already locked Cal" }) }));
     await expect(tap).toBeVisible();
     await tap.click();
-    await page.waitForURL(/assume=m2L/, { waitUntil: "commit" });
+    await page.waitForURL(/assume=m2R/, { waitUntil: "commit" });
     // your own mark is a lock, not a what-if: lock wash with a ring, no pencil
     await expect(page.locator('[data-marked][data-slot-state="locked"]')).toHaveCount(1);
     await expect(page.getByRole("button", { name: "I already locked Cal at 35.0" })).toHaveCount(0);
@@ -362,6 +362,70 @@ test.describe("lock-or-hold board", () => {
     await flip.getByText("Not locked").click();
     await expect(duels.last()).toHaveAttribute("data-win-duel", "open");
     expectNoConsoleErrors(guard);
+  });
+
+  test("trying a lock stays yours; saying what Sleeper shows is its own button, shared and undoable (D260)", async ({ page }) => {
+    const guard = watchConsole(page);
+    await primeLens(page);
+    const posts = [];
+    await page.route("**/api/lockin/locks", (r) => {
+      if (r.request().method() === "POST") posts.push(r.request().postDataJSON());
+      return r.fulfill({ json: { shared: false } });
+    });
+    await page.goto("/lockin");
+    const row = page.locator('[data-duel-slot="2"]');
+    const sheet = page.locator("dialog[open] [data-whatif-panel]");
+    // a what-if, kept on the board: nothing leaves this phone
+    await row.getByRole("button", { name: /^Your SF/ }).click();
+    await sheet.getByRole("switch", { name: "Your SF locked" }).click();
+    await sheet.getByRole("button", { name: "Keep on my board" }).click();
+    await page.waitForURL(/assume=m2L/, { waitUntil: "commit" });
+    expect(posts).toEqual([]);
+    // it reads as a what-if, says what it hides, and offers nothing to "take back" (QA M1)
+    await expect(row.locator("[data-marked]")).toHaveCount(0);
+    await expect(page.locator("[data-calls-hidden]")).toContainText("1 call hidden by this");
+    await row.getByRole("button", { name: /^Your SF/ }).click();
+    await expect(sheet.getByRole("button", { name: /Not locked in Sleeper after all/ })).toHaveCount(0);
+    await expect(sheet.getByRole("button", { name: /I already locked this 35\.0 in Sleeper/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await page.locator("[data-whatif-bar]").getByRole("button", { name: "Reset" }).click();
+    await page.waitForURL((u) => !u.search.includes("assume"), { waitUntil: "commit" });
+    // the report: saved for the league, and one tap takes it back
+    await row.getByRole("button", { name: /^Your SF/ }).click();
+    await sheet.locator("[data-lock-report]").getByRole("button", { name: /I already locked this 35\.0 in Sleeper/ }).click();
+    await page.waitForURL(/assume=m2R/, { waitUntil: "commit" });
+    expect(posts.at(-1)).toMatchObject({ side: "mine", slot: 2, state: "locked" });
+    await expect(row.locator("[data-marked]")).toHaveCount(1);
+    await expect(page.locator("[data-whatif-bar]")).toHaveCount(0);
+    await page.locator("[data-lock-undo]").getByRole("button", { name: "Undo" }).click();
+    await page.waitForURL((u) => !u.search.includes("assume"), { waitUntil: "commit" });
+    expect(posts.at(-1)).toMatchObject({ side: "mine", slot: 2, state: "clear" });
+    expectNoConsoleErrors(guard);
+  });
+
+  test("a typed score that is not one changes nothing and cannot be kept (D260)", async ({ page }) => {
+    await primeLens(page);
+    await page.goto("/lockin");
+    await page.locator('[data-duel-slot="2"]').getByRole("button", { name: /^Your SF/ }).click();
+    const sheet = page.locator("dialog[open] [data-whatif-panel]");
+    const box = sheet.getByRole("textbox", { name: "Your SF score" });
+    for (const text of ["151", "1e2", "abc"]) {
+      await box.fill("");
+      await box.pressSequentially(text);
+      await expect(box).toHaveAttribute("aria-invalid", "true");
+      await expect(sheet).toContainText("Type a number from 0 to 150.");
+      await expect(sheet).not.toContainText("locked at");
+      await expect(sheet.getByRole("button", { name: /^(Done|Keep on my board)$/ })).toBeDisabled();
+    }
+    await box.fill("30,5");
+    await expect(sheet).toContainText("locked at 30.5");
+    await box.fill("150");
+    await sheet.getByRole("button", { name: "Half a point less" }).click();
+    await expect(sheet).toContainText("locked at 149.5");
+    await sheet.getByRole("button", { name: "Back to what he has" }).click();
+    await expect(box).toBeFocused();
+    await expect(sheet.getByRole("button", { name: "Done" })).toBeEnabled();
   });
 
   test("the what-if sheet has no accessibility violations", async ({ page }) => {
@@ -500,7 +564,7 @@ test.describe("lock-or-hold board", () => {
     await primeLens(page);
     await page.goto("/");
     // a click before hydration does nothing (no handler yet): click again until the sheet opens
-    const trigger = page.locator("[data-matchup]").getByRole("button", { name: /^Synthetic Sixers · .*Show details$/ });
+    const trigger = page.locator("[data-matchup]").getByRole("button", { name: /^Synthetic Sixers.*Show their week$/ });
     await expect(async () => {
       if (!(await page.locator("dialog[open]").count())) await trigger.click();
       await expect(page.locator("dialog[open]")).toBeVisible({ timeout: 1500 });

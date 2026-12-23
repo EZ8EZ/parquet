@@ -545,12 +545,12 @@ details[open] > .disclosure-body {
 .score-range::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-accent) var(--at), var(--color-elevated) var(--at));
+  background: linear-gradient(90deg, var(--side, var(--color-accent)) var(--at), var(--color-elevated) var(--at));
 }
 .score-range::-moz-range-track {
   height: 8px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-accent) var(--at), var(--color-elevated) var(--at));
+  background: linear-gradient(90deg, var(--side, var(--color-accent)) var(--at), var(--color-elevated) var(--at));
 }
 .score-range::-webkit-slider-thumb {
   appearance: none;
@@ -675,6 +675,10 @@ details[open] > .disclosure-body {
     linear-gradient(315deg, rgb(47 184 179 / 0.15), rgb(21 26 37 / 0) 46%),
     var(--color-surface);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* D260: ground nobody can call yet, on the win bar and in the line that explains it */
+.hatch {
+  background: repeating-linear-gradient(135deg, var(--color-accent-text) 0 3px, #3b3a6f 3px 6px);
 }
 /* D172: a locked tile is lit from above, so locks read first across the row */
 .tile-locked {

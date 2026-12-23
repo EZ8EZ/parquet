@@ -82,7 +82,8 @@ export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, them
             <button
               type="button"
               onClick={() => {
-                shareMark("mine", undo.slotIndex, { side: "mine", slot: undo.slotIndex, state: "locked" }, null);
+                const side = undo.side ?? "mine";
+                shareMark(side, undo.slotIndex, { side, slot: undo.slotIndex, state: "locked", said: true }, null);
                 go(undo.before);
                 setUndo(null);
                 track("lock_undo");

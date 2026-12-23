@@ -89,7 +89,7 @@ export default async function ThisWeekPage({ searchParams }) {
         </>
       ) : rosterId != null ? (
         <Suspense fallback={<SlotPreview preview={preview} />}>
-          <HomeWeek h={h} rosterId={rosterId} replay={replay} assumeParam={assumeParam} record={form ? `${form.wins}-${form.losses}` : null} focusLocked={focusLocked} />
+          <HomeWeek h={h} rosterId={rosterId} replay={replay} assumeParam={assumeParam} focusLocked={focusLocked} />
         </Suspense>
       ) : null}
 
