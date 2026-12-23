@@ -4,6 +4,15 @@ import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 import { LEAN_RECORD } from "../lib/lockin/index.js";
 import { signedPts } from "../lib/lockin/view.js";
 
+/** D257: a call is closed until tapped (the first starts open). Opens it and returns the card. */
+async function openCall(card) {
+  await expect(async () => {
+    if (!(await card.locator("details").first().evaluate((d) => d.open))) await card.locator("summary").first().click();
+    await expect(card.locator("[data-model-call]")).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  return card;
+}
+
 /**
  * /lockin and Home's compact board on the fixture provider, which serves the engine's
  * synthetic week (lib/lockin/fixture.js) frozen at Thursday of week 4.
@@ -45,7 +54,7 @@ test.describe("lock-or-hold board", () => {
     await expect(tonight).toContainText("listed start time");
     await page.getByRole("tab", { name: /Up next/ }).click();
     await expect(board.locator('li[data-call="then_start"]').first()).toContainText(/Then start Ike Novak at C/);
-    const holden = board.locator("#lk-lk02");
+    const holden = await openCall(board.locator("#lk-lk02"));
     await expect(holden).toContainText("31.5");
     await expect(holden).toContainText("Expected if held");
     await expect(holden).toContainText("Later game beats it");
@@ -287,6 +296,7 @@ test.describe("lock-or-hold board", () => {
     await primeLens(page);
     await page.goto("/lockin?tab=calls");
     const tap = page.getByRole("button", { name: "I already locked Cal at 35.0" });
+    await openCall(page.locator("article.call-card").filter({ has: page.locator("button[data-already-locked]", { hasText: "I already locked Cal" }) }));
     await expect(tap).toBeVisible();
     await tap.click();
     await page.waitForURL(/assume=m2L/, { waitUntil: "commit" });
@@ -299,6 +309,41 @@ test.describe("lock-or-hold board", () => {
     expectNoConsoleErrors(guard);
   });
 
+  test("calls fold: one open at a time, the row stays under the thumb, and the pinned rail opens any of them (D257)", async ({ page }) => {
+    const guard = watchConsole(page);
+    await primeLens(page);
+    await page.goto("/lockin");
+    const cards = page.locator("article.call-card");
+    const n = await cards.count();
+    expect(n).toBeGreaterThan(1);
+    const open = page.locator('details[name="lock-call"][open]');
+    await expect(open).toHaveCount(1);
+    await expect(cards.first().locator("[data-model-call]")).toBeVisible();
+    // every closed call still answers: the lean, and the win chance each way
+    for (const c of await cards.all()) await expect(c.locator("summary").first()).toContainText(/(lock|hold) · (marginal|moderate|clear)/);
+    const last = cards.last().locator("summary").first();
+    await last.scrollIntoViewIfNeeded();
+    const y = (await last.boundingBox()).y;
+    await last.click();
+    await expect(cards.last().locator("[data-model-call]")).toBeVisible();
+    await expect(open).toHaveCount(1);
+    expect(Math.abs((await last.boundingBox()).y - y)).toBeLessThan(3);
+    // the rail: one face per call, the open one marked; a tap opens a call just below it
+    const rail = page.getByRole("navigation", { name: "Your calls" });
+    await expect(rail.getByRole("button")).toHaveCount(n);
+    await expect(rail.locator('[aria-current="true"]')).toHaveCount(1);
+    await rail.getByRole("button").first().click();
+    await expect(cards.first().locator("[data-model-call]")).toBeVisible();
+    await expect(open).toHaveCount(1);
+    const bar = await rail.boundingBox();
+    await expect.poll(async () => (await cards.first().boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+    await expect(cards.first().locator("summary").first()).toBeInViewport();
+    // the keyboard folds and unfolds too
+    await cards.first().locator("summary").first().press("Enter");
+    await expect(open).toHaveCount(0);
+    expectNoConsoleErrors(guard);
+  });
+
   test("one switch reads every call with their unknown scores locked or not, and the scoreboard says what it cannot know (D253)", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
@@ -307,11 +352,14 @@ test.describe("lock-or-hold board", () => {
     await expect(page.locator("[data-lock-range]")).not.toContainText("Checking");
     const duels = page.locator("[data-win-duel]");
     await expect(duels.first()).toHaveAttribute("data-win-duel", "open");
-    await duels.first().getByText("All locked").click();
+    // D257: the switch sits once above the calls, not in each card
+    const flip = page.locator("[data-unknown-switch]");
+    await expect(flip).toHaveCount(1);
+    await flip.getByText("All locked").click();
     // every card follows the one switch
     for (const d of await duels.all()) await expect(d).toHaveAttribute("data-win-duel", "locked");
     await expect(duels.first().locator("[data-duel-move]")).toContainText(/Lock .+, hold .+/);
-    await duels.first().getByText("Not locked").click();
+    await flip.getByText("Not locked").click();
     await expect(duels.last()).toHaveAttribute("data-win-duel", "open");
     expectNoConsoleErrors(guard);
   });
@@ -431,7 +479,7 @@ test.describe("lock-or-hold board", () => {
     await expect(card.getByText(/Recording since/)).toBeHidden();
     await expect(card.locator("[data-scorecard-season]")).toContainText(/Across 3 finished weeks/);
     await page.getByRole("tab", { name: /Up next/ }).click();
-    const holden = board.locator("#lk-lk02");
+    const holden = await openCall(board.locator("#lk-lk02"));
     // win chances sit beside the lean (which rests on points) as information
     await expect(holden.locator("[data-win-compare]")).toContainText("Rough win chance");
     // D147: and what each branch needs to pass their projection

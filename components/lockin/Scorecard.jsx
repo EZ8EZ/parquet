@@ -23,8 +23,8 @@ export function Scorecard({ scorecard }) {
           {v.calls.sub && <p className="mt-0.5 text-meta text-secondary">{v.calls.sub}</p>}
           {v.calls.misses.length > 0 && (
             <ul className="mt-2 space-y-1" aria-label="Latest misses">
-              {v.calls.misses.map((m) => (
-                <li key={m} className="text-meta text-secondary">
+              {v.calls.misses.map((m, i) => (
+                <li key={`${i}-${m}`} className="text-meta text-secondary">
                   Missed: {m}
                 </li>
               ))}

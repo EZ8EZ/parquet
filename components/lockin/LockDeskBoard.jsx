@@ -21,7 +21,7 @@ import { WeekGrid } from "./WeekGrid";
 import { MethodNote } from "./MethodNote";
 import { TonightSection } from "./TonightSection";
 import { tonightView } from "@/lib/lockin/tonightView";
-import { callRows, historyView, nextCall, tonightLine } from "@/lib/lockin/matchupView";
+import { callRows, historyView, nextDeadline, tonightLine } from "@/lib/lockin/matchupView";
 import { displayTz } from "@/lib/lockin/time";
 import { serialiseAssume } from "@/lib/lockin/assume";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
@@ -31,7 +31,8 @@ import { ScenarioProvider } from "./Scenarios";
 import { scenarioOf } from "@/lib/lockin/scenarioDesk";
 import { AlreadyLocked } from "./AssumeTile";
 import { PlayerFormList } from "./PlayerFormList";
-import { NextCallBar } from "./NextCallBar";
+import { CallRail, UnknownSwitch } from "./CallCards";
+import { Deadline } from "./TonightClock";
 import { after } from "next/server";
 import { activeLeagueId } from "@/lib/providers";
 import { readPreviousGrades, recordGrades, regradeShift } from "@/lib/lockin/regrade";
@@ -170,7 +171,6 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const fu = firstUp(desk);
   const heroes = groups.live.filter((c) => c.stopping);
   const hazardOnly = groups.live.filter((c) => !c.stopping);
-  const winProb = desk.winProb ?? null;
 
   // Head-to-head: the scoreboard when there is an opponent; without one, one quiet line and the slots.
   const mv = matchupView(desk, { me, them });
@@ -181,7 +181,6 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const tonightGames = tv?.status === "games";
   const frozenAt = isFixtureDesk(desk) || replay ? desk.generatedAt : null;
   const tonight = tv ? <TonightSection desk={desk} compact fullHref={fullHref} frozenAt={frozenAt} /> : null;
-  const tonightFull = tv ? <TonightSection desk={desk} fullHref={fullHref} frozenAt={frozenAt} inTab /> : null;
 
   // D253: every scenario control on the board shares one store, seeded with the board itself
   const kept = keptAssume(desk);
@@ -241,27 +240,37 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   }
 
   // The lock board: the same scoreboard as Home, then Up next · Week · History (D233).
-  // Up next is one feed in decide-by order: the next call pinned with a countdown (or
-  // tonight's run-through while tonight still has calls), then every decision and the bench
-  // moves the hero's win chance assumes (whatIf.plan "then_start"), then the win chance by
-  // call behind a tap. Week holds the nights grid and the players' form.
+  // Up next is one timeline (D257): a pinned rail with every call, then the deadlines in order, each
+  // with its lineup moves and its calls as closed cards. Bench moves the hero's win chance assumes
+  // (whatIf.plan "then_start") sit at their own deadline. The win chance by call is behind a tap.
   const allRows = callRows(desk);
-  const rowsById = new Map(allRows.filter((r) => r.kind !== "start").map((r) => [r.playerId, r]));
   const starts = allRows.filter((r) => r.kind === "start");
   const heroById = new Map(heroes.map((c) => [c.playerId, c]));
-  const ordered = allRows.filter((r) => r.kind === "start" || heroById.has(r.playerId));
-  const leadId = ordered.find((r) => r.kind !== "start")?.playerId ?? null;
+  const nodes = tonightGames ? [tv.next, ...tv.later].filter(Boolean) : [];
+  const tonightCalls = nodes.flatMap((n) => n.actions.filter((a) => a.kind === "lock_or_hold" && heroById.has(a.playerId)).map((a) => a.playerId));
+  const callRowsById = new Map(allRows.filter((r) => r.kind !== "start" && heroById.has(r.playerId)).map((r) => [r.playerId, r]));
+  // reading order: tonight's deadlines, then the rest as callRows sorts them (lock now, then soonest)
+  const callOrder = [...new Set([...tonightCalls, ...callRowsById.keys()])].filter((id) => callRowsById.has(id));
+  const cardFor = (id) => <DecisionHero key={id} card={heroById.get(id)} row={callRowsById.get(id)} applied={kept} lead={id === callOrder[0]} />;
+  const inTonight = new Map(tonightCalls.filter((id) => callRowsById.has(id)).map((id) => [id, cardFor(id)]));
+  const laterGroups = [...Map.groupBy(allRows.filter((r) => (r.kind === "start" ? true : callRowsById.has(r.playerId) && !inTonight.has(r.playerId))), (r) => r.deadline ?? "")].sort(([p], [q]) => (p ? Date.parse(p) : 0) - (q ? Date.parse(q) : 0));
+  const railItems = callOrder.map((id) => {
+    const r = callRowsById.get(id);
+    return { id: `lk-${id}`, playerId: id, name: r.name, team: r.team, lean: r.lean?.value ?? null, wait: r.action === "wait" };
+  });
+  const nowMs = frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt);
   const calls = (
-    <div className="space-y-3 pt-3">
+    <div className="space-y-5 pt-5">
       <h2 className="sr-only">Calls to make</h2>
       {hazardOnly.length > 0 && <List>{hazardOnly.map((c) => <PlayerRow key={c.playerId} card={c} />)}</List>}
-      {ordered.map((r) =>
-        r.kind === "start" ? (
-          <CallList key={`start-${r.playerId}`} rows={[r]} />
-        ) : (
-          <DecisionHero key={r.playerId} card={heroById.get(r.playerId)} row={rowsById.get(r.playerId)} winProb={winProb} applied={keptAssume(desk)} lead={r.playerId === leadId} />
-        ),
-      )}
+      {laterGroups.map(([at, rows]) => (
+        <div key={at || "any"}>
+          <h3 className="mb-2 px-1 text-note font-bold text-ink">
+            <Deadline at={at || null} tz={displayTz(desk)} nowMs={nowMs} fallback="Any time" capitalize withDay />
+          </h3>
+          <div className="space-y-2">{rows.map((r) => (r.kind === "start" ? <CallList key={`start-${r.playerId}`} rows={[r]} /> : cardFor(r.playerId)))}</div>
+        </div>
+      ))}
       {!groups.live.length && !starts.length && (fu ? <FirstUp fu={fu} tappable className="mt-2" /> : <EmptyState icon={<CalendarDays size={28} aria-hidden="true" />} title="Nothing to decide">No score is waiting on a lock-or-hold call.</EmptyState>)}
     </div>
   );
@@ -289,13 +298,17 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const ALIAS = { tonight: "next", calls: "next", decide: "next", options: "next", players: "week", nights: "week" };
   const wanted = ALIAS[tab] ?? tab;
   const start = ids.includes(wanted) ? wanted : "next";
-  const nowMs = frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt);
-  const upcoming = nextCall(allRows, nowMs);
+  const upcoming = nextDeadline(allRows, nowMs);
   const tonightLive = !!tv && (tv.toDecide ?? 0) > 0;
   const upNext = (
     <div className="pt-1">
-      {/* one clock at a time: tonight's run-through while tonight has calls, else the next call */}
-      {tonightLive ? <div className="pt-2">{tonightFull}</div> : <NextCallBar n={upcoming} tz={displayTz(desk)} frozenAt={frozenAt} nowMs={nowMs} />}
+      <CallRail items={railItems} next={upcoming} frozenAt={frozenAt} />
+      {railItems.length > 0 && <UnknownSwitch className="mt-3 px-1" />}
+      {tonightLive && (
+        <div className="pt-4">
+          <TonightSection desk={desk} fullHref={fullHref} frozenAt={frozenAt} inTab calls={inTonight} />
+        </div>
+      )}
       {calls}
       {desk.whatIf && (
         <Disclosure summary="Win chance by call" open={tab === "options" || undefined} className="mt-4" bodyClassName="bg-transparent p-0">

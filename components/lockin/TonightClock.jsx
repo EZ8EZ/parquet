@@ -9,9 +9,9 @@ import { cn } from "@/lib/ui";
  * the move DECIDE_BUFFER_MIN before the tip and keeping the tip visible: "By 6:50 PM ·
  * tips 7:00" (`capitalize`, a heading) or "by 6:50 PM" (inline). Inside the buffer:
  * "Decide now · tips 7:00" in the warning tone. Display only: the engine's deadline is
- * the tip. The zone is named once, in the board's top bar.
+ * the tip. `withDay` names the day ("By Fri 7:25 PM"). The zone is named once, in the board's top bar.
  */
-export function Deadline({ at, tz = DEFAULT_TZ, fallback, className, capitalize = false, nowMs = null }) {
+export function Deadline({ at, tz = DEFAULT_TZ, fallback, className, capitalize = false, withDay = false, nowMs = null }) {
   const db = at ? decideBy(at, tz, { nowMs }) : null;
   if (!db) {
     const raw = stripZone(fallback) ?? "";
@@ -21,7 +21,7 @@ export function Deadline({ at, tz = DEFAULT_TZ, fallback, className, capitalize 
   if (db.passed) return <span className={cn(className, "text-warn")}>Decide now · tips {db.tipText}</span>;
   return (
     <span className={className}>
-      By {db.byClock} <span className="font-normal text-secondary">· tips {db.tipText}</span>
+      By {withDay ? db.byText : db.byClock} <span className="font-normal text-secondary">· tips {db.tipText}</span>
     </span>
   );
 }

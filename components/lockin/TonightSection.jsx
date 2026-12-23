@@ -162,26 +162,69 @@ function Starting({ node, v }) {
   );
 }
 
-function Hero({ node, v, frozenAt }) {
-  return (
-    <Card pad="sm" className="space-y-2" data-tonight-next>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <p className="text-lede font-bold text-ink">
-          <Deadline tz={v.tz} nowMs={v.nowMs} at={node.at} fallback={node.atText} capitalize />
-        </p>
-        {node.at && <Countdown at={node.at} frozenAt={frozenAt} pill bufferMin={DECIDE_BUFFER_MIN} />}
-      </div>
-      <Starting node={node} v={v} />
-      {node.actions.length > 0 ? (
-        <div className="divide-y divide-border">
-          {node.actions.map((a, i) => (
-            <Action key={i} a={a} v={v} />
+/** Swaps into one slot-filler, a line each: who for whom, and the finish that decides it. */
+function Swaps({ swaps, v }) {
+  const byLater = Map.groupBy(swaps, (a) => a.laterId);
+  return [...byLater].map(([laterId, list]) => (
+    <DeckTrigger key={laterId} playerId={laterId} hint="Show details" className="rounded-control">
+      <span className="flex items-center gap-3 py-2">
+        <Face id={laterId} v={v} />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-1.5 text-note font-semibold text-ink">
+            Swap in {nameOf(v, laterId)}
+            <Listing p={v.players[laterId]} />
+          </span>
+          {list.map((a) => (
+            <span key={a.earlyId} className="block text-meta text-secondary">
+              if {nameOf(v, a.earlyId)} is heading under <span className="figure font-semibold text-ink">{fmt(a.threshold)}</span>
+            </span>
           ))}
-        </div>
-      ) : (
-        <p className="text-note text-secondary">Have them in their slots before then.</p>
-      )}
-    </Card>
+        </span>
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-faint" />
+      </span>
+    </DeckTrigger>
+  ));
+}
+
+/**
+ * One deadline (D257): its time, the lineup moves due by then, then the calls due by then. `calls` maps
+ * a player to his call card; without one his call is a plain line. The next deadline counts down.
+ */
+function Group({ node, v, calls, frozenAt, next = false }) {
+  const carded = node.actions.filter((a) => a.kind === "lock_or_hold" && calls?.has(a.playerId));
+  const shown = new Set(carded.map((a) => a.playerId));
+  const live = (a) => a.kind === "swap" && (v.players[a.earlyId]?.line || a.below != null);
+  const swaps = node.actions.filter((a) => a.kind === "swap" && !live(a));
+  const rest = node.actions.filter((a) => !shown.has(a.playerId) && !swaps.includes(a));
+  const starting = node.starting.filter((id) => !shown.has(id) && !rest.some((a) => a.playerId === id));
+  const moves = rest.length + swaps.length + starting.length > 0;
+  return (
+    <div {...(next ? { "data-tonight-next": "" } : {})}>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+        <h3 className="text-note font-bold text-ink">
+          <Deadline tz={v.tz} nowMs={v.nowMs} at={node.at} fallback={node.atText} capitalize />
+        </h3>
+        {next && node.at && <Countdown at={node.at} frozenAt={frozenAt} pill bufferMin={DECIDE_BUFFER_MIN} />}
+      </div>
+      <div className="space-y-2">
+        {moves && (
+          <Card pad="sm" className="space-y-1">
+            {starting.length > 0 && <Starting node={{ ...node, starting }} v={v} />}
+            {(rest.length > 0 || swaps.length > 0) && (
+              <div className="divide-y divide-border">
+                {rest.map((a, i) => (
+                  <Action key={i} a={a} v={v} />
+                ))}
+                <Swaps swaps={swaps} v={v} />
+              </div>
+            )}
+          </Card>
+        )}
+        {carded.map((a) => (
+          <div key={a.playerId}>{calls.get(a.playerId)}</div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -252,8 +295,8 @@ function Caveat({ children }) {
   );
 }
 
-/** Tonight's listed starts as deadlines: the next one in full, the rest as a track. */
-export function TonightSection({ desk, compact = false, fullHref = "/lockin", frozenAt = null, inTab = false }) {
+/** Tonight's listed starts as deadlines: the next one counting down, the rest in order under it. */
+export function TonightSection({ desk, compact = false, fullHref = "/lockin", frozenAt = null, inTab = false, calls = null }) {
   const tv = tonightView(desk);
   const v = tv ? { ...tv, tz: displayTz(desk), nowMs: frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt) } : null;
   // Inside /lockin's Tonight tab the tab is the title; the heading stays for screen readers.
@@ -295,7 +338,7 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
       )}
       {!v.tipsKnown && <p className="mb-2 text-meta text-secondary">Start times not out yet; ordered by game.</p>}
       {v.next ? (
-        <Hero node={v.next} v={v} frozenAt={frozenAt} />
+        <Group node={v.next} v={v} calls={calls} frozenAt={frozenAt} next />
       ) : (
         v.afterAhead?.length ? (
           // games are on: what to do after each one is still ahead, so tonight is not over
@@ -332,11 +375,13 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
             </Link>
           )
         ) : (
-          <List className="mt-2" aria-label="Later deadlines tonight">
+          <ul className="mt-5 space-y-5" aria-label="Later deadlines tonight">
             {v.later.map((n) => (
-              <NodeRow key={n.key} node={n} v={v} />
+              <li key={n.key}>
+                <Group node={n} v={v} calls={calls} />
+              </li>
             ))}
-          </List>
+          </ul>
         ))}
       {/* the listing caveats close the track as one caption under it, not wedged between the next deadline and the later ones */}
       {(uncertain || official) && (
