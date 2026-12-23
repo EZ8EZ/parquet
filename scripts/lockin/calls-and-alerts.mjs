@@ -69,7 +69,8 @@ async function main() {
     const { loadLockDesk } = await import("../../lib/lockin/source.js");
     snap = callSnapshot(await loadLockDesk({ rosterId: ROSTER }));
   } catch (e) {
-    return console.log(`calls: ${e.message}; skipped`);
+    // the loop goes on, but the run page says so: a missing package once stopped the log unseen
+    return console.log(`::warning title=Call log::board not built, no calls or alerts this round: ${String(e.message).replace(/\s+/g, " ")}`);
   }
   if (!snap?.calls || snap.season == null || snap.week == null) return console.log("calls: no board in season; skipped");
   const file = join(DIR, String(snap.season), `week-${String(snap.week).padStart(2, "0")}`, `roster-${ROSTER}.jsonl`);
