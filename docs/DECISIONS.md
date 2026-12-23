@@ -10512,3 +10512,15 @@ The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC 
 **Also fixed.** The "rough win chance" note ran off the side of a phone: sheets inherited `nowrap` from the text that opens them.
 
 **Corrected (2026-12-23).** The first run on GitHub logged no calls and sent no alerts: a fresh install lacks the generated Prisma client the engine imports, and the script treated that as a quiet skip. The job now runs `prisma generate`, and a board that cannot be built shows as a warning on the run.
+
+## D255. The free plan's tripwires are written down and tested (2026-12-23)
+
+**Why (owner).** Vercel support unblocked the app and raised its limits 3x for 30 days. That help is reported to be one time only, so the next overrun means paying or a month offline.
+
+**What.**
+- `docs/HOSTING.md` lists the limits, what our actions cost, sixteen ways to go over, a check before merging, what to watch and when, and what to do if it happens again. `CLAUDE.md` points to it.
+- `lib/hosting.test.js` fails the build if a job starts calling production, a Vercel schedule runs more than hourly, a link prefetches, `next/image` appears, refresh or caches get faster, or `robots.txt` opens up.
+
+**Found on the way.** Vercel refused both D254 deploys while the account was blocked and did not retry them. The site came back on the D253 build, the most expensive one. Merging this change deploys D254.
+
+**Still open.** Live refresh is the largest cost left: an estimated 15 to 39 CPU seconds per phone per hour of games. Only the dashboard can show the real figure.
