@@ -194,7 +194,7 @@ pnpm e2e                            # Playwright, against the sample league
 <details>
 <summary><b>Operating it</b>: deploy, the data branch, re-pricing the odds</summary>
 
-**Deploy.** Connect the repository to Vercel; no environment variables are required. To share the lock
+**Deploy.** The app runs on Vercel's free plan with little room to spare: see [docs/HOSTING.md](docs/HOSTING.md). Connect the repository to Vercel; no environment variables are required. To share the lock
 page, set `PARQUET_FULL_ACCESS_PASSWORD` and turn off Vercel Deployment Protection; the password is entered on
 the team picker. Sharing mode hides
 pages; it does not secure data, and `/api/*` stays open.

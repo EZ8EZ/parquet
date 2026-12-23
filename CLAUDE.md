@@ -16,6 +16,7 @@
 - Shipping, phone audit, gotchas: the `ship-kit` plugin in `plugins/ship-kit/` (`/plugin marketplace add EZ8EZ/parquet`)
 
 ## Traps
+- **Free hosting plan: read `docs/HOSTING.md` before adding a page, timer, scheduled job, or anything that calls the live site.** Vercel switched the app off once (Dec 2026) and the one-time unblock is used. Never loop, poll or audit against production; use localhost.
 - Data-branch loaders revalidate on a timer, so production lags a data update by about 15-20 minutes. That is not a bug.
 - Secrets (DATABASE_URL, the production password) live only in Vercel env vars. Never print, commit or ask for them.
 - Scraped rankings and tracked trade attempts stay in Neon behind the password, never in git.
