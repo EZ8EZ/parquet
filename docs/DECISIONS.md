@@ -10541,3 +10541,21 @@ The refresh button is unchanged. No score is ever read from the pulse: Sleeper s
 **What it costs.** Points on an open board can be 4 minutes old mid-game, where it was 2.
 
 **Measured (local production build).** A rebuild costs about 700 ms of server CPU, a pulse 70 ms at most. Per phone and hour of games: 30 rebuilds -> an estimated 19. `docs/HOSTING.md` has the sum: about seven nightly users fit with room to spare, the whole league does not.
+
+## D257. Lock or Hold reads as one timeline, and calls fold (2026-12-23)
+
+**Why (owner).** Lock or Hold is "the most usable public feature" and needed to be easier to navigate. With six calls the page was 5,856 px tall on an iPhone, seven screens. Tonight's list named every call, then a full card for each repeated it, and each card carried its own copy of the same switch.
+
+**What.**
+- **One timeline.** Up next is the deadlines in order. Under each: the lineup moves due by then, then the calls due by then. Later days follow, with the day in the heading.
+- **Calls fold.** Closed: the player, the score, the model's lean and its confidence, the rough win chance each way. Tap for the rest. One is open at a time and the first starts open. The row that was tapped stays where it was on screen, though the one above it closes.
+- **A pinned rail** under the header: the countdown to the next deadline and a face for every call, marked lock, hold or wait. A tap opens that call and brings it up. It replaces the next-call bar, which pointed at only one.
+- **One switch** for how to read the opponent's unknown scores, above the calls.
+- **Swaps** into the same slot-filler are one row: "Swap in Dejounte Murray, if Jalen Suggs is heading under 19.6".
+- Gone from the card: "Deadline: his next game" (the heading says it) and a second copy of the lean.
+
+**How.** Native `<details name>`: works before hydration, with a keyboard and a screen reader, and needs no state (Safari 17.2 and up; older ones are handled in script). The fold itself is instant, because the page has to be scrolled in the same frame.
+
+**Found on the way.** The countdown followed the list's order, so a "lock now" for Friday could hide tonight's deadline. It now takes the soonest.
+
+**Measured.** 5,856 -> about 2,500 px for the same six calls.

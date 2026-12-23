@@ -297,6 +297,18 @@ details[open] .disclosure-body {
   }
 }
 
+/*
+ * D257: a call card opens while another folds, and the page is scrolled in the same frame so the row
+ * under the thumb stays put (components/lockin/CallCards.jsx). A box still shrinking would move it
+ * again, so these fold at once and only the arriving body moves.
+ */
+.call-card > details::details-content {
+  transition: none;
+}
+.call-card > details[open] > .disclosure-body {
+  animation: disclosure-in var(--motion-base) var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   @supports selector(details::details-content) {
     /*

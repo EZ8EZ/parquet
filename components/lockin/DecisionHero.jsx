@@ -1,5 +1,5 @@
 import { AlertTriangle, ChevronRight, CornerDownRight, Hourglass, Lock } from "lucide-react";
-import { Chip, Disclosure } from "@/components/ui";
+import { Disclosure } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { decisionNumbers, distChart, fmt, pct, playerSubtitle } from "@/lib/lockin/view";
 import { Hazards, LeanChip } from "./Decision";
@@ -11,6 +11,7 @@ import { AvailabilityDots } from "./AvailabilityDots";
 import { FormLine } from "./CallList";
 import { WinDuel } from "./WinDuel";
 import { AlreadyLocked } from "./AssumeTile";
+import { CallCard, WinMini } from "./CallCards";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
 function TriggerGauge({ t }) {
@@ -42,66 +43,68 @@ function Gist({ label, value, sub }) {
   );
 }
 
+/** The deadline's reason is worth a line only when it is not simply his next game. */
+const plainDeadline = (r) => !r || /^his next game$/i.test(r);
+
 /**
- * A lock-or-hold card on the lock board (D232: one card, one decision). The call leads, in a
- * banner: the headline with its decide-by time, the model's lean, why that deadline, what
- * would change the call (with a gauge from the margin to the flip) and the one-tap "I already
- * locked". Then only what the call turns on: the rough win chance both ways (D178), his form
- * in a line (D230), the two numbers (expected if held, a later game beats it), the picture of
- * his next game against the score on the table, and his chance to play. The lock lines, who
- * else could beat the score, the range bar and the method sit one tap away in his sheet,
- * which already holds them. `row` is this card's callRows entry.
+ * A lock-or-hold call on the lock board (D232, D257). Closed: who, the score on the table, the
+ * model's lean and the rough win chance each way. Open: the call with what would change it and the
+ * one-tap "I already locked", then only what it turns on: the win chance bars (D178), his form (D230),
+ * the two numbers, his next game against the score, his chance to play. The lock lines, who else
+ * could beat it, the range bar and the method are in his sheet. `row` is this card's callRows entry.
  */
-export function DecisionHero({ card, row, winProb = null, applied = null, lead = false }) {
-  void winProb;
+export function DecisionHero({ card, row, applied = null, lead = false }) {
   const n = decisionNumbers(card);
   const dist = distChart(card);
-  const lockLean = card.lean?.value === "lock";
+  const lean = row?.lean?.value ?? null;
   const Icon = row?.action === "lock_now" ? Lock : Hourglass;
+  const face = (
+    <>
+      <PlayerAvatar name={card.name} team={card.team} playerId={card.playerId} size="md" decorative />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline gap-2">
+          <h3 className="min-w-0 flex-1 text-body font-semibold leading-tight text-ink">{card.name}</h3>
+          <span className="shrink-0 figure text-score font-bold leading-none text-ink">
+            {n ? fmt(n.x) : card.banked == null ? "—" : fmt(card.banked)}
+            <span className="sr-only"> on the table</span>
+          </span>
+        </span>
+        <span className="mt-1.5 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
+          {lean ? <LeanChip lean={row.lean} hideConditional quiet prefix={row.leanPrefix} size="sm" /> : <span className={cn("text-meta font-semibold", row?.urgent ? "text-warn" : "text-ink")}>{row?.title}</span>}
+          <WinMini playerId={card.playerId} win={row?.win} />
+        </span>
+        {(card.injury?.status || card.hazards.length > 0) && (
+          <span className="mt-1.5 flex items-center gap-1.5 text-meta font-semibold text-warn">
+            <AlertTriangle size={14} aria-hidden="true" className="shrink-0" />
+            {card.injury?.status ?? "Check before you lock"}
+          </span>
+        )}
+      </span>
+    </>
+  );
   return (
-    <article id={`lk-${card.playerId}`} className="call-card scroll-mt-20 rounded-card bg-surface p-3.5" data-call={row?.action ?? "none"}>
-      <div className="flex items-start gap-3">
-        <PlayerAvatar name={card.name} team={card.team} playerId={card.playerId} size="md" decorative />
-        <div className="min-w-0 flex-1">
-          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lede font-semibold text-ink">
-            {card.name}
-            {card.injury?.status && (
-              <Chip tone={/^out/i.test(card.injury.status) ? "negative" : "warn"} size="sm" icon={AlertTriangle}>
-                {card.injury.status}
-              </Chip>
-            )}
-          </h3>
-          <p className="text-meta text-secondary">{playerSubtitle(card)}</p>
+    <CallCard id={`lk-${card.playerId}`} action={row?.action} startOpen={lead} face={face}>
+      <p className="text-meta text-secondary">{playerSubtitle(card)}</p>
+      {card.hazards.length > 0 && (
+        <div className="mt-2 space-y-2">
+          <Hazards card={card} />
         </div>
-        <div className="shrink-0 text-right">
-          <p className="figure text-display font-bold text-ink">{n ? fmt(n.x) : card.banked == null ? "—" : fmt(card.banked)}</p>
-          <p className="text-micro text-secondary">on the table</p>
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-2">
-        <Hazards card={card} />
-      </div>
+      )}
 
       {row && (
-        <div className={cn("mt-3 rounded-control p-3", lockLean ? "bg-accent-wash ring-1 ring-inset ring-accent-edge" : row.lean?.value === "hold" ? "bg-info-wash ring-1 ring-inset ring-info-edge" : "bg-surface-2 ring-1 ring-inset ring-border-strong")} data-model-call={row.action}>
+        <div className={cn("mt-2 rounded-control p-3", lean === "lock" ? "bg-accent-wash ring-1 ring-inset ring-accent-edge" : lean === "hold" ? "bg-info-wash ring-1 ring-inset ring-info-edge" : "bg-surface-2 ring-1 ring-inset ring-border-strong")} data-model-call={row.action}>
           <p className="text-micro text-secondary">{row.conditional ? "The model's call, if not already locked" : "The model's call"}</p>
           <p className={cn("mt-0.5 flex items-start gap-1.5 text-lede font-bold", row.urgent ? "text-warn" : "text-ink")}>
-            <Icon size={18} aria-hidden="true" className={cn("mt-0.5 shrink-0", row.urgent ? "text-warn" : lockLean ? "text-accent-text" : row.lean?.value === "hold" ? "text-info" : "text-secondary")} />
+            <Icon size={18} aria-hidden="true" className={cn("mt-0.5 shrink-0", row.urgent ? "text-warn" : lean === "lock" ? "text-accent-text" : lean === "hold" ? "text-info" : "text-secondary")} />
             <span>{row.title}</span>
           </p>
-          {row.lean && (
-            <p className="mt-2">
-              <LeanChip lean={row.lean} hideConditional prefix={row.leanPrefix} />
-            </p>
-          )}
+          {!plainDeadline(row.reason) && <p className="mt-1 text-meta text-muted">Deadline: {row.reason}.</p>}
           {/* when the points basis and win chance disagree the chip reads marginal: why, one tap away */}
           {row.leanWhy && (
             <Disclosure summary="Why it's close" className="mt-1" bodyClassName="text-meta">
               <p data-lean-why>{row.leanWhy}</p>
             </Disclosure>
           )}
-          {row.reason && <p className="mt-2 text-meta text-muted">Deadline: {row.reason}.</p>}
           {row.triggers.length > 0 && (
             <ul className="mt-2 space-y-2" aria-label="What would change the call">
               {row.triggers.map((t) => (
@@ -133,15 +136,15 @@ export function DecisionHero({ card, row, winProb = null, applied = null, lead =
         </div>
       )}
 
-      {/* D253: the picture of his next game is open on the first call and one tap away on the rest, so the calls fit in one scroll */}
-      <Disclosure summary={dist.ok && n && dist.above != null ? `His next game: ${dist.above} of ${dist.n} outcomes beat ${fmt(n.x)}` : "His next game and chance to play"} open={lead || undefined} className="mt-2" bodyClassName="bg-transparent p-0">
+      {/* the picture of his next game is one tap further */}
+      <Disclosure summary={dist.ok && n && dist.above != null ? `His next game: ${dist.above} of ${dist.n} outcomes beat ${fmt(n.x)}` : "His next game and chance to play"} className="mt-2" bodyClassName="bg-transparent p-0">
         {dist.ok && n && <NextGameChart g={dist} brief />}
         <div className="mt-3">
           <AvailabilityDots card={card} />
         </div>
       </Disclosure>
 
-      <DeckTrigger playerId={card.playerId} hint="Show details" className="-mx-3.5 -mb-3.5 mt-3 rounded-b-card border-t border-border">
+      <DeckTrigger playerId={card.playerId} hint="Show details" className="-mx-3.5 -mb-3.5 mt-3 w-[calc(100%+1.75rem)] rounded-b-card border-t border-border">
         <span className="flex min-h-12 items-center justify-between px-3.5 text-note font-semibold text-accent-text">
           <span>
             <span className="sr-only">{card.name}: </span>
@@ -150,6 +153,6 @@ export function DecisionHero({ card, row, winProb = null, applied = null, lead =
           <ChevronRight size={18} aria-hidden="true" />
         </span>
       </DeckTrigger>
-    </article>
+    </CallCard>
   );
 }

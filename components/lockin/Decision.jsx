@@ -16,9 +16,9 @@ export function slotKeyOf(card) {
  * (an action that is yours to take), hold is a neutral outline with an hourglass. The
  * confidence is the second word, never a colour. `short` ("Model: lock · clear") is for
  * dense rows. A conditional lean says "If not already locked" unless the caller says it once
- * for the whole list.
+ * for the whole list. `quiet` leaves "Model leans" to screen readers, where the list's heading says it.
  */
-export function LeanChip({ lean, hideConditional = false, short = false, size = "md", prefix = null }) {
+export function LeanChip({ lean, hideConditional = false, short = false, size = "md", prefix = null, quiet = false }) {
   const v = leanView(lean);
   if (!v) return null;
   return (
@@ -27,7 +27,9 @@ export function LeanChip({ lean, hideConditional = false, short = false, size = 
       <Chip tone={v.value === "lock" ? "accent" : "info"} icon={v.value === "lock" ? Lock : Hourglass} size={size}>
         {/* D198: the call word reads as the how-to guide's stamp (bold caps); the words, and so the name, stay the same */}
         <span>
-          {prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} <span className="font-bold uppercase tracking-wide">{v.value}</span> <span className="whitespace-nowrap font-medium opacity-90">· {v.confidence}</span>
+          <span className={quiet ? "sr-only" : undefined}>{prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} </span>
+          {quiet && prefix && <span aria-hidden="true" className="font-medium">Wait, then </span>}
+          <span className="font-bold uppercase tracking-wide">{v.value}</span> <span className="whitespace-nowrap font-medium opacity-90">· {v.confidence}</span>
         </span>
       </Chip>
     </span>
