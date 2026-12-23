@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarClock } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { LockDeskBoard } from "@/components/lockin/LockDeskBoard";
 import { RefreshControl } from "@/components/lockin/RefreshControl";
+import { watchOf } from "@/lib/lockin/pulse";
 import { isFixtureDesk } from "@/lib/lockin/source";
 import { boardHeader, winPctOf } from "@/lib/lockin/view";
 import { teamIdentity } from "@/lib/lockin/matchupView";
@@ -49,7 +50,7 @@ export async function HomeWeek({ h, rosterId, replay = null, record = null, assu
             </Chip>
           )}
         </div>
-        {desk && <RefreshControl asOf={desk.generatedAt} asOfText={bh.asOf} winPct={winPctOf(desk)} live={bh.live} updating={bh.updating} disabled={!!replay || isFixtureDesk(desk)} />}
+        {desk && <RefreshControl asOf={desk.generatedAt} asOfText={bh.asOf} winPct={winPctOf(desk)} live={bh.live} updating={bh.updating} watch={watchOf(desk)} disabled={!!replay || isFixtureDesk(desk)} />}
       </div>
       {desk && <LockDeskBoard rosterId={rosterId} desk={desk} mode="compact" fullHref={fullHref} replay={replay} record={record} me={teamIdentity(h, rosterId)} them={desk.opponent ? teamIdentity(h, desk.opponent.rosterId) : null} />}
       <InjuredStarters injured={week.injured} />

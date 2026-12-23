@@ -44,11 +44,12 @@ CPU counts work, not waiting: time spent on Sleeper or the database is free, but
    13,000 a month, or 2.3 to 4.8 CPU hours. This covers keep-warm pings, uptime monitors, scheduled audits, scrapers and
    agents looping over production. **Do scheduled work on GitHub Actions with the app's own code**, as
    `scripts/lockin/calls-and-alerts.mjs` does. Production may be asked only for small, CDN-cached data.
-2. **Live refresh on open phones. The biggest risk left.** During a game an open board refreshes every 2 minutes (every
-   minute while a score catches up), and each refresh drops that team's board and builds it again. One phone for one hour
-   is 30 builds: **15 to 39 s of CPU**. Fourteen managers watching an hour a night is 210 to 550 s a day, which can use the
-   whole allowance alone. Never shorten `LIVE_REFRESH_MS`, `UPDATING_REFRESH_MS` or `IDLE_MS` without redoing this sum.
-   If usage climbs, slow this down first.
+2. **Live refresh on open phones. The biggest risk left.** Each automatic rebuild of a board costs about 0.7 s of CPU here.
+   Since D256 a phone asks `/api/lockin/pulse` once a minute instead (one answer for everyone, kept at the CDN) and rebuilds
+   only when its own matchup moved: within a minute or so for a game starting or ending or a lineup change, every 4 minutes
+   while points tick up. One phone for one hour of games is about 19 rebuilds, **13 s**, down from 30 and 21 s. See "How many
+   people fit". Never shorten the times in `lib/lockin/pulse.js` or `IDLE_MS` without redoing that sum, and never put anything
+   personal in the pulse. If usage climbs, slow this down first.
 3. **More than one board per visit.** D253 quietly built a second board on every open. Work out variants in the same
    simulation pass, or load them on tap.
 4. **Prefetching.** `next/link` renders linked pages before anyone taps. One report card visit rendered seven other pages.
@@ -78,6 +79,20 @@ CPU counts work, not waiting: time spent on Sleeper or the database is free, but
 runs almost around the clock (about 43,000 minutes a month). Making the repository private would exhaust the
 free private allowance within days and stop the data. Move or shrink that job first.
 
+## How many people fit (estimate, D256)
+
+Each person: an hour a night with the board open during games (13 s) plus 5 opens (about 5 s). The pulse adds about 20 s a day
+in total, however many people there are. Vercel's meter has read up to twice our local figures, so the last column doubles them.
+
+| People, every night | CPU a day, measured here | If the meter reads double | Of 480 s |
+|---|---|---|---|
+| 1 | 38 s | 76 s | 16% |
+| 4 | 92 s | 184 s | 38% |
+| **7 (half the league)** | **146 s** | **292 s** | **61%** |
+| 14 | 272 s | 544 s | 113%: over |
+
+Past about ten nightly regulars, move to Pro or raise `LIVE_REFRESH_MS`.
+
 ## Before you merge
 
 - Does anything new call production on a timer? **Stop.** Move it to GitHub Actions.
@@ -104,7 +119,7 @@ all of it. About 7 minutes a day with the job running 7 to 9 hours, about 17 wit
 | Last 30 days | Do this |
 |---|---|
 | Over 2.5 h (60%) | Find the cause this week. Compare days: a flat line all night is a robot; evening peaks are live refresh. |
-| Over 3.2 h (80%) | Double `LIVE_REFRESH_MS`, `UPDATING_REFRESH_MS` and `DESK_HOT_MS`, and deploy the same day. |
+| Over 3.2 h (80%) | Double `LIVE_REFRESH_MS`, `UPDATING_REFRESH_MS` (`lib/lockin/pulse.js`) and `DESK_HOT_MS`, and deploy the same day. |
 | Over 3.6 h (90%) | Turn automatic refresh off (the button still works), or **upgrade to Pro before the limit, not after**. |
 
 ## If it is switched off anyway
