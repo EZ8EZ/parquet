@@ -10572,3 +10572,9 @@ The refresh button is unchanged. No score is ever read from the pulse: Sleeper s
 Gone: the separate cards for swiping, win chance, the other pages and Beta. It still opens once by itself, then from "?" or the menu. The usage page counts practice calls.
 
 **Not done.** One-time tips on the live board: they would cover or push the calls they describe.
+
+## D259. A failed extra read is not missing data; a swap needs a reachable line (2026-12-23)
+
+Both seen on the live board while checking D257.
+- **Matchups are read three times and voted on (D168).** One failed read raised "Incomplete Sleeper data" though the others had loaded, and when all three failed the page had no board at all. Now a read that loaded settles the others' gaps (the reason goes to the server log), and when all fail the board asks once more. Likely cause: a cold server right after a deploy missing its own 5 s limit; Sleeper answered 12 of 12 direct reads minutes later.
+- **"Swap in Murray if Shai is heading under -60.0."** -60 is the bottom of the solver's search, reached when the bench player adds nothing over the slot's later games. Such swaps are no longer listed.
