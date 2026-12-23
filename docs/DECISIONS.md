@@ -10595,3 +10595,23 @@ Both seen on the live board while checking D257.
 **From QA.** An impossible score ("151", "1e2") used to be cut to a valid one; now it changes nothing and cannot be kept. A chance close to certain prints ">99%". Names stay at 11px or more and are cut with an ellipsis.
 
 **Known.** The two managers in one matchup can see chances that do not add to 100: each board assumes the other side's hidden scores are open.
+
+## D261. The report card becomes the Film Room: which lock cost you, not a letter (2026-12-23)
+
+**Why (owner).** "Scrutinize the report card tab as well... it can even change entirely if needed or be called something different."
+
+**What was wrong.** A curve of A to F across 14 teams graded a manager against the others, not the week. It never named a player, so there was nothing to learn from it. And it disagreed with History: one said a week was above the rule, the other below.
+
+**Which was right.** The card. Sleeper's copy of a past week shows a slot's latest game, not the locked one (D189). Checked over all 56 team-weeks in weeks 6 to 9: the official total can always be rebuilt from box scores, while the copy has 1 to 4 wrong slots in nearly every one. History and the season replay now take the week from the official total too (`exactWeek`, mechanics R3).
+
+**What.**
+- **The number**: points against the lock rule, the place in the league, and a ladder: banked, the lock rule, every lock perfect, perfect lineup too. Then the result, and whether the rule's locks would have flipped it.
+- **Game by game**: every starter's games in lineup order, the banked one filled, the rule's ringed. Tap for what happened.
+- **Around the league**: the two biggest swings, then every team against the rule. Any team opens its own film.
+- History keeps a two-line summary that links here.
+
+**What it will not guess.** 182 of 392 slots (46%) have only one score that fits the official total. The rest show a "?" on every game that would fit.
+
+**The manager can settle it.** Tap a player, say which game was locked. The server accepts only a score that fits the official total, and one answer often settles other slots. Stored with the board's shared reports, on the same open trust (D195): any visitor can report for any team, and anyone viewing that team can take it back.
+
+**Left out.** Letters; a share image (hosting cost, D254). The address stays `/report-card` so old links work.
