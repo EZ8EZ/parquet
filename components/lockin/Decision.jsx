@@ -27,8 +27,8 @@ export function LeanChip({ lean, hideConditional = false, short = false, size = 
       <Chip tone={v.value === "lock" ? "accent" : "info"} icon={v.value === "lock" ? Lock : Hourglass} size={size}>
         {/* D198: the call word reads as the how-to guide's stamp (bold caps); the words, and so the name, stay the same */}
         <span>
-          <span className={quiet ? "sr-only" : undefined}>{prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} </span>
           {quiet && prefix && <span aria-hidden="true" className="font-medium">Wait, then </span>}
+          <span className={quiet ? "sr-only" : undefined}>{prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} </span>
           <span className="font-bold uppercase tracking-wide">{v.value}</span> <span className="whitespace-nowrap font-medium opacity-90">· {v.confidence}</span>
         </span>
       </Chip>
