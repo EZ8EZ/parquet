@@ -10,14 +10,20 @@ test.describe("How-to guide", () => {
     await page.goto("/recap");
     const sheet = page.getByRole("dialog", { name: "How to" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.locator("[data-guide-step]")).toHaveAttribute("data-guide-step", "lockin");
-    // public visitor: how Lock or Hold works and how to lock, then the other pages; no Beta card
+    const card = sheet.locator("[data-guide-step]");
+    await expect(card).toHaveAttribute("data-guide-step", "try");
+    // D258: the first card is a call to make; both answers say what happened
+    await sheet.getByRole("button", { name: "Hold", exact: true }).click();
+    await expect(sheet.getByRole("status")).toContainText("31.0 is gone");
+    await sheet.getByRole("button", { name: "Try the other" }).click();
+    await sheet.getByRole("button", { name: "Lock 31.0" }).click();
+    await expect(sheet.getByRole("status")).toContainText("31.0 is safe");
     const next = sheet.getByRole("button", { name: "Next" });
-    for (const id of ["call", "sleeper", "mark", "board", "whatif", "win", "more"]) {
+    for (const id of ["lock", "key"]) {
       await next.click();
-      await expect(sheet.locator("[data-guide-step]")).toHaveAttribute("data-guide-step", id);
+      await expect(card).toHaveAttribute("data-guide-step", id);
       // the link needs a Sleeper league id; the fixture league has none, so it is absent here
-      if (id === "sleeper") {
+      if (id === "lock") {
         const link = sheet.getByRole("link", { name: "Open my team in Sleeper" });
         if (await link.count()) await expect(link).toHaveAttribute("href", /sleeper\.com/);
       }
@@ -30,14 +36,14 @@ test.describe("How-to guide", () => {
     expectNoConsoleErrors(guard);
   });
 
-  test("reopens from the header ? and from the menu; full access adds the Beta card", async ({ page }) => {
+  test("reopens from the header ? and from the menu", async ({ page }) => {
     await primeLens(page, 6);
     await page.goto("/");
     const sheet = page.getByRole("dialog", { name: "How to" });
     await expect(sheet).toBeHidden();
     await page.getByRole("button", { name: "How to" }).first().click();
     await expect(sheet).toBeVisible();
-    await expect(sheet).toContainText("1 of 9");
+    await expect(sheet).toContainText("Card 1 of 3");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await page.getByRole("button", { name: /^Menu/ }).click();
@@ -50,18 +56,18 @@ test.describe("How-to guide", () => {
     await page.goto("/");
     const sheet = page.getByRole("dialog", { name: "How to" });
     const card = sheet.locator("[data-guide-step]");
-    await expect(card).toHaveAttribute("data-guide-step", "lockin");
+    await expect(card).toHaveAttribute("data-guide-step", "try");
     const swipe = async (from, to) => {
       const b = await card.boundingBox();
-      await page.mouse.move(b.x + b.width * from, b.y + 60);
+      await page.mouse.move(b.x + b.width * from, b.y + 20);
       await page.mouse.down();
-      await page.mouse.move(b.x + b.width * to, b.y + 66, { steps: 6 });
+      await page.mouse.move(b.x + b.width * to, b.y + 26, { steps: 6 });
       await page.mouse.up();
     };
     await swipe(0.85, 0.15);
-    await expect(card).toHaveAttribute("data-guide-step", "call");
+    await expect(card).toHaveAttribute("data-guide-step", "lock");
     await swipe(0.15, 0.85);
-    await expect(card).toHaveAttribute("data-guide-step", "lockin");
+    await expect(card).toHaveAttribute("data-guide-step", "try");
   });
 
   test("has no automated accessibility violations", async ({ page }) => {

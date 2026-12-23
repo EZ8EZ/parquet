@@ -923,32 +923,3 @@ details[open] > .disclosure-body {
     font-size: max(16px, 1em);
   }
 }
-
-/* The guide's "Swipe the board" card: a fingertip sliding left and back (D244). */
-@keyframes guide-swipe {
-  0%,
-  15% {
-    transform: translateX(40px);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  70% {
-    transform: translateX(-40px);
-    opacity: 1;
-  }
-  85%,
-  100% {
-    transform: translateX(-40px);
-    opacity: 0;
-  }
-}
-.guide-swipe {
-  animation: guide-swipe 1.8s var(--ease-out) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .guide-swipe {
-    animation: none;
-  }
-}

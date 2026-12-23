@@ -10559,3 +10559,16 @@ The refresh button is unchanged. No score is ever read from the pulse: Sleeper s
 **Found on the way.** The countdown followed the list's order, so a "lock now" for Friday could hide tonight's deadline. It now takes the soonest.
 
 **Measured.** 5,856 -> about 2,500 px for the same six calls.
+
+## D258. The guide is three cards, and the first is a call to make (2026-12-23)
+
+**Why (owner).** "Think about refining the guide as well." It had grown to eight cards (nine with the password). Research on app onboarding (Nielsen Norman Group, Apple's guidelines) finds that readers of card decks do no better than people who skip them, and most tours are not finished.
+
+**What.**
+- **Lock or hold?** A practice call: Cal scored 31.0, usually scores 24, two games left. Choose, see what happened, try the other.
+- **Lock in Sleeper, then tell Parquet.** The two taps in order, with the link to the team in Sleeper.
+- **Your board.** Five controls as drawn on the board, a few words each: the rail, a call, What if, banked, the menu.
+
+Gone: the separate cards for swiping, win chance, the other pages and Beta. It still opens once by itself, then from "?" or the menu. The usage page counts practice calls.
+
+**Not done.** One-time tips on the live board: they would cover or push the calls they describe.

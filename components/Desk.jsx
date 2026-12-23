@@ -301,7 +301,7 @@ export function Desk({ data }) {
           )}
         </div>
       </nav>
-      <HowToGuide hasTeam={!!seat} full={!focus} pathname={pathname} sleeperHref={seat?.sleeperHref ?? null} />
+      <HowToGuide hasTeam={!!seat} pathname={pathname} sleeperHref={seat?.sleeperHref ?? null} />
       {/* D188: while a full-access visitor previews the public view, this stays on screen, one tap from full view */}
       {preview && (
         <div role="status" aria-label="Public view preview" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(env(safe-area-inset-bottom)+0.75rem)]" data-preview-pill>
