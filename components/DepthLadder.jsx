@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { RefusalMark } from "@/components/RefusalMark";
 /**
  * ONE POSITION GROUP AS RUNGS - the partial order Sleeper published, drawn as the

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { BookText, Handshake, Scale } from "lucide-react";
 import { List, ListRow, SectionHeader } from "@/components/ui";
 import { TeamAvatar } from "@/components/TeamAvatar";

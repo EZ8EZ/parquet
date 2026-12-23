@@ -41,7 +41,7 @@
  * panel above the list keeps its own copy for a reader coming the other way - same
  * destination, one entry point per reading position.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { PostureGlyph } from "@/components/PostureTag";
 import { TeamAvatar } from "@/components/TeamAvatar";

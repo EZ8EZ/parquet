@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Landmark } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { SeasonNavScroll } from "./SeasonNavScroll";

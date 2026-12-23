@@ -16,7 +16,7 @@ export const useScenarios = () => useContext(Ctx);
 
 const UNDO_MS = 10_000;
 
-export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, themName, children }) {
+export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, themName, rangeWin = null, children }) {
   const cache = useRef({ stamp: null, map: new Map() });
   const [fork, setForkState] = useState("open");
   const [undo, setUndo] = useState(null);
@@ -30,7 +30,7 @@ export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, them
       if (c.stamp !== stamp) cache.current = { stamp, map: new Map() };
       const map = cache.current.map;
       if (!map.has(key)) {
-        const p = fetch(scenarioUrl(rosterId, list)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+        const p = fetch(`${scenarioUrl(rosterId, list)}&v=${encodeURIComponent(stamp ?? "")}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
         map.set(key, p);
         p.catch(() => map.delete(key)); // a failed scenario may be asked for again
       }
@@ -42,7 +42,8 @@ export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, them
   // their scores the app cannot see the lock state of, that the viewer has not spoken for
   const unknown = useMemo(() => unknownScores(theirs).filter((t) => !applied.some((a) => a.side === "theirs" && a.slot === t.index)), [theirs, applied]);
   const forkList = useMemo(() => withFork(applied, unknown, "locked"), [applied, unknown]);
-  const locked = useScenario(unknown.length && board ? forkList : null, { load });
+  // D254: the full scenario (a second board on the server) is fetched when a reader asks for it, not on every visit
+  const locked = useScenario(unknown.length && board && fork === "locked" ? forkList : null, { load });
 
   useEffect(() => {
     if (!undo) return undefined;
@@ -58,6 +59,7 @@ export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, them
       load,
       unknownCount: board ? unknown.length : 0,
       ifLocked: locked.data,
+      rangeWin,
       failed: locked.failed,
       fork,
       setFork: (f) => {
@@ -66,7 +68,7 @@ export function ScenarioProvider({ rosterId, stamp, board, applied, theirs, them
       },
       offerUndo: setUndo,
     }),
-    [board, applied, themName, load, unknown.length, locked.data, locked.failed, fork],
+    [board, applied, themName, load, unknown.length, locked.data, locked.failed, fork, rangeWin],
   );
 
   return (

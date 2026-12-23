@@ -13,7 +13,7 @@
  * number trustworthy (see D23: low fragility is not the same as good). A test pins
  * those phrases so a future copy edit cannot quietly flatten them into praise.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight, HelpCircle } from "lucide-react";
 import { Disclosure } from "@/components/ui";
 /** Exported as data so the copy test can hold the exact shipped words. */

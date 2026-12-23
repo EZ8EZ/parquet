@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ListOrdered, X } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";

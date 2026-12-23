@@ -8,7 +8,7 @@
  * rather than sitting as bare factors next to a name.
  */
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useSearchParams } from "next/navigation";
 import { AlertTriangle, ChevronRight, Search } from "lucide-react";
 import { cn, fmtValue, fold } from "@/lib/ui";

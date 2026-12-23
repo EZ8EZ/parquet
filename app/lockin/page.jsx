@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { isFocusLocked } from "@/lib/auth/focusServer";
 import { Chip, PageHeader } from "@/components/ui";

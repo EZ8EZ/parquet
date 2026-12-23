@@ -13,7 +13,7 @@
  * Server component. No JS, no state - three links. A visitor without the password sees only
  * the steps they can open (D218), so a public page never ends on a password prompt.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight } from "lucide-react";
 import { onwardFrom } from "@/lib/nav";
 import { isFocusOpen } from "@/lib/auth/focus";

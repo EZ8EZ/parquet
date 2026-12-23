@@ -7,7 +7,7 @@
  * (.github/workflows/maxpf.yml); lib/maxpf/load.js joins the data branch's copy with the bundled
  * one, and lib/maxpf/view.js shapes it, so the page computes nothing itself.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { CalendarDays, Info } from "lucide-react";
 import { Chip, Disclosure, PageHeader } from "@/components/ui";
 import { MaxPfRows } from "@/components/league/MaxPfTable";

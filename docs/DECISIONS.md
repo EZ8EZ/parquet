@@ -10488,3 +10488,25 @@ The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC 
 **Not done.** React's `<ViewTransition>`: it animates between pages, and the wait here was inside one. "They lock some of them" is set slot by slot; there is no probability on how many they locked, because the share fitted earlier made past projections worse (D152).
 
 **Checked.** Unit tests for the list rules, the endpoint's figures against the board's, the no-op preset and the cache cap; e2e for the sheet, the shared switch, undo and accessibility.
+
+## D254. Staying inside the free hosting plan (2026-12-22)
+
+**Why (owner).** Vercel switched the app off: the month's Hobby allowance was used up. The public pages have to stay, on the free plan.
+
+**What used it (measured on a production build; the dashboard's own meters were not available here).** Mostly our own robot. The snapshot job asked production for a full board three times every ten minutes: twice to keep it warm (D169) and once for the call log (D171). That is about 13,000 boards a month at 0.5 to 1.3 s of CPU and about 1.25 MB each, so 2.3 to 4.8 CPU hours against an allowance of 4, and more than the 10 GB of transfer between functions and the CDN. Visitors were the small part. D253 added to it: every open of the board also built a second one for the "if they are locked" line.
+
+**What changed.**
+- **The robot no longer calls production.** The keep-warm requests are gone, which reverses D169. The call log and the lock alerts are built on GitHub's machine with the same engine (`scripts/lockin/calls-and-alerts.mjs`), and a small disk cache (`disk-cache.mjs`) honours the cache options the app already passes to fetch. `/api/lockin/calls` is removed. The one thing it cannot read there is a lock shared in the app (D195), which lives in the database, so `GET /api/lockin/shared` serves those: 10 ms, kept ten minutes at the CDN, read twice an hour and again just before an alert.
+- **One request per visit.** The other end of the win chance is worked out with the page in one simulation pass (`lockedRangeWin`). The full scenario loads when a reader flips the switch, and its answer can come from the CDN.
+- **No loading ahead.** Every link goes through `components/ui/Link.jsx`, which turns prefetch off. Opening the report card used to render five other weeks and Home twice.
+- **Player sheets load on tap.** Their bodies were half of the board's weight. The page goes from 1.25 MB to 0.59 MB, and live refreshes shrink with it. A tap costs about 15 ms on the server while the board is in memory. `?open=` still arrives with its sheet.
+- **Boards are kept longer:** a minute from noon to 2 AM Eastern or while anything is live, ten minutes otherwise. It was 30 seconds. The refresh button and a shared lock still rebuild at once.
+- **Finished seasons' game logs are parsed once per process**, not once per board.
+- **Live refresh** is every two minutes (was one), every minute while a score catches up (was 30 s), and stops after 20 minutes without a touch until the next one.
+- **`robots.txt`** asks crawlers to stay out.
+
+**What it costs.** The first open after a quiet spell waits for a cold start and a full build, about 2 s here. A live score can be a minute older than before. A page opens on the tap rather than before it.
+
+**Measured (server CPU, local production build).** Board, repeat open 150 -> 90 ms; `/` with everything it triggers 2,280 -> 1,240 ms from cold data; report card visit 930 -> 70 ms and 8 requests -> 1. The robot's share goes to roughly nothing.
+
+**Also fixed.** The "rough win chance" note ran off the side of a phone: sheets inherited `nowrap` from the text that opens them.

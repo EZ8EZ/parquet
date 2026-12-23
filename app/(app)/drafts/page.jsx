@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { GitBranch, GraduationCap, Layers } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { buildDraftIndex, getDraftSeasons, getTradedPickLineages } from "@/lib/lineage";

@@ -38,27 +38,25 @@ export function TugBar({ value, ghost = null, className }) {
 
 /**
  * The board's win chance with the one thing it cannot know: the app assumes their unknown scores
- * are not locked, so the figure is one end of a range. The other end (all of them locked) fills in
- * once the page is up. The bar shows both.
+ * are not locked, so the figure is one end of a range. The bar shows the other end too (all of them
+ * locked), worked out with the page (D254).
  */
 export function HeroMeter({ win }) {
   const s = useScenarios();
-  const other = s?.unknownCount ? s.ifLocked?.win ?? null : null;
   const n = s?.unknownCount ?? 0;
+  const other = n ? s.rangeWin ?? null : null;
   const d = deltaText(other, win);
   return (
     <div className="mt-3">
       <TugBar value={win} ghost={other} />
-      {n > 0 && !s.failed && (
+      {other != null && (
         <p className="mt-1.5 min-h-4 text-center text-micro text-secondary" data-lock-range>
-          {other == null ? (
-            <>Checking {n === 1 ? "their unknown score" : `their ${n} unknown scores`}…</>
-          ) : d == null ? (
+          {d == null ? (
             <>Same whether or not {n === 1 ? "their unknown score is" : `their ${n} unknown scores are`} locked</>
           ) : (
-            <span className="swap-in inline-block">
+            <>
               <span className="figure font-semibold text-ink">{Math.round(other * 100)}%</span> if {n === 1 ? "their unknown score is" : `their ${n} unknown scores are`} already locked
-            </span>
+            </>
           )}
         </p>
       )}

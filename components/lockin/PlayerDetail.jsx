@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Disclosure, Tabs } from "@/components/ui";
 import { TrendingDown, TrendingUp, MoveRight } from "lucide-react";
 import { basisText, distChart, formSummary, minutesChart, opponentsAheadView, playerWeekGrid, signedPts, stripChart } from "@/lib/lockin/view";

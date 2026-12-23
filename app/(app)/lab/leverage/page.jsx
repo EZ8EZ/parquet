@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { FlaskConical } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { leagueLeverage } from "@/lib/lab/leverage";

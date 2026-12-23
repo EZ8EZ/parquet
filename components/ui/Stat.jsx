@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowDown, ArrowUp, ChevronRight, Minus } from "lucide-react";
 import { cn } from "@/lib/ui";
 

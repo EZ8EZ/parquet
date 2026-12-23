@@ -55,7 +55,7 @@
  * gives the opposite answer to copying its letter, which is why it changed. See D39.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeftRight,

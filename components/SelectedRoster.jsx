@@ -37,7 +37,7 @@
  * URL away and unreachable from here. It is one line, only rendered when both owner ids
  * are real, and never for the viewer against themselves.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight, GitCompare } from "lucide-react";
 import { PostureGlyph } from "@/components/PostureTag";
 import { RefusalMark } from "@/components/RefusalMark";

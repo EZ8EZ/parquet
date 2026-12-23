@@ -14,7 +14,7 @@
  * slot; live picks carry "est" beside the value. Nothing is dropped: the group counts,
  * firsts and values sum to the ungrouped list (lib/agency's test pins it).
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { Card, Chip, Disclosure, List, ListRow, Sheet } from "@/components/ui";
 import { PostureTag } from "@/components/PostureTag";

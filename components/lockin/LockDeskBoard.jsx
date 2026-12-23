@@ -1,11 +1,12 @@
 import { AlertTriangle, CalendarDays } from "lucide-react";
 import { Disclosure, EmptyState, List, ListRow, SectionHeader, StatTile, Tabs } from "@/components/ui";
-import { isFixtureDesk, loadLockDesk } from "@/lib/lockin/source";
+import { isFixtureDesk, loadLockDesk, lockedRangeWin } from "@/lib/lockin/source";
 import { firstUp, fmt, gapLines, groupCards, playerSubtitle, resultLine, shortDate, stateBody, weekGrid } from "@/lib/lockin/view";
 import { DeckTrigger, PlayerDeck } from "./PlayerDeck";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Opp } from "./Opp";
-import { PlayerPanel } from "./PlayerDetail";
+import { panelContent } from "./panelContent";
+import { loadPlayerPanel } from "./panelAction";
 import { SlotCells } from "./SlotCells";
 import { NoOpponent } from "./Matchup";
 import { WinTable } from "./WinTable";
@@ -22,6 +23,7 @@ import { TonightSection } from "./TonightSection";
 import { tonightView } from "@/lib/lockin/tonightView";
 import { callRows, historyView, nextCall, tonightLine } from "@/lib/lockin/matchupView";
 import { displayTz } from "@/lib/lockin/time";
+import { serialiseAssume } from "@/lib/lockin/assume";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
 import { keptAssume, withChoices } from "@/lib/lockin/assumeView";
 import { CallList } from "./CallList";
@@ -94,8 +96,11 @@ function BetweenWeeks({ desk }) {
   );
 }
 
-function panelsFor(desk, methodHref) {
-  const tips = new Map((desk.tonight?.players || []).filter((p) => p.tip).map((p) => [p.playerId, p.tip]));
+/**
+ * Every player's sheet: its title row now, its body on the first tap (D254). The bodies were most of
+ * the page's weight, sent again by every live refresh. A deep link (?open=) still brings its own.
+ */
+function panelsFor(desk, methodHref, open) {
   const byId = new Map(desk.cards.map((c) => [c.playerId, c]));
   const order = desk.slotPressure?.rowOrder ?? desk.cards.map((c) => c.playerId);
   const slotFirst = [...desk.slots.map((s) => s.playerId).filter(Boolean), ...order];
@@ -107,7 +112,7 @@ function panelsFor(desk, methodHref) {
       title: c.name,
       leading: <PlayerAvatar name={c.name} team={c.team} playerId={c.playerId} size="md" decorative />,
       subtitle: playerSubtitle(c),
-      content: <PlayerPanel card={c} today={desk.today} record={desk.leanRecord} methodHref={methodHref} winProb={desk.winProb ?? null} tz={displayTz(desk)} nowMs={Date.parse(desk.generatedAt)} tipAt={tips.get(c.playerId) ?? null} />,
+      content: c.playerId === open ? panelContent(desk, c.playerId, methodHref) : null,
     }));
 }
 
@@ -159,7 +164,8 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   }
 
   const groups = groupCards(desk);
-  const panels = panelsFor(desk, methodHref);
+  const panels = panelsFor(desk, methodHref, open);
+  const deck = { panels, initialOpen: open, stamp: desk.generatedAt, load: loadPlayerPanel, ask: { rosterId: desk.rosterId ?? rosterId, assume: serialiseAssume(keptAssume(desk)) || null, replay, methodHref } };
   const summary = desk.slotPressure?.summary;
   const fu = firstUp(desk);
   const heroes = groups.live.filter((c) => c.stopping);
@@ -179,7 +185,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
 
   // D253: every scenario control on the board shares one store, seeded with the board itself
   const kept = keptAssume(desk);
-  const scenarios = { rosterId: desk.rosterId ?? rosterId, stamp: desk.generatedAt, board: scenarioOf(desk, kept), applied: kept, theirs: withChoices(mv?.oppSlots ?? [], desk, "theirs"), themName: mv?.them?.name ?? null };
+  const scenarios = { rosterId: desk.rosterId ?? rosterId, stamp: desk.generatedAt, board: scenarioOf(desk, kept), applied: kept, theirs: withChoices(mv?.oppSlots ?? [], desk, "theirs"), themName: mv?.them?.name ?? null, rangeWin: await lockedRangeWin(desk, { players, replay }) };
 
   if (compact) {
     // Home (direction A): the scoreboard with Tonight in its footer, then Your calls.
@@ -193,7 +199,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
     const anyConditional = rows.some((r) => r.conditional);
     return (
       <ScenarioProvider {...scenarios}>
-      <PlayerDeck panels={panels} initialOpen={open}>
+      <PlayerDeck {...deck}>
         <section aria-label="Lock-in" {...common}>
           <Gaps desk={desk} />
           {mv && mv.state !== "none" ? (
@@ -310,7 +316,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
 
   return (
     <ScenarioProvider {...scenarios}>
-    <PlayerDeck panels={panels} initialOpen={open}>
+    <PlayerDeck {...deck}>
       <section aria-label="Lock-in" {...common}>
         <Gaps desk={desk} />
         {board}

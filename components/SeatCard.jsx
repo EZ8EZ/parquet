@@ -59,7 +59,7 @@
  * would print some rosters twice. `shared` is therefore split into "peaks with you" and
  * "overlaps, peaks elsewhere", and every roster appears exactly once.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { RefusalMark } from "@/components/RefusalMark";
 import { RosterChip } from "@/components/LeagueSelection";

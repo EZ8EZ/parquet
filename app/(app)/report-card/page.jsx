@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { AlertTriangle, ClipboardCheck } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { loadReportCardForApp } from "@/lib/reportcard/source";

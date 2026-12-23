@@ -18,7 +18,7 @@ import { LeagueSelectionProvider } from "@/components/LeagueSelection";
 import { PowerRanking } from "@/components/PowerRanking";
 import { SeatCard } from "@/components/SeatCard";
 import { SelectedRoster } from "@/components/SelectedRoster";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { Chip, Disclosure, PageHeader, RankStrip, StatTile, Tabs } from "@/components/ui";
 import { fmtValue } from "@/lib/ui";

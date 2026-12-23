@@ -86,7 +86,7 @@
  * product, which is why the resolution node is a square and not a diamond, and why the
  * rug marks below are orthogonal ticks.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { LocalDate } from "@/components/LocalDate";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
