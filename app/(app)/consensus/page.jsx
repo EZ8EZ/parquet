@@ -8,7 +8,7 @@
  * it reads three outside sites (a cold read can take seconds), and /values is the quick
  * lookup a trade check leans on. Nothing here slows /values down.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { FlaskConical } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { loadConsensus } from "@/lib/rankings/consensus";

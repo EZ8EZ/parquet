@@ -10,7 +10,7 @@
  * D19 a commissioner-executed deal says its pick record is gone, never inferred.
  */
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { AlertTriangle, ChevronLeft, Hourglass, Info } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { getPrincipals } from "@/lib/principals";

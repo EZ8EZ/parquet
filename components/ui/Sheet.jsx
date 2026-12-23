@@ -104,7 +104,7 @@ export function Sheet({
       <dialog
         ref={ref}
         aria-labelledby={titleId}
-        className="sheet"
+        className="sheet whitespace-normal text-left"
         onClose={() => {
           if (isOpen) request(false);
         }}

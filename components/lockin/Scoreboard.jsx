@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight, Clock } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { TeamAvatar } from "@/components/TeamAvatar";

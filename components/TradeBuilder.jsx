@@ -19,7 +19,7 @@
  * again, per tap.
  */
 import { Suspense, use, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeftRight, ChevronRight, Loader2, Plus, X } from "lucide-react";
 import { parseTradeParams, tradeQueryString } from "@/lib/trade/url";

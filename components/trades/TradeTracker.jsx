@@ -3,7 +3,7 @@
  * pages share, and the filter pills. Every figure and sentence comes from lib/tradetracker/view.js;
  * these only lay it out. Names wrap, never truncate (D111).
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowUp, Info } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { cn } from "@/lib/ui";

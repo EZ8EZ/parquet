@@ -42,7 +42,7 @@ import { baseCurveSamples, pickWalkthroughExample } from "@/lib/methodology";
 import { PageHeader, Card, Disclosure } from "@/components/ui";
 import { SectionIndex } from "@/components/methodology/SectionIndex";
 import { LineChart } from "@/components/charts";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { Onward } from "@/components/Onward";
 import { RefusalMark } from "@/components/RefusalMark";

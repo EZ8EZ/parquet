@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { AlertTriangle, CalendarClock } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { LockDeskBoard } from "@/components/lockin/LockDeskBoard";

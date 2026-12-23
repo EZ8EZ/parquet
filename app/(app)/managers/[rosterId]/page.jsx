@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Lightbulb, Trophy } from "lucide-react";
 import { PostureGlyph } from "@/components/PostureTag";

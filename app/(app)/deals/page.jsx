@@ -16,7 +16,7 @@
  * score. Filters (`?manager=`, `?pair=`) are checked against this league's ledger, so
  * a stale link lands on the full index rather than an empty one.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { AlertTriangle, ArrowLeftRight, X } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { getPrincipals } from "@/lib/principals";

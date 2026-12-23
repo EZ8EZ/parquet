@@ -5,14 +5,16 @@ import { Check, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { refreshLockDesk } from "@/lib/lockin/refresh";
 
-/** While one of the roster's games is in progress: refresh every minute, tab visible only (D230). */
-export const LIVE_REFRESH_MS = 60_000;
-/** When a slot's score is still catching up: first refresh shortly after load, then every 30 s. */
+/** While one of the roster's games is in progress: refresh every two minutes, tab visible only (D230, D254). */
+export const LIVE_REFRESH_MS = 120_000;
+/** When a slot's score is still catching up: first refresh shortly after load, then every minute. */
 const CATCH_UP_MS = 8_000;
-export const UPDATING_REFRESH_MS = 30_000;
+export const UPDATING_REFRESH_MS = 60_000;
 /** After the last game goes final (or the last score catches up), keep checking this long. */
 export const GRACE_MS = 10 * 60_000;
-/** A score stuck "updating" longer than this stops driving the 30 s checks (Sleeper never caught up). */
+/** With no touch, key or scroll for this long, automatic refreshes wait for the reader (D254). */
+export const IDLE_MS = 20 * 60_000;
+/** A score stuck "updating" longer than this stops driving the one-minute checks (Sleeper never caught up). */
 export const UPDATING_CAP_MS = 20 * 60_000;
 
 /**
@@ -57,6 +59,10 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
   const armed = useRef(false);
   const updatingSince = useRef(null);
   const manual = useRef(null);
+  const lastTouch = useRef(0);
+  useEffect(() => {
+    lastTouch.current = Date.now();
+  }, []);
 
   // When a manual refresh's new board arrives (asOf changes), say what moved, briefly.
   useEffect(() => {
@@ -87,8 +93,9 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
   };
 
   // D230: one schedule for every automatic refresh. Re-armed whenever a new board lands
-  // (asOf), so each board decides the next check: live games every minute, a score still
-  // catching up every 30 s, and for ten minutes after the last of either, every minute.
+  // (asOf), so each board decides the next check: live games every two minutes, a score still
+  // catching up every minute, and for ten minutes after the last of either, every two minutes.
+  // D254: a phone left open on a table stops asking; the first touch asks at once.
   useEffect(() => {
     if (disabled) return;
     const now = Date.now();
@@ -102,12 +109,26 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
     let t = null;
     const arm = () => {
       clearTimeout(t);
-      t = document.visibilityState === "visible" ? setTimeout(() => run(true), delay) : null;
+      t = document.visibilityState === "visible" ? setTimeout(tick, delay) : null;
     };
+    let waiting = false;
+    const tick = () => {
+      if (Date.now() - lastTouch.current < IDLE_MS) return run(true);
+      waiting = true;
+    };
+    const touch = () => {
+      lastTouch.current = Date.now();
+      if (!waiting) return;
+      waiting = false;
+      run(true);
+    };
+    const TOUCHES = ["pointerdown", "keydown", "scroll"];
+    for (const e of TOUCHES) window.addEventListener(e, touch, { passive: true });
     arm();
     document.addEventListener("visibilitychange", arm);
     return () => {
       clearTimeout(t);
+      for (const e of TOUCHES) window.removeEventListener(e, touch);
       document.removeEventListener("visibilitychange", arm);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

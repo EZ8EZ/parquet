@@ -7,7 +7,7 @@
  * ?all=1 and its filters. Weeks Ahead is cut (D220). The data is rebuilt every morning
  * (.github/workflows/numbers.yml, lib/numbers/load.js), so the page computes nothing heavy itself.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronLeft, ChevronRight, FlaskConical } from "lucide-react";
 import { Chip, Disclosure, PageHeader } from "@/components/ui";
 import { Onward } from "@/components/Onward";

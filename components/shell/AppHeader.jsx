@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { BrandMark } from "@/components/Brand";
 import { GuideButton } from "@/components/HowToGuide";
 

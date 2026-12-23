@@ -20,7 +20,7 @@
  * (the bug a name-only link would invite), a comparison
  * involving a former manager says so and shows only what is genuinely theirs.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowLeft, ChevronRight, Trophy } from "lucide-react";
 import { getLeagueHistory } from "@/lib/history";
 import { dossiersByOwner } from "@/lib/dossier";

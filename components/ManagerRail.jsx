@@ -13,7 +13,7 @@
  *
  * Server component. Its links are plain hrefs and it holds no state.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { managerLinks } from "@/lib/nav";
 import { cn } from "@/lib/ui";
 export function ManagerRail({

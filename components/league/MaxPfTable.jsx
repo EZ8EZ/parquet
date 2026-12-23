@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Chip, Disclosure } from "@/components/ui";
 import { cn } from "@/lib/ui";
 

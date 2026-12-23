@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight } from "lucide-react";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Card, Chip, Disclosure, ListRow, StatTile } from "@/components/ui";

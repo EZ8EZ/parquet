@@ -26,7 +26,7 @@
  *  - No entrance animation: the motion register (VISION M8) is closed at three
  *    moments and a poster fade-in is not one of them.
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { cn } from "@/lib/ui";
 
 /**

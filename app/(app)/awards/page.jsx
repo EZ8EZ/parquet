@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ChevronRight, Scale, Trophy } from "lucide-react";
 import { SeasonNav, seasonChips } from "@/components/recap/SeasonNav";
 import { seasonLabel } from "@/lib/seasonStory";

@@ -33,7 +33,7 @@
  * `news_updated`, and they range from hours old to three years old.
  */
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { getLeagueHistory } from "@/lib/history";
 import {
   chartRefusal,

@@ -12,7 +12,7 @@
  * preview cookie, the password kept); while previewing, a pill at the bottom offers Exit.
  */
 import { Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Beaker, ChevronDown, ChevronRight, CircleHelp, ExternalLink, Eye, EyeOff, Menu, RefreshCw, UserRound, X } from "lucide-react";
 import { REFRESH_EVENT, REFRESH_STATE_EVENT } from "./lockin/RefreshControl";
