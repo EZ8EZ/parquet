@@ -91,7 +91,15 @@ free private allowance within days and stop the data. Move or shrink that job fi
 Only the owner can see the meter: Vercel dashboard, **Usage**, last 30 days, Active CPU and Fast Origin Transfer.
 
 - Daily for the first week after 2026-12-23, then weekly, and again on **2027-01-15**, a week before the boost ends.
-- Healthy: under **0.13 CPU hours a day**, and under **2.5 hours** for the last 30 days.
+- Healthy: under **8 minutes (0.13 CPU hours) a day**, and under **2.5 hours** for the last 30 days.
+- **Until 2027-01-22 judge the daily bars, not the 30-day total.** The total still holds the days before the fix (it read
+  4 h 20 min on 2026-12-23), so the table below applies to it only from then on. Until then: over 5 minutes a day on
+  average, find the cause; over 8, slow the refresh the same day.
+
+**What the meter showed (owner's dashboard, 2026-12-23).** Parquet was the only project using CPU. Use jumped on 2026-12-05,
+the day the snapshot job started calling production, and doubled on 2026-12-17, when that job went from part of the day to
+all of it. About 7 minutes a day with the job running 7 to 9 hours, about 17 with it running around the clock: roughly
+14 a day for the robot (about 7 hours a month, more than D254 estimated) and an estimated 2 to 3 for everything else.
 
 | Last 30 days | Do this |
 |---|---|
