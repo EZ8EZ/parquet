@@ -10524,3 +10524,20 @@ The week 9 odds board said "after week 8" from Sunday night until the 15:17 UTC 
 **Found on the way.** Vercel refused both D254 deploys while the account was blocked and did not retry them. The site came back on the D253 build, the most expensive one. Merging this change deploys D254.
 
 **Still open.** Live refresh is the largest cost left: an estimated 15 to 39 CPU seconds per phone per hour of games. Only the dashboard can show the real figure.
+
+## D256. Open phones ask whether anything changed before rebuilding (2026-12-23)
+
+**Why (owner).** "Can we do something in between the share with whole league and one person options?" On the old timer every open board was rebuilt every two minutes of a game, so only a few people fitted in the free plan.
+
+**What.** `GET /api/lockin/pulse` says what moved in the league: today's and yesterday's game states, and each team's lineup and points. It is the same for everyone and kept at the CDN for 50 seconds. An open board asks once a minute while something is on, every five minutes otherwise, and rebuilds when its own matchup or its own players' games moved (`lib/lockin/pulse.js`):
+- a game starting or ending, or a lineup change: at the next check;
+- points ticking up: every 4 minutes, or at once while a finished score is awaited;
+- nothing moved: not at all, with a rebuild every 10 minutes of live games in case a signal was missed.
+
+The refresh button is unchanged. No score is ever read from the pulse: Sleeper serves several copies of the live matchups.
+
+**Better than before in one way.** A board opened before tip used to sit still until reloaded. It now wakes when the games start, and looks at once when the reader comes back to the app.
+
+**What it costs.** Points on an open board can be 4 minutes old mid-game, where it was 2.
+
+**Measured (local production build).** A rebuild costs about 700 ms of server CPU, a pulse 70 ms at most. Per phone and hour of games: 30 rebuilds -> an estimated 19. `docs/HOSTING.md` has the sum: about seven nightly users fit with room to spare, the whole league does not.

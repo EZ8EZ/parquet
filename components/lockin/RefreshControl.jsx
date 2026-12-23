@@ -4,31 +4,30 @@ import { useRouter } from "next/navigation";
 import { Check, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/ui";
 import { refreshLockDesk } from "@/lib/lockin/refresh";
+import { CHECK_MS, QUIET_CHECK_MS, pulseKey, refreshDue } from "@/lib/lockin/pulse";
 
-/** While one of the roster's games is in progress: refresh every two minutes, tab visible only (D230, D254). */
-export const LIVE_REFRESH_MS = 120_000;
-/** When a slot's score is still catching up: first refresh shortly after load, then every minute. */
-const CATCH_UP_MS = 8_000;
-export const UPDATING_REFRESH_MS = 60_000;
-/** After the last game goes final (or the last score catches up), keep checking this long. */
+/** After the last game goes final (or the last score catches up), keep checking closely this long. */
 export const GRACE_MS = 10 * 60_000;
-/** With no touch, key or scroll for this long, automatic refreshes wait for the reader (D254). */
+/** With no touch, key or scroll for this long, automatic checks wait for the reader (D254). */
 export const IDLE_MS = 20 * 60_000;
-/** A score stuck "updating" longer than this stops driving the one-minute checks (Sleeper never caught up). */
+/** A score stuck "updating" longer than this stops driving refreshes (Sleeper never caught up). */
 export const UPDATING_CAP_MS = 20 * 60_000;
+/** The first look at the pulse after a board lands: what every later look is compared with. */
+const FIRST_CHECK_MS = 2_000;
 
-/**
- * When the next automatic refresh is due, or null for none (D230). A finished game's call
- * card waits on Sleeper's box score, which can land minutes after the final buzzer; polling
- * that stopped the moment no game was live left the card at "score updating" until a tap.
- * `hotUntil` is when the grace after the last live or updating board runs out.
- */
-export function pollDelay({ live, updating, hotUntil = 0, now = Date.now(), first = false, updatingSince = null }) {
-  const stuck = updating && updatingSince != null && now - updatingSince > UPDATING_CAP_MS;
-  if (updating && !stuck) return first ? CATCH_UP_MS : UPDATING_REFRESH_MS;
-  if (live) return LIVE_REFRESH_MS;
-  if (now < hotUntil) return LIVE_REFRESH_MS;
-  return null;
+/** How long until the next look at the pulse (D256). */
+export function checkDelay({ live, updating, hotUntil = 0, now = Date.now(), first = false }) {
+  if (first) return FIRST_CHECK_MS;
+  return live || updating || now < hotUntil ? CHECK_MS : QUIET_CHECK_MS;
+}
+
+async function readPulse() {
+  try {
+    const r = await fetch("/api/lockin/pulse");
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -36,8 +35,9 @@ export function pollDelay({ live, updating, hotUntil = 0, now = Date.now(), firs
  * board's zone ("4:55 PM ET", the one place the zone is named; lib/lockin/time.js).
  * One tap expires tonight's data (server action, rate-limited to once per roster per
  * 20 s) and re-renders; when the new board lands, a short note says what changed
- * ("Updated 5:12 PM ET · win chance 27% → 31%"), announced politely. Polls only while
- * a game is live, a score is catching up, or for ten minutes after either (D230), tab visible only.
+ * ("Updated 5:12 PM ET · win chance 27% → 31%"), announced politely. On its own it
+ * only asks the league's small shared pulse whether anything moved (D256), tab visible and reader
+ * present, and rebuilds the board when this matchup did (`watch`, lib/lockin/pulse.js).
  */
 export const REFRESH_EVENT = "parquet:refresh";
 export const REFRESH_STATE_EVENT = "parquet:refresh-state";
@@ -49,14 +49,15 @@ function announce(state) {
   window.dispatchEvent(new CustomEvent(REFRESH_STATE_EVENT, { detail: state }));
 }
 
-export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, disabled = false, inMenu = false }) {
+export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, watch = null, disabled = false, inMenu = false }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [note, setNote] = useState(null);
   const [done, setDone] = useState(null);
   const busy = useRef(false);
   const hotUntil = useRef(0);
-  const armed = useRef(false);
+  const seen = useRef(null);
+  const builtAt = useRef(0);
   const updatingSince = useRef(null);
   const manual = useRef(null);
   const lastTouch = useRef(0);
@@ -83,7 +84,10 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
       busy.current = false;
       if (r.ok) {
         setNote(null);
-        if (!auto) manual.current = { asOf, winPct };
+        if (!auto) {
+          manual.current = { asOf, winPct };
+          seen.current = null; // the next look is the new board's starting point
+        }
         // D177: a refresh keeps every lock mark; only the viewer clears one
         router.refresh();
       } else if (!auto) {
@@ -92,47 +96,67 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
     });
   };
 
-  // D230: one schedule for every automatic refresh. Re-armed whenever a new board lands
-  // (asOf), so each board decides the next check: live games every two minutes, a score still
-  // catching up every minute, and for ten minutes after the last of either, every two minutes.
+  // D230, D256: one schedule for every automatic check, re-armed whenever a new board lands (asOf).
+  // Each check asks the shared pulse; only a change in this matchup rebuilds the board.
   // D254: a phone left open on a table stops asking; the first touch asks at once.
+  const watchKey = watch ? JSON.stringify(watch) : null;
   useEffect(() => {
-    if (disabled) return;
+    if (disabled || !watchKey) return;
+    const mine = JSON.parse(watchKey);
     const now = Date.now();
+    builtAt.current = now;
     if (!updating) updatingSince.current = null;
     else updatingSince.current ??= now;
-    const stuck = updating && now - updatingSince.current > UPDATING_CAP_MS;
-    if (live || (updating && !stuck)) hotUntil.current = now + GRACE_MS;
-    const delay = pollDelay({ live, updating, hotUntil: hotUntil.current, now, first: updating && !armed.current, updatingSince: updatingSince.current });
-    armed.current = true;
-    if (delay == null) return;
+    const catching = () => updating && Date.now() - updatingSince.current <= UPDATING_CAP_MS;
+    if (live || catching()) hotUntil.current = now + GRACE_MS;
     let t = null;
-    const arm = () => {
-      clearTimeout(t);
-      t = document.visibilityState === "visible" ? setTimeout(tick, delay) : null;
-    };
+    let gone = false;
     let waiting = false;
+    let checkedAt = now;
+    const delay = () => checkDelay({ live, updating: catching(), hotUntil: hotUntil.current, first: !seen.current });
+    const arm = (ms = delay()) => {
+      clearTimeout(t);
+      t = !gone && document.visibilityState === "visible" ? setTimeout(tick, ms) : null;
+    };
+    const check = async () => {
+      checkedAt = Date.now();
+      const next = pulseKey(await readPulse(), mine);
+      if (gone) return;
+      if (refreshDue({ seen: seen.current, next, age: Date.now() - builtAt.current, live, updating: catching() })) {
+        builtAt.current = Date.now();
+        seen.current = next ?? seen.current;
+        run(true);
+      } else seen.current ??= next;
+      // with no answer to compare with, wait a full turn rather than asking again at once
+      arm(seen.current ? delay() : CHECK_MS);
+    };
     const tick = () => {
-      if (Date.now() - lastTouch.current < IDLE_MS) return run(true);
+      if (Date.now() - lastTouch.current < IDLE_MS) return check();
       waiting = true;
     };
     const touch = () => {
       lastTouch.current = Date.now();
       if (!waiting) return;
       waiting = false;
-      run(true);
+      check();
+    };
+    // back to the app: look at once if a check was due while it was away
+    const onVisible = () => {
+      if (document.visibilityState === "visible") lastTouch.current = Date.now();
+      arm(Date.now() - checkedAt >= delay() ? 0 : delay());
     };
     const TOUCHES = ["pointerdown", "keydown", "scroll"];
     for (const e of TOUCHES) window.addEventListener(e, touch, { passive: true });
     arm();
-    document.addEventListener("visibilitychange", arm);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
+      gone = true;
       clearTimeout(t);
       for (const e of TOUCHES) window.removeEventListener(e, touch);
-      document.removeEventListener("visibilitychange", arm);
+      document.removeEventListener("visibilitychange", onVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asOf, live, updating, disabled]);
+  }, [asOf, live, updating, disabled, watchKey]);
 
   // D156: with inMenu, the button lives in the menu (components/Desk.jsx): say what to show there,
   // and run when it is tapped; the polling and the note stay on the page
