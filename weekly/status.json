@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T19:30:23.813Z",
+  "checkedAt": "2026-12-23T00:36:18.081Z",
   "season": "2026",
   "week": 10,
   "seasonType": "regular",
@@ -89,7 +89,7 @@
       ],
       "path": "numbers/latest.json",
       "needs": [],
-      "have": "2026-12-21",
+      "have": "2026-12-22",
       "want": "within 36 hours",
       "fresh": true,
       "missing": false,
@@ -124,25 +124,25 @@
       "workflow": "snapshot-lineups.yml",
       "status": "in_progress",
       "conclusion": null,
-      "at": "2026-12-22T18:14:38Z"
+      "at": "2026-12-22T23:18:01Z"
     },
     {
       "workflow": "maxpf.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T23:47:35Z"
+      "at": "2026-12-22T22:24:58Z"
     },
     {
       "workflow": "reprice-odds.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T22:38:01Z"
+      "at": "2026-12-22T20:50:57Z"
     },
     {
       "workflow": "numbers.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T22:12:44Z"
+      "at": "2026-12-22T20:31:24Z"
     }
   ],
   "stale": [],
