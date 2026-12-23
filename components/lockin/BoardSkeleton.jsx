@@ -2,7 +2,7 @@ import { SkeletonLine, SkeletonTabs } from "@/components/ui/Skeleton";
 
 /**
  * The lock board's shape while it loads (D169): the as-of line, the scoreboard with its seven
- * slot tiles, the tab bar and two call cards, at the real heights, so the board lands in place
+ * slot rows, the tab bar and two call cards, at the real heights, so the board lands in place
  * instead of a blank screen. One polite status line reaches assistive tech; the rest is hidden.
  */
 export function BoardSkeleton() {
@@ -25,16 +25,20 @@ export function BoardSkeleton() {
               <SkeletonLine className="h-8 w-20" />
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-7 gap-1.5">
+          <SkeletonLine className="mt-5 h-2.5 w-full" />
+          <div className="mt-8">
             {Array.from({ length: 7 }, (_, i) => (
-              <div key={i} className="flex flex-col items-center gap-1">
-                <SkeletonLine className="h-3 w-6" />
-                <div className="skeleton h-[58px] w-full rounded-control" />
+              <div key={i} className="flex h-11 items-center gap-2">
+                <div className="skeleton size-8 shrink-0 rounded-full" />
+                <SkeletonLine className="h-3 w-16" />
+                <span className="flex-1" />
+                <SkeletonLine className="h-3 w-16" />
+                <div className="skeleton size-8 shrink-0 rounded-full" />
               </div>
             ))}
           </div>
         </div>
-        <SkeletonTabs count={5} className="mt-4" />
+        <SkeletonTabs count={3} className="mt-4" />
         {[0, 1].map((i) => (
           <div key={i} className="mt-3 space-y-3 rounded-card bg-surface p-3.5">
             <div className="flex items-center gap-3">

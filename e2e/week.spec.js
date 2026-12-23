@@ -14,7 +14,7 @@ test("This Week renders the engine fixture week and carries no lifetime stats", 
   await page.goto("/");
   await expectStableChrome(page);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Your starting slots this week" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Starting slots this week, yours and theirs" })).toBeVisible();
   await expect(page).toHaveURL(/\/(lockin)?$/);
   await expect(page.getByRole("tab", { name: /^Up next/ })).toBeVisible();
   await expect(page.locator("[data-lockin-board=full]")).toHaveAttribute("data-status", "in_season");

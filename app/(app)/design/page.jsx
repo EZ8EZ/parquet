@@ -25,7 +25,7 @@ import {
 import { Onward } from "@/components/Onward";
 import { LeanChip } from "@/components/lockin/Decision";
 import { SlotCells } from "@/components/lockin/SlotCells";
-import { OppStrip } from "@/components/lockin/OppStrip";
+import { Duel } from "@/components/lockin/Duel";
 
 const DEMO_TILES = [
   { index: 0, label: "PG", key: "unknown", text: "33.0", call: true, spoken: "PG 33.0, score on the table, your lock-or-hold call is open" },
@@ -37,14 +37,15 @@ const DEMO_TILES = [
   { index: 6, label: "UTIL", key: "empty", text: "—", spoken: "UTIL, empty" },
 ];
 const DEMO_OPP = [
-  { index: 0, key: "unknown", banked: 25.5 },
-  { index: 1, key: "yet", banked: null },
-  { index: 2, key: "locked", banked: 45 },
-  { index: 3, key: "final", banked: 19.5 },
-  { index: 4, key: "reset", banked: 0 },
-  { index: 5, key: "unknown", banked: 29 },
-  { index: 6, key: "empty", banked: null },
+  { index: 0, label: "PG", playerId: "a", name: "Theo Park", key: "unknown", banked: 25.5, gamesLeft: 1 },
+  { index: 1, label: "SG", playerId: "b", name: "Ray Osei", key: "yet", banked: null, gamesLeft: 2 },
+  { index: 2, label: "SF", playerId: "c", name: "Ben Gilgeous-Alexander", key: "locked", banked: 45, gamesLeft: 1 },
+  { index: 3, label: "PF", playerId: "d", name: "Al Dunn Jr.", key: "final", banked: 19.5, gamesLeft: 0 },
+  { index: 4, label: "C", playerId: "e", name: "Max Weir", key: "reset", banked: 0, gamesLeft: 1 },
+  { index: 5, label: "UTIL", playerId: "f", name: "Jo Kerr", key: "live", banked: 29, gamesLeft: 1 },
+  { index: 6, label: "UTIL", key: "empty", banked: null },
 ];
+const DEMO_MINE = DEMO_TILES.map((t) => (t.key === "empty" ? t : { ...t, side: "mine", playerId: `m${t.index}`, name: ["Cal Reyes", "Ike Novak", "Eli Brandt", "Sam Antetokounmpo", "Jon Vale", "Lou Hart"][t.index], value: Number(t.text) || null, gamesLeft: t.key === "final" ? 0 : 1, assumed: t.index === 0 ? "locked" : null, said: t.index === 0 }));
 
 export const metadata = { title: "Design system - Parquet" };
 
@@ -157,9 +158,10 @@ export default function DesignPage() {
 
       <SectionHeader title="Lock-in: slot tiles" />
       <SlotCells tiles={DEMO_TILES} />
-      <div className="mt-2">
-        <OppStrip slots={DEMO_OPP} />
-      </div>
+      <SectionHeader title="Lock-in: the matchup, slot against slot" />
+      <Card>
+        <Duel mine={DEMO_MINE} theirs={DEMO_OPP} />
+      </Card>
 
       <SectionHeader title="List rows" href="/design" cta="See all" />
       <List>

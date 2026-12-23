@@ -142,7 +142,7 @@ async function withRegrade(desk) {
  * "full" is /lockin: the scoreboard, then Up next / Week / History tabs (D233).
  * Every player opens in one sheet with previous / next.
  */
-export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null, record = null }) {
+export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null }) {
   const desk = given ?? (await loadLockDesk({ rosterId, players, replay }));
   const compact = mode === "compact";
   const scorecard = compact ? desk.scorecard : await withRegrade(desk);
@@ -202,7 +202,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
         <section aria-label="Lock-in" {...common}>
           <Gaps desk={desk} />
           {mv && mv.state !== "none" ? (
-            <Scoreboard v={mv} desk={desk} slots={tiles} record={record} footer={foot} />
+            <Scoreboard v={mv} desk={desk} footer={foot} />
           ) : (
             <div className="rounded-card bg-surface p-3.5">
               {mv?.state === "none" && <NoOpponent />}
@@ -319,7 +319,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   );
   const board =
     mv && mv.state !== "none" ? (
-      <Scoreboard v={mv} desk={desk} slots={<SlotCells tiles={withChoices(slotTiles(desk), desk, "mine")} />} />
+      <Scoreboard v={mv} desk={desk} />
     ) : (
       <div className="rounded-card bg-surface p-3.5">
         {mv?.state === "none" && <NoOpponent />}

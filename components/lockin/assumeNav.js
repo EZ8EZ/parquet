@@ -21,20 +21,21 @@ function rememberMarks(list) {
 }
 
 /**
- * D195: a plain lock mark (no typed score) is what the Sleeper app shows, so it is shared with
- * every viewer; another choice for that slot clears it. Fire and forget: the viewer's own mark
- * already drives their board, and with no database the server answers shared: false.
+ * D195: a lock the viewer says is real (`said`, D260) is what the Sleeper app shows, so it is shared
+ * with every viewer; taking it back clears it. What-ifs share nothing. The viewer's own mark already
+ * drives their board, and with no database the server answers shared: false. -> settles when sent.
  */
-export function shareMark(side, slot, prev, next) {
-  const state = shareFor(prev, next);
-  if (!state) return;
+export function shareMark(side, slot, prev, next, reported = false) {
+  const state = shareFor(prev, next, reported);
+  if (!state) return Promise.resolve();
   try {
     const rosterId = /(?:^|;\s*)parquet_roster=(\d+)/.exec(document.cookie)?.[1];
-    if (!rosterId) return;
+    if (!rosterId) return Promise.resolve();
     track("lock_mark", state);
-    fetch("/api/lockin/locks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rosterId: Number(rosterId), side, slot, state }), keepalive: true }).catch(() => {});
+    return fetch("/api/lockin/locks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rosterId: Number(rosterId), side, slot, state }), keepalive: true }).catch(() => {});
   } catch {
     // sharing is a bonus; the mark itself still works
+    return Promise.resolve();
   }
 }
 

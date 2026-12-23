@@ -24,9 +24,10 @@ export function AssumeTile({ tile, hint, children, className, detailsId = null }
   const typedScore = parseTypedScore(typed);
   const choose = (state, score = null) => {
     const base = tile.applied ?? list;
-    const next = withAssume(base, tile.side, tile.index, state, score);
+    // on your own slot "I locked him" is a fact; on theirs "treat as locked" is a what-if (D260)
+    const next = withAssume(base, tile.side, tile.index, state, score, tile.side === "mine" && score == null);
     const find = (xs) => (xs || []).find((a) => a.side === tile.side && a.slot === tile.index) ?? null;
-    shareMark(tile.side, tile.index, find(base), find(next));
+    shareMark(tile.side, tile.index, find(base), find(next), tile.side === "mine" && !!tile.reported);
     let done = false;
     const fire = () => {
       if (done) return;
@@ -132,7 +133,7 @@ const f1 = (x) => (x == null ? "-" : (Math.round(x * 10) / 10).toFixed(1));
  * eligible bench player's if he took the slot from now (lib/lockin/slotBench.js). Projections
  * only; the move itself is made in Sleeper.
  */
-function SlotBenchList({ bench, label }) {
+export function SlotBenchList({ bench, label }) {
   const { occupant, options } = bench;
   if (!options.length) return null;
   return (
@@ -165,11 +166,11 @@ function SlotBenchList({ bench, label }) {
   );
 }
 
-/** Clears every assumption (the What-if bar's Reset). */
-export function ResetAssume({ className }) {
+/** Clears every assumption (the What-if bar's Reset). keep: the locks the viewer says are real, which are not assumptions. */
+export function ResetAssume({ className, keep = [] }) {
   const { go, pending } = useAssumeNav();
   return (
-    <button type="button" onClick={() => go([])} disabled={pending} className={cn("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink transition-colors hover:bg-border-strong disabled:opacity-60", className)}>
+    <button type="button" onClick={() => go(keep)} disabled={pending} className={cn("inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink transition-colors hover:bg-border-strong disabled:opacity-60", className)}>
       <RotateCcw size={15} aria-hidden="true" className={cn("shrink-0", pending && "animate-spin motion-reduce:animate-none")} />
       Reset
     </button>
@@ -194,8 +195,8 @@ export function AlreadyLocked({ slotIndex, score, name = null, applied = null, c
       type="button"
       onClick={() => {
         const before = applied ?? list;
-        shareMark("mine", slotIndex, null, { side: "mine", slot: slotIndex, state: "locked" });
-        go(withAssume(before, "mine", slotIndex, "locked"));
+        shareMark("mine", slotIndex, null, { side: "mine", slot: slotIndex, state: "locked", said: true });
+        go(withAssume(before, "mine", slotIndex, "locked", null, true));
         scenarios?.offerUndo({ text: `${name ?? "Score"} locked at ${at}`, slotIndex, before });
       }}
       disabled={pending}

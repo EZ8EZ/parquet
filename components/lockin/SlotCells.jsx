@@ -46,7 +46,7 @@ export function SlotCells({ tiles, className }) {
       {tiles.map((t) => {
         // your own lock mark (no typed score) is something you did, not a what-if: it reads as a lock
         // with a solid ring for "you marked it"; typed scores and their slots keep the dashed what-if
-        const marked = t.side === "mine" && t.assumed === "locked" && t.typedScore == null;
+        const marked = !!t.said;
         const what = marked ? null : t.assumed;
         const aside = marked ? `${t.name ?? "empty"}, locked (you marked it)` : t.assumed ? `${t.name ?? "empty"}, you assumed ${t.assumed === "locked" ? "locked" : "playing on"}` : t.aside;
         const face = (
