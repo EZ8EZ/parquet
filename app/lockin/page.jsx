@@ -75,6 +75,8 @@ export default async function LockInPage({ searchParams }) {
         replay={replay}
         methodOpen={one(sp.method) === "open"}
         me={teamIdentity(h, rosterId)}
+        names={Object.fromEntries([...h.rostersById.keys()].map((id) => [id, teamIdentity(h, id)?.name]))}
+        fullAccess={!focusLocked}
         them={desk.opponent ? teamIdentity(h, desk.opponent.rosterId) : null}
       />
       {/* D144: this page is This Week now; Home's two links come with it (not in focus mode) */}

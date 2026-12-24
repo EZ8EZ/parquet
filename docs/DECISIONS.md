@@ -10752,3 +10752,19 @@ Title odds play the odds page's own season, with its team levels and spreads, an
 **What it shows.** Nine weeks, 10.0 points behind the lock rule, about 1 a week, and luck alone moves that by about 6. Week 6 is 16.5 of it.
 
 **Next season or next weeks.** Add a week to the file the same way; the tests check its sum, dates and players.
+
+## D271. History is now Season: every week on one line, played and to come (2026-12-24)
+
+**The ask.** Send the product team at "the history and schedule portions or if that's even how they should be presented or named or designed", with graphs "of all kinds", open to "creative and interactive and dynamic ones".
+
+**What was wrong.** History answered one question, me against the lock rule, and never said who I played or whether I won. No page showed the schedule ahead.
+
+**What it is.** Lock or Hold's third tab, renamed Season (`?tab=history` still works). Each week is two dots and a stem: violet is me, teal the opponent, violet on top is a win. Drag along it; the strip above names the week and opens its film. A switch to Locks swaps the opponent for the lock rule and the dots slide to it, zoomed to the played weeks. Weeks ahead are hollow dots at each team's projected level. Back from the film keeps the week and the view.
+
+**Rejected.** A separate Schedule page: it splits past from ahead and mostly repeats Sleeper. A climbing win/loss path: quick to read, but it hides the scores and the weeks ahead.
+
+**What is known.** Finished weeks use official or recorded finals only. A week with only a win or loss draws no dots and says so. If the odds board is behind on a Monday, the result comes from the finals; without them it reads "result pending".
+
+**Who sees projections.** Team levels and expected wins stay behind the password, as on the odds page. Everyone else gets opponents and results.
+
+**Cost.** One small file the odds page already reads, cached 15 minutes; no new Sleeper requests and nothing simulated.

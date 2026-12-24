@@ -35,6 +35,8 @@ function describeViolations(violations) {
 /** The first roster row that actually has depth-chart data behind it. */
 async function openFirstRowWithDepth(page) {
   const rows = page.getByRole("button", { name: /Show details$/ });
+  // count() does not wait, and the page may still be on its loading screen
+  await rows.first().waitFor();
   const count = await rows.count();
   for (let i = 0; i < count; i++) {
     await rows.nth(i).click();

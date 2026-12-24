@@ -44,7 +44,7 @@ test.describe("lock-or-hold board", () => {
     const rail = page.getByRole("tablist", { name: "Lock-in views" });
     expect(await rail.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     // (0.95: the rail clips the active underline's 1px overhang, which reads as a sliver out of view)
-    await expect(page.getByRole("tab", { name: "History" })).toBeInViewport({ ratio: 0.95 });
+    await expect(page.getByRole("tab", { name: "Season" })).toBeInViewport({ ratio: 0.95 });
     const tonight = page.locator("[data-tonight]").first();
     await expect(tonight).toHaveAttribute("data-tonight", "open");
     const next = tonight.locator("[data-tonight-next]");
@@ -181,7 +181,7 @@ test.describe("lock-or-hold board", () => {
     await expect(move).toContainText(/Ike Novak.*Start at C/);
     await expect(panel.getByRole("heading", { name: /By Fri 7:25 PM · tips 7:30/ })).toBeVisible();
     await expect(move).toContainText(/Only if Brandt finishes under 16\.9/);
-    for (const name of ["Up next", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
+    for (const name of ["Up next", "Week", "Season"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
     const sheet = await openCall(panel.locator("article.call-card").first());
     await expect(sheet.locator("[data-win-answer]")).toContainText(/\d+% lock · \d+% hold|about the same/);
     await closeSheet(page);
@@ -528,18 +528,39 @@ test.describe("lock-or-hold board", () => {
     await expect(table.locator('[data-whatif-row="noise"]').first()).toContainText("≈ same");
     await expect(table).toContainText("Rough win chance by call");
     await expect(table.getByText("How far to trust these")).toBeVisible();
-    await page.getByRole("tab", { name: /^History/ }).click();
-    // D266: you against the lock rule, a bar a week, each opening that week's Film Room
-    const book = board.locator("[data-season-book]");
-    await expect(book.getByRole("heading", { name: "You against the lock rule" })).toBeAttached();
+    await page.getByRole("tab", { name: /^Season/ }).click();
+    // D271: the season on one line, me against each opponent, then me against the lock rule
+    const book = board.locator("[data-season-run]");
+    const line = book.getByRole("slider", { name: "Week of the season" });
+    await expect(book).toContainText("2–1");
+    await expect(line).toHaveAttribute("aria-valuetext", /^Week 3 · won, .+, you \d+\.\d, them 151\.0$/);
+    await expect(book.locator("[data-season-readout]").getByRole("link")).toHaveAttribute("href", "/report-card?week=3");
+    // dragging moves the week, and does not swipe the tab away
+    await line.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = await line.boundingBox();
+    const spot = (w) => [box.x + (box.width * (w - 0.5)) / 20, box.y + box.height / 2];
+    await page.mouse.move(...spot(3));
+    await page.mouse.down();
+    await page.mouse.move(...spot(8), { steps: 5 });
+    await page.mouse.up();
+    await expect(line).toHaveAttribute("aria-valuetext", /^Week 8 · projected/);
+    await line.press("Home");
+    await expect(line).toHaveAttribute("aria-valuenow", "1");
+    await line.press("ArrowRight");
+    await expect(line).toHaveAttribute("aria-valuetext", /^Week 2 · lost/);
+    await line.press("End");
+    await book.getByText("Locks", { exact: true }).click();
+    // the rule has played weeks only
+    await expect(line).toHaveAttribute("aria-valuemax", "3");
+    await expect(line).toHaveAttribute("aria-valuetext", /^Week 3, .+, you \d+\.\d, the rule \d+\.\d$/);
     await expect(book).toContainText("vs the lock rule, 3 weeks");
-    await expect(book.locator("[data-season-rate]")).toContainText(/[+−]?\d+\.\d a week/);
-    // three weeks are too few for a range
-    await expect(book.locator("[data-season-rate]")).not.toContainText("give or take");
-    const weeks = book.locator("[data-season-week]");
-    await expect(weeks).toHaveCount(3);
-    await expect(weeks.first()).toContainText("Wk 3");
-    await expect(weeks.first().getByRole("link")).toHaveAttribute("href", "/report-card?week=3");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= screen.width)).toBe(true);
+    // Back from a week's film keeps the week and the view
+    await line.press("ArrowLeft");
+    await book.locator("[data-season-readout]").getByRole("link").click();
+    await expect(page).toHaveURL(/\/report-card\?week=2/);
+    await page.goBack();
+    await expect(line).toHaveAttribute("aria-valuetext", /^Week 2, /);
     await expect(board.locator("[data-season-calls]").getByRole("heading", { name: "Parquet's calls" })).toBeVisible();
     // design principle 6: how it is counted, and since when, sit one tap away
     await expect(board.getByText(/Recording since/)).toBeHidden();
