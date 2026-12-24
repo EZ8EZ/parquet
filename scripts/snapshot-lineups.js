@@ -127,9 +127,9 @@ export function sameAsSnapshot(file, payload) {
 }
 
 /** Write atomically: temp file in the same directory, then rename. */
-export function writeSnapshot(path, record) {
+export function writeSnapshot(path, record, body = JSON.stringify(record, null, 2) + "\n") {
   const tmp = `${path}.tmp-${process.pid}`;
-  writeFileSync(tmp, JSON.stringify(record, null, 2) + "\n");
+  writeFileSync(tmp, body);
   renameSync(tmp, path);
 }
 
@@ -324,18 +324,18 @@ export function refreshStints(dir) {
       return null;
     }
   });
-  return writeIfChanged(join(dir, "stints.json"), buildStints(snaps.filter(Boolean)));
+  return writeIfChanged(join(dir, "stints.json"), buildStints(snaps.filter(Boolean)), { compact: true });
 }
 
 /** Write `record` as JSON unless the file already holds exactly that. */
-function writeIfChanged(path, record) {
-  const body = JSON.stringify(record, null, 2) + "\n";
+function writeIfChanged(path, record, { compact = false } = {}) {
+  const body = JSON.stringify(record, null, compact ? 0 : 2) + "\n";
   try {
     if (readFileSync(path, "utf8") === body) return false;
   } catch {
     // new file
   }
-  writeSnapshot(path, record);
+  writeSnapshot(path, record, body);
   return true;
 }
 
