@@ -123,7 +123,7 @@ export default async function FilmRoomPage({ searchParams }) {
   const teamId = data.components?.some((c) => c.rosterId === asked) ? asked : meId;
   const mine = teamId != null && teamId === meId;
   const hrefFor = (week, team = teamId) => `/report-card?week=${week}${team != null && team !== meId ? `&team=${team}` : ""}`;
-  const weeks = data.weeks.filter((w) => w.lock).map((w) => w.week);
+  const weeks = data.weeks.filter((w) => w.lock && (w.only == null || w.only === teamId)).map((w) => w.week);
   const asOf = etTime(data.asOf);
   const picker = <SeasonLinks className="mb-4" label="Week" seasons={weeks.map((w) => `Week ${w}`)} active={`Week ${data.week}`} hrefFor={(s) => hrefFor(s.split(" ")[1])} />;
 
@@ -198,34 +198,38 @@ export default async function FilmRoomPage({ searchParams }) {
         </section>
       )}
 
-      <SectionHeader title="Against the rule" />
-      <Reveal as="ol" aria-label={`Every team against the lock rule, week ${v.week}`} data-testid="report-table" className="divide-y divide-border overflow-hidden rounded-card bg-surface">
-        {v.rows.map((r) => (
-          <li key={r.rosterId}>
-            <Link href={hrefFor(v.week, r.rosterId)} aria-current={r.open ? "true" : undefined} className={cn("flex min-h-14 items-center gap-2.5 px-3 py-2 transition-colors active:bg-surface-2", r.mine && "bg-accent-wash")}>
-              <span className="w-5 shrink-0 text-right figure text-meta font-semibold text-secondary">{r.rank ?? "—"}</span>
-              <TeamAvatar name={nameOf(r.rosterId)} avatarId={userOf(r.rosterId)?.avatarId} teamLogoUrl={userOf(r.rosterId)?.teamLogoUrl} size="sm" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-note font-semibold text-ink [overflow-wrap:anywhere]">
-                  {nameOf(r.rosterId)}
-                  {r.mine && <span className="ml-1.5 text-meta font-semibold text-accent-text">You</span>}
-                </span>
-                {r.why ? (
-                  <span className="block text-meta text-secondary">{r.why}</span>
-                ) : (
-                  <span aria-hidden="true" className="relative mt-1.5 block h-1.5 rounded-full bg-elevated">
-                    <span className="absolute inset-y-[-2px] left-1/2 w-px bg-secondary" />
-                    <span className={cn("bar-grow absolute inset-y-0 rounded-full", r.edge >= 0 ? "left-1/2 bg-positive" : "right-1/2 bg-negative")} style={{ width: `${r.width}%`, transformOrigin: r.edge >= 0 ? "left" : "right" }} />
+      {v.ranked && (
+        <>
+          <SectionHeader title="Against the rule" />
+          <Reveal as="ol" aria-label={`Every team against the lock rule, week ${v.week}`} data-testid="report-table" className="divide-y divide-border overflow-hidden rounded-card bg-surface">
+            {v.rows.map((r) => (
+              <li key={r.rosterId}>
+                <Link href={hrefFor(v.week, r.rosterId)} aria-current={r.open ? "true" : undefined} className={cn("flex min-h-14 items-center gap-2.5 px-3 py-2 transition-colors active:bg-surface-2", r.mine && "bg-accent-wash")}>
+                  <span className="w-5 shrink-0 text-right figure text-meta font-semibold text-secondary">{r.rank ?? "—"}</span>
+                  <TeamAvatar name={nameOf(r.rosterId)} avatarId={userOf(r.rosterId)?.avatarId} teamLogoUrl={userOf(r.rosterId)?.teamLogoUrl} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-note font-semibold text-ink [overflow-wrap:anywhere]">
+                      {nameOf(r.rosterId)}
+                      {r.mine && <span className="ml-1.5 text-meta font-semibold text-accent-text">You</span>}
+                    </span>
+                    {r.why ? (
+                      <span className="block text-meta text-secondary">{r.why}</span>
+                    ) : (
+                      <span aria-hidden="true" className="relative mt-1.5 block h-1.5 rounded-full bg-elevated">
+                        <span className="absolute inset-y-[-2px] left-1/2 w-px bg-secondary" />
+                        <span className={cn("bar-grow absolute inset-y-0 rounded-full", r.edge >= 0 ? "left-1/2 bg-positive" : "right-1/2 bg-negative")} style={{ width: `${r.width}%`, transformOrigin: r.edge >= 0 ? "left" : "right" }} />
+                      </span>
+                    )}
+                    {r.fallback && <span className="mt-1 block text-meta text-warn">No official total: finished slots only</span>}
                   </span>
-                )}
-                {r.fallback && <span className="mt-1 block text-meta text-warn">No official total: finished slots only</span>}
-              </span>
-              <span className={cn("w-14 shrink-0 text-right figure text-body font-bold", toneOf(r.edge))}>{r.text}</span>
-              <ChevronRight size={16} aria-hidden="true" className="-mr-1 shrink-0 text-faint" />
-            </Link>
-          </li>
-        ))}
-      </Reveal>
+                  <span className={cn("w-14 shrink-0 text-right figure text-body font-bold", toneOf(r.edge))}>{r.text}</span>
+                  <ChevronRight size={16} aria-hidden="true" className="-mr-1 shrink-0 text-faint" />
+                </Link>
+              </li>
+            ))}
+          </Reveal>
+        </>
+      )}
 
       <Disclosure className="mt-2" summary="How this is worked out">
         <ul className="list-disc space-y-1.5 pl-4">
@@ -237,7 +241,7 @@ export default async function FilmRoomPage({ searchParams }) {
           <li>
             {v.live
               ? `With no official total, points come from the lineups saved during the week${asOf ? ` (${asOf} ET)` : ""}, counting only slots that were final by then and scaled to 7. A team needs ${MIN_SLOTS}.`
-              : "Banked is the week's official total from Sleeper's standings, so every team's figure is exact."}
+              : "Banked is the week's official total from Sleeper's standings, so every team's figure is exact, except where a row says otherwise."}
           </li>
           <li>
             Sleeper never says which game was locked. A game is marked as banked when somebody recorded the lock, or when

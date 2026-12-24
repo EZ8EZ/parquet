@@ -31,8 +31,9 @@ export async function POST(req) {
   const data = await loadReportCardForApp(body.week).catch(() => null);
   if (data?.status !== "ok" || data.week !== body.week) return no("no_week");
   if (data.sample) return no("sample");
-  if (!data.officialWeek) return no("no_official");
-  const slot = data.components.find((c) => c.rosterId === body.rosterId)?.film.find((s) => s.playerId === body.playerId);
+  const team = data.components.find((c) => c.rosterId === body.rosterId);
+  if (!Number.isFinite(team?.ladder.banked)) return no("no_official");
+  const slot = team.film.find((s) => s.playerId === body.playerId);
   const r = filmReport(slot, body.score);
   if (r.error) return no(r.error);
   try {
