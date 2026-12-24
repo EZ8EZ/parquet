@@ -10676,3 +10676,19 @@ Both seen on the live board while checking D257.
 **Measured, weeks 7 to 9, 42 team-weeks against official totals.** With no games on, slots that changed from one hour to the next: 48 of 1,173 before, 2 after. Team totals exactly right: 9 before, 15 after. Average miss: 11.6 points before, 7.5 after. The 30% was picked on these same weeks; 20% to 35% scored about the same, so expect a little worse on new weeks.
 
 **Limits.** This is an inference, right for an estimated 6 slots in 7 (from how many slots must be wrong to miss a team total this often), so the slot says "Probably locked", and the owner's own mark or a reported lock still wins. For about three hours after a tip, before the feed settles, the board still relies on the three reads. Finished weeks use official totals and are unaffected.
+
+## D266. History is you against the lock rule, a bar a week (2026-12-24)
+
+**The question.** "Am I beating the lock rule?" The tab now leads with that one number, then a row per finished week. A week with its own official total opens its Film Room. Every figure is you minus the rule, the Film Room's sign; the old tab showed the opposite one.
+
+**A range, not a verdict.** "−1.3 a week, give or take 11" for roster 6 after six weeks. The range is a 95% one from the spread of the weeks (`seasonBook.js`), shown from four graded spans. Most teams cannot be told apart from the rule yet, and the tab says no more than that.
+
+**Cut, and why.**
+- Locked too early against held too long: the split came from 19 of 42 slots in mid-week copies, and the slots the official totals do prove lean the other way.
+- Points below the best game: hindsight, clamped at zero when it came out negative. The Film Room shows the ladder to a perfect week for one week at a time.
+- How you play: fitted on 2022 to 2025 only, and nearly every figure is inside the league's range. It stays on the opponent, relabelled for what it measures ("Banked by Thursday", "Weeks with all 7 playing").
+- Last week's card: it is now the first row.
+
+**Weeks that went missing.** Reads stopped at eight weeks, so from week 13 the season total would have begun to lose its first weeks. All finished weeks are read now. A week was also dropped when one of its starters had since been traded or moved to IR, because his log was never loaded: roster 10 showed no finished week at all. Those logs are loaded too, one or two players a team, from the same cache.
+
+**Limit.** The rule keeps the week's final starters throughout, so a mid-week swap counts for or against the manager.

@@ -503,7 +503,7 @@ test.describe("lock-or-hold board", () => {
     expectNoConsoleErrors(guard);
   });
 
-  test("/lockin: every option in the win chance table, the lock history, and the win chance in his sheet", async ({ page }) => {
+  test("/lockin: every option in the win chance table, the season against the rule, and the win chance in his sheet", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/lockin?tab=options");
@@ -520,35 +520,21 @@ test.describe("lock-or-hold board", () => {
     await expect(table).toContainText("Rough win chance by call");
     await expect(table.getByText("How far to trust these")).toBeVisible();
     await page.getByRole("tab", { name: /^History/ }).click();
-    const history = board.locator("[data-lock-history]");
-    await expect(history.getByRole("heading", { name: "Your lock history" })).toBeVisible();
-    await expect(history).toContainText("points a week below the best game");
-    // design principle 6: the definition moved into "How this is counted"
-    await expect(history.getByText(/Points a week between what you banked/)).toBeHidden();
-    await expect(history).toContainText(/n=\d+ slots? from \d+ weeks?/);
-    await expect(history).toContainText("Locked before a bigger game");
-    await expect(history).toContainText("Held past a bigger score");
-    await expect(history).toContainText("How you play");
-    // D221: a week's bar opens that week's split
-    const week = history.locator("[data-lock-weeks] button").first();
-    await week.click();
-    await expect(week).toHaveAttribute("aria-expanded", "true");
-    await expect(history.locator("[data-lock-week-detail]")).toBeVisible();
-    await expect(history).not.toContainText(/mistake|too early|too long|should/i);
-    // D147, D261: last week in two lines, above the lock history; the games are in the Film Room
-    const review = board.locator("[data-week-review]");
-    await expect(review.getByRole("heading", { name: "Week 3" })).toBeVisible();
-    await expect(review.getByRole("link", { name: /Film Room/ })).toHaveAttribute("href", "/report-card?week=3");
-    await expect(review).toContainText(/Won|Lost|Tied/);
-    await expect(review).toContainText(/model's rule/);
-    await expect(review).not.toContainText(/mistake|should/i);
-    // D171: the scorecard, the app's own calls apart from the replayed rule
-    const card = board.locator("[data-scorecard]");
-    await expect(card.getByRole("heading", { name: "Scorecard" })).toBeVisible();
-    // design principle 6: when recording began sits behind "How these are counted", not on the card
-    await expect(card.locator("[data-scorecard-calls]")).not.toContainText(/Recording since/);
-    await expect(card.getByText(/Recording since/)).toBeHidden();
-    await expect(card.locator("[data-scorecard-season]")).toContainText(/Across 3 finished weeks/);
+    // D266: you against the lock rule, a bar a week, each opening that week's Film Room
+    const book = board.locator("[data-season-book]");
+    await expect(book.getByRole("heading", { name: "You against the lock rule" })).toBeAttached();
+    await expect(book).toContainText("vs the lock rule, 3 weeks");
+    await expect(book.locator("[data-season-rate]")).toContainText(/[+−]?\d+\.\d a week/);
+    // three weeks are too few for a range
+    await expect(book.locator("[data-season-rate]")).not.toContainText("give or take");
+    const weeks = book.locator("[data-season-week]");
+    await expect(weeks).toHaveCount(3);
+    await expect(weeks.first()).toContainText("Wk 3");
+    await expect(weeks.first().getByRole("link")).toHaveAttribute("href", "/report-card?week=3");
+    await expect(board.locator("[data-season-calls]").getByRole("heading", { name: "Parquet's calls" })).toBeVisible();
+    // design principle 6: how it is counted, and since when, sit one tap away
+    await expect(board.getByText(/Recording since/)).toBeHidden();
+    await expect(book).not.toContainText(/mistake|too early|too long|should/i);
     await page.getByRole("tab", { name: /Up next/ }).click();
     const sheet = await openCall(board.locator("#lk-lk02"));
     // win chances sit under the lean (which rests on points) as information
