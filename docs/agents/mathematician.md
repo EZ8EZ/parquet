@@ -89,4 +89,4 @@ What replaying 2022 to 2025 settled, so nobody has to run it again. Setup: real 
 - **The gain is mostly the other side's loss** (−6.1 against +6.8). There are few deals that lift both lineups now; what is on offer is time. [certain]
 - **A search exploits whatever the model leaves flat.** Picks are averaged by round whoever owes them, but priced by owner, so the finder first proposed buying the cheapest late firsts. Check any new field for this before a search may use it. [certain]
 - **Open: a pick's value by who owes it** (early, middle, late). Needs a forecast of next year's standings and a check that it beats the round's average. Until then picks stay out of the finder.
-- **Open: whether a deal gets accepted.** Only accepted offers are public, so no acceptance rate can be fitted. An offer log behind the password would start the data; it must never be committed.
+- **Open: whether a deal gets accepted.** Only accepted offers are public, so no acceptance rate can be fitted. The offer log (D274, `TradeOffer` in Neon) starts the data; never commit it, and do not fit anything on one side's answers alone.
