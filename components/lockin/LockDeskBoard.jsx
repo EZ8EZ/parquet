@@ -1,7 +1,7 @@
 import { AlertTriangle, CalendarDays } from "lucide-react";
 import { Disclosure, EmptyState, List, ListRow, SectionHeader, StatTile, Tabs } from "@/components/ui";
 import { isFixtureDesk, loadLockDesk, lockedRangeWin } from "@/lib/lockin/source";
-import { firstUp, fmt, gapLines, groupCards, playerSubtitle, resultLine, shortDate, stateBody, weekGrid } from "@/lib/lockin/view";
+import { firstUp, fmt, gapLines, groupCards, playerSubtitle, resultLine, shortDate, stateBody } from "@/lib/lockin/view";
 import { DeckTrigger, PlayerDeck } from "./PlayerDeck";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Opp } from "./Opp";
@@ -18,7 +18,8 @@ import { slotTiles } from "@/lib/lockin/view";
 import { CallFooter, CallTop } from "./CallTop";
 import { CallRow, NextCall } from "./CallRow";
 import { PlayerRow } from "./PlayerRow";
-import { WeekGrid } from "./WeekGrid";
+import { WeekPlan } from "./WeekPlan";
+import { weekPlan } from "@/lib/lockin/weekPlan";
 import { MethodNote } from "./MethodNote";
 import { TonightSection } from "./TonightSection";
 import { tonightView } from "@/lib/lockin/tonightView";
@@ -31,7 +32,6 @@ import { keptAssume, withChoices } from "@/lib/lockin/assumeView";
 import { StartRow } from "./CallList";
 import { ScenarioProvider } from "./Scenarios";
 import { scenarioOf } from "@/lib/lockin/scenarioDesk";
-import { PlayerFormList } from "./PlayerFormList";
 import { Deadline } from "./TonightClock";
 import { after } from "next/server";
 import { activeLeagueId } from "@/lib/providers";
@@ -183,7 +183,6 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const rail = [...calls.values()].map((r) => ({ id: r.playerId, name: r.name, team: r.team, lean: r.lean?.value ?? null, wait: r.action === "wait" }));
   const panels = panelsFor(desk, methodHref, open, { calls, applied: kept, sleeperHref: isFixtureDesk(desk) ? null : sleeperHref });
   const deck = { panels, rail, initialOpen: open, stamp: desk.generatedAt, load: loadPlayerPanel, ask: { rosterId: desk.rosterId ?? rosterId, assume: serialiseAssume(kept) || null, replay, methodHref } };
-  const summary = desk.slotPressure?.summary;
   const fu = firstUp(desk);
 
   // Head-to-head: the scoreboard when there is an opponent; without one, one quiet line and the slots.
@@ -197,7 +196,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const scenarios = { rosterId: desk.rosterId ?? rosterId, stamp: desk.generatedAt, board: scenarioOf(desk, kept), applied: kept, theirs: withChoices(mv?.oppSlots ?? [], desk, "theirs"), themName: mv?.them?.name ?? null, rangeWin: await lockedRangeWin(desk, { players, replay }) };
 
   const hazardRow = (id) => <List key={id}><PlayerRow card={desk.cards.find((c) => c.playerId === id)} /></List>;
-  const callNode = (r) => (r.kind === "start" ? <StartRow key={`start-${r.playerId}`} r={r} /> : heroes.has(r.playerId) ? <CallRow key={r.playerId} card={heroes.get(r.playerId)} row={r} /> : hazardRow(r.playerId));
+  const callNode = (r) => (r.kind === "start" ? <StartRow key={`start-${r.playerId}`} r={r} withWhen={compact} /> : heroes.has(r.playerId) ? <CallRow key={r.playerId} card={heroes.get(r.playerId)} row={r} /> : hazardRow(r.playerId));
 
   if (compact) {
     // Home (direction A): the scoreboard with Tonight in its footer, then Your calls.
@@ -237,10 +236,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
               </li>
             )}
             <li>
-              <ListRow href={`${fullHref}${sep}tab=week`} title="Your players: form and opponents" meta="Last 10 games and past games vs each team left this week" chevron />
-            </li>
-            <li>
-              <ListRow href={`${fullHref}${sep}tab=week`} title="Every night" meta={desk.slotPressure?.summary ? `${desk.slotPressure.summary.playersStillToPlay} players still to play, ${desk.slotPressure.summary.gamesRemaining} games left` : null} chevron />
+              <ListRow href={`${fullHref}${sep}tab=week`} title="The week by slot" meta="Games left, and the score worth locking at" chevron />
             </li>
           </List>
         </section>
@@ -275,14 +271,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const week = (
     <div className="pt-3">
       <h2 className="sr-only">Week</h2>
-      {summary && (
-        <div className="mb-3 grid grid-cols-3 gap-2">
-          <StatTile size="sm" label="Open slots" value={summary.openMin === summary.openMax ? summary.openMax : `${summary.openMin}-${summary.openMax}`} sub={summary.openMin === summary.openMax ? null : `${summary.openMax - summary.openMin} unknown`} />
-          <StatTile size="sm" label="To play" value={summary.playersStillToPlay} sub="players" />
-          <StatTile size="sm" label="Games left" value={summary.gamesRemaining} />
-        </div>
-      )}
-      <WeekGrid grid={weekGrid(desk)} caption="Every player's games this week" triggers />
+      <WeekPlan plan={weekPlan(desk)} />
       {/* design principle 6: the exclusion list sits one tap away */}
       {desk.excluded.length > 0 && (
         <Disclosure summary={`${desk.excluded.length} not counted`} className="mt-1">
@@ -341,7 +330,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           trackAs="board"
           items={[
             { id: "next", label: "Up next", count: groups.live.length + starts.length || undefined, content: upNext },
-            { id: "week", label: "Week", content: <div>{week}<PlayerFormList desk={desk} /></div> },
+            { id: "week", label: "Week", content: week },
             { id: "history", label: "History", content: <div className="pt-1"><Scorecard scorecard={scorecard} /><WeekReview review={desk.review} /><LockHistory history={desk.history} season={desk.season} inTab /></div> },
           ]}
         />

@@ -113,7 +113,7 @@ export function PlayerPanel({ card, today, record, methodHref, tz, nowMs, tipAt 
       <Hazards card={card} />
       <DecisionFigures card={card} />
       {why && <p className="text-note text-muted">{why}</p>}
-      {card.weekGames.length > 0 && <WeekGrid grid={playerWeekGrid(card, today)} caption={`${card.name}'s games this week`} single />}
+      {card.weekGames.length > 0 && <WeekGrid grid={playerWeekGrid(card, today)} caption={`${card.name}'s games this week`} />}
       <LockLines card={card} />
       <div className="border-b border-border">
         <LastGames card={card} open />

@@ -62,7 +62,7 @@ test.describe("lock-or-hold board", () => {
     await expect(tonight).toContainText("+0.88");
     await expect(tonight).toContainText("listed start time");
     await page.getByRole("tab", { name: /Up next/ }).click();
-    await expect(board.locator('[data-call="then_start"]').first()).toContainText(/Then start Ike Novak at C/);
+    await expect(board.locator('[data-call="then_start"]').first()).toContainText(/Ike Novak.*Start at C/);
     // D262: the row settles an easy call by itself: the lean and the two numbers it turns on
     const holden = board.locator("#lk-lk02");
     await expect(holden).toContainText(/31\.5\s*now/);
@@ -115,7 +115,7 @@ test.describe("lock-or-hold board", () => {
     // the open tab stays in the URL without a round trip (D169), so the back button keeps it
     await expect(page).toHaveURL(/\/lockin\?tab=next$/);
     await page.getByRole("tab", { name: "Week" }).click();
-    await expect(page.getByRole("table", { name: /games this week/ })).toBeVisible();
+    await expect(page.getByRole("table", { name: /games left this week/ })).toBeVisible();
     await page.locator("#lockin-method summary").click();
     // the published record, as MethodNote formats it (signed, one decimal, a minus sign)
     await expect(page.locator("#lockin-method")).toContainText(`${signedPts(LEAN_RECORD.gainPerTeamWeek)} pts/team-week`);
@@ -169,9 +169,9 @@ test.describe("lock-or-hold board", () => {
     await expect(panel).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
     // the bench move the hero's win chance assumes is a call too, with its decide-by time and condition
     const move = panel.locator('[data-call="then_start"]').first();
-    await expect(move).toContainText(/Then start Ike Novak at C from Fri 7:30 PM/);
-    await expect(move).toContainText(/by Fri 7:25 PM · tips 7:30/);
-    await expect(move).toContainText(/If Eli Brandt's score tonight is under 16\.9/);
+    await expect(move).toContainText(/Ike Novak.*Start at C/);
+    await expect(panel.getByRole("heading", { name: /By Fri 7:25 PM · tips 7:30/ })).toBeVisible();
+    await expect(move).toContainText(/Only if Brandt finishes under 16\.9/);
     for (const name of ["Up next", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
     const sheet = await openCall(panel.locator("article.call-card").first());
     await expect(sheet.locator("[data-win-answer]")).toContainText(/\d+% lock · \d+% hold|about the same/);
@@ -491,11 +491,13 @@ test.describe("lock-or-hold board", () => {
     await expect(sheet.locator("[data-hold-figure]")).toContainText(/Lock at|Games left/);
     await expect(sheet.locator("[data-hold-readout]")).toContainText(/lock at [\d.]+ or more|score stands|listed out|takes the slot/);
     await closeSheet(page);
-    // D233: the players' form sits under the nights grid on the Week tab
+    // D264: the Week tab is the seven slots by the nights left; the bench opens in place, a name opens his panel
     await page.getByRole("tab", { name: "Week" }).click();
-    const first = page.getByRole("button", { name: /Charts and past games$/ }).first();
-    await expect(first).toBeVisible();
-    await first.click();
+    const plan = page.locator("[data-week-plan]");
+    await expect(plan.locator("[data-week-row]")).toHaveCount(7);
+    await plan.getByRole("button", { name: /^Bench/ }).click();
+    expect(await plan.locator('[data-week-row="BN"]').count()).toBeGreaterThan(0);
+    await plan.getByRole("button", { name: /Show details$/ }).first().click();
     await page.locator('dialog[open] [data-fact="opponents"] summary').click();
     await expect(page.locator("dialog[open] [data-opponent-history]")).toBeVisible();
     expectNoConsoleErrors(guard);
