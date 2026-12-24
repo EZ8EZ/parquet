@@ -104,6 +104,8 @@ test.describe("lock-or-hold board", () => {
     }
     await expect(last.locator("[data-strip-readout]")).toContainText(/\d+ pts · \d+ reb/);
     await expect(sheet.locator("[data-games-ahead] li").first()).toContainText(/(vs|at) [A-Z]{3}/);
+    // D268: how soft each opponent is, and its pace
+    await expect(sheet.locator("[data-games-ahead] li").first()).toContainText(/(soft|tough|neutral) matchup.*(fastest|slowest) pace/i);
     await sheet.getByRole("button", { name: /Overtime game/ }).first().click();
     await expect(sheet.locator("[data-strip-readout]")).toContainText("Overtime game");
     await sheet.locator('[data-fact="opponents"] summary').click();

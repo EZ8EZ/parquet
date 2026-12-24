@@ -47,7 +47,7 @@ function GamesAhead({ card }) {
               )}
             </span>
           </p>
-          <p className="text-meta text-secondary">
+          <p className="text-meta text-secondary first-letter:uppercase">
             {[...g.facts, g.noReport ? "no injury report yet" : null].filter(Boolean).join(" · ")}
           </p>
           {g.out.length > 0 && <p className="text-meta font-semibold text-ink">{g.out.join(", ")}</p>}

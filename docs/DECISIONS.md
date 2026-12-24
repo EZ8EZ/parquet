@@ -10704,3 +10704,17 @@ Both seen on the live board while checking D257.
 **The chosen game is said above the bars.** It sat below them, off the screen, so a tap seemed to do nothing. The fifteen small defence ranks under the bars are gone: each game's is in that line, and the split against bottom-ten defences is still a sentence.
 
 **The top.** A bench player's panel opened with a large dash, then listed his games twice with a key. It now opens with the move, then one tile a game: his score, or the crest of who he still faces. The game in the slot is ringed.
+
+## D268. Opponents are rated by fantasy points allowed, old-team games are marked, All-Star games are out (2026-12-24)
+
+**The ask.** Sleeper shows an opponent's pace and its rank against the player's position, and games for an old team may not say much about form.
+
+**Position rank is not used, on purpose.** On 45,166 games (2021 to 2026) it never beat rating a defence as a whole, and per game it hardly repeats from one half of a season to the next (rank correlation 0.12, against 0.73). Fantasy points allowed to everyone, in this league's scoring, is the best of the five we tried: the five softest opponents give up 2.2 points more than the five toughest, after a player's own forecast. It replaces real points allowed.
+
+**What it says.** For a game to come, points: "soft matchup, about +1.2" (0.0071 x his forecast x the opponent's gap from average, pulled in early in the season), "neutral" under half a point. Pace is said beside it as a rank, with no points, because it is already inside the first number. It is a fact beside the forecast and never in it: out of sample it helped in 2025 and not measurably in 2026.
+
+**Where it comes from.** The daily Numbers job writes `numbers/matchups.json` to the data branch; the page reads a 2.5 KB file and does no maths. No file, another season, or under ten games: nothing is said.
+
+**Old-team games.** After a trade players run about a point under forecast for five games, mostly minutes, and it is gone by ten. Dropping the old games made forecasts worse, so the model is unchanged. The panel marks which bars were for which team, and gives his average with the new one from five games.
+
+**All-Star games.** Sleeper files them in past seasons' logs under made-up teams, and they were counted as ordinary games. They are now left out of every log.

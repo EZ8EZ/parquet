@@ -1,12 +1,13 @@
 import { TeamLogo } from "@/components/TeamLogo";
 import { cn } from "@/lib/ui";
 import { SLOT_STATES, fmt, slotStateKey } from "@/lib/lockin/view";
+import { matchupFor } from "@/lib/lockin/matchups";
 import { StateIcon } from "./StateIcon";
 
 const COLS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4", 5: "grid-cols-5" };
 
 /** One game: a played one leads with his score, one to come leads with who it is against. */
-function Game({ night, cell, game }) {
+function Game({ night, cell, game, matchup }) {
   const next = cell.kind === "upcoming" || cell.kind === "live";
   const slot = cell.kind === "banked";
   return (
@@ -18,6 +19,7 @@ function Game({ night, cell, game }) {
       <span className={cn("mt-1.5 whitespace-nowrap text-meta leading-tight", next ? "font-semibold text-ink" : "text-secondary")} aria-hidden="true">
         {game.away ? "at" : "vs"} {game.opponent ?? "?"}
       </span>
+      {next && matchup && <span className="figure mt-0.5 whitespace-nowrap text-micro leading-tight text-secondary">{matchup.short}</span>}
       <span className="sr-only">{cell.sr}</span>
       {(slot || cell.kind === "live") && <span className="mt-0.5 text-micro font-semibold leading-tight text-accent-text" aria-hidden={slot}>{slot ? "in slot" : "playing"}</span>}
     </li>
@@ -29,6 +31,7 @@ export function WeekGames({ card, grid }) {
   const row = grid.rows[0];
   const key = card.lockState ? slotStateKey({ playerId: card.playerId, lockState: card.lockState.state, lockStateReason: card.lockState.reason }) : null;
   const n = grid.nights.length;
+  const ahead = new Map((card.gamesAhead || []).map((g) => [g.date, g.matchup]));
   return (
     <section aria-label={`${card.name}'s games this week`} data-week-games>
       <div className="flex items-center justify-between gap-3 text-note">
@@ -42,7 +45,7 @@ export function WeekGames({ card, grid }) {
       {n > 0 && (
         <ul className={cn("mt-2 grid gap-1.5", COLS[Math.min(5, n)])}>
           {grid.nights.map((night, i) => (
-            <Game key={night.date} night={night} cell={row.cells[i]} game={card.weekGames[i]} />
+            <Game key={night.date} night={night} cell={row.cells[i]} game={card.weekGames[i]} matchup={matchupFor(ahead.get(night.date), card.forecast?.mean)} />
           ))}
         </ul>
       )}

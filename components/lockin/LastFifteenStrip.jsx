@@ -8,6 +8,8 @@ import { GameRows } from "./GameRows";
 import { AnnotationKey, AnnotationMark } from "./StateIcon";
 
 const pctX = (v, W) => `${(v / W) * 100}%`;
+/** Padding that keeps a line of text to the width of the score bars. */
+const underBars = (g) => ({ paddingLeft: pctX(g.plot.x0, g.W), paddingRight: pctX(g.W - g.plot.x1, g.W) });
 const pctY = (v, H) => `${(v / H) * 100}%`;
 
 function defaultIndex(g) {
@@ -90,9 +92,25 @@ function ScoreBars({ g, sel, setSel }) {
   );
 }
 
+/** Which team each game was for, under its bars, when some were for an old one (D268). */
+function Teams({ g, view }) {
+  return (
+    <div data-old-team>
+      <div className={cn("mt-1.5 flex gap-0.5", view && "pl-20 pr-[3.25rem]")} style={view ? undefined : underBars(g)} aria-hidden="true">
+        {g.teams.runs.map((r, i) => (
+          <span key={i} className={cn("min-w-0 border-t-2 pt-0.5 text-center text-micro font-semibold leading-tight", r.old ? "border-dashed border-secondary text-secondary" : "border-ink text-ink")} style={{ flex: `${r.n} 1 0%` }}>
+            {r.n > 1 ? r.team : "\u00a0"}
+          </span>
+        ))}
+      </div>
+      <p className="mt-2 text-note text-ink">{g.teams.text}</p>
+    </div>
+  );
+}
+
 /** The chosen game in words, above the bars so a tap changes something in view. */
 function Readout({ d, box }) {
-  const more = [box ? null : d.margin, d.defenceText, ...d.annotations.map((a) => a.text)].filter(Boolean);
+  const more = [box ? null : d.margin, d.oldTeam, d.opponentText, ...d.annotations.map((a) => a.text)].filter(Boolean);
   const when = d.text.split(": ")[0];
   return (
     <div aria-live="polite" className={cn("mb-3", box ? "min-h-[4.75rem]" : "min-h-[3.75rem]")} data-strip-readout>
@@ -102,7 +120,7 @@ function Readout({ d, box }) {
           <span className="figure text-body font-semibold text-ink">{fmt(d.fp)} score · {fmt(d.minutes)} min</span>
         </p>
         {box && d.box && <p className="figure mt-0.5 text-meta text-muted">{d.box}</p>}
-        <p className="mt-0.5 line-clamp-2 text-meta text-muted">
+        <p className="mt-0.5 line-clamp-2 text-meta text-muted first-letter:uppercase">
           {d.now ? "The score on the table. " : ""}
           {[box ? d.margin : null, ...more].filter(Boolean).join(" \u00b7 ")}
         </p>
@@ -128,18 +146,19 @@ export function LastFifteenStrip({ g, name }) {
       <Segmented label="What the bars show" options={g.rows.stats.rows.length ? MODES : MODES.filter((m) => m.value !== "stats")} value={mode} onChange={setMode} className="mb-3 bg-surface-2" />
       <Readout d={d} box={mode === "score"} />
       {view ? <GameRows rows={view.rows} dots={g.dots} sel={d.i} onSelect={setSel} tall={mode === "minutes"} /> : <ScoreBars g={g} sel={sel} setSel={setSel} />}
-      <div className={cn("mt-1 flex justify-between text-micro text-muted", view && "pl-20 pr-[3.25rem]")} aria-hidden="true">
+      <div className={cn("mt-1 flex justify-between text-micro text-muted", view && "pl-20 pr-[3.25rem]")} style={view ? undefined : underBars(g)} aria-hidden="true">
         <span>{g.dots[0].text.split(/ (?:at|vs) /)[0]}</span>
         <span>{g.dots[g.dots.length - 1].text.split(/ (?:at|vs) /)[0]}</span>
       </div>
+      {g.teams && <Teams g={g} view={view} />}
       {view?.note && (
         <p className="mt-3 text-note text-ink" data-rows-note>
           {view.note}
         </p>
       )}
       {!view && g.split && (
-        <p className="mt-2 text-note text-muted" data-defence-split>
-          <span className="figure font-semibold text-ink">{fmt(g.split.soft)}</span> a game against bottom-10 defences ({g.split.nSoft} games), <span className="figure font-semibold text-ink">{fmt(g.split.rest)}</span> against the rest ({g.split.nRest}).
+        <p className="mt-2 text-note text-muted" data-matchup-split>
+          <span className="figure font-semibold text-ink">{fmt(g.split.soft)}</span> a game against the 10 softest opponents ({g.split.nSoft} games), <span className="figure font-semibold text-ink">{fmt(g.split.rest)}</span> against the rest ({g.split.nRest}).
         </p>
       )}
       <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-micro text-muted" aria-label="Key">
