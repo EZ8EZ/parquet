@@ -10784,3 +10784,7 @@ Title odds play the odds page's own season, with its team levels and spreads, an
 **What it cannot see.** The other lineup lost about what mine gained (−6.1, up 20 times in 100): these are points now for youth. Prices are draft prices, so a manager whose player broke out will want more. Picks are left out, because the model counts one as its round's average and a search would live off that. The page says all three.
 
 **After it shipped.** The old search board, its "your board against the model" notes and its post-trade timeline had no users left and are deleted; the package search stays for `/plan`. `/rank` no longer claims the finder prices against it, and the Plan page's link for a player who does not fit now opens the trade desk with that player in it.
+
+## D273. The board reads each finished week once (2026-12-24)
+
+Every cold start read up to eight finished weeks from Sleeper twice, the second time past every cache, to settle on one version of their scores. The board stopped using those scores (the official standings are the record, D158); all it takes from them is how many slots the opponent left empty. Read twice on 2026-12-24, six of nine finished weeks came back with different scores and none with different starters. So the second read is gone: up to eight fewer requests on a cold start, about 60 KB less to parse and check. `/lab/regret` still settles versions, because it does use the scores.
