@@ -11,7 +11,7 @@ import { liveRosterStrength, todayET } from "../odds/live-roster.mjs";
 import { ROSTER_FIT } from "../../lib/odds/rosterFit.data.js";
 import { loadBoard } from "../../lib/odds/board.js";
 import { MODEL, nextGameDistribution, reservationValues } from "../../lib/lockin/model.js";
-import { maskOf, pack, shapeProblem } from "../../lib/trade/shape.js";
+import { FINISH_HOLDS, maskOf, pack, shapeProblem } from "../../lib/trade/shape.js";
 import { byPrice, closest, project, titleCurves } from "./shape-model.mjs";
 
 const V1 = "https://api.sleeper.app/v1";
@@ -85,7 +85,13 @@ const curves = titleCurves({ teams, pairs, sigma: board.method.weeklySigma, leve
 
 // past the trade deadline no deal can change this season
 const weeksLeft = week > (league.settings.trade_deadline || regEnd) ? 0 : left.length;
-const file = { season, asOf, weeksLeft, grid: GRID, curves, players, picks };
+// D275: each team's chance of a first in the lottery, from the playoff odds above
+const byYear = (list) => [0, 1, 2].map((t) => pack(list.filter((x) => x[1 + 2 * t] != null).map((x) => ({ points: x[1 + 2 * t], share: x[2 + 2 * t], mask: x[0] }))));
+const miss = 1 - (league.settings.playoff_teams ?? 8) / teams.length;
+const today = GRID.indexOf(0);
+const chance = Object.fromEntries(teams.map((t) => [t.id, FINISH_HOLDS.map((w) => round(w * (1 - curves[t.id][1][today]) + (1 - w) * miss, 3))]));
+const firsts = { early: byYear(past.firsts.early), late: byYear(past.firsts.late), chance };
+const file = { season, asOf, weeksLeft, grid: GRID, curves, players, picks, firsts };
 const problem = shapeProblem(file);
 if (problem) throw new Error(`trade file rejected: ${problem}`);
 fs.writeFileSync(out, `${JSON.stringify(file)}\n`);

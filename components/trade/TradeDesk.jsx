@@ -29,7 +29,7 @@ import { cn, fmtValue } from "@/lib/ui";
 const LISTS = { give: { player: "give", pick: "givePicks" }, get: { player: "get", pick: "getPicks" } };
 const ids = (list) => list.map((a) => a.id);
 
-function Asset({ asset, weekPoints, onRemove }) {
+function Asset({ asset, weekPoints, topSix, onRemove }) {
   const name = asset.name ?? asset.label;
   return (
     <li className="flex min-h-12 items-center gap-2">
@@ -41,6 +41,7 @@ function Asset({ asset, weekPoints, onRemove }) {
             {[asset.position, asset.age && Math.floor(asset.age), weekPoints > 0 && `${Math.round(weekPoints)} pts a week`].filter(Boolean).join(" · ")}
           </span>
         )}
+        {topSix != null && <span className="figure block text-meta text-secondary">{Math.min(99, Math.max(1, Math.round(topSix * 100)))}% to land in the top 6</span>}
       </span>
       <span className="figure shrink-0 text-note text-muted">
         <span className="sr-only">Price </span>
@@ -53,7 +54,7 @@ function Asset({ asset, weekPoints, onRemove }) {
   );
 }
 
-function Side({ title, tone, assets, weekPoints, onAdd, onRemove }) {
+function Side({ title, tone, assets, weekPoints, topSix, onAdd, onRemove }) {
   return (
     <section aria-label={title} className="py-1.5">
       <div className="flex items-center justify-between">
@@ -65,7 +66,7 @@ function Side({ title, tone, assets, weekPoints, onAdd, onRemove }) {
       {assets.length > 0 && (
         <ul>
           {assets.map((a) => (
-            <Asset key={a.id} asset={a} weekPoints={weekPoints(a.id)} onRemove={() => onRemove(a)} />
+            <Asset key={a.id} asset={a} weekPoints={weekPoints(a.id)} topSix={topSix(a.id)} onRemove={() => onRemove(a)} />
           ))}
         </ul>
       )}
@@ -160,6 +161,7 @@ export function TradeDesk({ me, teams, players, picks, shape, season, leagueId, 
     return Object.values(found).flat().every(Boolean) ? () => (setDeal(found), setBuilt(false), window.scrollTo({ top: 0 })) : null;
   };
   const weekPoints = (id) => reader?.weekPoints(id) ?? null;
+  const topSix = (id) => reader?.topSix(id) ?? null;
   const missing = [...deal.give, ...deal.get].find((p) => reader && reader.weekPoints(p.id) == null);
   const price = (list) => Math.round(list.reduce((s, a) => s + a.value, 0));
   const points = (side) => side?.now.points ?? null;
@@ -197,8 +199,8 @@ export function TradeDesk({ me, teams, players, picks, shape, season, leagueId, 
         </div>
       )}
       <div className="divide-y divide-border rounded-card bg-surface px-4 py-1.5">
-        <Side title={yours || left == null ? "You send" : `${leftName} sends`} tone="text-accent-text" assets={send} weekPoints={weekPoints} onAdd={() => setPicker("give")} onRemove={remove("give")} />
-        <Side title={yours || left == null ? "You get" : `${leftName} gets`} tone="text-them-text" assets={get} weekPoints={weekPoints} onAdd={() => setPicker("get")} onRemove={remove("get")} />
+        <Side title={yours || left == null ? "You send" : `${leftName} sends`} tone="text-accent-text" assets={send} weekPoints={weekPoints} topSix={topSix} onAdd={() => setPicker("give")} onRemove={remove("give")} />
+        <Side title={yours || left == null ? "You get" : `${leftName} gets`} tone="text-them-text" assets={get} weekPoints={weekPoints} topSix={topSix} onAdd={() => setPicker("get")} onRemove={remove("get")} />
       </div>
 
       {(many || opened.lost > 0) && (

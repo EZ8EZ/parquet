@@ -8,6 +8,8 @@
  * players  [season index, price rank that autumn, age that autumn, positions, then points and share of
  *          weeks played for one, two and three seasons later (null: not finished yet)]
  * picks    by round: the same for everyone this league drafted there, from his first season on
+ * firsts   first-rounders by where they went, early (picks 1 to 6, the lottery) and late (7 to 14): each
+ *          rookie class since FIRST in its own market's order, as the league has only drafted three (D275)
  * Price is Sleeper's own draft position, dynasty and redraft blended as the app's market price is. Points are
  * this league's scoring a game plus 5 for choosing the best game of the week. That is an allowance (measured
  * later, about 3.8); it stays because the shrink factors in lib/trade/shape.js were fitted with it.
@@ -58,6 +60,20 @@ for (let id = league.previous_league_id; id && id !== "0"; ) {
   }
   id = past.previous_league_id;
 }
-const file = { from: FIRST, through: last, players, picks };
+const EARLY = 6, TEAMS = 14;
+const firsts = { early: [], late: [] };
+// a class is everyone young with a price and no NBA game before that season
+const before = await j(`${V1}/stats/nba/regular/${FIRST - 1}`);
+const played = new Set(Object.keys(before).filter((id) => before[id]?.gp));
+seasons.forEach((y, i) => {
+  const young = (id) => Date.parse(`${y}-10-15`) - Date.parse(people[id]?.birth_date) < 23.5 * 3.15576e10;
+  byPrice(prices[i])
+    .filter((id) => !played.has(id) && young(id))
+    .slice(0, TEAMS)
+    .forEach((id, k) => firsts[k < EARLY ? "early" : "late"].push([maskOf(people[id].fantasy_positions), ...[0, 1, 2].flatMap((t) => pairs(outcome(id, y + t)))]));
+  for (const id of did[i].keys()) played.add(id);
+});
+
+const file = { from: FIRST, through: last, players, picks, firsts };
 fs.writeFileSync(new URL("./past.json", import.meta.url), `${JSON.stringify(file).replaceAll("],[", "],\n[")}\n`);
 console.log(`past: ${players.length} player seasons ${FIRST} to ${last - 1}, results through ${last}; drafted by round ${[1, 2, 3].map((r) => picks[r].length).join(", ")}`);

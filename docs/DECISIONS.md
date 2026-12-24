@@ -10796,3 +10796,15 @@ Sleeper shows only the trades that went through, so nobody can say how often an 
 No chance of acceptance is shown. That needs both answers in numbers, and one manager sends a handful of offers a month.
 
 Offers live in Neon (`TradeOffer`, created on first use), never in git. Every write needs the password's cookie and touches only the picked team's own rows. Anyone with the password can pick another team, so they could read that team's list. One small read per open of `/trade`, not waited for.
+
+## D275. A first counts by where it will probably land (2026-12-24)
+
+D269 counted every first as the average of the round, whoever owed it. A first from the worst team and one from the best read the same.
+
+**What was measured.** Six rookie classes (2020 to 2025) in market order: picks 1 to 6 beat picks 7 to 14 in all 15 finished class-seasons (20 points a week against 13 in the first). On this league's own three drafts, with the class in question held out, the split missed by 7.2 points where the round's average missed by 8.0, and did better in five of six class-seasons. Missing the playoffs carries over: 13 of 18 teams that missed did so again a year on, 7 of 12 two years on, against 6 in 14 by chance.
+
+**What it does.** The line is the league's own: the six teams that miss the playoffs draw picks 1 to 6. The daily file carries each team's chance of that. Next summer's draft uses this season's playoff odds; the one after leans half-way to 6 in 14, the one after that three quarters. A first is then drawn from what early and late picks became, in that proportion, and the trade page says the chance under the pick. Seconds and thirds still count as their round's average.
+
+**What is thin.** The carry-over rests on 18 and 12 team-seasons. A deal does not move the chance on a first you send, though it moves your season. Picks stay out of the finder: it would be searching on the seasons where the best-looking deals did no better than chance (D272).
+
+The first file with chances comes from the next daily Numbers run. Until then the page reads the old file as before.
