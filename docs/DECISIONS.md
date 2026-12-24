@@ -10718,3 +10718,25 @@ Both seen on the live board while checking D257.
 **Old-team games.** After a trade players run about a point under forecast for five games, mostly minutes, and it is gone by ten. Dropping the old games made forecasts worse, so the model is unchanged. The panel marks which bars were for which team, and gives his average with the new one from five games.
 
 **All-Star games.** Sleeper files them in past seasons' logs under made-up teams, and they were counted as ordinary games. They are now left out of every log.
+
+## D269. The trade page shows what a deal does to both lineups, this season and the next three (2026-12-24)
+
+**The ask.** A much better trade experience, with something novel about it, one step at a time.
+
+**What was wrong.** The old builder added up prices and asked for a tap on Evaluate. Price is the wrong ruler here: only seven scores count, so two good players for one great one can add up evenly and still cost a lineup points. On 20,160 made-up trades that were even on price, replayed over 2022 to 2025, price said nothing about what followed (R² 0.01); the best seven before and after said something (0.18). On the league's 54 real in-season trades the two tie.
+
+**What it shows.** The deal on top. Under it, redrawn on every tap: each team's title odds this season, and its lineup points a week this season and in each of the next three, yours above and theirs below on one scale. Under a point reads "even", because the direction was a coin flip there. Tapping a season says how sure it is and where 8 in 10 trades like it land. Then the share of the value on each price list, how one-sided this league's own trades have been, and a message to copy. A link opened by the other manager reads from their side, and by anyone else as the two teams it is between.
+
+**No chance they accept.** Only accepted offers are ever public, so it cannot be measured. The page gives facts instead.
+
+**How it is worked out.** Points now: a player's form, long-run average, price and lock premium, and how often he plays, fitted with each season held out. Points later: what the 30 past players closest in price and age did one, two and three seasons on (`scripts/trade/past.json`, 2020 on); picks are what this league's picks in that round became. Every shown figure is shrunk to what replayed trades came to (0.83 this season; 0.7, 0.75, 0.63 after), and the spread around it grows with the change and as weeks run out. Checked back on the replays, a stated 6, 7 or 8 in 10 was right 61, 69 and 77 times in 100.
+
+**What is still thin.** Next season's 0.7 sits between two answers: 0.82 on all trades, 0.55 [0.34, 0.80] on evenly priced ones. Three seasons on rests on one starting year. No replayed trade had a pick in it, and a pick counts as its round's average whoever owes it; the page says so.
+
+Title odds play the odds page's own season, with its team levels and spreads, and land within 0.2 points of it on average. Future title odds are not shown: nobody can back them.
+
+**Where it runs.** The daily Numbers job writes `numbers/trade.json` (86 KB, 38 KB sent) to the data branch; the phone does the rest, about 25 ms a deal on a laptop. Nothing is simulated in a request. No file from the last three days: the desk still works on prices and says there is no fresh projection. After the trade deadline this season drops off the chart.
+
+**Kept.** Deals built on the page still reach the owner's usage page, now after three seconds untouched; opening someone's link does not count.
+
+**Once a year.** When a season ends, run `node scripts/trade/make-past.mjs` so its results join the past players.

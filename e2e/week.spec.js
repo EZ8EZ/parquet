@@ -22,12 +22,3 @@ test("This Week renders the engine fixture week and carries no lifetime stats", 
   await expect(page.getByText(/decisions? to capture/)).toHaveCount(0);
   expectNoConsoleErrors(guard);
 });
-
-test("the Trade hub offers its three jobs on the first screen", async ({ page }) => {
-  await primeLens(page);
-  await page.goto("/trade");
-  const jobs = page.getByRole("list", { name: "Trade jobs" });
-  for (const name of ["Find a deal", "Check a deal", "Look up a value"]) {
-    await expect(jobs.getByRole("link", { name: new RegExp(name) })).toBeInViewport();
-  }
-});
