@@ -10740,3 +10740,15 @@ Title odds play the odds page's own season, with its team levels and spreads, an
 **Kept.** Deals built on the page still reach the owner's usage page, now after three seconds untouched; opening someone's link does not count.
 
 **Once a year.** When a season ends, run `node scripts/trade/make-past.mjs` so its results join the past players.
+
+## D270. The owner's locks and finals for weeks 1 to 9 are on record (2026-12-24)
+
+**The ask.** "Here's what I locked each week this season you can fill it in for me for history rather than me tapping each."
+
+**What is stored.** `lib/lockin/seasonLocks.data.js`: per week, my seven locks in lineup order with the date of the game each came from, my final and my opponent's. Read from the Sleeper app's own screens, because its API has neither. Every score matches that day's box score, every week adds up to its final, and the finals add up to the official totals after weeks 3, 5 and 6 to 9. Four week 8 locks were off the screenshot; they are the only scores that make its total. `mark-locks.mjs` never touches this file, so nothing prunes it.
+
+**What it changes.** History grades weeks 1 to 9 one at a time; weeks 1 to 6 were one joint total. The Film Room opens weeks 1 to 3 on my film alone, with no league ranking, since no copy of the other lineups exists. The date settles which game was kept when a player scores the same twice (Castle, week 8: 23 on Tuesday and on Sunday, Sunday kept). A recorded week wins over a tap.
+
+**What it shows.** Nine weeks, 10.0 points behind the lock rule, about 1 a week, and luck alone moves that by about 6. Week 6 is 16.5 of it.
+
+**Next season or next weeks.** Add a week to the file the same way; the tests check its sum, dates and players.

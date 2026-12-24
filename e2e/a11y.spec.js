@@ -22,12 +22,21 @@ function describeViolations(violations) {
     )
     .join("\n\n");
 }
+/**
+ * The page as a reader gets it. "load" fires while React may still be swapping the loading screen for
+ * the streamed page, and entrances fade text in: scanned then, a page has no h1 or half its contrast.
+ */
+async function settled(page) {
+  await expect(page.locator("h1").first()).toBeAttached();
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity));
+}
 for (const surface of ALL_SURFACES) {
   test(`${surface.href} has no automated accessibility violations`, async ({
     page,
   }) => {
     await primeLens(page);
     await page.goto(surface.href);
+    await settled(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations, describeViolations(results.violations)).toEqual(
       [],
