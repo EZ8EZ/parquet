@@ -10808,3 +10808,14 @@ D269 counted every first as the average of the round, whoever owed it. A first f
 **What is thin.** The carry-over rests on 18 and 12 team-seasons. A deal does not move the chance on a first you send, though it moves your season. Picks stay out of the finder: it would be searching on the seasons where the best-looking deals did no better than chance (D272).
 
 The first file with chances comes from the next daily Numbers run. Until then the page reads the old file as before.
+
+## D276. Sleeper's answers are decoded and checked once (2026-12-24)
+
+Profiling a lock board showed a third of its CPU going to reading data, not to the model. Two causes:
+
+- Every answer was checked against its schema twice, once by the Sleeper client and again by the lock loader. That included the finished seasons D254 keeps in memory to avoid exactly this. The client now remembers what it checked (`lib/util/checked.js`) and the loader skips it.
+- The season schedule (0.5 MB) and every current game log were decoded again on each rebuild, though most had not changed. The client now keeps the last 500 decoded answers for callers that ask (`keep`), and reuses one only when the new text is identical. Everything is still fetched on the same schedule, so nothing is staler.
+
+**Measured** on a local production build with the live league, two runs each way: rebuilding the same 13 boards a minute later took 5.4 to 5.7 s of CPU before and 3.1 to 3.4 s after; building them the first time, 4.3 to 4.8 s before and 3.3 to 3.5 s after. Memory rose by about 6 MB.
+
+**The rule that comes with it:** boards now share one copy of each answer, so engine code must never change what it is handed. `lib/lockin/sharedData.test.js` runs the lock board and the Film Room on frozen data and fails if anything does.

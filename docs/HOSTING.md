@@ -33,6 +33,7 @@ CPU counts work, not waiting: time spent on Sleeper or the database is free, but
 |---|---|---|
 | `/` with everything it triggers, cold data | 1.24 s | 387 |
 | Building one board (the range measured for D254) | 0.5 to 1.3 s | 370 to 960 |
+| Rebuilding a board a minute later (D276, was 0.44 s) | 0.23 s | 2,100 |
 | Board already in memory | 0.09 s | 5,300 |
 | Film Room visit (was the report card) | 0.07 s | 6,800 |
 
