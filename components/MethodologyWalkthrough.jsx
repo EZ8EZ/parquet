@@ -41,15 +41,6 @@ const W = 320;
  *  strokes and dots render near their stated size instead of at 0.7 scale). */
 const RW = 220;
 const r1 = (v) => Math.round(v * 10) / 10;
-/** The pipeline's parts, in causal order. Ids double as step keys. */
-export const WALKTHROUGH_STEPS = [
-  "rank",
-  "production",
-  "age",
-  "injury",
-  "rolepos",
-  "value",
-];
 const swap = "transition-colors duration-200 motion-reduce:transition-none";
 function RowLabel({ live, children }) {
   return (

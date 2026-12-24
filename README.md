@@ -145,7 +145,7 @@ flowchart LR
 `app/` pages · `components/` UI · `lib/` logic as pure functions (`lib/lockin` the weekly engine,
 `lib/injury` the public injury data, `lib/odds`, `lib/maxpf`, `lib/valuation`) · `scripts/` offline
 fits, backtests, the snapshot job and the odds pricer. Next.js 16, React 19, Tailwind 4, Zod 4,
-Vitest 4, Playwright; Prisma 7 only for the optional decision ledger.
+Vitest 4, Playwright; Prisma 7 only for the optional database.
 
 ## Run it
 

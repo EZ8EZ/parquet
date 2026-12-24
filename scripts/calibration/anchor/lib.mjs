@@ -8,13 +8,11 @@ export const P = rd('players.json');
 export const STATS = {}; export const PROJ = {};
 for (let y = 2013; y <= 2026; y++) STATS[y] = rd(`stats${y}.json`);
 for (let y = 2021; y <= 2026; y++) PROJ[y] = rd(`proj${y}.json`);
-export const RESULTS_DIR = HERE;
 export const name = (id) => P[id]?.full_name ?? `#${id}`;
 
 // ---- scoring. NOTE: bonus_pt_40p / bonus_pt_50p are EXCLUDED: in the stats blobs they are a ~0/1 flag
 // present for ~80% of all players incl. 107-point seasons (a Sleeper data artefact, not 40/50-pt games).
 export const SCORING = { pts: 0.5, reb: 1, ast: 1, stl: 2, blk: 2, to: -1, tpm: 0.5, dd: 1, td: 2, tf: -2, ff: -2 };
-export const SCORING_WITH_BONUS = { ...SCORING, bonus_pt_40p: 2, bonus_pt_50p: 2 };
 export function fp(line, sc = SCORING) { let t = 0; for (const k in sc) t += sc[k] * (line[k] ?? 0); return t; }
 
 // ---- season tables: total FP, gp, minutes, era-normalised (divide by mean over qualifiers 30gp & 500 min)

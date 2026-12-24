@@ -106,12 +106,6 @@ export function currentAbsence(log, asOf) {
   return { run: rows.length, startDate: rows[0]?.date ?? null, rows, last: done.at(-1) ?? null };
 }
 
-/** His play rate before the current absence began (the engine's 40-row rule). */
-export function normalRate(E, log, asOf) {
-  const { startDate } = currentAbsence(log, asOf);
-  return E.playProbability(log, startDate || asOf).value;
-}
-
 /**
  * makeAvailability(E, { table, logOf, listings?, gamesLeft? }) -> (pid, log, asOf) => q
  * `gamesLeft(team, asOf)`: his team's games left in the fantasy regular season (default 60).
