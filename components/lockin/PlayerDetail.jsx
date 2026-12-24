@@ -2,13 +2,13 @@ import Link from "@/components/ui/Link";
 import { basisText, formSummary, opponentsAheadView, playerWeekGrid, rivalsView, signedPts, stripChart } from "@/lib/lockin/view";
 import { decideBy } from "@/lib/lockin/time";
 import { isCall } from "@/lib/lockin/holdView";
-import { DecisionFigures, Hazards } from "./Decision";
+import { Hazards } from "./Decision";
 import { Fact } from "./Fact";
 import { Listed } from "./CallTop";
 import { LastFifteenStrip } from "./LastFifteenStrip";
 import { LockLines } from "./LockLines";
 import { OpponentHistory } from "./OpponentHistory";
-import { WeekGrid } from "./WeekGrid";
+import { WeekGames } from "./WeekGames";
 
 const Num = ({ children }) => <span className="figure font-semibold text-ink">{children}</span>;
 
@@ -107,13 +107,12 @@ export function PlayerPanel({ card, today, record, methodHref, tz, nowMs, tipAt 
   }
   const db = tipAt ? decideBy(tipAt, tz, { nowMs }) : null;
   const byLine = db ? (db.passed ? ` · decide now (tips ${db.tipText})` : ` · by ${db.byText} (tips ${db.tipText})`) : "";
-  const why = card.decision.kind === "lineup" ? `${card.decision.text}${byLine}` : card.lean.reason;
+  const why = card.decision.kind === "lineup" ? `${card.decision.text.replace(/^Then start /, "Start ")}${byLine}` : card.lean.reason;
   return (
     <div className="space-y-3" data-evidence>
       <Hazards card={card} />
-      <DecisionFigures card={card} />
-      {why && <p className="text-note text-muted">{why}</p>}
-      {card.weekGames.length > 0 && <WeekGrid grid={playerWeekGrid(card, today)} caption={`${card.name}'s games this week`} />}
+      {why && !/^already locked/i.test(why) && <p className={card.decision.kind === "lineup" ? "text-body font-semibold leading-snug text-ink" : "text-note text-muted"} data-player-move>{why}</p>}
+      <WeekGames card={card} grid={playerWeekGrid(card, today)} />
       <LockLines card={card} />
       <div className="border-b border-border">
         <LastGames card={card} open />
