@@ -35,3 +35,34 @@ test("building a deal draws both lineups, the price and a message, and the link 
   await expect(message).toHaveCount(0);
   await expectNoConsoleErrors(guard);
 });
+
+/** D274: the suite has no database, so the saved half is answered here; the route has its own unit tests. */
+test("a sent offer is recorded, answered and can be taken back", async ({ page }) => {
+  await primeLens(page);
+  const calls = [];
+  await page.route("**/api/offers", async (route) => {
+    const body = route.request().postDataJSON();
+    calls.push([route.request().method(), body]);
+    await route.fulfill({ json: route.request().method() === "POST" ? { offer: { id: "9001", partnerId: body.partnerId, deal: body.deal, answer: null, at: "2026-12-24T20:00:00.000Z" } } : { ok: true } });
+  });
+  await page.goto("/trade");
+  await page.getByRole("button", { name: /^Trade with / }).first().click();
+  const picker = page.getByRole("dialog");
+  await picker.getByRole("listitem").first().getByRole("button").click();
+  await page.getByRole("button", { name: "Add to You send" }).click();
+  await picker.getByRole("listitem").first().getByRole("button").click();
+
+  const offers = page.getByRole("region", { name: "Offers you've sent" });
+  await offers.getByRole("button", { name: "I sent this offer" }).click();
+  await expect(offers.getByRole("button", { name: "I sent this offer" })).toHaveCount(0);
+  await expect(offers.locator("[data-offer]").first()).toContainText("Dec 24");
+  expect(calls[0][0]).toBe("POST");
+  expect(calls[0][1].facts.send).toBeGreaterThan(0);
+
+  await offers.getByRole("button", { name: "Declined" }).first().click();
+  await offers.getByText(/of \d+ accepted/).click();
+  await offers.getByRole("button", { name: "Change" }).first().click();
+  await offers.getByRole("button", { name: /^Remove the offer to / }).first().click();
+  await expect(offers.getByRole("button", { name: "I sent this offer" })).toBeVisible();
+  expect(calls.slice(1)).toEqual([["PATCH", { id: "9001", answer: "no" }], ["PATCH", { id: "9001", answer: null }], ["DELETE", { id: "9001" }]]);
+});

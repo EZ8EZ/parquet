@@ -168,3 +168,21 @@ model LockGrade {
 
   @@id([leagueId, rosterId, season, week, version])
 }
+
+/// D274: a trade offer a manager recorded as sent, and the answer. Behind the password, one list per roster.
+model TradeOffer {
+  id         BigInt    @id @default(autoincrement())
+  leagueId   String
+  rosterId   Int
+  partnerId  Int
+  /// { give, get, givePicks, getPicks }: [{ id, label }]
+  deal       Json
+  /// when sent: { send, get } prices, { you, them } lineup points a week
+  facts      Json
+  /// "yes" | "no" | "counter"; null while waiting
+  answer     String?
+  answeredAt DateTime?
+  at         DateTime  @default(now())
+
+  @@index([leagueId, rosterId, at])
+}

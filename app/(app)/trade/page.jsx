@@ -13,6 +13,7 @@ import { LaterPicks } from "@/components/trade/LaterPicks";
 import { laterPickTakers } from "@/lib/trade/leaguePrice";
 import { loadShape } from "@/lib/trade/loadShape";
 import { tradePools } from "@/lib/trade/pools";
+import { readOffers } from "@/lib/trade/offers";
 import { tradesLastYear } from "@/lib/trade/desk";
 export const dynamic = "force-dynamic";
 export default async function TradePage() {
@@ -41,6 +42,8 @@ export default async function TradePage() {
     .filter((t) => t.rosterId !== rosterId)
     .slice(-3)
     .reverse();
+  // D274: not awaited, like the consensus; null when they cannot be read, never a rejection
+  const offers = readOffers({ leagueId: String(h.currentLeague.leagueId), rosterId });
   const shape = await loadShape(h);
   return (
     <div>
@@ -56,6 +59,7 @@ export default async function TradePage() {
           leagueId={h.currentLeague.leagueId}
           consensus={consensus}
           trades={tradesLastYear(h.transactions)}
+          offers={offers}
         />
       </Suspense>
       <List aria-label="Start from" className="mt-6">

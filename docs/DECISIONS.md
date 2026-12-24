@@ -10788,3 +10788,11 @@ Title odds play the odds page's own season, with its team levels and spreads, an
 ## D273. The board reads each finished week once (2026-12-24)
 
 Every cold start read up to eight finished weeks from Sleeper twice, the second time past every cache, to settle on one version of their scores. The board stopped using those scores (the official standings are the record, D158); all it takes from them is how many slots the opponent left empty. Read twice on 2026-12-24, six of nine finished weeks came back with different scores and none with different starters. So the second read is gone: up to eight fewer requests on a cold start, about 60 KB less to parse and check. `/lab/regret` still settles versions, because it does use the scores.
+
+## D274. An offer log on the trade page (2026-12-24)
+
+Sleeper shows only the trades that went through, so nobody can say how often an offer is refused (D269). The trade page now takes the missing half: under the message, "I sent this offer" keeps the deal on the desk, and each waiting offer has three answers, Accepted, Countered and Declined. Tapping a waiting offer puts it back on the desk. With each offer goes what it looked like when it was sent: the price each way and both lineups' points a week.
+
+No chance of acceptance is shown. That needs both answers in numbers, and one manager sends a handful of offers a month.
+
+Offers live in Neon (`TradeOffer`, created on first use), never in git. Every write needs the password's cookie and touches only the picked team's own rows. Anyone with the password can pick another team, so they could read that team's list. One small read per open of `/trade`, not waited for.

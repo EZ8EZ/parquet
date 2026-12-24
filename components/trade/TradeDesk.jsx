@@ -7,7 +7,7 @@
  * read from their side. `history.replaceState`, not `router.replace`: the page prices the whole league on
  * every render. The projection runs here, on the phone (lib/trade/shape.js), and never on the server.
  */
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check, Copy, Link2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui";
@@ -17,6 +17,7 @@ import { TeamAvatar } from "@/components/TeamAvatar";
 import { OpenInSleeper } from "@/components/OpenInSleeper";
 import { AssetPicker } from "./AssetPicker";
 import { Bets } from "./Bets";
+import { Offers } from "./Offers";
 import { PriceCard } from "./PriceCard";
 import { ShapeChart } from "./ShapeChart";
 import { cleanDeal, offerText, seasonLabels, seatDeal } from "@/lib/trade/desk";
@@ -97,7 +98,7 @@ function Message({ text, href }) {
   );
 }
 
-export function TradeDesk({ me, teams, players, picks, shape, season, leagueId, consensus, trades }) {
+export function TradeDesk({ me, teams, players, picks, shape, season, leagueId, consensus, trades, offers }) {
   const params = useSearchParams();
   const [opened] = useState(() => {
     const p = parseTradeParams(params);
@@ -153,8 +154,17 @@ export function TradeDesk({ me, teams, players, picks, shape, season, leagueId, 
     setDeal((d) => ({ ...d, ...Object.fromEntries(Object.values(LISTS[side]).map((k) => [k, d[k].filter((a) => a.id !== asset.id)])) }));
     setBuilt(true);
   };
+  const openDeal = (kept) => {
+    const find = (pool, list) => list.map((id) => pool.find((a) => a.id === id));
+    const found = { give: find(players, kept.give), get: find(players, kept.get), givePicks: find(picks, kept.givePicks), getPicks: find(picks, kept.getPicks) };
+    return Object.values(found).flat().every(Boolean) ? () => (setDeal(found), setBuilt(false), window.scrollTo({ top: 0 })) : null;
+  };
   const weekPoints = (id) => reader?.weekPoints(id) ?? null;
   const missing = [...deal.give, ...deal.get].find((p) => reader && reader.weekPoints(p.id) == null);
+  const price = (list) => Math.round(list.reduce((s, a) => s + a.value, 0));
+  const points = (side) => side?.now.points ?? null;
+  // D274: what "I sent this offer" records; only your own deal, with one team
+  const offer = both && yours && inDeal != null ? { deal, partnerId: inDeal, facts: { send: price(send), get: price(get), you: points(result?.you), them: points(result?.them) } } : null;
 
   return (
     <div className="space-y-3">
@@ -212,6 +222,9 @@ export function TradeDesk({ me, teams, players, picks, shape, season, leagueId, 
           <Bets deal={deal} built={built} />
         </>
       )}
+      <Suspense fallback={null}>
+        <Offers promise={offers} current={offer} nameOf={nameOf} openDeal={openDeal} />
+      </Suspense>
       {picker && (
         <AssetPicker
           title={picker === "give" ? "You send" : team ? `From ${team.name}` : "You get"}
