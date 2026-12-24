@@ -1,33 +1,25 @@
 import { Suspense } from "react";
 import { getLeagueHistory } from "@/lib/history";
-import { analyzeRoster, leagueValueRanking } from "@/lib/roster";
+import { leagueValueRanking } from "@/lib/roster";
 import { leagueTimelines } from "@/lib/metrics/duration";
 import { consensusForIds, loadConsensus } from "@/lib/rankings/consensus";
 import { Disclosure, List, ListRow, PageHeader, SectionHeader } from "@/components/ui";
 import { PostureTag } from "@/components/PostureTag";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { Onward } from "@/components/Onward";
-import { TradeBuilder } from "@/components/TradeBuilder";
+import { TradeDesk } from "@/components/trade/TradeDesk";
 import { TabIndex } from "@/components/TabIndex";
 import { LaterPicks } from "@/components/trade/LaterPicks";
 import { laterPickTakers } from "@/lib/trade/leaguePrice";
-import { PartnersRow, TradeJobs } from "@/components/trade/TradeHub";
+import { loadShape } from "@/lib/trade/loadShape";
+import { tradesLastYear } from "@/lib/trade/desk";
 export const dynamic = "force-dynamic";
 export default async function TradePage() {
   const h = await getLeagueHistory();
   const rosterId = h.me.rosterId;
-  const mine = rosterId != null ? analyzeRoster(h, rosterId) : null;
-  const myPlayers = (mine?.valued ?? []).map((v) => ({
-    id: v.playerId,
-    name: v.name,
-    team: v.team,
-    position: v.position,
-    age: v.age,
-    value: v.value,
-  }));
   const ranking = leagueValueRanking(h);
-  const others = ranking.filter((r) => r.rosterId !== rosterId);
-  const otherPlayers = others
+  // every rostered player and owned pick, dearest first; picks are priced by who owes them
+  const players = ranking
     .flatMap((r) =>
       r.valued.map((v) => ({
         id: v.playerId,
@@ -41,32 +33,26 @@ export default async function TradePage() {
       })),
     )
     .sort((a, b) => b.value - a.value);
-  // REAL owned picks, valued and labelled by who owes them - so the slot-aware
-  // pick model is actually reachable from the builder.
-  const toPickOption = (p, owner, ownerRosterId) => ({
-    id: `${p.season}-${p.round}-${p.originalRoster}`,
-    season: p.season,
-    round: p.round,
-    originalRosterId: p.originalRoster,
-    label: p.label,
-    value: p.value,
-    owner,
-    ownerRosterId,
-  });
-  const myPicks = (mine?.picks.picks ?? []).map((p) => toPickOption(p));
-  const otherPicks = others
+  const picks = ranking
     .flatMap((r) =>
-      r.picks.picks.map((p) =>
-        toPickOption(p, r.teamName ?? r.ownerName, r.rosterId),
-      ),
+      r.picks.picks.map((p) => ({
+        id: `${p.season}-${p.round}-${p.originalRoster}`,
+        season: p.season,
+        round: p.round,
+        originalRosterId: p.originalRoster,
+        label: p.label,
+        value: p.value,
+        owner: r.teamName ?? r.ownerName,
+        ownerRosterId: r.rosterId,
+      })),
     )
     .sort((a, b) => b.value - a.value);
-  // D241: the public consensus for every player in either pool. NOT awaited: the builder
-  // renders at once and each asset's consensus line streams in when the public rankings
+  // D241: the public consensus for every player in either pool. NOT awaited: the desk
+  // renders at once and the pooled share streams in when the public rankings
   // arrive (a day-cached read; at worst an 8-second timeout per source). The promise
-  // never rejects - a failure resolves to null and the lines say "unknown".
+  // never rejects - a failure resolves to null and the line is left out.
   const consensus = loadConsensus(h)
-    .then((c) => consensusForIds(c, [...myPlayers, ...otherPlayers].map((p) => p.id)))
+    .then((c) => consensusForIds(c, players.map((p) => p.id)))
     .catch(() => null);
   const partners = ranking
     .filter((r) => r.rosterId !== rosterId)
@@ -81,7 +67,7 @@ export default async function TradePage() {
       };
     });
   // D252: your round 2+ picks at this league's price, and who has collected the most of them.
-  const laterPicks = myPicks.filter((p) => p.round >= 2).sort((a, b) => b.value - a.value);
+  const laterPicks = picks.filter((p) => p.ownerRosterId === rosterId && p.round >= 2).sort((a, b) => b.value - a.value);
   const partnerById = new Map(partners.map((p) => [p.rosterId, p]));
   const takers = laterPickTakers(h, { except: rosterId })
     .filter((t) => partnerById.has(t.rosterId))
@@ -94,24 +80,31 @@ export default async function TradePage() {
     .filter((t) => t.rosterId !== rosterId)
     .slice(-3)
     .reverse();
+  const shape = await loadShape(h);
   return (
     <div>
-      <PageHeader kicker="Trade" title="What's the job?" />
-      <TradeJobs />
-      <PartnersRow partners={partners} />
-
-      <SectionHeader title="Check a deal" />
-      <div id="check" className="scroll-mt-4" />
+      <PageHeader kicker="Trade" title="Build a deal" />
       <Suspense fallback={null}>
-        <TradeBuilder
-          myPlayers={myPlayers}
-          otherPlayers={otherPlayers}
-          myPicks={myPicks}
-          otherPicks={otherPicks}
+        <TradeDesk
+          me={rosterId}
+          teams={partners}
+          players={players}
+          picks={picks}
+          shape={shape}
+          season={h.currentLeague.season}
           leagueId={h.currentLeague.leagueId}
           consensus={consensus}
+          trades={tradesLastYear(h.transactions)}
         />
       </Suspense>
+      <List aria-label="Start from" className="mt-6">
+        <li>
+          <ListRow href="/trade/finder" title="Find a deal" meta="Packages to start from" />
+        </li>
+        <li>
+          <ListRow href="/values" title="Look up a value" meta="Any player or pick" />
+        </li>
+      </List>
 
       <LaterPicks picks={laterPicks} takers={takers} />
 
@@ -154,7 +147,7 @@ export default async function TradePage() {
         </section>
       )}
 
-      <TabIndex tab="trade" title="More in Trade" exclude={["/trade/finder", "/values", "/managers"]} />
+      <TabIndex tab="trade" title="More in Trade" exclude={["/trade/finder", "/values"]} />
       <Onward from="/trade" />
     </div>
   );

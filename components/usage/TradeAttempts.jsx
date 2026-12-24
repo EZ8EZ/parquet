@@ -46,7 +46,7 @@ export function TradeAttempts({ summary, nameOf }) {
         Only visible here. The trade tool doesn&apos;t mention it.
       </p>
       {!attempts.length ? (
-        <p className="mt-3 text-note text-secondary">No packages priced yet. Each tap of Evaluate in the trade tool lands here.</p>
+        <p className="mt-3 text-note text-secondary">No packages priced yet. Any two-sided deal left standing for a few seconds on the trade page lands here.</p>
       ) : (
         <>
           <p className="mt-3 text-note text-ink">

@@ -59,6 +59,13 @@ jobs:
         working-directory: app
         run: node scripts/numbers/make-matchups.mjs "$RUNNER_TEMP/matchups.json"
 
+      # D269: what each player and pick is worth to a lineup, now and later, for the trade page
+      - name: Shape the trades
+        id: trade
+        continue-on-error: true
+        working-directory: app
+        run: node --import ./scripts/odds/next-loader.mjs scripts/trade/make-shape.mjs "$RUNNER_TEMP/trade.json"
+
       - name: Keep them on the data branch
         working-directory: app
         run: |
@@ -73,6 +80,7 @@ jobs:
           cp "$RUNNER_TEMP/numbers.json" numbers/latest.json
           cp "$RUNNER_TEMP/numbers.json" "numbers/history/$as_of.json"
           if [ -s "$RUNNER_TEMP/matchups.json" ]; then cp "$RUNNER_TEMP/matchups.json" numbers/matchups.json; fi
+          if [ -s "$RUNNER_TEMP/trade.json" ]; then cp "$RUNNER_TEMP/trade.json" numbers/trade.json; fi
           git add numbers
           if git diff --cached --quiet; then echo "numbers unchanged"; exit 0; fi
           git commit -q -m "Numbers $as_of [skip ci]"
