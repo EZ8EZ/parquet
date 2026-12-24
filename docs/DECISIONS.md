@@ -10648,3 +10648,19 @@ Both seen on the live board while checking D257.
 **The what-if button is gone.** Any player in the matchup box opens the same panel, and every other slot is one more tap.
 
 **Two History numbers were wrong.** The call record graded unfinished weeks, counted a score again when its deadline moved, and could compare a score with its own game: 19 of 22 for team 6, not 27 of 41. The season replay summed Sleeper's mid-week copies for weeks 4 and 5, which have only a joint official total: the rule is 8.0 ahead for team 6, not 60.0. `officialSpans` now grades official totals only, a joint total as one span.
+
+## D264. Week is seven slots by the nights left; a bench move is a row like any call (2026-12-24)
+
+**Why (owner).** The same treatment for Week and Up next: a row that settles the easy case, one tap for the rest.
+
+**The question Week answers.** For each slot, what chances are left, on which nights, and is one of them on the bench? Up next answers "this score, now" and the matchup box answers "am I winning", so Week repeats neither.
+
+**The table (`weekPlan.js`, `WeekPlan.jsx`).** Slots in lineup order, the score each holds, then only the nights left. A cell is the opponent and the score worth locking at that night, or "last" when whatever he posts stands. Under each day: how many of the team can still play, leaving out locked slots and anyone listed out for that game. The bench opens in place.
+
+**One bench name per slot, at most.** Shown when he adds 3 or more over the player in it, is not out, and is not already used elsewhere. The 3 is a guess, not a measurement (`SUB_MIN_GAIN`).
+
+**An Out listing covers his next game only.** The old counts included players listed out, so one team read 13 players for 7 slots on a night when 7 could play.
+
+**Cut.** Three tiles, past nights, the legend, the second roster list with its ten-game bars (each on its own scale, so not comparable) and past averages against each opponent, which sat beside upcoming games and read as forecasts. All of it is still in the player's panel. The tab went from about 2,500px to 500px tall.
+
+**Bench moves.** "Then start X at SG from Fri 12:00 PM in place of Y's 12.0 (the slot is worth 25.4 after it)" is now a call row: Start at SG, in place of whom or on what condition, the slot's worth after, and the score there now.
