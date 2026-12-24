@@ -10664,3 +10664,15 @@ Both seen on the live board while checking D257.
 **Cut.** Three tiles, past nights, the legend, the second roster list with its ten-game bars (each on its own scale, so not comparable) and past averages against each opponent, which sat beside upcoming games and read as forecasts. All of it is still in the player's panel. The tab went from about 2,500px to 500px tall.
 
 **Bench moves.** "Then start X at SG from Fri 12:00 PM in place of Y's 12.0 (the slot is worth 25.4 after it)" is now a call row: Start at SG, in place of whom or on what condition, the slot's worth after, and the score there now.
+
+## D265. A slot's score comes from the share of time Sleeper served it, not from three reads (2026-12-24)
+
+**What went wrong.** The board showed different banked scores from one load to the next (a slot at 27.0 locked, then 26.0). In week 10 Sleeper's matchups endpoint answered 19 of 98 slots with two different scores, close to evenly, changing from read to read. The vote over three reads (D168) was built when about 7% of reads were stray; at 50/50 it is a coin flip. The held-lock rule (D192) needed an unbroken run of one score, and by week 9 runs rarely formed.
+
+**What the copies show.** The job keeps a copy whenever the feed changes, about every ten minutes. Three hours after a player's next game tips, an open slot has moved to the new score on nearly every read. A locked one goes on serving the locked score on a large share of reads. So the signal is the share of time, not any single read.
+
+**The rule (`stints.js`).** The job tallies the minutes each score was served, in three-hour blocks (`served`, about the size of the runs it replaces). After an hour of settled time, a score still served for 30% or more after the player's next game is read as locked (`heldLock`). Otherwise the slot takes his latest game's score (`settledScore`), whichever read this request drew.
+
+**Measured, weeks 7 to 9, 42 team-weeks against official totals.** With no games on, slots that changed from one hour to the next: 48 of 1,173 before, 2 after. Team totals exactly right: 9 before, 15 after. Average miss: 11.6 points before, 7.5 after. The 30% was picked on these same weeks; 20% to 35% scored about the same, so expect a little worse on new weeks.
+
+**Limits.** This is an inference, right for an estimated 6 slots in 7 (from how many slots must be wrong to miss a team total this often), so the slot says "Probably locked", and the owner's own mark or a reported lock still wins. For about three hours after a tip, before the feed settles, the board still relies on the three reads. Finished weeks use official totals and are unaffected.
