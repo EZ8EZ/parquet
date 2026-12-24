@@ -10615,3 +10615,22 @@ Both seen on the live board while checking D257.
 **The manager can settle it.** Tap a player, say which game was locked. The server accepts only a score that fits the official total, and one answer often settles other slots. Stored with the board's shared reports, on the same open trust (D195): any visitor can report for any team, and anyone viewing that team can take it back.
 
 **Left out.** Letters; a share image (hosting cost, D254). The address stays `/report-card` so old links work.
+
+## D262. One sheet per call: the hold is drawn, the tabs are gone (2026-12-23)
+
+**Why (owner).** The Call, Form and Week tabs, "the charts and this kind of data that I'm going to look at when I'm making decisions. You decide if it has to take its current form or not"; then make the rest of Lock or Hold work with it.
+
+**What was wrong.** One call was told three times (the closed card, the open card, the sheet) and split over three tabs, with six different percentages for "could he beat it" and no picture of the actual choice: this score, or what holding turns into.
+
+**The sheet, in one scroll.** The call and what would flip it. The score now against what holding is worth. The hold drawn on one axis: each game left with the score worth locking it at, then 20 equally likely ways it ends, filled above your score and hollow below. The odds in words that match the dots. Then closed rows that already say their answer: win chance, last 15, who else fits the slot, past games. "Open Sleeper" and "I locked 29.5" stay at the bottom.
+
+**The page.** Calls are rows; a tap opens the sheet; faces there switch between calls in the page's own order. The next one due stays pinned with its countdown. This gives up D257's fold-open cards, which worked before the page finished loading; the rows still show the call and both numbers without it.
+
+**The numbers.**
+- The 20 endings come from the same lock rule as "if held" and average to it, with or without an opponent. A teammate who takes the slot is named and counted.
+- Endings equal to the score, and weeks where nobody plays, are counted apart.
+- Odds are said roughly on purpose. Replayed, a 30 to 40% chance came in 28% of the time (n=12,511).
+
+**Dropped.** Next-game plot, minutes chart, boom or bust, chance-to-play rings, trend banner, the bars for who could beat it. None changed a call the sheet does not already show.
+
+**Loading.** The decision ships with the page; the evidence loads when the sheet opens, and only for the player a swipe settles on (D254).

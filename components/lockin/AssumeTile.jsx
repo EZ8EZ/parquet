@@ -4,9 +4,23 @@ import { Check, ChevronRight, Lock, RotateCcw } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { parseTypedScore, withAssume } from "@/lib/lockin/assumeView";
-import { useDeck } from "./PlayerDeck";
+import { useDeck, useDeckClose } from "./PlayerDeck";
 import { shareMark, useAssumeNav } from "./assumeNav";
 import { useScenarios } from "./Scenarios";
+
+/** Closing a sheet pops the history entry it pushed (Sheet.jsx): act only once that lands, or the back would undo it. */
+function afterSheetCloses(close, act) {
+  let done = false;
+  const fire = () => {
+    if (done) return;
+    done = true;
+    window.removeEventListener("popstate", fire);
+    act();
+  };
+  window.addEventListener("popstate", fire);
+  setTimeout(fire, 400);
+  close();
+}
 
 /**
  * A slot tile that opens the what-if choice: "Treat as locked at 33.0" / "Treat as
@@ -18,8 +32,6 @@ export function AssumeTile({ tile, hint, children, className, detailsId = null }
   const [open, setOpen] = useState(false);
   const { go, pending, list } = useAssumeNav();
   const openDeck = useDeck();
-  // Closing the sheet pops the history entry it pushed (Sheet.jsx); navigate only after
-  // that pop lands, or the back would undo the new ?assume=.
   const [typed, setTyped] = useState(tile.typedScore != null ? String(tile.typedScore) : "");
   const typedScore = parseTypedScore(typed);
   const choose = (state, score = null) => {
@@ -28,15 +40,7 @@ export function AssumeTile({ tile, hint, children, className, detailsId = null }
     const next = withAssume(base, tile.side, tile.index, state, score, tile.side === "mine" && score == null);
     const find = (xs) => (xs || []).find((a) => a.side === tile.side && a.slot === tile.index) ?? null;
     shareMark(tile.side, tile.index, find(base), find(next), tile.side === "mine" && !!tile.reported);
-    let done = false;
-    const fire = () => {
-      if (done) return;
-      done = true;
-      go(next);
-    };
-    window.addEventListener("popstate", fire, { once: true });
-    setTimeout(fire, 400);
-    setOpen(false);
+    afterSheetCloses(() => setOpen(false), () => go(next));
   };
   return (
     <Sheet
@@ -178,7 +182,7 @@ export function ResetAssume({ className, keep = [] }) {
 }
 
 /**
- * "I already locked him at 26.0": one tap on a call whose slot's lock state is unknown marks it
+ * "I locked 26.0": one tap on a call whose slot's lock state is unknown marks it
  * locked (the same mark as the slot tile's sheet, kept until changed, D141), and every number
  * on the page follows. Sleeper's API does not show locks (D168), so this is how the viewer says
  * what they did. `applied`: every mark the viewer has set (keptAssume, D177), so a tap keeps
@@ -187,27 +191,31 @@ export function ResetAssume({ className, keep = [] }) {
 export function AlreadyLocked({ slotIndex, score, name = null, applied = null, className }) {
   const { go, pending, list } = useAssumeNav();
   const scenarios = useScenarios();
+  const closeSheet = useDeckClose();
   if (slotIndex == null || !(score > 0)) return null;
   const at = (Math.round(score * 10) / 10).toFixed(1);
-  const label = `I already locked ${name ? name.split(" ")[0] : "him"} at ${at}`;
   return (
     <button
       type="button"
       onClick={() => {
         const before = applied ?? list;
         shareMark("mine", slotIndex, null, { side: "mine", slot: slotIndex, state: "locked", said: true });
-        go(withAssume(before, "mine", slotIndex, "locked", null, true));
-        scenarios?.offerUndo({ text: `${name ?? "Score"} locked at ${at}`, slotIndex, before });
+        const mark = () => {
+          go(withAssume(before, "mine", slotIndex, "locked", null, true));
+          scenarios?.offerUndo({ text: `${name ?? "Score"} locked at ${at}`, slotIndex, before });
+        };
+        if (closeSheet) afterSheetCloses(closeSheet, mark);
+        else mark();
       }}
       disabled={pending}
       data-already-locked
       className={cn(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink shadow-[var(--shadow-pop)] transition-[background-color,transform] duration-300 select-none hover:bg-border-strong active:scale-[0.98] active:duration-0 disabled:opacity-60 motion-reduce:active:scale-100",
+        "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-elevated px-3.5 text-note font-semibold text-ink shadow-[var(--shadow-pop)] transition-[background-color,transform] duration-300 select-none hover:bg-border-strong active:scale-[0.98] active:duration-0 disabled:opacity-60 motion-reduce:active:scale-100",
         className,
       )}
     >
       <Lock size={15} aria-hidden="true" className={cn("shrink-0 text-accent-text", pending && "stamp")} />
-      {pending ? `Locked at ${at}` : label}
+      {pending ? `Locked at ${at}` : <span>I locked <span className="figure">{at}</span></span>}
     </button>
   );
 }

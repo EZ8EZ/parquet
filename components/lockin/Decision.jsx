@@ -1,9 +1,7 @@
 import { AlertTriangle, Hourglass, Lock } from "lucide-react";
 import { Chip } from "@/components/ui";
-import { SLOT_STATES, decisionNumbers, fmt, gamesLeftText, leanView, pct, remainingGames, slotStateKey } from "@/lib/lockin/view";
+import { SLOT_STATES, fmt, leanView, slotStateKey } from "@/lib/lockin/view";
 import { Opp } from "./Opp";
-import { DEFAULT_TZ, decideBy } from "@/lib/lockin/time";
-import { heldNote } from "@/lib/lockin/matchupView";
 import { StateIcon } from "./StateIcon";
 
 export function slotKeyOf(card) {
@@ -27,7 +25,7 @@ export function LeanChip({ lean, hideConditional = false, short = false, size = 
       <Chip tone={v.value === "lock" ? "accent" : "info"} icon={v.value === "lock" ? Lock : Hourglass} size={size}>
         {/* D198: the call word reads as the how-to guide's stamp (bold caps); the words, and so the name, stay the same */}
         <span>
-          {quiet && prefix && <span aria-hidden="true" className="font-medium">Wait, then </span>}
+          {quiet && prefix && <span aria-hidden="true" className="font-medium">Wait → </span>}
           <span className={quiet ? "sr-only" : undefined}>{prefix ? `${prefix} model leans` : short ? "Model:" : "Model leans"} </span>
           <span className="font-bold uppercase tracking-wide">{v.value}</span> <span className="whitespace-nowrap font-medium opacity-90">· {v.confidence}</span>
         </span>
@@ -56,75 +54,18 @@ function Tile({ label, value, sub }) {
   );
 }
 
-function Pair({ label, value, sub }) {
-  return (
-    <div className="min-w-0">
-      <p className="text-meta text-secondary">{label}</p>
-      <p className="figure text-lede font-bold text-ink">{value}</p>
-      {sub && <p className="text-meta text-muted">{sub}</p>}
-    </div>
-  );
-}
-
-/**
- * The decision's figures: score on the table and expected-if-held side by side at
- * display size, then the chance a later game beats it (if he plays) and the next-game
- * range. Without a lock-or-hold decision: the banked score and its state only.
- */
+/** His slot and what is left, for a player with no call to make (a call's figures are in CallTop). */
 export function DecisionFigures({ card }) {
-  const n = decisionNumbers(card);
   const key = slotKeyOf(card);
   const state = key ? (
     <span className="inline-flex items-center gap-1">
       <StateIcon state={key} /> {SLOT_STATES[key].label}
     </span>
   ) : null;
-  if (!n) {
-    return (
-      <div className="grid grid-cols-2 gap-2">
-        <Tile label={card.role === "bench" ? "Bench" : "In his slot"} value={card.banked == null || key === "yet" ? "—" : fmt(card.banked)} sub={state} />
-        <Tile label="Games left" value={card.gamesLeft} sub={card.nextGame ? <>next {card.nextGame.day} <Opp team={card.nextGame.opponent} away={card.nextGame.away} /></> : "none this week"} />
-      </div>
-    );
-  }
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
-        <Tile label="On the table" value={fmt(n.x)} sub={state} />
-        <Tile label="Expected if held" value={fmt(n.held)} sub={heldNote(card) ? `(${heldNote(card)})` : n.listedOut ? "listed out next game" : `${n.k} ${n.k === 1 ? "game" : "games"} left`} />
-      </div>
-      <div className="grid grid-cols-2 gap-3 px-1">
-        <Pair label="Later game beats it" value={pct(n.pIfPlays)} sub="if he plays" />
-        <Pair label="Next game, 8 in 10" value={n.range ? `${fmt(n.range.p10)}-${fmt(n.range.p90)}` : "unknown"} sub={`n=${n.n} games`} />
-      </div>
+    <div className="grid grid-cols-2 gap-2">
+      <Tile label={card.role === "bench" ? "Bench" : "In his slot"} value={card.banked == null || key === "yet" ? "—" : fmt(card.banked)} sub={state} />
+      <Tile label="Games left" value={card.gamesLeft} sub={card.nextGame ? <>next {card.nextGame.day} <Opp team={card.nextGame.opponent} away={card.nextGame.away} /></> : "none this week"} />
     </div>
-  );
-}
-
-/** "1 game left: Sun vs SAC · decide before his next game tonight." */
-export function WhenLine({ card, tipAt = null, tz = DEFAULT_TZ, nowMs = null }) {
-  const left = remainingGames(card);
-  // the move is asked for by the decide-by time (DECIDE_BUFFER_MIN before the tip), tip kept visible
-  const db = tipAt ? decideBy(tipAt, tz, { nowMs }) : null;
-  const decide = db ? (db.passed ? `Decide now (tips ${db.tipText})` : `Decide by ${db.byText} (tips ${db.tipText})`) : null;
-  return (
-    <p className="text-note text-muted">
-      {left.length ? (
-        <>
-          {left.length} {left.length === 1 ? "game" : "games"} left:{" "}
-          {left.map((g, i) => (
-            <span key={g.date}>
-              {i > 0 ? ", " : ""}
-              {g.day} <Opp team={g.opponent} away={g.away} />
-            </span>
-          ))}
-        </>
-      ) : (
-        gamesLeftText(card)
-      )}
-      {/* One deadline per player: with the engine's own deadline (shown by the model's
-          call above), the older "Decide before his next game" sentence is left out. */}
-      {card.decision.kind === "lock_or_hold" && card.decision.deadlineText && !(card.decision.deadline && card.decision.action) ? (decide ? `. ${decide}.` : `. Decide ${card.decision.deadlineText}.`) : "."}
-    </p>
   );
 }

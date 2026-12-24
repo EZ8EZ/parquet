@@ -1,46 +1,54 @@
 "use client";
-import { createContext, startTransition, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, startTransition, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
 import { useSwipe } from "@/components/ui/useSwipe";
 import { track } from "@/lib/usage/track";
+import { CallRail } from "./CallRail";
 
 /**
- * One controlled Sheet for every player on the board, with previous / next in its
- * footer so a manager can compare players without closing it. Triggers anywhere on
- * the board open it through context (DeckTrigger). A panel's body is rendered on the server
+ * One controlled Sheet for every player on the board. A player with a call (D262) brings his decision
+ * with the page (`panel.top`), a footer to act on it (`panel.footer`), and `rail` under the title to
+ * move between calls; everyone else gets previous / next in the footer. Triggers anywhere on
+ * the board open it through context (DeckTrigger). The rest of a panel's body is rendered on the server
  * when it is first opened (`load`, D254) and kept until the board changes (`stamp`); a newer
  * board's body replaces it in place. Only the open one is mounted. Focus returns to the trigger on close
  * (native modal <dialog>). On a phone, swiping the panel sideways pages too (D236).
  */
 const Deck = createContext(null);
+const Close = createContext(null);
 
-export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = null, ask = null, children }) {
+export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = null, ask = null, rail = null, children }) {
   const order = panels.map((p) => p.id);
   const [idx, setIdx] = useState(() => (initialOpen ? order.indexOf(initialOpen) : -1));
   const [isOpen, setOpen] = useState(() => idx >= 0);
+  // D236: swipe left for the next player, right for the previous; the panel slides in from that side
+  const [dir, setDir] = useState(null);
 
   const open = (id) => {
     const i = order.indexOf(id);
     if (i < 0) return;
+    setDir(null);
     setIdx(i);
     setOpen(true);
     track("deck_open");
   };
 
   const p = idx >= 0 ? panels[idx] : null;
-  const { body, failed, retry } = usePanelBody({ panel: isOpen ? p : null, stamp, load, ask });
+  const { body, failed, retry } = usePanelBody({ panel: isOpen ? p : null, stamp, load, ask, wait: dir ? 220 : 0 });
   const prev = idx > 0 ? panels[idx - 1] : null;
   const next = idx >= 0 && idx < panels.length - 1 ? panels[idx + 1] : null;
-  // D236: swipe left for the next player, right for the previous; the panel slides in from that side
-  const [dir, setDir] = useState(null);
-  const go = (d) => {
-    const to = d === "next" ? next : prev;
-    if (!to) return;
-    setDir(d);
-    setIdx(idx + (d === "next" ? 1 : -1));
+  const bodyRef = useRef(null);
+  const show = (i) => {
+    if (i < 0 || i === idx || !panels[i]) return;
+    // a new player starts at his call, not wherever the last one was scrolled to
+    bodyRef.current?.closest('[role="region"]')?.scrollTo?.(0, 0);
+    setDir(i > idx ? "next" : "prev");
+    setIdx(i);
   };
+  const go = (d) => show(idx + (d === "next" ? 1 : -1));
+  const isCall = !!p?.top;
   const swipe = useSwipe({ onLeft: () => go("next"), onRight: () => go("prev") });
   return (
     <Deck.Provider value={open}>
@@ -51,8 +59,11 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
         title={p?.title}
         leading={p?.leading}
         subtitle={p?.subtitle}
+        bar={isCall && rail?.length > 1 ? <CallRail items={rail} current={p.id} onPick={(id) => show(order.indexOf(id))} /> : null}
         footer={
-          p && panels.length > 1 ? (
+          isCall ? (
+            <Close.Provider value={() => setOpen(false)}>{p.footer}</Close.Provider>
+          ) : p && panels.length > 1 ? (
             <nav aria-label="Other players" className="grid w-full grid-cols-2 gap-2">
               <PageButton panel={prev} dir="prev" onGo={() => go("prev")} />
               <PageButton panel={next} dir="next" onGo={() => go("next")} />
@@ -60,7 +71,8 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
           ) : null
         }
       >
-        <div key={p?.id} {...swipe} data-deck-panel className={dir === "next" ? "slide-from-right" : dir === "prev" ? "slide-from-left" : undefined}>
+        <div key={p?.id} ref={bodyRef} {...swipe} data-deck-panel className={dir === "next" ? "slide-from-right" : dir === "prev" ? "slide-from-left" : undefined}>
+          {p?.top}
           {body ??
             (failed ? (
               <div role="alert" className="py-8 text-center text-note text-secondary">
@@ -72,7 +84,7 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
             ) : (
               <div role="status" className="space-y-3 pt-4" data-panel-loading>
                 <span className="sr-only">Loading</span>
-                {["h-24", "h-40", "h-32"].map((k) => (
+                {(isCall ? ["h-11", "h-11 opacity-60", "h-11 opacity-30"] : ["h-24", "h-40", "h-32"]).map((k) => (
                   <div key={k} aria-hidden="true" className={cn("animate-pulse rounded-card bg-surface-2 motion-reduce:animate-none", k)} />
                 ))}
               </div>
@@ -84,7 +96,7 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
 }
 
 /** The open panel's body: what came with the page, else fetched once per player and board. */
-function usePanelBody({ panel, stamp, load, ask }) {
+function usePanelBody({ panel, stamp, load, ask, wait }) {
   const [got, setGot] = useState({}); // player id -> { stamp, body } | { stamp, failed }
   const [tries, setTries] = useState(0);
   const id = panel?.id ?? null;
@@ -100,14 +112,18 @@ function usePanelBody({ panel, stamp, load, ask }) {
     // a transition: the body arrives as server-rendered React and suspends once, and a plain update
     // would hide the whole page behind the route's loading screen while it does (production only)
     const keep = (r) => live && startTransition(() => setGot((g) => ({ ...g, [id]: r })));
-    load({ playerId: id, rosterId, assume, replay, methodHref }).then(
-      (body) => keep(body ? { stamp, body } : { stamp, failed: true }),
-      () => keep({ stamp, failed: true }),
-    );
+    // paging: ask only for the player it settles on, never for the ones passed over
+    const t = setTimeout(() => {
+      load({ playerId: id, rosterId, assume, replay, methodHref }).then(
+        (body) => keep(body ? { stamp, body } : { stamp, failed: true }),
+        () => keep({ stamp, failed: true }),
+      );
+    }, wait);
     return () => {
       live = false;
+      clearTimeout(t);
     };
-  }, [id, own, have, load, stamp, rosterId, assume, replay, methodHref, tries]);
+  }, [id, own, have, load, stamp, rosterId, assume, replay, methodHref, tries, wait]);
   const retry = useCallback(() => {
     setGot((g) => ({ ...g, [id]: undefined }));
     setTries((n) => n + 1);
@@ -121,10 +137,7 @@ function PageButton({ panel, dir, onGo }) {
   return (
     <button
       type="button"
-      onClick={(e) => {
-        e.currentTarget.closest("dialog")?.querySelector('[role="region"]')?.scrollTo?.(0, 0);
-        onGo();
-      }}
+      onClick={onGo}
       className={cn(
         "flex min-h-11 min-w-0 items-center gap-1 rounded-full bg-surface-2 px-3.5 text-note font-semibold text-ink transition-colors hover:bg-elevated",
         dir === "next" && "justify-end text-right",
@@ -139,6 +152,9 @@ function PageButton({ panel, dir, onGo }) {
     </button>
   );
 }
+
+/** Closes the open sheet, for a footer that acts on the call (null outside one). */
+export const useDeckClose = () => useContext(Close);
 
 /** The deck's opener, for client components that open a player from elsewhere (null outside a deck). */
 export function useDeck() {

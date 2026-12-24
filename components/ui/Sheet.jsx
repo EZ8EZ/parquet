@@ -17,7 +17,7 @@ import { cn } from "@/lib/ui";
  * trigger. Backdrop tap and the close button also dismiss. Children mount on first
  * open, so a list of sheets costs no DOM until used. Motion: globals.css `.sheet`.
  * `footer` (alias `actions`) pins a row of buttons under the scrolling body;
- * `leading` puts an avatar beside the title.
+ * `leading` puts an avatar beside the title; `bar` pins a strip under it.
  *
  * Open state: uncontrolled by default (the trigger opens it). `defaultOpen` opens it
  * on mount, e.g. for a deep link such as /values?focus=<id>. `open` + `onOpenChange`
@@ -33,6 +33,7 @@ export function Sheet({
   title,
   subtitle,
   leading,
+  bar,
   children,
   footer,
   actions,
@@ -130,6 +131,7 @@ export function Sheet({
             <X size={18} aria-hidden="true" />
           </button>
         </div>
+        {bar && opened && <div className="shrink-0">{bar}</div>}
         {/* A focusable, labelled scroll region: keyboard users can scroll it even when the
             content has nothing focusable (axe scrollable-region-focusable). */}
         <div

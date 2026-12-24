@@ -71,6 +71,7 @@ export default async function LockInPage({ searchParams }) {
         open={one(sp.open)}
         tab={one(sp.tab)}
         fullHref={fullHref}
+        sleeperHref={sleeperHref}
         replay={replay}
         methodOpen={one(sp.method) === "open"}
         me={teamIdentity(h, rosterId)}

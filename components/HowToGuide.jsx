@@ -74,7 +74,7 @@ function Practice({ choice, onChoose }) {
   );
 }
 
-/** Two controls in order: Sleeper's lock, then the call card's "I already locked". */
+/** Two controls in order: Sleeper's lock, then "I locked" in his sheet. */
 function LockTwice() {
   return (
     <ol className="space-y-2">
@@ -91,7 +91,7 @@ function LockTwice() {
         <span className="text-note font-semibold text-ink">Here</span>
         <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-elevated px-3 py-1.5 text-note font-semibold text-ink shadow-[var(--shadow-pop)]">
           <Lock size={13} aria-hidden="true" className="text-accent-text" />
-          I already locked Cal
+          I locked 35.0
         </span>
       </li>
     </ol>
@@ -101,8 +101,8 @@ function LockTwice() {
 /** Each control as the board draws it, beside the few words that say what it does. */
 function Key() {
   const rows = [
-    ["rail", <span key="rail" className="relative flex size-10 items-center justify-center rounded-full bg-surface text-micro font-semibold text-secondary ring-2 ring-accent">CR<span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full bg-surface"><Lock size={11} className="text-accent-text" /></span></span>, "Tap a face to jump to his call"],
-    ["fold", <ChevronDown key="fold" size={22} className="text-secondary" />, "Tap a call for the reasons"],
+    ["rail", <span key="rail" className="relative flex size-10 items-center justify-center rounded-full bg-surface text-micro font-semibold text-secondary ring-2 ring-accent">CR<span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full bg-surface"><Lock size={11} className="text-accent-text" /></span></span>, "Tap a face to switch calls"],
+    ["fold", <ChevronDown key="fold" size={22} className="text-secondary" />, "Tap a call for the numbers"],
     ["whatif", <span key="whatif" className="inline-flex items-center gap-1.5 rounded-full bg-accent-wash px-2.5 py-1.5 text-micro font-semibold text-accent-text ring-1 ring-inset ring-accent-edge"><SlidersHorizontal size={13} />What if</span>, "Try a lock before you make it"],
     ["banked", <span key="banked" className="text-micro text-secondary"><span className="figure text-note font-bold text-ink">68.0</span> banked</span>, "Points already safe"],
     ["menu", <span key="menu" className="inline-flex items-center gap-1 rounded-full bg-surface py-1 pl-1 pr-2"><span className="size-6 rounded-full bg-accent" /><ChevronDown size={14} className="text-secondary" /></span>, "Film Room, recap, switch team"],

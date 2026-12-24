@@ -32,7 +32,6 @@ export function LastFifteenStrip({ g, name }) {
           {g.dots.map((p) => (
             <rect
               key={p.i}
-              className="bar-grow-y"
               x={p.barX}
               y={p.barY}
               width={p.barW}

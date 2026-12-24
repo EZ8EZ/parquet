@@ -6,5 +6,5 @@ export function panelContent(desk, playerId, methodHref) {
   const card = (desk?.cards || []).find((c) => c.playerId === playerId);
   if (!card) return null;
   const tipAt = (desk.tonight?.players || []).find((p) => p.playerId === playerId)?.tip ?? null;
-  return <PlayerPanel card={card} today={desk.today} record={desk.leanRecord} methodHref={methodHref} winProb={desk.winProb ?? null} tz={displayTz(desk)} nowMs={Date.parse(desk.generatedAt)} tipAt={tipAt} />;
+  return <PlayerPanel card={card} today={desk.today} record={desk.leanRecord} methodHref={methodHref} tz={displayTz(desk)} nowMs={Date.parse(desk.generatedAt)} tipAt={tipAt} />;
 }
