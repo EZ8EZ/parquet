@@ -10692,3 +10692,15 @@ Both seen on the live board while checking D257.
 **Weeks that went missing.** Reads stopped at eight weeks, so from week 13 the season total would have begun to lose its first weeks. All finished weeks are read now. A week was also dropped when one of its starters had since been traded or moved to IR, because his log was never loaded: roster 10 showed no finished week at all. Those logs are loaded too, one or two players a team, from the same cache.
 
 **Limit.** The rule keeps the week's final starters throughout, so a mid-week swap counts for or against the manager.
+
+## D267. The panel's charts are a row a stat, and its top is the move, then the week (2026-12-24)
+
+**The complaint.** "So hard to read and not intuitive", about the Stats and Minutes charts, and then the tiles above them.
+
+**Stats.** Five stacked colours let only the bottom one be compared from game to game. Each stat now has its own row, floor and dashed average, in real counts and not league points, with the score as the first row. One game is one band down every row, its numbers at the right; tap or drag. A bar is violet above his own average, turnovers never. A sentence says what his five best games had more of (ten games at least).
+
+**Minutes.** Minutes, score, and score per minute, so a short night and a cold one look different. Nights five or more minutes under his average are named, with the margin when it was a blowout.
+
+**The chosen game is said above the bars.** It sat below them, off the screen, so a tap seemed to do nothing. The fifteen small defence ranks under the bars are gone: each game's is in that line, and the split against bottom-ten defences is still a sentence.
+
+**The top.** A bench player's panel opened with a large dash, then listed his games twice with a key. It now opens with the move, then one tile a game: his score, or the crest of who he still faces. The game in the slot is ringed.

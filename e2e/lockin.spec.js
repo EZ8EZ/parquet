@@ -92,8 +92,15 @@ test.describe("lock-or-hold board", () => {
     await last.locator("summary").click();
     // D263: the same games as the stats behind them and as minutes
     for (const view of ["Stats", "Minutes", "Score"]) {
-      await last.getByText(view, { exact: true }).click();
+      await last.locator("label").getByText(view, { exact: true }).click();
       await expect(last.getByRole("radio", { name: view })).toBeChecked();
+      if (view === "Score") continue;
+      // D267: a row a stat; choosing a game moves the readout and every row's number with it
+      await expect(last.locator("[data-game-rows]")).toContainText(view === "Stats" ? "Rebounds" : "Per minute");
+      const before = await last.locator("[data-strip-readout]").innerText();
+      await last.locator("[data-game-rows] button").first().click();
+      await expect(last.locator("[data-strip-readout]")).not.toHaveText(before);
+      await last.locator("[data-game-rows] button").last().click();
     }
     await expect(last.locator("[data-strip-readout]")).toContainText(/\d+ pts · \d+ reb/);
     await expect(sheet.locator("[data-games-ahead] li").first()).toContainText(/(vs|at) [A-Z]{3}/);

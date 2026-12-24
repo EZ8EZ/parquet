@@ -1,8 +1,6 @@
 import { AlertTriangle, Hourglass, Lock } from "lucide-react";
 import { Chip } from "@/components/ui";
-import { SLOT_STATES, fmt, leanView, slotStateKey } from "@/lib/lockin/view";
-import { Opp } from "./Opp";
-import { StateIcon } from "./StateIcon";
+import { leanView, slotStateKey } from "@/lib/lockin/view";
 
 export function slotKeyOf(card) {
   if (!card.lockState) return null;
@@ -42,30 +40,4 @@ export function Hazards({ card }) {
       <span>{h.text}</span>
     </p>
   ));
-}
-
-function Tile({ label, value, sub }) {
-  return (
-    <div className="min-w-0 rounded-control bg-surface-2 p-3">
-      <p className="text-meta font-medium text-secondary">{label}</p>
-      <p className="mt-1 figure text-display font-bold tracking-tight text-ink">{value}</p>
-      {sub && <div className="mt-0.5 text-meta text-muted">{sub}</div>}
-    </div>
-  );
-}
-
-/** His slot and what is left, for a player with no call to make (a call's figures are in CallTop). */
-export function DecisionFigures({ card }) {
-  const key = slotKeyOf(card);
-  const state = key ? (
-    <span className="inline-flex items-center gap-1">
-      <StateIcon state={key} /> {SLOT_STATES[key].label}
-    </span>
-  ) : null;
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      <Tile label={card.role === "bench" ? "Bench" : "In his slot"} value={card.banked == null || key === "yet" ? "—" : fmt(card.banked)} sub={state} />
-      <Tile label="Games left" value={card.gamesLeft} sub={card.nextGame ? <>next {card.nextGame.day} <Opp team={card.nextGame.opponent} away={card.nextGame.away} /></> : "none this week"} />
-    </div>
-  );
 }

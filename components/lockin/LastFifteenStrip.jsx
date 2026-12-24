@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import { Segmented } from "@/components/ui/Segmented";
-import { CHART_ACCENT, CHART_FAINT, CHART_FIELD, CHART_GRID, CHART_INK, CHART_MARK, CHART_NEUTRAL } from "@/lib/chart-colors";
+import { CHART_ACCENT, CHART_FAINT, CHART_GRID, CHART_INK, CHART_NEUTRAL } from "@/lib/chart-colors";
 import { cn } from "@/lib/ui";
 import { fmt } from "@/lib/lockin/view";
+import { GameRows } from "./GameRows";
 import { AnnotationKey, AnnotationMark } from "./StateIcon";
 
 const pctX = (v, W) => `${(v / W) * 100}%`;
@@ -13,7 +14,6 @@ function defaultIndex(g) {
   return g.now ? g.now.i : g.dots.length - 1;
 }
 
-const MADE_FILL = { scoring: CHART_ACCENT, rebounds: CHART_MARK, assists: CHART_FIELD, defence: CHART_INK, bonus: CHART_NEUTRAL };
 const MODES = [
   { value: "score", label: "Score" },
   { value: "stats", label: "Stats" },
@@ -26,42 +26,16 @@ const Key = ({ fill }) => (
   </svg>
 );
 
-/**
- * Last-15 bars (D230, D263). The same fifteen games three ways: the score, what it was made of, and
- * his minutes, with each opponent's defence rank under its bar. `g` is stripChart() output. A bar in the accent beat the reference
- * line (the score on the table, else his last-15 average); the last five sit on a shaded
- * strip. Tap or focus a bar for that game's line, with anything notable about it.
- */
-export function LastFifteenStrip({ g, name }) {
-  const [sel, setSel] = useState(() => defaultIndex(g));
-  const [mode, setMode] = useState("score");
-  const hasStats = g.made.length > 0;
-  const ticks = mode === "minutes" ? g.minutes.ticks : g.ticks;
-  const d = g.dots[sel] ?? g.dots[g.dots.length - 1];
-  const refName = g.ref.kind === "table" ? `beat the ${fmt(g.ref.value)} on the table` : "above his average";
+function ScoreBars({ g, sel, setSel }) {
   return (
-    <figure className="m-0">
-      <p className="sr-only">{g.alt}</p>
-      <Segmented label="What the bars show" options={hasStats ? MODES : MODES.filter((m) => m.value !== "stats")} value={mode} onChange={setMode} className="mb-2 bg-surface-2" />
+    <>
       <div className="relative" style={{ aspectRatio: `${g.W} / ${g.H}` }}>
         <svg viewBox={`0 0 ${g.W} ${g.H}`} className="absolute inset-0 block h-full w-full" aria-hidden="true">
           <rect x={g.recent.x} y={g.plot.y0 - 2} width={g.recent.w} height={Math.max(0, g.plot.y1 - g.plot.y0 + 2)} fill={CHART_NEUTRAL} opacity="0.2" rx="3" />
-          {ticks.map((t) => (
+          {g.ticks.map((t) => (
             <line key={t.value} x1={g.plot.x0} x2={g.plot.x1} y1={t.y} y2={t.y} stroke={CHART_GRID} strokeWidth="0.6" />
           ))}
-          {mode === "stats" &&
-            g.dots.map((p) => (
-              <g key={p.i} opacity={p.i === sel ? 1 : 0.8}>
-                {p.segs.map((s) => (
-                  <rect key={s.key} x={p.barX} y={s.y} width={p.barW} height={Math.max(0.5, s.h - 0.8)} fill={MADE_FILL[s.key]} />
-                ))}
-                {/* his score, after turnovers and fouls */}
-                <line x1={p.barX - 1.5} x2={p.barX + p.barW + 1.5} y1={p.scoreY} y2={p.scoreY} stroke={CHART_INK} strokeWidth="1.6" />
-                {p.i === sel && <rect x={p.barX - 2} y={(p.segs.at(-1)?.y ?? p.barY) - 2} width={p.barW + 4} height={g.plot.y1 - (p.segs.at(-1)?.y ?? p.barY) + 3} rx="2" fill="none" stroke={CHART_INK} strokeWidth="1" />}
-              </g>
-            ))}
-          {mode === "minutes" && g.dots.map((p) => <rect key={p.i} x={p.barX} y={p.minBar.y} width={p.barW} height={p.minBar.h} rx="2" fill={CHART_MARK} opacity={p.i === sel ? 1 : 0.6} />)}
-          {mode === "score" && g.dots.map((p) => (
+          {g.dots.map((p) => (
             <rect
               key={p.i}
               x={p.barX}
@@ -76,24 +50,20 @@ export function LastFifteenStrip({ g, name }) {
               strokeDasharray={p.now && p.i !== sel ? "3 2" : undefined}
             />
           ))}
-          {mode === "minutes" ? (
-            <line x1={g.plot.x0} x2={g.plot.x1} y1={g.minutes.y} y2={g.minutes.y} stroke={CHART_INK} strokeWidth="1.4" />
-          ) : (
-            <line x1={g.plot.x0} x2={g.plot.x1} y1={g.ref.y} y2={g.ref.y} stroke={CHART_ACCENT} strokeWidth="1.4" />
-          )}
-          {mode === "score" && g.rule && <line x1={g.plot.x0} x2={g.plot.x1} y1={g.rule.y} y2={g.rule.y} stroke={CHART_INK} strokeWidth="1.2" strokeDasharray="4 3" />}
+          <line x1={g.plot.x0} x2={g.plot.x1} y1={g.ref.y} y2={g.ref.y} stroke={CHART_ACCENT} strokeWidth="1.4" />
+          {g.rule && <line x1={g.plot.x0} x2={g.plot.x1} y1={g.rule.y} y2={g.rule.y} stroke={CHART_INK} strokeWidth="1.2" strokeDasharray="4 3" />}
           <g color={CHART_INK}>
             {g.markers.map((m) => (
               <AnnotationMark key={`${m.i}-${m.code}`} code={m.code} cx={m.cx} cy={m.cy} />
             ))}
           </g>
         </svg>
-        {ticks.map((t) => (
+        {g.ticks.map((t) => (
           <span key={t.value} className="figure pointer-events-none absolute left-0 -translate-y-1/2 text-micro leading-none" style={{ top: pctY(t.y, g.H), color: CHART_FAINT }} aria-hidden="true">
             {t.value}
           </span>
         ))}
-        {(mode === "minutes" ? [{ key: "min", y: g.minutes.y, text: `${fmt(g.minutes.avg)} avg` }] : mode === "stats" ? g.labels.filter((l) => l.key === "ref") : g.labels).map((l) => (
+        {g.labels.map((l) => (
           <span
             key={l.key}
             className="figure pointer-events-none absolute -translate-y-1/2 whitespace-nowrap text-micro font-semibold leading-none"
@@ -116,56 +86,72 @@ export function LastFifteenStrip({ g, name }) {
           />
         ))}
       </div>
-      {g.hasDefence && (
-        <div className="relative mt-1 h-5 text-micro leading-none" aria-hidden="true" data-defence-strip>
-          {g.dots.map((p) => (
-            <span
-              key={p.i}
-              className={cn("figure absolute inset-y-0 flex items-center justify-center rounded-[3px]", p.defence?.soft ? "bg-border-strong font-semibold text-ink" : p.defence?.tough ? "text-ink ring-1 ring-inset ring-border-strong" : "text-secondary")}
-              style={{ left: pctX(p.hitX + 0.6, g.W), width: pctX(p.hitW - 1.2, g.W) }}
-            >
-              {p.defence?.rank ?? "·"}
-            </span>
-          ))}
-          <span className="absolute inset-y-0 flex items-center whitespace-nowrap text-secondary" style={{ left: pctX(g.plot.x1 + 6, g.W) }}>
-            defence
-          </span>
-        </div>
-      )}
-      <div className="mt-1 flex justify-between text-micro text-muted" aria-hidden="true">
-        <span>{g.dots[0].text.split(":")[0]}</span>
-        <span>{g.dots[g.dots.length - 1].text.split(":")[0]}</span>
+    </>
+  );
+}
+
+/** The chosen game in words, above the bars so a tap changes something in view. */
+function Readout({ d, box }) {
+  const more = [box ? null : d.margin, d.defenceText, ...d.annotations.map((a) => a.text)].filter(Boolean);
+  const when = d.text.split(": ")[0];
+  return (
+    <div aria-live="polite" className={cn("mb-3", box ? "min-h-[4.75rem]" : "min-h-[3.75rem]")} data-strip-readout>
+      <div key={d.i} className="swap-in">
+        <p className="flex items-baseline justify-between gap-3">
+          <span className="text-body font-semibold text-ink">{when}</span>
+          <span className="figure text-body font-semibold text-ink">{fmt(d.fp)} score · {fmt(d.minutes)} min</span>
+        </p>
+        {box && d.box && <p className="figure mt-0.5 text-meta text-muted">{d.box}</p>}
+        <p className="mt-0.5 line-clamp-2 text-meta text-muted">
+          {d.now ? "The score on the table. " : ""}
+          {[box ? d.margin : null, ...more].filter(Boolean).join(" \u00b7 ")}
+        </p>
       </div>
-      <p aria-live="polite" className="mt-2 min-h-12 rounded-control bg-surface-2 px-3 py-2 text-meta leading-snug text-ink" data-strip-readout>
-        <span key={sel} className="swap-in block">
-          <span className="figure font-semibold">{d?.text}</span>
-          {d?.now && <span className="text-secondary"> · the score on the table</span>}
-          {d?.details.map((t) => (
-            <span key={t} className="block text-muted">
-              {t}
-            </span>
-          ))}
-          {d?.annotations.map((a) => (
-            <span key={a.code + a.text} className="block text-muted">
-              {a.text}
-            </span>
-          ))}
-        </span>
-      </p>
-      {g.split && (
+    </div>
+  );
+}
+
+/**
+ * The last 15 games three ways (D230, D267): the score against the one on the table, every stat on a
+ * row of its own, and minutes beside what he did with them. One game is chosen across all three.
+ * `g` is stripChart() output.
+ */
+export function LastFifteenStrip({ g, name }) {
+  const [sel, setSel] = useState(() => defaultIndex(g));
+  const [mode, setMode] = useState("score");
+  const d = g.dots[sel] ?? g.dots[g.dots.length - 1];
+  const view = g.rows[mode];
+  const refName = g.ref.kind === "table" ? `beat the ${fmt(g.ref.value)} on the table` : "above his average";
+  return (
+    <figure className="m-0">
+      <p className="sr-only">{g.alt}</p>
+      <Segmented label="What the bars show" options={g.rows.stats.rows.length ? MODES : MODES.filter((m) => m.value !== "stats")} value={mode} onChange={setMode} className="mb-3 bg-surface-2" />
+      <Readout d={d} box={mode === "score"} />
+      {view ? <GameRows rows={view.rows} dots={g.dots} sel={d.i} onSelect={setSel} tall={mode === "minutes"} /> : <ScoreBars g={g} sel={sel} setSel={setSel} />}
+      <div className={cn("mt-1 flex justify-between text-micro text-muted", view && "pl-20 pr-[3.25rem]")} aria-hidden="true">
+        <span>{g.dots[0].text.split(/ (?:at|vs) /)[0]}</span>
+        <span>{g.dots[g.dots.length - 1].text.split(/ (?:at|vs) /)[0]}</span>
+      </div>
+      {view?.note && (
+        <p className="mt-3 text-note text-ink" data-rows-note>
+          {view.note}
+        </p>
+      )}
+      {!view && g.split && (
         <p className="mt-2 text-note text-muted" data-defence-split>
           <span className="figure font-semibold text-ink">{fmt(g.split.soft)}</span> a game against bottom-10 defences ({g.split.nSoft} games), <span className="figure font-semibold text-ink">{fmt(g.split.rest)}</span> against the rest ({g.split.nRest}).
         </p>
       )}
       <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-micro text-muted" aria-label="Key">
-        {mode === "stats" &&
-          g.made.map((p) => (
-            <li key={p.key} className="flex items-center gap-1">
-              <Key fill={MADE_FILL[p.key]} />
-              {p.label}
+        {view && (
+          <>
+            <li className="flex items-center gap-1">
+              <Key fill={CHART_ACCENT} />
+              above his average
             </li>
-          ))}
-        {mode === "stats" && <li>White line: final score, after turnovers and fouls</li>}
+            {mode === "minutes" && <li>per minute: league points for each minute played</li>}
+          </>
+        )}
         {mode === "score" && (
           <>
             <li className="flex items-center gap-1">
@@ -186,9 +172,8 @@ export function LastFifteenStrip({ g, name }) {
             )}
           </>
         )}
-        <li>last {g.recent.n} shaded</li>
-        {g.hasDefence && <li>defence: rank by points allowed, 1 is best, filled is bottom 10</li>}
-        {g.legend.map((l) => (
+        {!view && <li>last {g.recent.n} shaded</li>}
+        {!view && g.legend.map((l) => (
           <li key={l.code} className="flex items-center gap-1 text-ink">
             <AnnotationKey code={l.code} />
             {l.label}
