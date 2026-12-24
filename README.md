@@ -92,31 +92,25 @@ So Parquet keeps its own record:
 
 ## What a manager sees
 
-- **Lock or Hold** (`/lockin`): the week as a scoreboard (both lineups, banked and projected, the win
-  chance), a *what if* panel to lock or type scores on either side, then **Tonight** (what to start and
-  lock before each tip), **Calls**, **Players**, **Win %**, **Week**, and **History** (last week call
-  by call against the model's rule, plus your lock history).
-- **The player sheet**: any slot, card or row opens one player's call, form and week, with previous
-  and next.
-- **EZ Bets** (`/odds`), the odds board: the 2026-27 champion, No. 1 seed and playoffs (Yes and No), the last
-  manager to win a title and the first to two, counting past titles. Lines only where a book would post
-  them. Fair prices with no house margin, re-priced every Monday, each shareable as text or a clean image.
-- **Lock Lab** (`/numbers`, beta): the stats Sleeper can't show. Sleeper ranks by average; lock-in scores the one
-  game you keep, so spread is worth points. A chart of every player's average against how far his lock value sits
-  over or under what that average usually brings, a stat card behind every player (lock value, rank gap, lock
-  premium, range, boom and bust, bank this week), leaders for each stat, and the full board in tiers one tap away.
-  Rebuilt every morning.
-- **The menu**, dropped from the chip at the top right (it names the page you are on): refresh, switch team, Lock or
-  Hold, EZ Bets, Lock Lab and, with the password, **Beta**: a hub holding the Film Room, true max PF, the trade
-  tracker and every older page (Team, Trade, League, search, the methodology). Older pages show a beaker and
-  "Beta" in the chip. Among them:
-  - **Recap** (`/recap`): each season told as a chapter in that season's team names, opening with a drawn scene of
-    the final and the move it turned on, in that season's faces. Then the season's awards, standings and trades.
-  - **The Trophy Room** (`/awards`): champions, a record book, season-by-season awards, then career superlatives.
-    Lineup awards are judged against the true max.
+- **Lock or Hold** (`/`, public): the week as seven duels, slot against slot, with the projection and win chance and a
+  *what if* for either side. Under it, one timeline: **Up next** (the calls to make before each tip), **Week** (the seven
+  slots by the nights left) and **Season** (every week on one line, played and to come).
+- **The panel behind every call**: tap a player for why: the hold drawn game by game, what he did lately and against whom,
+  who is out, how soft the opponents left are.
+- **Film Room** (`/report-card`, public): last week against the lock rule, and which lock cost the most, for every team.
+- **The menu**, from the chip at the top right: refresh, switch team, the public pages and, with the password, **Beta**.
+  Among the pages there:
+  - **Trade** (`/trade`): what a deal does to both lineups and title odds this season, and to the lineups for the next three;
+    a deal finder; a log of offers sent and how they were answered.
   - **Trade pages** (`/trades/[id]`): points banked since the trade, and each pick's lottery odds when it moved.
+  - **EZ Bets** (`/odds`): the league's futures at fair prices, re-priced every Monday.
+  - **Lock Lab** (`/numbers`): every player's lock value against what his average usually brings. Rebuilt every morning.
+- **Season recap** (`/recap`, public): each season told as a chapter in that season's team names, opening with a drawn scene of
+  the final and the move it turned on, in that season's faces. Then the season's awards, standings and trades.
+- **The Trophy Room** (`/awards`, public): champions, a record book, season-by-season awards, then career superlatives.
+  Lineup awards are judged against the true max.
 
-Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`): without the password, only Lock or Hold, EZ Bets, Lock Lab and the Season recap open
+Sharing mode (`PARQUET_FULL_ACCESS_PASSWORD`): without the password, only Lock or Hold, the Film Room and the Season recap open
 (the list is `lib/publicPages.js`); every other page sends the visitor to the team picker, whose optional password
 field, at the bottom, opens the rest once a team is tapped. `/unlock` redirects there. With the password, the menu's
 "View as public" previews the public view without dropping it (D188).
@@ -178,9 +172,9 @@ pnpm e2e                            # Playwright, against the sample league
 | `SLEEPER_LEAGUE_ID` | NSL Fantasy Hoops 2026 | League to read (`lib/providers/defaults.js`) |
 | `SLEEPER_USERNAME` | `EZ8` | Whose team is "you" by default |
 | `CSV_DIR` | unset | CSV export directory, with `LEAGUE_PROVIDER=csv` |
-| `DATABASE_URL` | unset | Postgres, only for the decision ledger; unset, Prisma is never loaded on the read path |
+| `DATABASE_URL` | unset | Postgres, for what people do: shared locks, usage, trade attempts, offers. Unset, the app still works without them |
 | `AUTH_SECRET` | unset | Unset is single-user mode; set, ledger writes need a signed seat (`pnpm claim-links <origin>`) |
-| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: Lock or Hold, EZ Bets, Lock Lab, the Season recap and the team picker are open; everything else needs the password, entered on the team picker |
+| `PARQUET_FULL_ACCESS_PASSWORD` | unset | Sharing mode: Lock or Hold, the Film Room, the Season recap and the team picker are open; everything else needs the password, entered on the team picker |
 | `PARQUET_SNAPSHOT_BASE` | the `data` branch | Where the live copies are read from |
 | `PARQUET_INJURY_REPORT_URL` | the `data` branch | Where the newest official injury report is read from |
 | `PARQUET_ODDS_BOARD_URL` | the `data` branch | Where the weekly re-priced odds board is read from |
@@ -226,8 +220,8 @@ node --import ./scripts/odds/next-loader.mjs scripts/odds/make-board.mjs --repri
 
 ## Docs
 
-Every choice, and what was rejected, is numbered in [**docs/DECISIONS.md**](docs/DECISIONS.md)
-(D1 to D164). Alongside it: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
+Start with [**docs/MAP.md**](docs/MAP.md): which file answers a question and which decision holds now. Every choice, and
+what was rejected, is numbered in [docs/DECISIONS.md](docs/DECISIONS.md). Alongside them: [DESIGN.md](docs/DESIGN.md) (the design system, also live at `/design`),
 [API_NOTES.md](docs/API_NOTES.md) (Sleeper as observed), [SHELVED.md](docs/SHELVED.md) (what was cut
 and what would bring it back), [QUESTIONS.md](docs/QUESTIONS.md) (owner decisions) and
 [TEAM.md](docs/TEAM.md).

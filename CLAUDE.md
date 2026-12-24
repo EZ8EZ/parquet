@@ -11,6 +11,7 @@
 - Phone audit: `plugins/ship-kit/skills/phone-audit/scripts/audit.mjs` with `BASE_URL=http://localhost:3111` and the cookies above in `COOKIES`
 
 ## Where things live
+- **Start with `docs/MAP.md`**: topic to file to the decision that holds now, and which job writes which data file
 - Decisions: `docs/DECISIONS.md`; the next number is the last `## D` heading + 1
 - Agent team: `.claude/agents/`, with per-agent notes in `.claude/agent-memory/`
 - Shipping, phone audit, gotchas: the `ship-kit` plugin in `plugins/ship-kit/` (`/plugin marketplace add EZ8EZ/parquet`)
