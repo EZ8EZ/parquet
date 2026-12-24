@@ -78,3 +78,15 @@ Our value score is source 0, ranked over the full universe.
 - Grey out bins with too little data.
 - Fix the bins and the start date in advance. Don't refit on fewer than 100 decisions.
 - The lock/hold gap itself can't be calibrated: only one branch is ever observed.
+
+## Review 2, 2026-12-24: trades (D269, D272)
+
+What replaying 2022 to 2025 settled, so nobody has to run it again. Setup: real rosters after weeks 4, 8 and 12, made-up swaps, each season scored on figures fitted without it, intervals resampled by team-season (never by swap: one roster's swaps share its luck).
+
+- **Price does not predict lineup points** on price-even swaps (R² 0.01). The best seven before and after does (0.18). [certain]
+- **Picking the best forecasts did not backfire this season.** 1,335 finder picks said 6.0 points a week and brought 6.8, ratio 1.13 [1.01, 1.25]. Those that said 1 to 3 went up 71 times in 100; 8 or more, 92. [certain]
+- **It did for later seasons.** The same search one season on: −0.5 for a stated 1.2, ratio −0.43 [−1.20, 0.25]. Two on 0.54 [−0.11, 1.10]. Three on rests on one starting year. Show a later-season figure for a deal someone brings; never search on one. [certain]
+- **The gain is mostly the other side's loss** (−6.1 against +6.8). There are few deals that lift both lineups now; what is on offer is time. [certain]
+- **A search exploits whatever the model leaves flat.** Picks are averaged by round whoever owes them, but priced by owner, so the finder first proposed buying the cheapest late firsts. Check any new field for this before a search may use it. [certain]
+- **Open: a pick's value by who owes it** (early, middle, late). Needs a forecast of next year's standings and a check that it beats the round's average. Until then picks stay out of the finder.
+- **Open: whether a deal gets accepted.** Only accepted offers are public, so no acceptance rate can be fitted. An offer log behind the password would start the data; it must never be committed.
