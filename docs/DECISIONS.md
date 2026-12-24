@@ -10768,3 +10768,17 @@ Title odds play the odds page's own season, with its team levels and spreads, an
 **Who sees projections.** Team levels and expected wins stay behind the password, as on the odds page. Everyone else gets opponents and results.
 
 **Cost.** One small file the odds page already reads, cached 15 minutes; no new Sleeper requests and nothing simulated.
+
+## D272. The deal finder looks for lineup points this season, and nothing else (2026-12-24)
+
+**The ask.** The next step of the trade work (D269): a finder that proposes deals by what they do, not by price.
+
+**What was wrong.** The old finder matched teams on a guess at what each manager wants, then listed packages by price fit. D269 had shown price says nothing about points.
+
+**What it does.** On the phone, it tries every swap of one or two players a side with each team where neither gets more than 55% of the value: about 15,000 for one roster, a fifth of a second on a laptop. It keeps those that add a point a week to my lineup this season and give the other team a plain reason: it gets younger, or gains too. The list is ordered by title chance gained less title chance the other team loses, so a deal that would cost a contender its season falls back. A lock on one of my players keeps that player out of every idea, remembered on the phone. A team's face narrows it to that team. Each deal opens on the desk with the same numbers.
+
+**Tried before it was built.** The same rules, biggest gain first, picked 1,335 swaps from 2022 to 2025, each season on figures fitted without it. They said 6.0 points a week and brought 6.8; ratio 1.13 [1.01, 1.25] over 56 team-seasons; 83 in 100 went up, and 92 in 100 of those that said 8 or more. The title-chance order itself was not replayed.
+
+**Rejected: later seasons.** The same search for the next three seasons brought −0.5 for a stated 1.2 one season on [ratio −1.20 to 0.25], and the longer ones rest on one or two starting years. Showing those deals would be selling noise.
+
+**What it cannot see.** The other lineup lost about what mine gained (−6.1, up 20 times in 100): these are points now for youth. Prices are draft prices, so a manager whose player broke out will want more. Picks are left out, because the model counts one as its round's average and a search would live off that. The page says all three.

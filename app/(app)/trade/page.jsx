@@ -12,41 +12,14 @@ import { TabIndex } from "@/components/TabIndex";
 import { LaterPicks } from "@/components/trade/LaterPicks";
 import { laterPickTakers } from "@/lib/trade/leaguePrice";
 import { loadShape } from "@/lib/trade/loadShape";
+import { tradePools } from "@/lib/trade/pools";
 import { tradesLastYear } from "@/lib/trade/desk";
 export const dynamic = "force-dynamic";
 export default async function TradePage() {
   const h = await getLeagueHistory();
   const rosterId = h.me.rosterId;
   const ranking = leagueValueRanking(h);
-  // every rostered player and owned pick, dearest first; picks are priced by who owes them
-  const players = ranking
-    .flatMap((r) =>
-      r.valued.map((v) => ({
-        id: v.playerId,
-        name: v.name,
-        team: v.team,
-        position: v.position,
-        age: v.age,
-        value: v.value,
-        owner: r.teamName ?? r.ownerName,
-        ownerRosterId: r.rosterId,
-      })),
-    )
-    .sort((a, b) => b.value - a.value);
-  const picks = ranking
-    .flatMap((r) =>
-      r.picks.picks.map((p) => ({
-        id: `${p.season}-${p.round}-${p.originalRoster}`,
-        season: p.season,
-        round: p.round,
-        originalRosterId: p.originalRoster,
-        label: p.label,
-        value: p.value,
-        owner: r.teamName ?? r.ownerName,
-        ownerRosterId: r.rosterId,
-      })),
-    )
-    .sort((a, b) => b.value - a.value);
+  const { players, picks, partners } = tradePools(h, ranking);
   // D241: the public consensus for every player in either pool. NOT awaited: the desk
   // renders at once and the pooled share streams in when the public rankings
   // arrive (a day-cached read; at worst an 8-second timeout per source). The promise
@@ -54,18 +27,6 @@ export default async function TradePage() {
   const consensus = loadConsensus(h)
     .then((c) => consensusForIds(c, players.map((p) => p.id)))
     .catch(() => null);
-  const partners = ranking
-    .filter((r) => r.rosterId !== rosterId)
-    .map((r) => {
-      const ownerId = h.rostersById.get(r.rosterId)?.ownerId;
-      const user = ownerId ? h.usersById.get(ownerId) : undefined;
-      return {
-        rosterId: r.rosterId,
-        name: r.teamName ?? r.ownerName,
-        avatarId: user?.avatar ?? null,
-        teamLogoUrl: user?.teamLogoUrl ?? null,
-      };
-    });
   // D252: your round 2+ picks at this league's price, and who has collected the most of them.
   const laterPicks = picks.filter((p) => p.ownerRosterId === rosterId && p.round >= 2).sort((a, b) => b.value - a.value);
   const partnerById = new Map(partners.map((p) => [p.rosterId, p]));
@@ -99,10 +60,13 @@ export default async function TradePage() {
       </Suspense>
       <List aria-label="Start from" className="mt-6">
         <li>
-          <ListRow href="/trade/finder" title="Find a deal" meta="Packages to start from" />
+          <ListRow href="/trade/finder" title="Find a deal" meta="Swaps that lift your lineup this season" />
         </li>
         <li>
           <ListRow href="/values" title="Look up a value" meta="Any player or pick" />
+        </li>
+        <li>
+          <ListRow href="/lab/leverage" title="Where you can deal from" meta="Your value by position against the league" />
         </li>
       </List>
 
