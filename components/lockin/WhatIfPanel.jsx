@@ -1,6 +1,6 @@
 "use client";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Lock, LockOpen, Minus, Plus, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronRight, Lock, LockOpen, Minus, Plus, RotateCcw } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { cn } from "@/lib/ui";
@@ -54,10 +54,11 @@ function Readout({ data, pending, failed, base, themName }) {
 
 /** Lock and hold for each open call on one 0 to 100 line, so what moves is visible across all of them. */
 function CallLines({ calls, title = "Your calls in this scenario", names = true }) {
+  const id = useId();
   if (!calls.length) return null;
   return (
-    <section aria-labelledby="scenario-calls">
-      <h3 id="scenario-calls" className="text-note font-semibold text-ink">{title}</h3>
+    <section aria-labelledby={id}>
+      <h3 id={id} className="text-note font-semibold text-ink">{title}</h3>
       <ul className="mt-1.5 space-y-3 rounded-card bg-surface-2 p-3">
         {calls.map((c) => {
           const lock = Math.round(c.win.lock * 100);
@@ -298,7 +299,7 @@ function Lab({ mine, theirs, store, themName, focus = null, onKeep, onReport, on
           <p className="mt-1.5 text-micro text-secondary">Sleeper hides their locks. The page assumes not locked; slots you set yourself stay as you set them.</p>
         </section>
       )}
-      <CallLines calls={data.calls} />
+      <CallLines calls={data.calls.filter((c) => !call.includes(c))} title={call.length ? "Your other calls in this scenario" : undefined} />
       {section("mine", "Your slots")}
       {myScores.length > 1 && !allMine && (
         <button type="button" data-whatif-preset="lock-mine" onClick={() => pick(myScores.reduce((p, t) => (slotIn(t, p, unknown, fork).locked ? p : toggleLock(p, t, unknown, fork)), pins))} className="min-h-11 w-full rounded-full bg-surface-2 text-note font-semibold text-ink">
@@ -334,7 +335,7 @@ function Lab({ mine, theirs, store, themName, focus = null, onKeep, onReport, on
 }
 
 const WhatIf = createContext(null);
-/** Opens What if: with "mine:0" on that player, with null on every slot. Null when the board has nothing to try. */
+/** Opens What if: with "mine:0", on that player. Null when the board has nothing to try. */
 export const useWhatIf = () => useContext(WhatIf);
 
 /**
@@ -342,7 +343,7 @@ export const useWhatIf = () => useContext(WhatIf);
  * scores nobody can see: the win chance, both projections and every open call answer as you go.
  * Nothing outside the sheet changes until "Keep on my board", which puts the picks in ?assume= as
  * before (marks are kept until changed, D141; chosen scores last the visit).
- * D260: one sheet for the whole box. A tap on a player opens it on him, the button opens it on every slot.
+ * D260: one sheet for the whole box. A tap on a player opens it on him; every other slot is one more tap (D263).
  */
 export function WhatIfRoot({ mine, theirs, themName, children }) {
   const [open, setOpen] = useState(false);
@@ -357,7 +358,7 @@ export function WhatIfRoot({ mine, theirs, themName, children }) {
 
   const show = (key) => {
     setFocus(key);
-    track("whatif_open", key ? "player" : "scoreboard");
+    track("whatif_open", "player");
     setVisit((n) => n + 1);
     setOpen(true);
   };
@@ -405,22 +406,5 @@ export function WhatIfRoot({ mine, theirs, themName, children }) {
         </Sheet>
       )}
     </WhatIf.Provider>
-  );
-}
-
-/** Every slot at once, under the win chance it changes. */
-export function WhatIfButton() {
-  const show = useWhatIf();
-  if (!show) return null;
-  return (
-    <button type="button" aria-haspopup="dialog" onClick={() => show(null)} data-whatif-open className="group -my-1 inline-flex min-h-11 items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent">
-      <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent-wash px-3 text-meta font-semibold text-accent-text ring-1 ring-inset ring-accent-edge transition-colors group-active:bg-elevated">
-        <SlidersHorizontal size={14} aria-hidden="true" />
-        <span>
-          What if
-          <span className="sr-only">: lock players or try scores, on either side</span>
-        </span>
-      </span>
-    </button>
   );
 }

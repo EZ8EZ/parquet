@@ -1,6 +1,6 @@
 import { AlertTriangle, ChevronRight, Hourglass, Lock } from "lucide-react";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { lastName } from "@/lib/lockin/holdView";
+import { lastName, rowFacts } from "@/lib/lockin/holdView";
 import { fmt } from "@/lib/lockin/view";
 import { cn } from "@/lib/ui";
 import { LeanChip } from "./Decision";
@@ -13,6 +13,7 @@ import { Countdown, DECIDE_BUFFER_MIN } from "./TonightClock";
  */
 export function CallRow({ card, row }) {
   const held = card.stopping?.expectedIfHeld;
+  const facts = rowFacts(card);
   const alert = card.injury?.status ?? (card.hazards.length ? "Check before you lock" : null);
   return (
     <article id={`lk-${card.playerId}`} className="call-card scroll-mt-34 overflow-hidden rounded-card bg-surface" data-call={row.action ?? "none"}>
@@ -24,6 +25,13 @@ export function CallRow({ card, row }) {
             <span className="mt-1.5 block">
               {row.lean ? <LeanChip lean={row.lean} hideConditional quiet prefix={row.leanPrefix} size="sm" /> : <span className={cn("text-meta font-semibold", row.urgent ? "text-warn" : "text-ink")}>{row.title}</span>}
             </span>
+            {(facts.odds || facts.flag) && (
+              <span className="mt-1 block text-meta text-secondary" data-row-facts>
+                {facts.odds}
+                {facts.odds && facts.flag && " · "}
+                {facts.flag && <span className="font-semibold text-ink">{facts.flag}</span>}
+              </span>
+            )}
             {alert && (
               <span className="mt-1.5 flex items-center gap-1.5 text-meta font-semibold text-warn">
                 <AlertTriangle size={14} aria-hidden="true" className="shrink-0" />

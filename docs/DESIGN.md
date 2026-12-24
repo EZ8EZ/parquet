@@ -148,6 +148,9 @@ Colour still means something; these are the only places it is used as atmosphere
   check; a slot before its game has an info outline and its tip time in info blue.
 - **`.call-card`**: a call card's left edge is the call (violet lock, amber decide at the deadline, blue hold);
   the model's call box and the lean chip follow (hold is info, never grey).
+- **Say why, not only how much** (D263): the last-15 chart shows the same games as score, as the stats behind it, and as
+  minutes, with the opponent's defence rank under each bar. Matchup facts are neutral ink, never green or red, and never enter the forecast.
+- **Silence is not health** (D263): a game no injury report covers says "no injury report yet".
 - **A decision is a row, then a sheet** (D262): the row settles an easy call (who, the call, now against if held); the
   sheet is the one place it is read in full, decision first, evidence under it, action pinned at the bottom. Nothing
   unfolds in the list. The pinned line names the next one due and its countdown.

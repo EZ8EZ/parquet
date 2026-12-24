@@ -87,7 +87,7 @@ export function HoldFigure({ g }) {
       {c && (
         <p aria-live="polite" className="mt-1 text-meta text-muted" data-hold-readout>
           <span key={c.key} className="swap-in block">
-            <span className="font-semibold text-ink">{c.text}</span> · {c.say}
+            <span className="font-semibold text-ink">{c.text}</span> · {c.read}
           </span>
         </p>
       )}

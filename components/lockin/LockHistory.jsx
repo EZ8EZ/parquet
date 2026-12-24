@@ -62,7 +62,7 @@ export function LockHistory({ history, season, inTab = false }) {
               {history.official?.length > 0 && (
                 <p className="mt-1">
                   {history.official.map((r) => (r.from === r.to ? `Week ${r.from}` : `Weeks ${r.from}-${r.to}`)).join(", ")}: exact, from Sleeper&apos;s official season points (what its app shows as final) against each starter&apos;s best game.
-                  {history.splitSlots ? ` The split between locked early and held too long comes from the ${history.splitSlots} slots seen live.` : " Which game was banked, and so the early/late split, is not known for these weeks."}
+                  {history.splitSlots ? ` The split between the two comes from the ${history.splitSlots} slots seen live.` : " Which game was banked, and so the early/late split, is not known for these weeks."}
                 </p>
               )}
               {history.live && (
