@@ -10634,3 +10634,17 @@ Both seen on the live board while checking D257.
 **Dropped.** Next-game plot, minutes chart, boom or bust, chance-to-play rings, trend banner, the bars for who could beat it. None changed a call the sheet does not already show.
 
 **Loading.** The decision ships with the page; the evidence loads when the sheet opens, and only for the player a swipe settles on (D254).
+
+## D263. A call shows why: the stats, the defences, who is out (2026-12-24)
+
+**Asked for.** What the owner checks before a call: odds, games left, history against those teams, recent form and what made it (box score, weak opponents, blowouts, minutes), and a teammate at his position being out.
+
+**Row.** The odds in words, and one flag only when a usual starter who shares his position is listed Out or Doubtful for a game left ("Fox out Fri"). `gamesAhead` in `context.js` joins the usual starters to the injury report already loaded.
+
+**Panel.** One entry per game left: his average against them with its count, chance to play, defence rank, back-to-back, who is out, or "no injury report yet". The last-15 chart switches between score, stats (`gameMakeup`, parts that add up to the score) and minutes. Under it, each opponent's rank by points allowed this season (`teamDefence`); a line compares bottom-10 defences with the rest when there are three of each. Marks: overtime, minutes up, decided by 20 or more, a starter at his position out.
+
+**Not in the forecast.** Teammate absences, opponent history and defences stay facts (D133, D194). Defences rank by raw points allowed, so pace is in it; they are not split by position.
+
+**The what-if button is gone.** Any player in the matchup box opens the same panel, and every other slot is one more tap.
+
+**Two History numbers were wrong.** The call record graded unfinished weeks, counted a score again when its deadline moved, and could compare a score with its own game: 19 of 22 for team 6, not 27 of 41. The season replay summed Sleeper's mid-week copies for weeks 4 and 5, which have only a joint official total: the rule is 8.0 ahead for team 6, not 60.0. `officialSpans` now grades official totals only, a joint total as one span.

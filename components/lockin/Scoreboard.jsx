@@ -10,7 +10,7 @@ import { DECIDE_BUFFER_MIN, decideBy } from "@/lib/lockin/time";
 import { OpponentBody } from "./Matchup";
 import { Duel } from "./Duel";
 import { ResetAssume } from "./AssumeTile";
-import { WhatIfButton, WhatIfRoot } from "./WhatIfPanel";
+import { WhatIfRoot } from "./WhatIfPanel";
 import { HeroMeter, Tick, WinFigure } from "./WinMeter";
 import { slotTiles } from "@/lib/lockin/view";
 import { keptAssume, whatIfBar, withChoices } from "@/lib/lockin/assumeView";
@@ -172,7 +172,6 @@ export function Scoreboard({ v, desk, footer = null }) {
             {/* D198: the how-to guide's stage, a soft violet pool the hero figure sits on */}
             <span aria-hidden="true" className="pointer-events-none absolute -inset-x-8 -inset-y-3 -z-10 bg-[radial-gradient(closest-side,var(--color-accent-wash),transparent)]" />
             {pctNum != null ? (
-              <>
                 <Sheet
                   trigger={
                     <span className="block text-center">
@@ -191,8 +190,6 @@ export function Scoreboard({ v, desk, footer = null }) {
                 >
                   <RoughBody desk={desk} />
                 </Sheet>
-                <WhatIfButton />
-              </>
             ) : (
               <p className="pt-2 text-note font-semibold text-muted" data-win-prob="unknown">
                 Win chance

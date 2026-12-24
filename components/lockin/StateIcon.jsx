@@ -56,6 +56,7 @@ export function AnnotationMark({ code, cx, cy, size = 3.2 }) {
   const s = size;
   if (code === "overtime") return <rect x={cx - s} y={cy - s} width={2 * s} height={2 * s} fill="currentColor" />;
   if (code === "minutes_jump") return <path d={`M${cx} ${cy - s - 0.6}L${cx + s + 0.6} ${cy + s}H${cx - s - 0.6}Z`} fill="currentColor" />;
+  if (code === "blowout") return <path d={`M${cx} ${cy - s - 0.6}L${cx + s + 0.6} ${cy}L${cx} ${cy + s + 0.6}L${cx - s - 0.6} ${cy}Z`} fill="none" stroke="currentColor" strokeWidth="1.3" />;
   return <circle cx={cx} cy={cy} r={s} fill="none" stroke="currentColor" strokeWidth="1.3" />;
 }
 

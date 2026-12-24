@@ -90,6 +90,13 @@ test.describe("lock-or-hold board", () => {
     const last = sheet.locator('[data-fact="last"]');
     await expect(last.locator("summary")).toContainText(/Last 15\s*\d+ of \d+ beat 31\.5/);
     await last.locator("summary").click();
+    // D263: the same games as the stats behind them and as minutes
+    for (const view of ["Stats", "Minutes", "Score"]) {
+      await last.getByText(view, { exact: true }).click();
+      await expect(last.getByRole("radio", { name: view })).toBeChecked();
+    }
+    await expect(last.locator("[data-strip-readout]")).toContainText(/\d+ pts · \d+ reb/);
+    await expect(sheet.locator("[data-games-ahead] li").first()).toContainText(/(vs|at) [A-Z]{3}/);
     await sheet.getByRole("button", { name: /Overtime game/ }).first().click();
     await expect(sheet.locator("[data-strip-readout]")).toContainText("Overtime game");
     await sheet.locator('[data-fact="opponents"] summary').click();
@@ -434,7 +441,8 @@ test.describe("lock-or-hold board", () => {
   test("the what-if sheet has no accessibility violations", async ({ page }) => {
     await primeLens(page);
     await page.goto("/lockin");
-    await page.getByRole("button", { name: /^What if ?: lock players or try scores/ }).click();
+    await page.locator("[data-scoreboard]").getByRole("button", { name: /^Your SG .*What if$/ }).click();
+    await page.locator("dialog[open]").getByRole("button", { name: "Try other players too" }).click();
     const panel = page.locator("dialog[open] [data-whatif-panel]");
     await panel.getByRole("button", { name: /Try a score/ }).first().click();
     await page.waitForTimeout(600);
@@ -447,8 +455,9 @@ test.describe("lock-or-hold board", () => {
     await primeLens(page);
     await page.goto("/");
     const before = await page.locator("[data-win-prob]").first().innerText();
-    // D238: the what-if sits under the win chance it changes
-    await page.getByRole("button", { name: /^What if ?: lock players or try scores/ }).click();
+    // D263: any player opens it, and every other slot is one more tap
+    await page.locator("[data-scoreboard]").getByRole("button", { name: /^Your SG .*What if$/ }).click();
+    await page.locator("dialog[open]").getByRole("button", { name: "Try other players too" }).click();
     const panel = page.locator("dialog[open] [data-whatif-panel]");
     const win = panel.locator("[data-scenario-win]");
     await expect(win).toHaveText(before);
