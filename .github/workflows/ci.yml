@@ -12,7 +12,8 @@ on:
 # paying for a result nobody will read.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # a run on main gates its own release on Vercel: cancelled there, that release is marked failed
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   gate:

@@ -1,7 +1,7 @@
 import { AlertTriangle, CalendarDays } from "lucide-react";
 import { Disclosure, EmptyState, List, ListRow, SectionHeader, StatTile, Tabs } from "@/components/ui";
 import { isFixtureDesk, loadLockDesk, lockedRangeWin } from "@/lib/lockin/source";
-import { firstUp, fmt, gapLines, groupCards, playerSubtitle, resultLine, shortDate, stateBody } from "@/lib/lockin/view";
+import { firstUp, gapLines, groupCards, playerSubtitle, resultLine, shortDate, stateBody } from "@/lib/lockin/view";
 import { DeckTrigger, PlayerDeck } from "./PlayerDeck";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { Opp } from "./Opp";
@@ -10,9 +10,7 @@ import { loadPlayerPanel } from "./panelAction";
 import { SlotCells } from "./SlotCells";
 import { NoOpponent } from "./Matchup";
 import { WinTable } from "./WinTable";
-import { LockHistory } from "./LockHistory";
-import { WeekReview } from "./WeekReview";
-import { Scorecard } from "./Scorecard";
+import { SeasonBook } from "./SeasonBook";
 import { matchupView } from "@/lib/lockin/matchupView";
 import { slotTiles } from "@/lib/lockin/view";
 import { CallFooter, CallTop } from "./CallTop";
@@ -24,7 +22,8 @@ import { MethodNote } from "./MethodNote";
 import { TonightSection } from "./TonightSection";
 import { tonightView } from "@/lib/lockin/tonightView";
 import { isCall } from "@/lib/lockin/holdView";
-import { callRows, historyView, nextDeadline, tonightLine } from "@/lib/lockin/matchupView";
+import { callRows, nextDeadline, tonightLine } from "@/lib/lockin/matchupView";
+import { seasonBook } from "@/lib/lockin/seasonBook";
 import { displayTz } from "@/lib/lockin/time";
 import { serialiseAssume } from "@/lib/lockin/assume";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
@@ -205,7 +204,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
     const sep = fullHref.includes("?") ? "&" : "?";
     const foot = line ? <TonightFoot line={line} tz={tz} frozenAt={frozenAt} nowMs={frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt)} href={`${fullHref}${sep}tab=tonight`} /> : null;
     const tiles = <SlotCells tiles={withChoices(slotTiles(desk), desk, "mine")} />;
-    const hv = historyView(desk.history);
+    const book = seasonBook(desk.scorecard?.season, desk.week);
     return (
       <ScenarioProvider {...scenarios}>
       <PlayerDeck {...deck}>
@@ -230,9 +229,9 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
             <FirstUp fu={fu} tappable moreHref={fullHref} className="mt-5" />
           )}
           <List className="mt-3">
-            {hv?.ok && (
+            {book && (
               <li>
-                <ListRow href={`${fullHref}${sep}tab=history`} title="Lock history" meta={`${fmt(hv.perWeek)} pts a week between banked and the best game · ${hv.nText}`} chevron />
+                <ListRow href={`${fullHref}${sep}tab=history`} title="You against the lock rule" meta={`${book.totalText} over ${book.n === 1 ? "1 week" : `${book.n} weeks`}`} chevron />
               </li>
             )}
             <li>
@@ -331,7 +330,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           items={[
             { id: "next", label: "Up next", count: groups.live.length + starts.length || undefined, content: upNext },
             { id: "week", label: "Week", content: week },
-            { id: "history", label: "History", content: <div className="pt-1"><Scorecard scorecard={scorecard} /><WeekReview review={desk.review} /><LockHistory history={desk.history} season={desk.season} inTab /></div> },
+            { id: "history", label: "History", content: <SeasonBook scorecard={scorecard} week={desk.week} /> },
           ]}
         />
         <MethodNote model={desk.model} record={desk.leanRecord} open={methodOpen} />
