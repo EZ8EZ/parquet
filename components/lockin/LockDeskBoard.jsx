@@ -24,6 +24,9 @@ import { tonightView } from "@/lib/lockin/tonightView";
 import { isCall } from "@/lib/lockin/holdView";
 import { callRows, nextDeadline, tonightLine } from "@/lib/lockin/matchupView";
 import { seasonBook } from "@/lib/lockin/seasonBook";
+import { seasonRun } from "@/lib/lockin/seasonRun";
+import { fixtureSeason } from "@/lib/lockin/fixtureSeason";
+import { loadBoard } from "@/lib/odds/board";
 import { displayTz } from "@/lib/lockin/time";
 import { serialiseAssume } from "@/lib/lockin/assume";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
@@ -139,12 +142,28 @@ async function withRegrade(desk) {
 }
 
 /**
+ * D271: the Season tab's weeks. The pairings and team levels come from the weekly odds board, the finals from
+ * the desk. Levels are the password view's, as on the odds page; everyone else gets pairings and results.
+ */
+async function seasonOf(desk, { rosterId, scorecard, mv, names, full }) {
+  let s = null;
+  if (isFixtureDesk(desk)) s = fixtureSeason(rosterId);
+  else {
+    const board = await loadBoard();
+    const mine = board.season === String(desk.season) ? board.sos?.teams.find((t) => t.rosterId === Number(rosterId)) : null;
+    if (mine) s = { games: mine.games, levels: new Map(board.sos.teams.map((t) => [t.rosterId, t.mu])), expWins: mine.expWins, through: board.sos.through, regEnd: board.sos.regEnd };
+  }
+  const now = mv?.me?.range && mv?.them?.range ? { me: mv.me.range.mean, them: mv.them.range.mean } : null;
+  return seasonRun({ rosterId: Number(rosterId), week: desk.week, finals: desk.finals, replay: scorecard?.season, now, names, ...s, ...(full ? {} : { levels: null, expWins: null }) });
+}
+
+/**
  * The lock-or-hold board for one roster. mode "compact" is Home's week section: the
  * seven slots, the most urgent decision in full, the other live ones as rows. mode
- * "full" is /lockin: the scoreboard, then Up next / Week / History tabs (D233).
+ * "full" is /lockin: the scoreboard, then Up next / Week / Season tabs (D233, D271).
  * Every player opens in one sheet with previous / next.
  */
-export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null, sleeperHref = null }) {
+export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null, sleeperHref = null, names = {}, fullAccess = false }) {
   const desk = given ?? (await loadLockDesk({ rosterId, players, replay }));
   const compact = mode === "compact";
   const scorecard = compact ? desk.scorecard : await withRegrade(desk);
@@ -231,7 +250,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           <List className="mt-3">
             {book && (
               <li>
-                <ListRow href={`${fullHref}${sep}tab=history`} title="You against the lock rule" meta={`${book.totalText} over ${book.n === 1 ? "1 week" : `${book.n} weeks`}`} chevron />
+                <ListRow href={`${fullHref}${sep}tab=history&wv=locks`} title="You against the lock rule" meta={`${book.totalText} over ${book.n === 1 ? "1 week" : `${book.n} weeks`}`} chevron />
               </li>
             )}
             <li>
@@ -244,7 +263,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
     );
   }
 
-  // The lock board: the same scoreboard as Home, then Up next · Week · History (D233).
+  // The lock board: the same scoreboard as Home, then Up next · Week · Season (D233).
   // Up next is one timeline (D257): the soonest call pinned with its countdown, then the deadlines in
   // order, each with its lineup moves and its calls as rows (D262). Bench moves the win chance assumes
   // (whatIf.plan "then_start") sit at their own deadline. The win chance by call is behind a tap.
@@ -281,7 +300,8 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   );
   // D233: six tabs became three; the old addresses still land on the tab that holds them
   const ids = ["next", "week", "history"];
-  const ALIAS = { tonight: "next", calls: "next", decide: "next", options: "next", players: "week", nights: "week" };
+  const run = await seasonOf(desk, { rosterId, scorecard, mv, names, full: fullAccess });
+  const ALIAS = { season: "history", tonight: "next", calls: "next", decide: "next", options: "next", players: "week", nights: "week" };
   const wanted = ALIAS[tab] ?? tab;
   const start = ids.includes(wanted) ? wanted : "next";
   const upcoming = nextDeadline([...calls.values()], nowMs);
@@ -330,7 +350,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           items={[
             { id: "next", label: "Up next", count: groups.live.length + starts.length || undefined, content: upNext },
             { id: "week", label: "Week", content: week },
-            { id: "history", label: "History", content: <SeasonBook scorecard={scorecard} week={desk.week} /> },
+            { id: "history", label: "Season", content: <SeasonBook scorecard={scorecard} week={desk.week} run={run} /> },
           ]}
         />
         <MethodNote model={desk.model} record={desk.leanRecord} open={methodOpen} />

@@ -1,10 +1,12 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/ui";
 import { useRail } from "./useRail";
 import { useSwipe } from "./useSwipe";
 import { tabKeyTarget } from "./tabKeys";
 import { track } from "@/lib/usage/track";
+
+const noSubscribe = () => () => {};
 
 /**
  * Tabs within a page. `items` = [{ id, label, count?, content }], content rendered
@@ -20,8 +22,11 @@ import { track } from "@/lib/usage/track";
  * thumb swipe the panel to the next or previous tab, which slides in from that side (D236).
  */
 export function Tabs({ items, label, defaultId, value, onChange, trackAs = null, param = null, variant = "underline", spread = false, swipe = false, className, panelClassName }) {
-  const [inner, setInner] = useState(defaultId ?? items[0]?.id);
-  const active = value ?? inner;
+  const [inner, setInner] = useState(null);
+  // Back shows a remembered copy of the page, drawn with the tab it first loaded on; the address has
+  // the tab that was open (D271), so until a tap it decides.
+  const asked = useSyncExternalStore(noSubscribe, () => (param ? new URLSearchParams(window.location.search).get(param) : null), () => null);
+  const active = value ?? inner ?? (items.some((t) => t.id === asked) ? asked : (defaultId ?? items[0]?.id));
   const setActive = (id) => {
     setInner(id);
     onChange?.(id);
