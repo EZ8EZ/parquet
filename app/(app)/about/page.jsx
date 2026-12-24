@@ -43,7 +43,7 @@ export default function AboutPage() {
         <li><span className="font-semibold">Lock</span> it before his next tip and it stays for the week.</li>
         <li><span className="font-semibold">Hold</span>, and his next game replaces it, better or worse; a game he sits out scores 0.</li>
         <li>Benching him drops a lock; the score stays until his next game.</li>
-        <li className="text-muted">Sleeper does not show locks to other apps, so Parquet works them out from the scores, and you can tap &ldquo;I already locked him&rdquo; to say what you did. Locks and lineup moves are made in Sleeper.</li>
+        <li className="text-muted">Sleeper does not show locks to other apps, so Parquet works them out from the scores, and you can tap &ldquo;I locked&rdquo; to say what you did. Locks and lineup moves are made in Sleeper.</li>
       </ul>
       <p className="mt-2 text-meta text-secondary">Parquet is an independent companion, not made by or affiliated with Sleeper. It reads your league&apos;s public data and never changes anything in it.</p>
 

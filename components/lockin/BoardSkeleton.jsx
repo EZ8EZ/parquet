@@ -2,7 +2,7 @@ import { SkeletonLine, SkeletonTabs } from "@/components/ui/Skeleton";
 
 /**
  * The lock board's shape while it loads (D169): the as-of line, the scoreboard with its seven
- * slot rows, the tab bar and two call cards, at the real heights, so the board lands in place
+ * slot rows, the tab bar, the pinned call and three call rows, at the real heights, so the board lands in place
  * instead of a blank screen. One polite status line reaches assistive tech; the rest is hidden.
  */
 export function BoardSkeleton() {
@@ -39,9 +39,10 @@ export function BoardSkeleton() {
           </div>
         </div>
         <SkeletonTabs count={3} className="mt-4" />
-        {[0, 1].map((i) => (
-          <div key={i} className="mt-3 space-y-3 rounded-card bg-surface p-3.5">
-            <div className="flex items-center gap-3">
+        <div className="skeleton mt-4 h-11 w-full rounded-full" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="mt-2 rounded-card bg-surface p-3">
+            <div className="flex min-h-12 items-center gap-3">
               <div className="skeleton size-10 shrink-0 rounded-full" />
               <div className="flex-1 space-y-1.5">
                 <SkeletonLine className="h-4 w-2/5" />
@@ -49,7 +50,6 @@ export function BoardSkeleton() {
               </div>
               <SkeletonLine className="h-7 w-12" />
             </div>
-            <div className="skeleton h-24 w-full rounded-control" />
           </div>
         ))}
       </div>

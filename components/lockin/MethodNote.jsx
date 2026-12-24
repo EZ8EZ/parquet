@@ -41,9 +41,9 @@ export function MethodNote({ model, record, open = false }) {
           <p className="mt-1">Each unlocked slot is a chain: keep x iff x ≥ C, C = E[slot&apos;s continuation] (his later games or the bench player assigned). The opponent&apos;s unknown scores follow the same chain, with no lock share and no per-slot shift: counting this league&apos;s share (w = 0.319, n=14,959) made his projected total less accurate on 2022-2025. Brier 0.148 (n=5,125 decision points): rough in the middle.</p>
         </div>
         <div>
-          <p className="font-semibold text-ink">Who could beat x</p>
-          <Eq>{"P_i = g(1 − Π_games (1 − p_g · S_i(x))),  P_any = 1 − Π_i (1 − P_i)"}</Eq>
-          <p className="mt-1">S<sub>i</sub>(x) = share of his draws ≥ x; g = the beat-it recalibration (logistic, fitted on real lock situations).</p>
+          <p className="font-semibold text-ink">20 ways a hold could end</p>
+          <Eq>{"e_i = F⁻¹((i − ½)/20),  i = 1…20,  F = the slot's final score if x is let go"}</Eq>
+          <p className="mt-1">F follows the lock rule through his games left and whoever takes the slot after him; its mean is &quot;if held&quot;. Rough: endings given a 30 to 40% chance came in 28% of the time (n=12,511).</p>
         </div>
         <p className="text-meta text-secondary">
           Backtest of the lean: {signedPts(record.gainPerTeamWeek)} pts/team-week vs {record.comparedWith} [{signedPts(record.interval95[0])}, {signedPts(record.interval95[1])}], n={record.n}: no measurable gain. Opponent history, matchup and teammate effects stay out of every number (no measurable signal).

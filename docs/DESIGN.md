@@ -148,9 +148,10 @@ Colour still means something; these are the only places it is used as atmosphere
   check; a slot before its game has an info outline and its tip time in info blue.
 - **`.call-card`**: a call card's left edge is the call (violet lock, amber decide at the deadline, blue hold);
   the model's call box and the lean chip follow (hold is info, never grey).
-- **Lists of decisions fold** (D257): a closed row already answers (who, the score, the call, the win chance each way);
-  one is open at a time, and the row under the thumb never moves. Any list longer than a screen gets a pinned rail to
-  jump with. Something true of every row (a switch, a condition) is said once above them, never in each.
+- **A decision is a row, then a sheet** (D262): the row settles an easy call (who, the call, now against if held); the
+  sheet is the one place it is read in full, decision first, evidence under it, action pinned at the bottom. Nothing
+  unfolds in the list. The pinned line names the next one due and its countdown.
+- **Closed rows say their answer** (`Fact`): "Last 15 · 3 of 14 beat 29.5". Opening one is for the proof, not the finding.
 - **Win %**: green at 55% or more, red at 45% or less, ink between.
 - **Hero stage** (D198): a soft radial `accent-wash` pool behind the scoreboard's win chance, the how-to guide's stage.
 - **`.section-mark`**: every section title has a short violet-to-teal bar; the wordmark (`.brand-text`) uses the

@@ -15,23 +15,23 @@ import { WeekReview } from "./WeekReview";
 import { Scorecard } from "./Scorecard";
 import { matchupView } from "@/lib/lockin/matchupView";
 import { slotTiles } from "@/lib/lockin/view";
-import { DecisionHero } from "./DecisionHero";
+import { CallFooter, CallTop } from "./CallTop";
+import { CallRow, NextCall } from "./CallRow";
 import { PlayerRow } from "./PlayerRow";
 import { WeekGrid } from "./WeekGrid";
 import { MethodNote } from "./MethodNote";
 import { TonightSection } from "./TonightSection";
 import { tonightView } from "@/lib/lockin/tonightView";
+import { isCall } from "@/lib/lockin/holdView";
 import { callRows, historyView, nextDeadline, tonightLine } from "@/lib/lockin/matchupView";
 import { displayTz } from "@/lib/lockin/time";
 import { serialiseAssume } from "@/lib/lockin/assume";
 import { Scoreboard, TonightFoot } from "./Scoreboard";
 import { keptAssume, withChoices } from "@/lib/lockin/assumeView";
-import { CallList } from "./CallList";
+import { StartRow } from "./CallList";
 import { ScenarioProvider } from "./Scenarios";
 import { scenarioOf } from "@/lib/lockin/scenarioDesk";
-import { AlreadyLocked } from "./AssumeTile";
 import { PlayerFormList } from "./PlayerFormList";
-import { CallRail, UnknownSwitch } from "./CallCards";
 import { Deadline } from "./TonightClock";
 import { after } from "next/server";
 import { activeLeagueId } from "@/lib/providers";
@@ -100,11 +100,13 @@ function BetweenWeeks({ desk }) {
 /**
  * Every player's sheet: its title row now, its body on the first tap (D254). The bodies were most of
  * the page's weight, sent again by every live refresh. A deep link (?open=) still brings its own.
+ * A call's decision comes with the page (D262), so the thing he is opened for never waits; the calls
+ * lead, in decide-by order, so a swipe goes from one to the next.
  */
-function panelsFor(desk, methodHref, open) {
+function panelsFor(desk, methodHref, open, { calls, applied, sleeperHref }) {
   const byId = new Map(desk.cards.map((c) => [c.playerId, c]));
   const order = desk.slotPressure?.rowOrder ?? desk.cards.map((c) => c.playerId);
-  const slotFirst = [...desk.slots.map((s) => s.playerId).filter(Boolean), ...order];
+  const slotFirst = [...calls.keys(), ...desk.slots.map((s) => s.playerId).filter(Boolean), ...order];
   return [...new Set(slotFirst)]
     .map((id) => byId.get(id))
     .filter(Boolean)
@@ -114,6 +116,7 @@ function panelsFor(desk, methodHref, open) {
       leading: <PlayerAvatar name={c.name} team={c.team} playerId={c.playerId} size="md" decorative />,
       subtitle: playerSubtitle(c),
       content: c.playerId === open ? panelContent(desk, c.playerId, methodHref) : null,
+      ...(calls.has(c.playerId) ? { top: <CallTop card={c} row={calls.get(c.playerId)} />, footer: <CallFooter row={calls.get(c.playerId)} applied={applied} sleeperHref={sleeperHref} /> } : {}),
     }));
 }
 
@@ -142,7 +145,7 @@ async function withRegrade(desk) {
  * "full" is /lockin: the scoreboard, then Up next / Week / History tabs (D233).
  * Every player opens in one sheet with previous / next.
  */
-export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null }) {
+export async function LockDeskBoard({ rosterId, mode = "full", players = null, open = null, replay = null, fullHref = "/lockin", desk: given = null, methodOpen = false, me = null, them = null, tab = null, sleeperHref = null }) {
   const desk = given ?? (await loadLockDesk({ rosterId, players, replay }));
   const compact = mode === "compact";
   const scorecard = compact ? desk.scorecard : await withRegrade(desk);
@@ -165,37 +168,45 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   }
 
   const groups = groupCards(desk);
-  const panels = panelsFor(desk, methodHref, open);
-  const deck = { panels, initialOpen: open, stamp: desk.generatedAt, load: loadPlayerPanel, ask: { rosterId: desk.rosterId ?? rosterId, assume: serialiseAssume(keptAssume(desk)) || null, replay, methodHref } };
+  const kept = keptAssume(desk);
+  const heroes = new Map(groups.live.filter(isCall).map((c) => [c.playerId, c]));
+  const hazardOnly = groups.live.filter((c) => !isCall(c));
+  // Tonight: listed starts as deadlines (lib/lockin/tonightView.js)
+  const tv = tonightView(desk);
+  const tonightGames = tv?.status === "games";
+  const nodes = tonightGames ? [tv.next, ...tv.later].filter(Boolean) : [];
+  const tonightCalls = nodes.flatMap((n) => n.actions.filter((a) => a.kind === "lock_or_hold" && heroes.has(a.playerId)).map((a) => a.playerId));
+  const allRows = callRows(desk);
+  const rowById = new Map(allRows.filter((r) => r.kind !== "start" && heroes.has(r.playerId)).map((r) => [r.playerId, r]));
+  // one order everywhere (page, sheet, faces): tonight's deadlines, then as callRows sorts them
+  const calls = new Map([...new Set([...tonightCalls, ...rowById.keys()])].filter((id) => rowById.has(id)).map((id) => [id, rowById.get(id)]));
+  const rail = [...calls.values()].map((r) => ({ id: r.playerId, name: r.name, team: r.team, lean: r.lean?.value ?? null, wait: r.action === "wait" }));
+  const panels = panelsFor(desk, methodHref, open, { calls, applied: kept, sleeperHref: isFixtureDesk(desk) ? null : sleeperHref });
+  const deck = { panels, rail, initialOpen: open, stamp: desk.generatedAt, load: loadPlayerPanel, ask: { rosterId: desk.rosterId ?? rosterId, assume: serialiseAssume(kept) || null, replay, methodHref } };
   const summary = desk.slotPressure?.summary;
   const fu = firstUp(desk);
-  const heroes = groups.live.filter((c) => c.stopping);
-  const hazardOnly = groups.live.filter((c) => !c.stopping);
 
   // Head-to-head: the scoreboard when there is an opponent; without one, one quiet line and the slots.
   const mv = matchupView(desk, { me, them });
 
-  // Tonight: listed starts as deadlines (lib/lockin/tonightView.js). The countdown runs
-  // from the board's own moment for the fixture and recorded replays.
-  const tv = tonightView(desk);
-  const tonightGames = tv?.status === "games";
+  // the countdown runs from the board's own moment for the fixture and recorded replays
   const frozenAt = isFixtureDesk(desk) || replay ? desk.generatedAt : null;
   const tonight = tv ? <TonightSection desk={desk} compact fullHref={fullHref} frozenAt={frozenAt} /> : null;
 
   // D253: every scenario control on the board shares one store, seeded with the board itself
-  const kept = keptAssume(desk);
   const scenarios = { rosterId: desk.rosterId ?? rosterId, stamp: desk.generatedAt, board: scenarioOf(desk, kept), applied: kept, theirs: withChoices(mv?.oppSlots ?? [], desk, "theirs"), themName: mv?.them?.name ?? null, rangeWin: await lockedRangeWin(desk, { players, replay }) };
+
+  const hazardRow = (id) => <List key={id}><PlayerRow card={desk.cards.find((c) => c.playerId === id)} /></List>;
+  const callNode = (r) => (r.kind === "start" ? <StartRow key={`start-${r.playerId}`} r={r} /> : heroes.has(r.playerId) ? <CallRow key={r.playerId} card={heroes.get(r.playerId)} row={r} /> : hazardRow(r.playerId));
 
   if (compact) {
     // Home (direction A): the scoreboard with Tonight in its footer, then Your calls.
-    const rows = callRows(desk);
     const tz = displayTz(desk);
     const line = tonightLine(desk);
     const sep = fullHref.includes("?") ? "&" : "?";
     const foot = line ? <TonightFoot line={line} tz={tz} frozenAt={frozenAt} nowMs={frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt)} href={`${fullHref}${sep}tab=tonight`} /> : null;
     const tiles = <SlotCells tiles={withChoices(slotTiles(desk), desk, "mine")} />;
     const hv = historyView(desk.history);
-    const anyConditional = rows.some((r) => r.conditional);
     return (
       <ScenarioProvider {...scenarios}>
       <PlayerDeck {...deck}>
@@ -211,11 +222,10 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
             </div>
           )}
           {!line && tonight}
-          {rows.length > 0 ? (
+          {allRows.length > 0 ? (
             <section aria-labelledby="calls-title">
-              <SectionHeader id="calls-title" title={`Your calls · ${rows.length}`} className="mt-5" href={desk.whatIf ? `${fullHref}${sep}tab=options` : null} cta={desk.whatIf ? "Win % table" : null} />
-              <p className="-mt-1 mb-2.5 text-meta text-secondary">Leans rest on expected points{anyConditional ? " · if not already locked" : ""}</p>
-              <CallList rows={rows} extra={(r) => (r.markable ? <div className="px-3.5 pb-3"><AlreadyLocked slotIndex={r.slotIndex} score={r.banked} name={r.name} applied={keptAssume(desk)} /></div> : null)} />
+              <SectionHeader id="calls-title" title={`Your calls · ${allRows.length}`} className="mt-5" href={desk.whatIf ? `${fullHref}${sep}tab=options` : null} cta={desk.whatIf ? "Win % table" : null} />
+              <div className="space-y-2">{allRows.map(callNode)}</div>
             </section>
           ) : tonightGames ? null : (
             <FirstUp fu={fu} tappable moreHref={fullHref} className="mt-5" />
@@ -240,26 +250,14 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   }
 
   // The lock board: the same scoreboard as Home, then Up next · Week · History (D233).
-  // Up next is one timeline (D257): a pinned rail with every call, then the deadlines in order, each
-  // with its lineup moves and its calls as closed cards. Bench moves the hero's win chance assumes
+  // Up next is one timeline (D257): the soonest call pinned with its countdown, then the deadlines in
+  // order, each with its lineup moves and its calls as rows (D262). Bench moves the win chance assumes
   // (whatIf.plan "then_start") sit at their own deadline. The win chance by call is behind a tap.
-  const allRows = callRows(desk);
   const starts = allRows.filter((r) => r.kind === "start");
-  const heroById = new Map(heroes.map((c) => [c.playerId, c]));
-  const nodes = tonightGames ? [tv.next, ...tv.later].filter(Boolean) : [];
-  const tonightCalls = nodes.flatMap((n) => n.actions.filter((a) => a.kind === "lock_or_hold" && heroById.has(a.playerId)).map((a) => a.playerId));
-  const callRowsById = new Map(allRows.filter((r) => r.kind !== "start" && heroById.has(r.playerId)).map((r) => [r.playerId, r]));
-  // reading order: tonight's deadlines, then the rest as callRows sorts them (lock now, then soonest)
-  const callOrder = [...new Set([...tonightCalls, ...callRowsById.keys()])].filter((id) => callRowsById.has(id));
-  const cardFor = (id) => <DecisionHero key={id} card={heroById.get(id)} row={callRowsById.get(id)} applied={kept} lead={id === callOrder[0]} />;
-  const inTonight = new Map(tonightCalls.filter((id) => callRowsById.has(id)).map((id) => [id, cardFor(id)]));
-  const laterGroups = [...Map.groupBy(allRows.filter((r) => (r.kind === "start" ? true : callRowsById.has(r.playerId) && !inTonight.has(r.playerId))), (r) => r.deadline ?? "")].sort(([p], [q]) => (p ? Date.parse(p) : 0) - (q ? Date.parse(q) : 0));
-  const railItems = callOrder.map((id) => {
-    const r = callRowsById.get(id);
-    return { id: `lk-${id}`, playerId: id, name: r.name, team: r.team, lean: r.lean?.value ?? null, wait: r.action === "wait" };
-  });
+  const inTonight = new Map(tonightCalls.filter((id) => calls.has(id)).map((id) => [id, callNode(calls.get(id))]));
+  const laterGroups = [...Map.groupBy(allRows.filter((r) => (r.kind === "start" ? true : calls.has(r.playerId) && !inTonight.has(r.playerId))), (r) => r.deadline ?? "")].sort(([p], [q]) => (p ? Date.parse(p) : 0) - (q ? Date.parse(q) : 0));
   const nowMs = frozenAt ? Date.parse(frozenAt) : Date.parse(desk.generatedAt);
-  const calls = (
+  const ahead = (
     <div className="space-y-5 pt-5">
       <h2 className="sr-only">Calls to make</h2>
       {hazardOnly.length > 0 && <List>{hazardOnly.map((c) => <PlayerRow key={c.playerId} card={c} />)}</List>}
@@ -268,7 +266,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
           <h3 className="mb-2 px-1 text-note font-bold text-ink">
             <Deadline at={at || null} tz={displayTz(desk)} nowMs={nowMs} fallback="Any time" capitalize withDay />
           </h3>
-          <div className="space-y-2">{rows.map((r) => (r.kind === "start" ? <CallList key={`start-${r.playerId}`} rows={[r]} /> : cardFor(r.playerId)))}</div>
+          <div className="space-y-2">{rows.map(callNode)}</div>
         </div>
       ))}
       {!groups.live.length && !starts.length && (fu ? <FirstUp fu={fu} tappable className="mt-2" /> : <EmptyState icon={<CalendarDays size={28} aria-hidden="true" />} title="Nothing to decide">No score is waiting on a lock-or-hold call.</EmptyState>)}
@@ -298,18 +296,18 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const ALIAS = { tonight: "next", calls: "next", decide: "next", options: "next", players: "week", nights: "week" };
   const wanted = ALIAS[tab] ?? tab;
   const start = ids.includes(wanted) ? wanted : "next";
-  const upcoming = nextDeadline(allRows, nowMs);
+  const upcoming = nextDeadline([...calls.values()], nowMs);
+  const soonest = [...calls.values()].find((r) => upcoming && r.deadline === upcoming) ?? calls.values().next().value ?? null;
   const tonightLive = !!tv && (tv.toDecide ?? 0) > 0;
   const upNext = (
     <div className="pt-1">
-      <CallRail items={railItems} next={upcoming} frozenAt={frozenAt} />
-      {railItems.length > 0 && <UnknownSwitch className="mt-3 px-1" />}
+      <NextCall row={soonest} at={upcoming} frozenAt={frozenAt} />
       {tonightLive && (
         <div className="pt-4">
           <TonightSection desk={desk} fullHref={fullHref} frozenAt={frozenAt} inTab calls={inTonight} />
         </div>
       )}
-      {calls}
+      {ahead}
       {desk.whatIf && (
         <Disclosure summary="Win chance by call" open={tab === "options" || undefined} className="mt-4" bodyClassName="bg-transparent p-0">
           <WinTable desk={desk} />

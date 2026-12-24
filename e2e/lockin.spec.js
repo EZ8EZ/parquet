@@ -4,13 +4,22 @@ import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 import { LEAN_RECORD } from "../lib/lockin/index.js";
 import { signedPts } from "../lib/lockin/view.js";
 
-/** D257: a call is closed until tapped (the first starts open). Opens it and returns the card. */
-async function openCall(card) {
+/** D262: a call is a row on the page; a tap opens his sheet with the decision at its top. Returns the sheet. */
+async function openCall(row) {
+  const sheet = row.page().locator("dialog[open]");
+  // a tap before hydration does nothing (no handler yet): tap again until the sheet opens
   await expect(async () => {
-    if (!(await card.locator("details").first().evaluate((d) => d.open))) await card.locator("summary").first().click();
-    await expect(card.locator("[data-model-call]")).toBeVisible({ timeout: 1500 });
+    if (!(await sheet.count())) await row.getByRole("button", { name: /Show details$/ }).click();
+    await expect(sheet.locator("[data-call-top]")).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: 20_000 });
-  return card;
+  return sheet;
+}
+
+/** Closing a sheet pops the history entry it pushed, asynchronously: wait for that to land. */
+async function closeSheet(page) {
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.waitForFunction(() => !window.history.state?.parquetSheet);
 }
 
 /**
@@ -53,52 +62,47 @@ test.describe("lock-or-hold board", () => {
     await expect(tonight).toContainText("+0.88");
     await expect(tonight).toContainText("listed start time");
     await page.getByRole("tab", { name: /Up next/ }).click();
-    await expect(board.locator('li[data-call="then_start"]').first()).toContainText(/Then start Ike Novak at C/);
-    const holden = await openCall(board.locator("#lk-lk02"));
-    await expect(holden).toContainText("31.5");
-    await expect(holden).toContainText("Expected if held");
-    await expect(holden).toContainText("Later game beats it");
-    await expect(holden).toContainText(/if not already locked/i);
-    // D178: the rough win chance both ways sits right under the call, above the evidence
-    const winY = (await holden.locator("[data-win-compare]").boundingBox()).y;
-    const chartY = (await holden.getByText(/His next game/).first().boundingBox()).y;
-    expect(winY).toBeLessThan(chartY);
-    // a wait's lean is the call at the deadline
+    await expect(board.locator('[data-call="then_start"]').first()).toContainText(/Then start Ike Novak at C/);
+    // D262: the row settles an easy call by itself: the lean and the two numbers it turns on
+    const holden = board.locator("#lk-lk02");
+    await expect(holden).toContainText(/31\.5\s*now/);
+    await expect(holden).toContainText(/[\d.]+\s*if held/);
     await expect(holden).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
-    await holden.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
-    const sheet = page.locator("dialog[open]");
+    // the sheet: the call, the pair, the hold drawn, the odds, then the evidence; no tabs
+    const sheet = await openCall(holden);
     await expect(sheet.getByRole("heading", { name: "Bryce Holden" })).toBeVisible();
-    // the sheet is three short tabs: Call first, then Form, Week (with past games vs this week's opponents)
-    await expect(sheet.getByText(/Filled dots beat 31\.5/)).toBeVisible();
-    // D221: every chart answers a tap: the lowest column of the next-game plot is reached by every outcome
-    await sheet.locator("[data-next-game-chart] button").first().click();
-    await expect(sheet.locator("[data-next-game-chart] button").first()).toHaveAttribute("aria-pressed", "true");
-    await expect(sheet.locator("[data-next-game-readout]")).toContainText(/\+ pts: 100%/);
-    // D244: on a phone a fingertip covers two columns, so the plot scrubs: slide right and the readout follows
-    const plot = await sheet.locator("[data-next-game-chart] [data-scrub]").boundingBox();
-    await page.mouse.move(plot.x + plot.width * 0.1, plot.y + plot.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(plot.x + plot.width * 0.9, plot.y + plot.height / 2, { steps: 8 });
-    await page.mouse.up();
-    await expect(sheet.locator("[data-next-game-readout]")).not.toContainText(/\+ pts: 100%/);
-    await expect(sheet.locator("[data-next-game-chart] button").last()).toHaveAttribute("aria-pressed", "true");
-    await sheet.getByRole("tab", { name: "Week" }).click();
-    await expect(sheet.getByText("History only")).toBeVisible();
-    await sheet.getByRole("tab", { name: "Form" }).click();
-    await expect(sheet.getByText("Last 15 games")).toBeVisible();
+    await expect(sheet.getByRole("tab")).toHaveCount(0);
+    await expect(sheet.locator("[data-model-call]")).toContainText(/if not already locked/i);
+    await expect(sheet.locator("[data-call-pair]")).toContainText(/Now\s*31\.5[\s\S]*If held, on average\s*[\d.]+/);
+    await expect(sheet.locator("[data-hold-odds]")).toContainText(/endings beat 31\.5/);
+    const top = async (sel) => (await sheet.locator(sel).first().boundingBox()).y;
+    const ys = [await top("[data-model-call]"), await top("[data-call-pair]"), await top("[data-hold-figure]"), await top("[data-hold-odds]")];
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+    // everything the call rests on is above the footer on a phone, without a scroll
+    await expect(sheet.locator("[data-hold-odds]")).toBeInViewport({ ratio: 1 });
+    // his next game is read out already; the figure's words match its dots
+    await expect(sheet.locator("[data-hold-readout]")).toContainText(/(vs|at) [A-Z]{3}/);
+    await expect(sheet.locator("[data-hold-figure] button").first()).toHaveAttribute("aria-pressed", "true");
+    const said = await sheet.locator("[data-hold-figure]").innerText();
+    const count = (re) => Number(said.match(re)?.[1] ?? 0);
+    expect(count(/(\d+) above/) + count(/(\d+) even/) + count(/(\d+) below/)).toBe(await sheet.locator("[data-hold-figure] circle").count());
+    // the evidence, closed, each row already saying its answer
+    const last = sheet.locator('[data-fact="last"]');
+    await expect(last.locator("summary")).toContainText(/Last 15\s*\d+ of \d+ beat 31\.5/);
+    await last.locator("summary").click();
     await sheet.getByRole("button", { name: /Overtime game/ }).first().click();
     await expect(sheet.locator("[data-strip-readout]")).toContainText("Overtime game");
-    const minutes = sheet.locator("[data-minutes-chart] button").first();
-    await minutes.click();
-    await expect(minutes).toHaveAttribute("aria-pressed", "true");
-    await expect(sheet.locator("[data-minutes-readout]")).toContainText(/(vs|at) .+ min/);
-    await sheet.getByRole("button", { name: /^Next: / }).click();
-    await expect(sheet.getByRole("heading", { level: 2 })).not.toHaveText("Bryce Holden");
-    await page.keyboard.press("Escape");
-    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await sheet.locator('[data-fact="opponents"] summary').click();
+    await expect(sheet.locator("[data-opponent-history]")).toContainText("Not used in the forecast");
+    // the faces switch calls and start the next one at its top
+    const faces = sheet.getByRole("navigation", { name: "Your calls" });
+    await expect(faces.locator('[aria-current="true"]')).toContainText("Bryce Holden");
+    await faces.getByRole("button", { name: /^Cal/ }).click();
+    await expect(sheet.getByRole("heading", { level: 2 })).toHaveText(/^Cal/);
+    await expect(sheet.locator("[data-model-call]")).toBeInViewport();
+    await closeSheet(page);
     // the back button closes an open sheet and stays on the page
-    await holden.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
-    await expect(page.locator("dialog[open]")).toBeVisible();
+    await openCall(holden);
     await page.goBack();
     await expect(page.locator("dialog[open]")).toHaveCount(0);
     // the open tab stays in the URL without a round trip (D169), so the back button keeps it
@@ -135,8 +139,7 @@ test.describe("lock-or-hold board", () => {
     await swipe(page.locator('[role="tabpanel"]:not([hidden])'), -20);
     await expect(upNext).toHaveAttribute("aria-selected", "true");
     // the sheet: swipe left for the next player
-    await page.locator("article.call-card").first().getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
-    const sheet = page.locator("dialog[open]");
+    const sheet = await openCall(page.locator("article.call-card").first());
     const first = await sheet.getByRole("heading", { level: 2 }).innerText();
     await swipe(sheet.locator("[data-deck-panel]"), -120);
     await expect(sheet.getByRole("heading", { level: 2 })).not.toHaveText(first);
@@ -155,19 +158,17 @@ test.describe("lock-or-hold board", () => {
     await expect(board.locator('[data-slot-state="yet"]').first()).not.toContainText("0.0");
     await page.getByRole("tab", { name: /^Up next/ }).click();
     const panel = page.getByRole("tabpanel");
-    // each lock-or-hold call is a card with the model's lean and the rough win chance both ways
+    // each lock-or-hold call is a row with the model's lean; the rough win chance both ways is in his sheet
     await expect(panel).toContainText(/(At the deadline: m|M)odel leans (lock|hold) · (marginal|moderate|clear)/);
-    await expect(panel.locator("[data-win-compare]").first()).toContainText(/Rough win chance/);
-    await expect(panel.locator("[data-win-compare]").first()).toContainText(/if lock\s*\d+%/);
     // the bench move the hero's win chance assumes is a call too, with its decide-by time and condition
-    const move = panel.locator('li[data-call="then_start"]').first();
+    const move = panel.locator('[data-call="then_start"]').first();
     await expect(move).toContainText(/Then start Ike Novak at C from Fri 7:30 PM/);
     await expect(move).toContainText(/by Fri 7:25 PM · tips 7:30/);
     await expect(move).toContainText(/If Eli Brandt's score tonight is under 16\.9/);
     for (const name of ["Up next", "Week", "History"]) await expect(page.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
-    await panel.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
-    await expect(page.locator("dialog[open]")).toContainText("Boom or bust");
-    await page.keyboard.press("Escape");
+    const sheet = await openCall(panel.locator("article.call-card").first());
+    await expect(sheet.locator("[data-win-answer]")).toContainText(/\d+% lock · \d+% hold|about the same/);
+    await closeSheet(page);
     await board.locator('ol[aria-label="Starting slots this week, yours and theirs"] button').first().click();
     await expect(page.locator("dialog[open]")).toBeVisible();
     expectNoConsoleErrors(guard);
@@ -295,72 +296,74 @@ test.describe("lock-or-hold board", () => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/lockin?tab=calls");
-    const tap = page.getByRole("button", { name: "I already locked Cal at 35.0" });
-    await openCall(page.locator("article.call-card").filter({ has: page.locator("button[data-already-locked]", { hasText: "I already locked Cal" }) }));
-    await expect(tap).toBeVisible();
+    const row = page.locator("article.call-card").filter({ hasText: "Cal Rivers" });
+    const sheet = await openCall(row);
+    const tap = sheet.getByRole("button", { name: "I locked 35.0" });
+    await expect(tap).toBeInViewport();
     await tap.click();
     await page.waitForURL(/assume=m2R/, { waitUntil: "commit" });
     // your own mark is a lock, not a what-if: lock wash with a ring, no pencil
     await expect(page.locator('[data-marked][data-slot-state="locked"]')).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "I already locked Cal at 35.0" })).toHaveCount(0);
+    // the sheet closed on its own, the call is gone, and the board under it says so
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(row).toHaveCount(0);
     // D253: a mis-tap is one tap to take back
     await page.locator("[data-lock-undo]").getByRole("button", { name: "Undo" }).click();
     await page.waitForURL((u) => !u.search.includes("assume"), { waitUntil: "commit" });
     expectNoConsoleErrors(guard);
   });
 
-  test("calls fold: one open at a time, the row stays under the thumb, and the pinned rail opens any of them (D257)", async ({ page }) => {
+  test("one order everywhere: the pinned line opens the soonest call, and the faces in his sheet follow the page (D262)", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/lockin");
     const cards = page.locator("article.call-card");
     const n = await cards.count();
     expect(n).toBeGreaterThan(1);
-    const open = page.locator('details[name="lock-call"][open]');
-    await expect(open).toHaveCount(1);
-    await expect(cards.first().locator("[data-model-call]")).toBeVisible();
-    // every closed call still answers: the lean, and the win chance each way
-    for (const c of await cards.all()) await expect(c.locator("summary").first()).toContainText(/(lock|hold) · (marginal|moderate|clear)/);
-    const last = cards.last().locator("summary").first();
-    await last.scrollIntoViewIfNeeded();
-    const y = (await last.boundingBox()).y;
-    await last.click();
-    await expect(cards.last().locator("[data-model-call]")).toBeVisible();
-    await expect(open).toHaveCount(1);
-    expect(Math.abs((await last.boundingBox()).y - y)).toBeLessThan(3);
-    // the rail: one face per call, the open one marked; a tap opens a call just below it
-    const rail = page.getByRole("navigation", { name: "Your calls" });
-    await expect(rail.getByRole("button")).toHaveCount(n);
-    await expect(rail.locator('[aria-current="true"]')).toHaveCount(1);
-    await rail.getByRole("button").first().click();
-    await expect(cards.first().locator("[data-model-call]")).toBeVisible();
-    await expect(open).toHaveCount(1);
-    const bar = await rail.boundingBox();
-    await expect.poll(async () => (await cards.first().boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
-    await expect(cards.first().locator("summary").first()).toBeInViewport();
-    // the keyboard folds and unfolds too
-    await cards.first().locator("summary").first().press("Enter");
-    await expect(open).toHaveCount(0);
+    // every row answers on its own: the lean and both numbers, nothing to unfold
+    for (const c of await cards.all()) await expect(c).toContainText(/(lock|hold) · (marginal|moderate|clear)[\s\S]*now[\s\S]*if held/i);
+    await expect(cards.locator("details")).toHaveCount(0);
+    const pinned = page.locator("[data-next-call]");
+    await expect(pinned.getByRole("timer")).toHaveText(/^in \d/);
+    // it stays under the header as the page scrolls
+    await cards.last().scrollIntoViewIfNeeded();
+    await expect(pinned).toBeInViewport();
+    const sheet = await openCall(pinned);
+    const faces = sheet.getByRole("navigation", { name: "Your calls" }).getByRole("button");
+    await expect(faces).toHaveCount(n);
+    const names = await cards.evaluateAll((els) => els.map((e) => e.id));
+    for (let i = 0; i < n; i++) {
+      await faces.nth(i).click();
+      await expect(faces.nth(i)).toHaveAttribute("aria-current", "true");
+      const title = await sheet.getByRole("heading", { level: 2 }).innerText();
+      await expect(page.locator(`[id="${names[i]}"]`)).toContainText(title);
+      await expect(sheet.locator("[data-call-top]")).toHaveCount(1);
+    }
+    await closeSheet(page);
     expectNoConsoleErrors(guard);
   });
 
-  test("one switch reads every call with their unknown scores locked or not, and the scoreboard says what it cannot know (D253)", async ({ page }) => {
+  test("one switch reads every call with their unknown scores locked or not, and the scoreboard says what it cannot know (D253, D262)", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/lockin");
     await expect(page.locator("[data-lock-range]")).toContainText(/unknown score/);
     await expect(page.locator("[data-lock-range]")).not.toContainText("Checking");
-    const duels = page.locator("[data-win-duel]");
-    await expect(duels.first()).toHaveAttribute("data-win-duel", "open");
-    // D257: the switch sits once above the calls, not in each card
-    const flip = page.locator("[data-unknown-switch]");
-    await expect(flip).toHaveCount(1);
-    await flip.getByText("All locked").click();
-    // every card follows the one switch
-    for (const d of await duels.all()) await expect(d).toHaveAttribute("data-win-duel", "locked");
-    await expect(duels.first().locator("[data-duel-move]")).toContainText(/Lock .+, hold .+/);
+    const sheet = await openCall(page.locator("article.call-card").first());
+    const duel = sheet.locator("[data-win-duel]");
+    await sheet.locator("[data-win-answer]").click();
+    await expect(duel).toHaveAttribute("data-win-duel", "open");
+    // D262: the switch sits with the win chance it changes, and holds for every call
+    const flip = sheet.locator("[data-unknown-switch]");
+    await flip.getByText(/^(All locked|Locked)$/).click();
+    await expect(duel).toHaveAttribute("data-win-duel", "locked");
+    await expect(sheet.locator("[data-duel-move]")).toContainText(/Lock .+, hold .+/);
+    await expect(sheet.locator("[data-win-answer]")).toContainText("if theirs are locked");
+    await sheet.getByRole("navigation", { name: "Your calls" }).getByRole("button").last().click();
+    await expect(sheet.locator("[data-win-answer]")).toContainText("if theirs are locked");
+    await sheet.locator("[data-win-answer]").click();
     await flip.getByText("Not locked").click();
-    await expect(duels.last()).toHaveAttribute("data-win-duel", "open");
+    await expect(duel).toHaveAttribute("data-win-duel", "open");
     expectNoConsoleErrors(guard);
   });
 
@@ -473,31 +476,23 @@ test.describe("lock-or-hold board", () => {
     await expect(bar.locator("[data-whatif-change]")).toContainText(before.replace(/\s+/g, ""));
     // a bad score is refused in the tile sheet, a good one applies
     await page.goto("/lockin?tab=calls");
-    // D232: the card keeps the call; who else could beat it and the lock lines are in his sheet
-    await expect(page.locator("article.call-card [data-rivals], article.call-card [data-lock-lines]")).toHaveCount(0);
-    await page.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).first().click();
-    const rivals = page.locator("dialog[open] [data-rivals]").first();
-    await expect(rivals).toContainText(/If you let [\d.]+ go, who could beat it at/);
-    await expect(rivals).toContainText(/his own games/);
-    await expect(rivals).toContainText(/At least one of them beats [\d.]+: \d+%/);
-    // D165: the score each remaining game must reach to be worth locking
-    const lines = page.locator("dialog[open] [data-lock-lines]").first();
-    await expect(lines).toContainText("Worth locking at");
-    await expect(lines).toContainText(/Now: [\d.]+ on the table against a line of [\d.]+/);
-    await expect(lines).toContainText(/any score|listed out|[\d.]+\+/);
-    await page.keyboard.press("Escape");
-    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    // who else could fill the slot, and the score each game left is worth locking at, are in his sheet
+    const sheet = await openCall(page.locator("article.call-card").first());
+    await expect(sheet.locator('[data-fact="also"] summary')).toContainText(/^Also at /);
+    await expect(sheet.locator("[data-hold-figure]")).toContainText(/Lock at|Games left/);
+    await expect(sheet.locator("[data-hold-readout]")).toContainText(/lock at [\d.]+ or more|score stands|listed out|takes the slot/);
+    await closeSheet(page);
     // D233: the players' form sits under the nights grid on the Week tab
     await page.getByRole("tab", { name: "Week" }).click();
     const first = page.getByRole("button", { name: /Charts and past games$/ }).first();
     await expect(first).toBeVisible();
     await first.click();
-    await page.locator("dialog[open]").getByRole("tab", { name: "Week" }).click();
-    await expect(page.locator("dialog[open]")).toContainText("Past games vs this week's opponents");
+    await page.locator('dialog[open] [data-fact="opponents"] summary').click();
+    await expect(page.locator("dialog[open] [data-opponent-history]")).toBeVisible();
     expectNoConsoleErrors(guard);
   });
 
-  test("/lockin: every option in the win chance table, the lock history, and boom/bust in the player sheet", async ({ page }) => {
+  test("/lockin: every option in the win chance table, the lock history, and the win chance in his sheet", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/lockin?tab=options");
@@ -544,20 +539,18 @@ test.describe("lock-or-hold board", () => {
     await expect(card.getByText(/Recording since/)).toBeHidden();
     await expect(card.locator("[data-scorecard-season]")).toContainText(/Across 3 finished weeks/);
     await page.getByRole("tab", { name: /Up next/ }).click();
-    const holden = await openCall(board.locator("#lk-lk02"));
-    // win chances sit beside the lean (which rests on points) as information
-    await expect(holden.locator("[data-win-compare]")).toContainText("Rough win chance");
+    const sheet = await openCall(board.locator("#lk-lk02"));
+    // win chances sit under the lean (which rests on points) as information
+    await sheet.locator("[data-win-answer]").click();
+    const win = sheet.locator("[data-win-compare]");
     // D147: and what each branch needs to pass their projection
-    await expect(holden.locator("[data-win-compare]")).toContainText(/They're projected at \d+/);
-    await expect(holden.locator("[data-win-need]")).toHaveCount(2);
-    await expect(holden.locator("[data-win-compare]")).toContainText(/if lock\s*\d+%/);
-    await expect(holden.locator("[data-win-compare]")).not.toContainText("model leans");
-    await holden.getByRole("button", { name: /Lock lines, who else could beat it, form/ }).click();
-    const sheet = page.locator("dialog[open]");
-    await expect(sheet.getByRole("heading", { name: "Boom or bust" })).toBeVisible();
-    await expect(sheet.locator("[data-profile]")).toContainText(/Boom \d+% · [\d.]+\+ pts/);
-    await expect(sheet.locator("[data-profile]")).toContainText(/Bust \d+% · under [\d.]+/);
-    await expect(sheet.locator("[data-availability]")).toContainText(/\d+%/);
+    await expect(win).toContainText(/They're projected at \d+/);
+    await expect(sheet.locator("[data-win-need]")).toHaveCount(2);
+    await expect(win).toContainText(/if lock\s*\d+%/);
+    await expect(win).not.toContainText("model leans");
+    await expect(sheet.locator("[data-win-duel]")).toContainText("Rough");
+    await sheet.locator('[data-fact="method"] summary').click();
+    await expect(sheet.locator('[data-fact="method"]')).toContainText(`${signedPts(LEAN_RECORD.gainPerTeamWeek)} points per team-week`);
     expectNoConsoleErrors(guard);
   });
 
@@ -584,11 +577,12 @@ test.describe("lock-or-hold board", () => {
     await page.goto("/lockin?open=lk02");
     await expect(page.locator("dialog[open]")).toBeVisible();
     expect(axeList(await new AxeBuilder({ page }).analyze())).toEqual([]);
-    // D230: the Form tab's read (trend, three figures, the hit rate) and its bars
+    // D262: every evidence row unfolded, the bars and the switch included
     const sheet = page.locator("dialog[open]");
-    await sheet.getByRole("tab", { name: "Form" }).click();
-    await expect(sheet.locator("[data-form-read]")).toContainText(/last 5/);
-    await expect(sheet.locator("[data-form-hit]")).toContainText(/Beat the 31\.5 on the table in \d+ of \d+/);
+    await expect(sheet.locator('[data-fact="last"]')).toBeVisible();
+    for (const row of await sheet.locator("details > summary").all()) await row.click();
+    await expect(sheet.locator("[data-strip-readout]")).toBeVisible();
+    await page.waitForTimeout(400);
     expect(axeList(await new AxeBuilder({ page }).analyze())).toEqual([]);
     await page.keyboard.press("Escape");
     // Closing pops the history entry the sheet pushed (components/ui/Sheet.jsx), and
