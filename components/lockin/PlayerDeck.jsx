@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, startTransition, useCallback, useContext, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet } from "@/components/ui";
 import { cn } from "@/lib/ui";
@@ -97,7 +97,9 @@ function usePanelBody({ panel, stamp, load, ask }) {
   useEffect(() => {
     if (!id || own || have || !load) return;
     let live = true;
-    const keep = (r) => live && setGot((g) => ({ ...g, [id]: r }));
+    // a transition: the body arrives as server-rendered React and suspends once, and a plain update
+    // would hide the whole page behind the route's loading screen while it does (production only)
+    const keep = (r) => live && startTransition(() => setGot((g) => ({ ...g, [id]: r })));
     load({ playerId: id, rosterId, assume, replay, methodHref }).then(
       (body) => keep(body ? { stamp, body } : { stamp, failed: true }),
       () => keep({ stamp, failed: true }),

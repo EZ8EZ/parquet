@@ -9,7 +9,7 @@ import { useRef } from "react";
  * charts, scroll rails) or anything marked data-no-swipe. Buttons stay the accessible
  * route; the swipe is a shortcut for thumbs.
  */
-const OWNS_X = 'input, textarea, select, [role="slider"], [data-no-swipe], [data-rail], svg, .overflow-x-auto';
+const OWNS_X = 'input, textarea, select, [role="slider"], [data-no-swipe], [data-scrub], [data-rail], svg, .overflow-x-auto';
 
 export function useSwipe({ onLeft, onRight, min = 56 } = {}) {
   const start = useRef(null);
