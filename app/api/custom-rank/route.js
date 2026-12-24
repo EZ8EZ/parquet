@@ -13,12 +13,10 @@ const Body = z.object({
     .max(MAX_RANKED_IN_COOKIE),
 });
 /**
- * Mirror the viewer's own ranking into a cookie so server components can read it.
+ * Save the viewer's own ranking in a cookie, the one place /rank keeps it.
  *
  * Same cookie mechanics as `viewing-as` and the digest marker: readable, lax, one
- * year. /rank already owns this order in localStorage; this route exists purely
- * because localStorage is invisible to a server render, and /trade/finder is a
- * server component.
+ * year.
  *
  * Deliberately does NOT invalidate the league corpus, for the same reason the
  * digest marker does not: nothing about the league changed. A ranking is an

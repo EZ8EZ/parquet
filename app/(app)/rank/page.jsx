@@ -1,7 +1,7 @@
 import { getLeagueHistory } from "@/lib/history";
 import { RankingBoard } from "@/components/RankingBoard";
 import { Onward } from "@/components/Onward";
-import { List, ListRow, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 /**
  * YOUR RANKING. Answers "where do I disagree with the board?": a drag-to-rank list
  * blended against consensus at a weight you set. Restyled only; the board's logic
@@ -25,13 +25,6 @@ export default async function RankPage() {
       <PageHeader kicker="Trade" title="Your ranking" subtitle="Your order, blended against consensus" />
 
       <RankingBoard players={pool} scoring={scoring} />
-
-      {/* What this board is for: the Trade Finder prices every package against it. */}
-      <List className="mt-6">
-        <li>
-          <ListRow href="/trade/finder" title="The Trade Finder prices against this board" meta="Every package shows where your board and the model disagree" />
-        </li>
-      </List>
 
       <Onward from="/rank" />
     </div>

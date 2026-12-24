@@ -166,9 +166,7 @@ export function RankingBoard({ players, scoring }) {
     limitRef.current = limit;
   });
   const lastWrittenRef = useRef(null);
-  // Persist the order into the cookie - the one store, and the only form a
-  // SERVER component can read, which is what lets /trade/finder tell you a
-  // package is selling a player you rate well above consensus. Guarded on
+  // Persist the order into the cookie, the one store. Guarded on
   // `customized`: writing consensus order for a viewer who has only looked at
   // this page would manufacture an opinion they never expressed, and every
   // reader downstream would then report gaps that are really just the ties and
@@ -430,7 +428,7 @@ export function RankingBoard({ players, scoring }) {
           primary surface: you disagree with the model about the assets you care
           about, so the board is a working set plus a search that jumps straight
           to any player - expanding the list only as far as that row. The feature
-          (the full order, the cookie, the finder's conviction line) is untouched;
+          (the full order, the cookie) is untouched;
           only how much of it stands on the page at once changed. */}
       <div className="relative mb-1.5">
         <Search

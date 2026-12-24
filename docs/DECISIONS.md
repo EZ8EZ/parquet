@@ -10782,3 +10782,5 @@ Title odds play the odds page's own season, with its team levels and spreads, an
 **Rejected: later seasons.** The same search for the next three seasons brought −0.5 for a stated 1.2 one season on [ratio −1.20 to 0.25], and the longer ones rest on one or two starting years. Showing those deals would be selling noise.
 
 **What it cannot see.** The other lineup lost about what mine gained (−6.1, up 20 times in 100): these are points now for youth. Prices are draft prices, so a manager whose player broke out will want more. Picks are left out, because the model counts one as its round's average and a search would live off that. The page says all three.
+
+**After it shipped.** The old search board, its "your board against the model" notes and its post-trade timeline had no users left and are deleted; the package search stays for `/plan`. `/rank` no longer claims the finder prices against it, and the Plan page's link for a player who does not fit now opens the trade desk with that player in it.

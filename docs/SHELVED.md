@@ -624,7 +624,7 @@ already *in* the finder: `appetiteFor` reads the same dossier (`overpaysForAge`,
 `hoardsPicks`, `buildsYouth`, the reluctance tags) and `perceive` turns those tells into
 signed reasons attached to specific assets, which is the thing `choosePartner` could not
 do. If a future round wants a shortlist on `/plan` rather than a link, it should call
-`partnerBoard` — the finder's own prefilter, which already scores every leaguemate over
+`dealsWith` in `lib/trade/find.js` (D272), which already scores every leaguemate over
 real assets — and never re-derive a parallel score from tags.
 ## S12. `postureCensus()` - the league's postures as counts, in `TIMELINE_AXIS` order
 

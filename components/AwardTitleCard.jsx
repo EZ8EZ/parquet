@@ -26,8 +26,6 @@
  *  - No entrance animation: the motion register (VISION M8) is closed at three
  *    moments and a poster fade-in is not one of them.
  */
-import Link from "@/components/ui/Link";
-import { cn } from "@/lib/ui";
 
 /**
  * Full-scale poster, the head of one award's section on /awards.
@@ -46,35 +44,5 @@ export function AwardPoster({ as: Heading = "h3", title, deck, children }) {
       <p className="figure mt-1 text-note font-semibold text-accent-text">{deck}</p>
       {children}
     </div>
-  );
-}
-
-/**
- * Mini scale, for /recap's "awards you hold". A whole card is one link to /awards;
- * the icon is the award's own (AwardBadge's mapping) as a gold watermark rather
- * than a toned badge - the badge tones are the LIST's grammar, and a title card is
- * monochrome + gold by rule.
- */
-export function AwardMiniCard({ href, icon: Icon, title, deck }) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "relative block min-h-11 overflow-hidden rounded-card bg-surface px-3 py-3",
-        "transition-colors hover:bg-surface-2",
-      )}
-    >
-      {Icon && (
-        <Icon
-          size={44}
-          strokeWidth={1.5}
-          aria-hidden="true"
-          className="absolute -right-1 -top-1 text-accent opacity-[0.16]"
-        />
-      )}
-      <span aria-hidden="true" className="block h-0.5 w-5 rounded-full bg-accent" />
-      <span className="mt-1.5 block text-balance pr-6 text-body font-bold text-ink">{title}</span>
-      <span className="figure mt-0.5 block text-meta font-semibold text-accent-text">{deck}</span>
-    </Link>
   );
 }
