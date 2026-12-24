@@ -1,4 +1,3 @@
-import Link from "@/components/ui/Link";
 /**
  * THE MARK, AS A TOKEN CITIZEN.
  *
@@ -85,29 +84,5 @@ export function BrandMark({ size = 36, gradientId = "parquet-mark" }) {
         <rect x="392" y="268" width="44" height="168" />
       </g>
     </svg>
-  );
-}
-export function Wordmark({ tagline }) {
-  return (
-    <div className="mb-5 flex items-center gap-3">
-      {/* -m-1 keeps the 36px mark visually in place while the hit area meets 44px. */}
-      <Link
-        href="/"
-        aria-label="Parquet home"
-        className="-m-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center"
-      >
-        <BrandMark size={36} gradientId="wordmark-mark" />
-      </Link>
-      <div>
-        <div className="text-lede font-bold leading-none tracking-tight">
-          Parquet
-        </div>
-        {tagline && (
-          <div className="mt-0.5 text-meta text-secondary">
-            {tagline}
-          </div>
-        )}
-      </div>
-    </div>
   );
 }

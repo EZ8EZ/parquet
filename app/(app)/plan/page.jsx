@@ -20,6 +20,7 @@ import {
 import { DirectionCard } from "@/components/team/DirectionCard";
 import { TeamAvatar } from "@/components/TeamAvatar";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { tradeHref } from "@/lib/trade/url";
 import { fmtValue } from "@/lib/ui";
 export const dynamic = "force-dynamic";
 /*
@@ -61,6 +62,7 @@ export default async function PlanPage() {
     ? { readable: windows.me.state === "window", short: windowShort(windows.me), peak: windows.me.peak }
     : null;
   const brk = tl && breakAssetNames(tl.timelineBreak) ? tl.timelineBreak : null;
+  const sends = (kind) => brk.assets.filter((a) => a.kind === kind).map((a) => String(a.id));
   const ownerOf = (rid) => {
     const o = h.rostersById.get(rid)?.ownerId;
     return o ? h.usersById.get(o) : null;
@@ -271,10 +273,10 @@ export default async function PlanPage() {
               {brk.assets.length > 1 ? "Two assets do" : "One asset does"} not fit that story:{" "}
               {brk.assets.map((a) => `${a.label}, ${a.duration.toFixed(1)} seasons`).join(", and ")}.{" "}
               <Link
-                href={`/trade/finder?${new URLSearchParams({ move: brk.assets.map((a) => String(a.id)).join(",") }).toString()}`}
+                href={tradeHref({ give: sends("player"), givePicks: sends("pick"), get: [], getPicks: [] })}
                 className="font-semibold text-accent-text underline underline-offset-2"
               >
-                Find a deal that moves {brk.assets.length > 1 ? "them" : "it"}
+                Build a deal that sends {brk.assets.length > 1 ? "them" : "it"}
               </Link>
             </p>
           )}
