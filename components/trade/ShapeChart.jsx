@@ -111,7 +111,7 @@ export function ShapeChart({ labels, you, them, youName, themName, live, hasPick
         <p className="figure mt-0.5 text-note text-muted">
           {mine.way === "same" ? "The best seven stays as it is." : `8 in 10 trades like it land between ${points(mine.low)} and ${points(mine.high)}.`}
           {paper != null && Math.abs(paper - mine.points) >= 3 && ` Player for player it's ${points(paper)}; only the best seven count.`}
-          {hasPicks && !(live && sel === 0) && " Picks count as the average of this league's past ones in that round."}
+          {hasPicks && !(live && sel === 0) && " Firsts count by their chance of a top-6 pick, later rounds as the average of past ones."}
         </p>
       </div>
     </section>
