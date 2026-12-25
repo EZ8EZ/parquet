@@ -10833,3 +10833,19 @@ after the last tip. On a Friday it would have hidden every lock made that night.
 only on a game whose window had closed when it was seen, meaning the player's next game had already tipped.
 
 `mark-locks.mjs` takes `Name=open`, and no longer drops earlier weeks' entries, which the Film Room grades with.
+
+## D278. THE LINE: ONE SCORE AXIS, AND YOUR SCORE RUNS DOWN IT (2026-12-25)
+
+**The ask.** "I want the graphs and numerical data and stats to really be shown in a modern and easy to digest way but also novel and creative", anywhere in Lock or Hold. This is the first of a few small ships.
+
+**What was wrong.** The evidence for one call sat in four pictures with four axes, and the odds were said four times.
+
+**What it is.** Score runs left to right. The score on the table is one violet line down every lane, and a mark past it beats it: filled past, hollow short. Lanes: the 20 equally likely ways the slot ends if he is held (blue, could happen), then each game he has left with his past games against that team (white, did happen) and a pale stretch from the score where that night becomes worth locking. Drag, tap or use the arrow keys to try another score; every count follows, the real line stays put, and a button puts it back. The same picture sits small on each call's row.
+
+**Why dots.** Twenty countable dots gave the steadiest probability estimates of the displays tested in Kay et al. 2016; a hundred read like a curve. Whole-plot touch and a tap for every drag follow Apple's chart guidance and WCAG 2.5.7.
+
+**What it will not say.** Trying a score moves the counts, never the lean or the win chance: the endings do not depend on the score let go, but the win chance does. Past games are not in the forecast, so they are a different colour in their own lane and never pooled with the endings.
+
+**The lock score was off.** "Lock at 24.4" used his season play rate; the endings use each game's own chance. On the 66 calls checked on 25 December they differed by a point or more on 23 of 47 games. With a matchup to plan against, both now use each game's own chance, here and on Week.
+
+**Replaced.** The hold figure of D262 and the list of games ahead of D263, whose facts sit under each game's lane. Also fixed: a panel opened from the board could start part-way down, where the last one was scrolled to.

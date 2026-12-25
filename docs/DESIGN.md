@@ -229,6 +229,9 @@ Disclosure or in the sheet behind the row. Name things as a fan would ("Points f
 - `lib/chart-colors.js`: `CHART_ACCENT` (one subject), `CHART_MARK` (peers),
   `CHART_FIELD`, `CHART_INK` for numbers, `CHART_GRID` for rules, `DIVERGING` for signed
   values, `magnitudeOpacity` only as a third encoding.
+- **The Line (D278)** is the lock board's own chart: one score axis, the score on the table as one violet
+  line, a mark past it beats it (filled) or does not (hollow). Blue could happen, white did. New evidence
+  about a call joins it as a lane on that axis before it gets a chart of its own.
 - Prefer BarList and StatTile + RankStrip over radar, scatter or donut.
 
 ## The 45-degree diagonal
