@@ -29,7 +29,7 @@ export function TradeStory({ v }) {
           )}
         </p>
         <p className="text-note text-secondary">
-          {p.key === "now" ? "Today" : p.key === "then" ? "At that season's draft prices" : `In ${p.label}`}
+          {p.key === "now" ? "Today" : p.label === "Trade day" ? "The week of the trade" : `At ${p.label} draft prices`}
           {p.about && `, about one ${p.about}`}
         </p>
       </div>
@@ -47,8 +47,13 @@ export function TradeStory({ v }) {
           </div>
         </div>
       ) : (
-        <p className="mt-2 text-note text-secondary">No prices were saved from the day of this trade, so there is nothing to compare today with.</p>
+        <p className="mt-2 text-note text-secondary">There is no price from when this trade was made, so there is nothing to compare today with.</p>
       )}
+      {v.skipped.map((x) => (
+        <p key={x.season} className="mt-2 text-meta text-secondary">
+          {x.season} left out: Sleeper had no price for {x.name} that season.
+        </p>
+      ))}
       <div className="mt-4 space-y-5">
         {v.sides.map((s) => (
           <section key={s.rosterId} aria-label={s.name}>

@@ -71,7 +71,15 @@ jobs:
         id: prices
         continue-on-error: true
         working-directory: app
-        run: node scripts/trade/make-prices.mjs --week "$RUNNER_TEMP/prices.json"
+        run: |
+          set -euo pipefail
+          git fetch -q origin data:refs/remotes/origin/data
+          if [ -n "$(git ls-tree --name-only origin/data trades/prices.json)" ]; then
+            git show origin/data:trades/prices.json > "$RUNNER_TEMP/kept.json"
+            node scripts/trade/make-prices.mjs --week "$RUNNER_TEMP/prices.json" "$RUNNER_TEMP/kept.json"
+          else
+            node scripts/trade/make-prices.mjs --week "$RUNNER_TEMP/prices.json"
+          fi
 
       - name: Keep them on the data branch
         working-directory: app

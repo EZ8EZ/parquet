@@ -69,7 +69,7 @@ export function PriceNote() {
       <li>A pick is worth its round&apos;s going price until its draft, then the player it became.</li>
       <li>Prices since assume everyone kept what they got. A player traded on or dropped still counts for the team that got him here.</li>
       <li>Today&apos;s price leaves out age, injuries and form, because past seasons have none of those on record. It can differ from the value on other pages.</li>
-      <li>This season&apos;s prices are saved once a week from 25 December 2026. Trades made before that have no trade-day price.</li>
+      <li>This season&apos;s prices are saved once a week from 25 December 2026. Trades made before that have no price from the time.</li>
     </ul>
   );
 }

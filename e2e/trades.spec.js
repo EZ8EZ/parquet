@@ -22,7 +22,7 @@ test.describe("Trade tracker", () => {
     const cards = page.getByTestId("trade-card");
     expect(await cards.count()).toBeGreaterThan(2);
     await expect(cards.first()).toContainText(/ahead by [\d,]+/);
-    await expect(page.getByTestId("trade-list")).toContainText(/Trade day.+ by [\d,]+/s);
+    await expect(page.getByTestId("trade-list")).toContainText(/20\d\d-\d\d.+ by [\d,]+/s);
     // the first order runs from the widest gap down
     const gaps = (await page.getByTestId("trade-headline").allInnerTexts()).map((t) => Number((t.match(/ahead by ([\d,]+)/)?.[1] ?? "0").replace(/,/g, "")));
     expect(gaps).toEqual([...gaps].sort((a, b) => b - a));
@@ -36,7 +36,7 @@ test.describe("Trade tracker", () => {
     for (const name of ["Lopsided then", "Biggest swing", "Biggest deals", "Newest"]) {
       await order.getByRole("button", { name }).click();
       await expect(order.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByTestId("trade-headline").first()).toHaveText({ "Lopsided then": /on the day$/, "Biggest swing": /^Swung [\d,]+ to /, "Biggest deals": /changed hands$/, Newest: /ahead by|^Even$/ }[name]);
+      await expect(page.getByTestId("trade-headline").first()).toHaveText({ "Lopsided then": / led by |^Even$/, "Biggest swing": /^Swung [\d,]+ to /, "Biggest deals": /changed hands$/, Newest: /ahead by|^Even$/ }[name]);
     }
     const show = page.getByRole("group", { name: "Show" });
     await show.getByRole("button", { name: "Mine" }).click();
@@ -66,7 +66,7 @@ test.describe("Trade tracker", () => {
     const picker = page.getByRole("group", { name: "Price it in" });
     await expect(picker.getByRole("button", { name: "Now" })).toHaveAttribute("aria-pressed", "true");
     await picker.getByRole("button", { name: "Trade day" }).click();
-    await expect(page.getByTestId("trade-hero")).toContainText("At that season's draft prices");
+    await expect(page.getByTestId("trade-hero")).toContainText("The week of the trade");
     await expect(page.getByTestId("banked-lead")).toBeVisible();
     await expect(page.getByTestId("week-table")).toBeVisible();
     await page.getByText("How banked is counted").click();

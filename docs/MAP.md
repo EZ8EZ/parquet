@@ -58,7 +58,7 @@ app works without it. Tables are created on first use by the same statements as 
 - **`next/link` and `next/image` are banned** for cost. Use `components/ui/Link.jsx` and plain `<img>`.
 - **No verdicts on a manager's past choices** (D6), and no number without a reason on hand (D263).
 - **`scripts/trade/past.json` is rebuilt by hand** once a season finishes: `scripts/trade/make-past.mjs`. So is `lib/tradetracker/pastPrices.json`:
-  `scripts/trade/make-prices.mjs`.
+  `scripts/trade/make-prices.mjs`. Both carry the season's league id; until the rebuild, the last saved week stands in.
 - **`main` is public.** Scraped rankings, trade attempts and offers stay in the database.
 
 ## Other documents

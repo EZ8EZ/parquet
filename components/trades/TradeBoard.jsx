@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowDownUp } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { Chip } from "@/components/ui";
-import { SORTS, gotShort, seasonLabel, sortTrades } from "@/lib/tradetracker/board";
+import { SMALL, SORTS, gotShort, seasonLabel, sortTrades } from "@/lib/tradetracker/board";
 import { cn, fmtValue } from "@/lib/ui";
 import { LineDot, TradeLine } from "./TradeLine";
 
@@ -44,11 +44,11 @@ const says = (p) => (p.name ? `${p.name} by ${fmtValue(p.by)}` : "Even");
 
 /** The headline answers the order asked for, so the number that ranked the card is the one that leads it. */
 function headline(v, sort) {
-  const lead = (p, when) => (p.name ? [`${p.name} ahead by ${fmtValue(p.by)}${when}`, p.about && `about one ${p.about}`] : ["Even", null]);
-  if (sort === "then") return lead(v.points[0], " on the day");
-  if (sort === "swing") return [v.line.swing.by > 0 ? `Swung ${fmtValue(v.line.swing.by)} to ${v.line.swing.name}` : "No swing", null];
-  if (sort === "size") return [`${fmtValue(v.line.size)} changed hands`, null];
-  return lead(v.points[v.points.length - 1], "");
+  const lead = (p, verb) => (p.name ? [`${p.name} ${verb} by ${fmtValue(p.by)}`, p.about && `about one ${p.about}`] : ["Even", null]);
+  if (sort === "then") return lead(v.points[0], "led");
+  if (sort === "swing") return [v.line.swing.by >= SMALL ? `Swung ${fmtValue(v.line.swing.by)} to ${v.line.swing.name}` : "Barely moved", null];
+  if (sort === "size") return [`${fmtValue(v.line.size)} changed hands`, v.hasThen ? null : "at today's prices"];
+  return lead(v.points[v.points.length - 1], "ahead");
 }
 
 function TradeCard({ v, max, sort }) {
@@ -80,7 +80,7 @@ function TradeCard({ v, max, sort }) {
             <TradeLine v={v} max={max} className="h-16" />
             <span className="mt-1 flex justify-between gap-3 text-meta text-secondary">
               <span>
-                Trade day <span className="block text-ink">{says(v.points[0])}</span>
+                {v.points[0].label} <span className="block text-ink">{says(v.points[0])}</span>
               </span>
               <span className="text-right">
                 Now <span className="block text-ink">{says(now)}</span>
@@ -88,7 +88,7 @@ function TradeCard({ v, max, sort }) {
             </span>
           </span>
         ) : (
-          <span className="my-2 block text-meta text-secondary">No price from the day of this trade</span>
+          <span className="my-2 block text-meta text-secondary">No price from when this was made</span>
         )}
         <span className="block space-y-2">
           {v.sides.slice(1).map((s) => (
@@ -144,7 +144,7 @@ export function TradeBoard({ trades, seasons, me }) {
       </div>
       <p className="mb-2 text-meta text-secondary" role="status" data-testid="trades-summary">
         {list.length} trade{list.length === 1 ? "" : "s"}
-        {out > 0 && ` · ${out} left out, with no price from the day`}
+        {out > 0 && ` · ${out} left out, with no price from the time`}
       </p>
       {list.length ? (
         <ul className="space-y-3" aria-label="Trades" data-testid="trade-list">

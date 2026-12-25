@@ -22,7 +22,7 @@ export default async function TradesPage() {
   const data = await loadTradeTracker(h);
   const seasons = seasonsOf(data.rows);
   const me = lens != null && h.rostersById.has(Number(lens)) ? Number(lens) : null;
-  const trades = data.rows.map((r) => lineView(r, { prices: data.prices, playerName: data.playerName, me, full: false }));
+  const trades = data.rows.map((r) => lineView(r, { playerName: data.playerName, me, full: false }));
 
   return (
     <div>

@@ -67,7 +67,7 @@ export default async function TradePage({ params }) {
     const text = data.sample ? null : pickOddsText(pick, { season: row.season, week: row.leg });
     return text?.includes("base rate") ? null : text;
   };
-  const v = lineView(row, { prices: data.prices, playerName: data.playerName, me: meRosterId, oddsOf });
+  const v = lineView(row, { playerName: data.playerName, me: meRosterId, oddsOf });
   const lead = leadText(row);
   const title = row.sides.map((s) => s.name).join(" vs ");
   const weeks = weekRows(row);
