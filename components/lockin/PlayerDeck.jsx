@@ -26,9 +26,14 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
   // D236: swipe left for the next player, right for the previous; the panel slides in from that side
   const [dir, setDir] = useState(null);
 
+  const bodyRef = useRef(null);
+  // a player opens at his call, not wherever the last one was scrolled to
+  const toTop = () => bodyRef.current?.closest('[role="region"]')?.scrollTo?.(0, 0);
+
   const open = (id) => {
     const i = order.indexOf(id);
     if (i < 0) return;
+    toTop();
     setDir(null);
     setIdx(i);
     setOpen(true);
@@ -39,11 +44,9 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
   const { body, failed, retry } = usePanelBody({ panel: isOpen ? p : null, stamp, load, ask, wait: dir ? 220 : 0 });
   const prev = idx > 0 ? panels[idx - 1] : null;
   const next = idx >= 0 && idx < panels.length - 1 ? panels[idx + 1] : null;
-  const bodyRef = useRef(null);
   const show = (i) => {
     if (i < 0 || i === idx || !panels[i]) return;
-    // a new player starts at his call, not wherever the last one was scrolled to
-    bodyRef.current?.closest('[role="region"]')?.scrollTo?.(0, 0);
+    toTop();
     setDir(i > idx ? "next" : "prev");
     setIdx(i);
   };

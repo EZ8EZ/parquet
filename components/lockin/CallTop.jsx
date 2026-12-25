@@ -1,11 +1,11 @@
 import { AlertTriangle, CornerDownRight, ExternalLink, Hourglass, Lock } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { fmt } from "@/lib/lockin/view";
-import { gamesAheadView, holdFigure, pairNotes } from "@/lib/lockin/holdView";
+import { lineView, pairNotes } from "@/lib/lockin/holdView";
 import { cn } from "@/lib/ui";
 import { AlreadyLocked } from "./AssumeTile";
 import { Hazards } from "./Decision";
-import { HoldFigure } from "./HoldFigure";
+import { ScoreLine } from "./ScoreLine";
 import { WinFact } from "./WinDuel";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
@@ -27,46 +27,16 @@ function TriggerGauge({ t }) {
   );
 }
 
-/** Each game he has left: his average against them, his chance of playing, and who is out (D263). */
-function GamesAhead({ card }) {
-  const games = gamesAheadView(card);
-  if (!games.length) return null;
-  return (
-    <ul className="mt-3 divide-y divide-border border-y border-border" aria-label="Games left" data-games-ahead>
-      {games.map((g) => (
-        <li key={g.key} className="py-2">
-          <p className="flex items-baseline justify-between gap-3 text-note">
-            <span className="font-semibold text-ink">{g.title}</span>
-            <span className="text-right text-meta text-secondary">
-              {g.avg ? (
-                <>
-                  <span className="figure text-note font-semibold text-ink">{fmt(g.avg.value)}</span> in {g.avg.n} past {g.avg.n === 1 ? "game" : "games"}
-                </>
-              ) : (
-                "never faced"
-              )}
-            </span>
-          </p>
-          <p className="text-meta text-secondary first-letter:uppercase">
-            {[...g.facts, g.noReport ? "no injury report yet" : null].filter(Boolean).join(" · ")}
-          </p>
-          {g.out.length > 0 && <p className="text-meta font-semibold text-ink">{g.out.join(", ")}</p>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** The deadline's reason is worth a line only when it is not simply his next game. */
 const plainDeadline = (r) => !r || /^his next game$/i.test(r);
 
 /**
  * The decision (D262), first in his sheet and sent with the page so a call opens with no wait: the call
- * and what would change it, the score now against what holding is worth, the hold drawn, its odds in
- * words, and the rough win chance. `row` is his callRows entry.
+ * and what would change it, the score now against what holding is worth, the hold and his games
+ * left drawn against that score (D278), and the rough win chance. `row` is his callRows entry.
  */
 export function CallTop({ card, row }) {
-  const g = holdFigure(card);
+  const g = lineView(card);
   const notes = pairNotes(card);
   const held = card.stopping?.expectedIfHeld;
   const lean = row.lean?.value ?? null;
@@ -130,13 +100,11 @@ export function CallTop({ card, row }) {
       </dl>
       {g ? (
         <div className="mt-4">
-          <HoldFigure key={card.playerId} g={g} />
-          <p className="mt-2 text-note text-ink" data-hold-odds>{g.odds}</p>
+          <ScoreLine key={card.playerId} g={g} />
         </div>
       ) : (
         <p className="mt-4 text-note text-muted">No forecast for the games he has left.</p>
       )}
-      <GamesAhead card={card} />
       <div className="mt-3">
         <WinFact playerId={card.playerId} win={row.win} />
       </div>

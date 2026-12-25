@@ -74,18 +74,24 @@ test.describe("lock-or-hold board", () => {
     await expect(sheet.getByRole("tab")).toHaveCount(0);
     await expect(sheet.locator("[data-model-call]")).toContainText(/if not already locked/i);
     await expect(sheet.locator("[data-call-pair]")).toContainText(/Now\s*31\.5[\s\S]*If held, on average\s*[\d.]+/);
-    await expect(sheet.locator("[data-hold-odds]")).toContainText(/endings beat 31\.5/);
+    await expect(sheet.locator("[data-line-odds]")).toContainText(/\d+ of 20 endings beat 31\.5/);
     const top = async (sel) => (await sheet.locator(sel).first().boundingBox()).y;
-    const ys = [await top("[data-model-call]"), await top("[data-call-pair]"), await top("[data-hold-figure]"), await top("[data-hold-odds]")];
+    const ys = [await top("[data-model-call]"), await top("[data-call-pair]"), await top("[data-line-odds]"), await top("[data-score-line] [role=slider]")];
     expect([...ys].sort((a, b) => a - b)).toEqual(ys);
     // everything the call rests on is above the footer on a phone, without a scroll
-    await expect(sheet.locator("[data-hold-odds]")).toBeInViewport({ ratio: 1 });
-    // his next game is read out already; the figure's words match its dots
-    await expect(sheet.locator("[data-hold-readout]")).toContainText(/(vs|at) [A-Z]{3}/);
-    await expect(sheet.locator("[data-hold-figure] button").first()).toHaveAttribute("aria-pressed", "true");
-    const said = await sheet.locator("[data-hold-figure]").innerText();
-    const count = (re) => Number(said.match(re)?.[1] ?? 0);
-    expect(count(/(\d+) above/) + count(/(\d+) even/) + count(/(\d+) below/)).toBe(await sheet.locator("[data-hold-figure] circle").count());
+    await expect(sheet.locator("[data-line-odds]")).toBeInViewport({ ratio: 1 });
+    // D278: another score can be tried against the same endings, by key or by touch, and put back
+    const line = sheet.getByRole("slider", { name: "Compare with another score" });
+    const odds = async () => Number((await sheet.locator("[data-line-odds]").innerText()).match(/(\d+) of 20/)[1]);
+    const now = await odds();
+    await line.press("End");
+    expect(await odds()).toBe(0);
+    await sheet.getByRole("button", { name: "Back to 31.5" }).click();
+    expect(await odds()).toBe(now);
+    const box = await line.locator("svg").first().boundingBox();
+    await page.mouse.click(box.x + 4, box.y + box.height / 2);
+    expect(await odds()).toBeGreaterThan(now);
+    await sheet.getByRole("button", { name: "Back to 31.5" }).click();
     // the evidence, closed, each row already saying its answer
     const last = sheet.locator('[data-fact="last"]');
     await expect(last.locator("summary")).toContainText(/Last 15\s*\d+ of \d+ beat 31\.5/);
@@ -497,8 +503,8 @@ test.describe("lock-or-hold board", () => {
     // who else could fill the slot, and the score each game left is worth locking at, are in his sheet
     const sheet = await openCall(page.locator("article.call-card").first());
     await expect(sheet.locator('[data-fact="also"] summary')).toContainText(/^Also at /);
-    await expect(sheet.locator("[data-hold-figure]")).toContainText(/Lock at|Games left/);
-    await expect(sheet.locator("[data-hold-readout]")).toContainText(/lock at [\d.]+ or more|score stands|listed out|takes the slot/);
+    await expect(sheet.locator("[data-line-odds]")).toContainText(/of 20 endings beat/);
+    await expect(sheet.locator("[data-score-line]")).toContainText(/lock if he scores [\d.]+\+|score stands|listed out|takes the slot/);
     await closeSheet(page);
     // D264: the Week tab is the seven slots by the nights left; the bench opens in place, a name opens his panel
     await page.getByRole("tab", { name: "Week" }).click();

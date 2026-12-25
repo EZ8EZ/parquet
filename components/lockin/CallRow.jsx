@@ -1,9 +1,10 @@
 import { AlertTriangle, ChevronRight, Hourglass, Lock } from "lucide-react";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { lastName, rowFacts } from "@/lib/lockin/holdView";
+import { lastName, miniLine, rowFacts } from "@/lib/lockin/holdView";
 import { fmt } from "@/lib/lockin/view";
 import { cn } from "@/lib/ui";
 import { LeanChip } from "./Decision";
+import { MiniLine } from "./MiniLine";
 import { DeckTrigger } from "./PlayerDeck";
 import { Countdown, DECIDE_BUFFER_MIN } from "./TonightClock";
 
@@ -14,6 +15,7 @@ import { Countdown, DECIDE_BUFFER_MIN } from "./TonightClock";
 export function CallRow({ card, row }) {
   const held = card.stopping?.expectedIfHeld;
   const facts = rowFacts(card);
+  const mini = miniLine(card);
   const alert = card.injury?.status ?? (card.hazards.length ? "Check before you lock" : null);
   return (
     <article id={`lk-${card.playerId}`} className="call-card scroll-mt-34 overflow-hidden rounded-card bg-surface" data-call={row.action ?? "none"}>
@@ -51,6 +53,11 @@ export function CallRow({ card, row }) {
           </span>
           <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-faint" />
         </span>
+        {mini && (
+          <span className="-mt-1 block px-3 pb-3">
+            <MiniLine g={mini} />
+          </span>
+        )}
       </DeckTrigger>
     </article>
   );
