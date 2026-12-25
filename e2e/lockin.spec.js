@@ -115,8 +115,7 @@ test.describe("lock-or-hold board", () => {
     await expect(sheet.locator("[data-games-ahead] li").first()).toContainText(/(soft|tough|neutral) matchup.*(fastest|slowest) pace/i);
     await sheet.getByRole("button", { name: /Overtime game/ }).first().click();
     await expect(sheet.locator("[data-strip-readout]")).toContainText("Overtime game");
-    await sheet.locator('[data-fact="opponents"] summary').click();
-    await expect(sheet.locator("[data-opponent-history]")).toContainText("Not used in the forecast");
+    await expect(sheet.locator("[data-opponent-history]")).toContainText("The odds leave this out");
     // the faces switch calls and start the next one at its top
     const faces = sheet.getByRole("navigation", { name: "Your calls" });
     await expect(faces.locator('[aria-current="true"]')).toContainText("Bryce Holden");
@@ -514,7 +513,6 @@ test.describe("lock-or-hold board", () => {
     await plan.getByRole("button", { name: /^Bench/ }).click();
     expect(await plan.locator('[data-week-row="BN"]').count()).toBeGreaterThan(0);
     await plan.getByRole("button", { name: /Show details$/ }).first().click();
-    await page.locator('dialog[open] [data-fact="opponents"] summary').click();
     await expect(page.locator("dialog[open] [data-opponent-history]")).toBeVisible();
     expectNoConsoleErrors(guard);
   });

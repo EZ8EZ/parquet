@@ -61,17 +61,6 @@ function AlsoAt({ card }) {
   );
 }
 
-function PastGames({ card }) {
-  const v = opponentsAheadView(card);
-  const teams = [...new Set(v.blocks.map((b) => b.opponent))];
-  if (!teams.length) return null;
-  return (
-    <Fact label={`Past vs ${teams.join(", ")}`} answer="not in the forecast" data-fact="opponents">
-      <OpponentHistory v={v} />
-    </Fact>
-  );
-}
-
 function Method({ card, record, methodHref }) {
   return (
     <Fact label="How this is figured" data-fact="method">
@@ -99,9 +88,9 @@ export function PlayerPanel({ card, today, record, methodHref, tz, nowMs, tipAt 
   if (isCall(card)) {
     return (
       <div className="border-b border-border" data-evidence>
+        <OpponentHistory v={opponentsAheadView(card)} />
         <LastGames card={card} />
         <AlsoAt card={card} />
-        <PastGames card={card} />
         <Method card={card} record={record} methodHref={methodHref} />
       </div>
     );
@@ -114,10 +103,10 @@ export function PlayerPanel({ card, today, record, methodHref, tz, nowMs, tipAt 
       <Hazards card={card} />
       {why && !/^already locked/i.test(why) && <p className={card.decision.kind === "lineup" ? "text-body font-semibold leading-snug text-ink" : "text-note text-muted"} data-player-move>{why}</p>}
       <WeekGames card={card} grid={playerWeekGrid(card, today)} />
+      <OpponentHistory v={opponentsAheadView(card)} />
       <LockLines card={card} />
       <div className="border-b border-border">
         <LastGames card={card} open />
-        <PastGames card={card} />
       </div>
     </div>
   );
