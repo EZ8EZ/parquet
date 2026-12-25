@@ -15,7 +15,7 @@ Later entries win over earlier ones. `lib/map.test.js` fails if a path or a deci
 | What a slot has banked, and whether it is locked | `lib/lockin/slotLock.js`, `lib/lockin/lockState.js`, `lib/lockin/steady.js` | D265, D277 |
 | Win chance and what-if | `lib/lockin/winprob.js`, `lib/lockin/scenario.js` | D253, D260 |
 | The matchup box | `lib/lockin/duel.js`, `components/lockin/` | D260 |
-| A call card and the panel behind it | `lib/lockin/holdView.js`, `lib/lockin/gameRows.js` | D263, D267, D278 |
+| A call card and the panel behind it | `lib/lockin/holdView.js`, `lib/lockin/gameRows.js` | D263, D267, D278-D280 |
 | The Week and Season tabs | `lib/lockin/weekPlan.js`, `lib/lockin/seasonRun.js`, `lib/lockin/seasonBook.js` | D264, D271 |
 | How soft an opponent is | `lib/lockin/matchups.js` | D268 |
 | The Film Room | `lib/reportcard/` | D261 |
