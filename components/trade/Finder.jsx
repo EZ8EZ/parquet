@@ -65,7 +65,7 @@ function Deal({ deal, team, onKeep }) {
         <TeamAvatar name={team.name} avatarId={team.avatarId} teamLogoUrl={team.teamLogoUrl} size="sm" className="rounded-full" />
         <span className="min-w-0 flex-1 text-body font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{team.name}</span>
         <span className="shrink-0 text-right">
-          <span className="figure block text-title font-extrabold leading-none text-positive">+{deal.gain.toFixed(1)}</span>
+          <span className="figure block text-lede font-extrabold leading-none text-positive">+{deal.gain.toFixed(1)}</span>
           <span className="block text-meta text-secondary">pts a week</span>
         </span>
         <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-faint" />
