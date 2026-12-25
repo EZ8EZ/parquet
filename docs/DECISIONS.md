@@ -10865,3 +10865,11 @@ only on a game whose window had closed when it was seen, meaning the player's ne
 Three columns of percentages, compared by eye across nine cells, became one picture. A violet line down every row is the win chance if every call is followed. Each single change to the plan is a dot at its own win chance on a full 0 to 100 track, so a small difference looks small; a hollow dot is inside the simulation's noise. Swaps use the same row. The model's own choice is the line, never a dot, because it rests on expected points (D6).
 
 **Dropped.** "After tonight's games: what holding is worth", a list of averages with no decision attached. In "Also at", anyone who cannot play now sits below those who can.
+
+## D281. Past games against this week's teams sit right under the call, open (2026-12-25)
+
+**Why (owner).** "That information is something I personally always look at so I think it should be more prominent and certainly not at the bottom." It was a closed row near the end of the player panel, kept low because it feeds no number.
+
+**Now.** The first thing under the call, always open (`components/lockin/OpponentHistory.jsx`): a row a team he still faces, a column a meeting (up to five, oldest first), against the same violet line as the rest of the panel: the score on the table, or his season average when there is none. Bright columns beat it, and the row says "3 of 5 beat it". Two games left against one team are one row. A meeting played for another team says so.
+
+**Unchanged.** It still feeds no number (partial correlation 0.026, n=18,812), and one line says so.
