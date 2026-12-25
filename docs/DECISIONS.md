@@ -10819,3 +10819,17 @@ Profiling a lock board showed a third of its CPU going to reading data, not to t
 **Measured** on a local production build with the live league, two runs each way: rebuilding the same 13 boards a minute later took 5.4 to 5.7 s of CPU before and 3.1 to 3.4 s after; building them the first time, 4.3 to 4.8 s before and 3.3 to 3.5 s after. Memory rose by about 6 MB.
 
 **The rule that comes with it:** boards now share one copy of each answer, so engine code must never change what it is handed. `lib/lockin/sharedData.test.js` runs the lock board and the Film Room on frozen data and fails if anything does.
+
+## D277. "NOT LOCKED" IS TRUE WHEN IT WAS SEEN, NOT ALL WEEK
+
+**Date:** 2026-12-25
+
+The owner sent the Sleeper app's screens for Team mjrooney20 against Jalen Squadron, Friday 9:31 AM ET. All 14 slots are
+recorded in `lib/lockin/knownLocks.data.js`: eight locks and six open. They corrected two scores the board had wrong, Rollins (22.5, locked
+at 23) and Bridges (24, locked at 26), and the locked scores add up to Sleeper's own totals, 151 and 83.5.
+
+A slot recorded as not locked (D192) used to refuse any lock for the rest of the week. That was safe for week 7, recorded
+after the last tip. On a Friday it would have hidden every lock made that night. So a "not locked" note now rules out a lock
+only on a game whose window had closed when it was seen, meaning the player's next game had already tipped.
+
+`mark-locks.mjs` takes `Name=open`, and no longer drops earlier weeks' entries, which the Film Room grades with.
