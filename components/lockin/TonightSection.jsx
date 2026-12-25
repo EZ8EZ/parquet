@@ -401,17 +401,6 @@ export function TonightSection({ desk, compact = false, fullHref = "/lockin", fr
           </ul>
         </Disclosure>
       )}
-      {!compact && v.afterGames.length > 0 && (
-        <Disclosure summary="After tonight's games: what holding is worth">
-          <ul className="space-y-1">
-            {v.afterGames.map((g) => (
-              <li key={g.playerId}>
-                {nameOf(v, g.playerId)}: <span className="figure font-semibold text-ink">{fmt(g.expectedIfHeld)}</span> expected if held, {g.gamesAfter} {g.gamesAfter === 1 ? "game" : "games"} left after tonight
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
-      )}
       {!compact && <HowItWorks record={RECORD} />}
     </section>
   );

@@ -41,12 +41,13 @@ function AlsoAt({ card }) {
   if (!v) return null;
   const label = `Also at ${v.slotLabel}`;
   if (!others.length) return <Fact label={label} answer="nobody left to play" data-fact="also"><p className="text-note text-muted">{v.cannot.length ? v.cannot.join("; ") : "No one on the bench can fill this slot this week."}</p></Fact>;
-  const free = others.filter((r) => !r.elsewhere && !/^(out|suspen|inactive)/i.test(r.status ?? ""));
+  const canPlay = (r) => !r.elsewhere && !/^(out|suspen|inactive)/i.test(r.status ?? "");
+  const free = others.filter(canPlay);
   const last = (n) => n.split(" ").slice(1).join(" ") || n;
   return (
     <Fact label={label} answer={free.length ? free.slice(0, 2).map((r) => last(r.name)).join(", ") + (free.length > 2 ? ` +${free.length - 2}` : "") : "nobody free"} data-fact="also">
       <ul className="space-y-2">
-        {others.map((r) => (
+        {[...free, ...others.filter((r) => !canPlay(r))].map((r) => (
           <li key={r.playerId} className="flex flex-wrap items-baseline justify-between gap-x-3 text-note">
             <span className="flex items-center gap-2 font-semibold text-ink">
               {r.name} <Listed status={r.status} />

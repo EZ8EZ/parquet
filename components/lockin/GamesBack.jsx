@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { fmt } from "@/lib/lockin/view";
 import { cn } from "@/lib/ui";
 
@@ -30,21 +30,34 @@ export function GamesBack({ g, name }) {
   const [why, setWhy] = useState(null);
   const d = sel == null ? null : g.dots[sel];
   const reason = g.reasons.find((r) => r.key === why) ?? null;
+  const drag = useRef(null);
+  const cells = useRef(null);
   const dim = (i) => reason != null && !reason.at.includes(i);
   const pick = (e) => {
+    // sideways only: a thumb scrolling the page past the chart changes nothing
+    if (!drag.current || Math.abs(e.clientX - drag.current.x) < 6) return;
     const box = e.currentTarget.getBoundingClientRect();
     const i = Math.floor(((e.clientX - box.left) / box.width) * n);
     if (i >= 0 && i < n && i !== sel) setSel(i);
   };
   const choose = (r) => {
-    setWhy(why === r.key ? null : r.key);
-    setSel(why === r.key ? first : null);
+    // with a game being read, a tap on the lit reason brings its sentence back before it turns off
+    const off = why === r.key && sel == null;
+    setWhy(off ? null : r.key);
+    setSel(off ? first : null);
+  };
+  const onKey = (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    e.stopPropagation();
+    cells.current?.children[Math.min(n - 1, Math.max(0, (sel ?? first) + step))]?.focus();
   };
   return (
     <figure className="m-0" data-games-back>
       <p className="sr-only">{g.alt}</p>
       {g.reasons.length > 0 && (
-        <div role="group" aria-label="Show only" className="no-scrollbar -mx-1 mb-1 flex gap-x-1.5 overflow-x-auto px-1" data-reasons>
+        <div role="group" aria-label="Show only" className="no-scrollbar -mx-4 mb-1 flex gap-x-1.5 overflow-x-auto px-4" data-reasons>
           {g.reasons.map((r) => (
             <button key={r.key} type="button" aria-pressed={r.key === why} onClick={() => choose(r)} className="press flex min-h-11 shrink-0 items-center">
               <span className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-meta font-semibold transition-colors", r.key === why ? "bg-ink text-bg" : "bg-elevated text-ink")}>
@@ -55,7 +68,7 @@ export function GamesBack({ g, name }) {
         </div>
       )}
       {/* above the picture, so a thumb on it hides nothing */}
-      <div aria-live="polite" className="min-h-[4.75rem]" data-strip-readout>
+      <div className="min-h-[4.75rem]" data-strip-readout>
         {d ? (
           <>
             <p className="flex items-baseline justify-between gap-3">
@@ -63,12 +76,12 @@ export function GamesBack({ g, name }) {
               <span className="figure text-lede font-bold text-ink">{fmt(d.fp)}</span>
             </p>
             {d.box && <p className="figure mt-0.5 text-meta text-muted">{d.box}</p>}
-            <p className="mt-0.5 line-clamp-2 text-meta text-secondary first-letter:uppercase">{d.facts.join(" · ")}</p>
+            <p className="mt-0.5 line-clamp-3 text-meta text-secondary first-letter:uppercase">{d.facts.join(" · ")}</p>
           </>
         ) : (
           <>
             <p className="text-body font-semibold text-ink">{reason?.label}</p>
-            <p className="figure mt-0.5 text-note text-ink" data-reason-says>{reason?.text}</p>
+            <p role="status" className="figure mt-0.5 text-note text-ink" data-reason-says>{reason?.text}</p>
           </>
         )}
       </div>
@@ -77,6 +90,7 @@ export function GamesBack({ g, name }) {
           <div className="relative h-32">
             <span className="absolute left-0 translate-y-1/2 leading-tight" style={{ bottom: `${g.line.pct}%` }}>
               <span className={cn("figure block text-note font-bold", g.line.onTable ? "text-accent-text" : "text-ink")}>{fmt(g.line.value)}</span>
+              {!g.line.onTable && <span className="block text-micro text-secondary">avg</span>}
             </span>
           </div>
           {g.rows.map((r) => (
@@ -86,7 +100,16 @@ export function GamesBack({ g, name }) {
             </p>
           ))}
         </div>
-        <div className="relative touch-pan-y select-none" data-scrub onPointerMove={(e) => (e.pointerType !== "mouse" || e.buttons) && pick(e)}>
+        <div className="relative touch-pan-y select-none" data-scrub
+          onPointerDown={(e) => (drag.current = { x: e.clientX, sel })}
+          onPointerMove={pick}
+          onPointerUp={() => (drag.current = null)}
+          onPointerLeave={() => (drag.current = null)}
+          onPointerCancel={() => {
+            if (drag.current) setSel(drag.current.sel);
+            drag.current = null;
+          }}
+        >
           {d && <span className="absolute -inset-y-1 rounded-[4px] bg-elevated transition-[left] duration-150 motion-reduce:transition-none" style={{ left: `${(sel / n) * 100}%`, width: `${100 / n}%` }} aria-hidden="true" />}
           <div className="relative flex h-32" aria-hidden="true">
             <span className={cn("absolute inset-x-0 h-0.5 translate-y-1/2 rounded-full", g.line.onTable ? "bg-accent" : "bg-secondary")} style={{ bottom: `${g.line.pct}%` }} />
@@ -106,11 +129,12 @@ export function GamesBack({ g, name }) {
               </div>
             </div>
           ))}
-          <div className="absolute inset-0 flex">
+          <div ref={cells} role="group" aria-label="Games, oldest first" onKeyDown={onKey} className="absolute inset-0 flex">
             {g.dots.map((k) => (
               <button
                 key={k.i}
                 type="button"
+                tabIndex={k.i === (sel ?? first) ? 0 : -1}
                 aria-pressed={k.i === sel}
                 aria-label={[`${k.when}: ${fmt(k.fp)}`, ...k.facts, ...g.rows.map((r) => `${r.label} ${r.cells[k.i].text}`)].join(", ")}
                 onClick={() => setSel(k.i)}
