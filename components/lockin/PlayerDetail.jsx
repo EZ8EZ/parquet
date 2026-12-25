@@ -5,7 +5,7 @@ import { isCall } from "@/lib/lockin/holdView";
 import { Hazards } from "./Decision";
 import { Fact } from "./Fact";
 import { Listed } from "./CallTop";
-import { LastFifteenStrip } from "./LastFifteenStrip";
+import { GamesBack } from "./GamesBack";
 import { LockLines } from "./LockLines";
 import { OpponentHistory } from "./OpponentHistory";
 import { WeekGames } from "./WeekGames";
@@ -28,7 +28,7 @@ function LastGames({ card, open = false }) {
   ) : null;
   return (
     <Fact label={`Last ${strip.dots.length}`} answer={answer} open={open} data-fact="last">
-      <LastFifteenStrip g={strip} name={card.name} />
+      <GamesBack g={strip} name={card.name} />
       {f?.minutes && <p className="mt-2 text-note text-ink" data-minutes-moved>{f.minutes}</p>}
     </Fact>
   );

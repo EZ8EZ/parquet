@@ -232,6 +232,7 @@ Disclosure or in the sheet behind the row. Name things as a fan would ("Points f
 - **The Line (D278)** is the lock board's own chart: one score axis, the score on the table as one violet
   line, a mark past it beats it (filled) or does not (hollow). Blue could happen, white did. New evidence
   about a call joins it as a lane on that axis before it gets a chart of its own.
+- **Reasons are filters (D279).** When a chart needs its odd points explained, give each reason a button that lights its points and says the number. No key of marks.
 - Prefer BarList and StatTile + RankStrip over radar, scatter or donut.
 
 ## The 45-degree diagonal

@@ -96,18 +96,19 @@ test.describe("lock-or-hold board", () => {
     const last = sheet.locator('[data-fact="last"]');
     await expect(last.locator("summary")).toContainText(/Last 15\s*\d+ of \d+ beat 31\.5/);
     await last.locator("summary").click();
-    // D263: the same games as the stats behind them and as minutes
-    for (const view of ["Stats", "Minutes", "Score"]) {
-      await last.locator("label").getByText(view, { exact: true }).click();
-      await expect(last.getByRole("radio", { name: view })).toBeChecked();
-      if (view === "Score") continue;
-      // D267: a row a stat; choosing a game moves the readout and every row's number with it
-      await expect(last.locator("[data-game-rows]")).toContainText(view === "Stats" ? "Rebounds" : "Per minute");
-      const before = await last.locator("[data-strip-readout]").innerText();
-      await last.locator("[data-game-rows] button").first().click();
-      await expect(last.locator("[data-strip-readout]")).not.toHaveText(before);
-      await last.locator("[data-game-rows] button").last().click();
-    }
+    // D279: one picture, no tabs. Choosing a game moves the words and every row's number with it
+    const rows = last.locator("[data-game-rows]");
+    for (const stat of ["Minutes", "Points", "Rebounds"]) await expect(rows).toContainText(stat);
+    const before = await last.locator("[data-strip-readout]").innerText();
+    await rows.locator("button").first().click();
+    await expect(last.locator("[data-strip-readout]")).not.toHaveText(before);
+    await rows.locator("button").last().click();
+    // a reason lights its own games and says what he scored in them
+    const why = last.locator("[data-reasons] button").first();
+    await why.click();
+    await expect(why).toHaveAttribute("aria-pressed", "true");
+    await expect(last.locator("[data-reason-says]")).toContainText(/a game in these|He scored/);
+    await why.click();
     await expect(last.locator("[data-strip-readout]")).toContainText(/\d+ pts · \d+ reb/);
     await expect(sheet.locator("[data-games-ahead] li").first()).toContainText(/(vs|at) [A-Z]{3}/);
     // D268: how soft each opponent is, and its pace

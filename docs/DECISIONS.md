@@ -10849,3 +10849,13 @@ only on a game whose window had closed when it was seen, meaning the player's ne
 **The lock score was off.** "Lock at 24.4" used his season play rate; the endings use each game's own chance. On the 66 calls checked on 25 December they differed by a point or more on 23 of 47 games. With a matchup to plan against, both now use each game's own chance, here and on Week.
 
 **Replaced.** The hold figure of D262 and the list of games ahead of D263, whose facts sit under each game's lane. Also fixed: a panel opened from the board could start part-way down, where the last one was scrolled to.
+
+## D279. THE LAST 15 HANG FROM THE SAME LINE, AND YOU CAN ASK WHY (2026-12-25)
+
+**What was wrong.** One set of games sat behind three tabs (Score, Stats, Minutes) with a key of up to seven marks, and whether a run of scores came from soft opponents or a missing teammate was a sentence under one tab.
+
+**What it is.** One picture, no tabs. Each game hangs above or below the violet line of D278, so height is points gained or lost on the score on the table (his own average when there is none). Minutes, points, rebounds, assists, steals and blocks, and turnovers sit under it in the same columns. Drag to read a game.
+
+**Ask why.** Above it, one button a reason that fits some of the games but not all: soft or tough opponent, a teammate at his position out, blowout, overtime, extra minutes, short night, old team. A tap lights those games and says what he scored in them against the rest. Two averages only with three games on each side; below that the scores are listed. They describe what happened and feed no forecast.
+
+**Dropped.** The mark key, the shaded last five, per-minute scoring, and the soft-opponent and old-team sentences, which are now reasons. Teal and violet stay meaning whose, so the bars are white above his average and grey below.
