@@ -2,65 +2,76 @@ import { expect, test } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expectNoConsoleErrors, primeLens, watchConsole } from "./helpers";
 
-// D183: the public trade tracker. Pins structure and wording, never figures.
+// D183, D282: the trade tracker. Pins structure and wording, never figures.
+const VERDICT = /\b(won|winner|loser|fleeced|should)\b/i;
+
+async function pageIsSound(page, guard) {
+  await expect(page.locator("main")).not.toContainText(VERDICT);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  expectNoConsoleErrors(guard);
+}
+
 test.describe("Trade tracker", () => {
-  test("lists trades newest first with banked, value now and coverage, and passes axe", async ({ page }) => {
+  test("leads with who is ahead now against trade day, and passes axe", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
     await page.goto("/trades");
     await expect(page.getByRole("heading", { level: 1, name: "Trade tracker" })).toBeVisible();
     const cards = page.getByTestId("trade-card");
     expect(await cards.count()).toBeGreaterThan(2);
-    const first = cards.first();
-    await expect(first).toContainText("banked");
-    await expect(first).toContainText(/Banked counted for|No finished week since the trade yet/);
-    await expect(page.getByTestId("trade-list")).toContainText(/ahead by [\d.]+ banked|Level on banked/);
-    await expect(page.getByTestId("trade-list")).toContainText("Value now:");
-    // never a verdict
-    await expect(page.locator("main")).not.toContainText(/\b(won|winner|loser|fleeced|should)\b/i);
-    // no horizontal scroll at 390px
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-    expectNoConsoleErrors(guard);
+    await expect(cards.first()).toContainText(/ahead by [\d,]+/);
+    await expect(page.getByTestId("trade-list")).toContainText(/20\d\d-\d\d.+ by [\d,]+/s);
+    // the first order runs from the widest gap down
+    const gaps = (await page.getByTestId("trade-headline").allInnerTexts()).map((t) => Number((t.match(/ahead by ([\d,]+)/)?.[1] ?? "0").replace(/,/g, "")));
+    expect(gaps).toEqual([...gaps].sort((a, b) => b - a));
+    await pageIsSound(page, guard);
   });
 
-  test("filters to my trades and to an earlier season", async ({ page }) => {
+  test("orders and filters on the phone, and keeps the choice on the way back", async ({ page }) => {
     await primeLens(page);
     await page.goto("/trades");
-    const all = await page.getByTestId("trade-card").count();
-    await page.getByRole("navigation", { name: "Whose trades" }).getByRole("link", { name: "Mine" }).click();
-    await expect(page).toHaveURL(/mine=1/);
+    const order = page.getByRole("group", { name: "Order" });
+    for (const name of ["Lopsided then", "Biggest swing", "Biggest deals", "Newest"]) {
+      await order.getByRole("button", { name }).click();
+      await expect(order.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByTestId("trade-headline").first()).toHaveText({ "Lopsided then": / led by |^Even$/, "Biggest swing": /^Swung [\d,]+ to /, "Biggest deals": /changed hands$/, Newest: /ahead by|^Even$/ }[name]);
+    }
+    const show = page.getByRole("group", { name: "Show" });
+    await show.getByRole("button", { name: "Mine" }).click();
+    await expect(page).toHaveURL(/sort=new&mine=1/);
+    // the address changes first; the button and the list redraw together
+    await expect(show.getByRole("button", { name: "Mine" })).toHaveAttribute("aria-pressed", "true");
     const mine = page.getByTestId("trade-card");
     const n = await mine.count();
-    expect(n).toBeLessThanOrEqual(all);
+    expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) await expect(mine.nth(i)).toContainText("You");
-    const seasons = page.getByRole("navigation", { name: "Seasons" }).getByRole("link");
-    if ((await seasons.count()) > 1) {
-      await seasons.nth(1).click();
-      await expect(page).toHaveURL(/season=\d{4}/);
-      await expect(page.getByTestId("trades-summary")).toBeVisible();
-    }
+    await mine.first().click();
+    await expect(page).toHaveURL(/\/trades\/[^/?]+$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/sort=new&mine=1/);
+    await expect(show.getByRole("button", { name: "Mine" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("trade-card")).toHaveCount(n);
   });
 
-  test("a trade page shows each side, the week table and the method, and passes axe", async ({ page }) => {
+  test("a trade page prices each side at the season tapped, and keeps the banked weeks", async ({ page }) => {
     const guard = watchConsole(page);
     await primeLens(page);
-    await page.goto("/trades");
-    // a counted trade with at least one counted week
-    const card = page.getByTestId("trade-card").filter({ hasText: /Banked counted for (all|[1-9])/ }).first();
-    await card.click();
-    await expect(page).toHaveURL(/\/trades\/[^/?]+$/);
+    await page.goto("/trades?sort=new");
+    // a trade from this season, so points are banked too
+    await page.getByTestId("trade-card").first().click();
     await expect(page.getByTestId("trade-hero")).toBeVisible();
-    await expect(page.getByTestId("trade-lead")).toHaveText(/ahead by [\d.]+ banked|Level on banked/);
-    await expect(page.getByRole("heading", { name: /received$/ })).toHaveCount(2);
+    await expect(page.getByTestId("trade-lead")).toHaveText(/ahead by [\d,]+|^Even$/);
+    const picker = page.getByRole("group", { name: "Price it in" });
+    await expect(picker.getByRole("button", { name: "Now" })).toHaveAttribute("aria-pressed", "true");
+    await picker.getByRole("button", { name: "Trade day" }).click();
+    await expect(page.getByTestId("trade-hero")).toContainText("The week of the trade");
+    await expect(page.getByTestId("banked-lead")).toBeVisible();
     await expect(page.getByTestId("week-table")).toBeVisible();
     await page.getByText("How banked is counted").click();
     await expect(page.getByText("Sleeper's own scores for past weeks are not used.", { exact: false })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
-    expectNoConsoleErrors(guard);
+    await pageIsSound(page, guard);
   });
 
   test("an unknown trade id gets the app's not-found page", async ({ page }) => {

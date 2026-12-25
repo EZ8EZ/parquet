@@ -23,6 +23,7 @@ Later entries win over earlier ones. `lib/map.test.js` fails if a path or a deci
 | Finding a deal | `lib/trade/find.js` | D272 |
 | The offer log | `lib/trade/offers.js`, `app/api/offers/route.js` | D274 |
 | What a player or pick is worth | `lib/valuation/`, `lib/picks.js` | D116, D117, D212, D250 |
+| Who came out ahead in a trade | `lib/tradetracker/line.js`, `prices.js`; the phone side is `board.js` | D282, D183 |
 | What this league pays | `lib/trade/leaguePrice.js` | D249, D252 |
 | Title and playoff odds | `scripts/odds/make-board.mjs`, `lib/odds/board.js` | D145, D164 |
 | The draft lottery | `lib/draft/lottery.js` | D208, D227 |
@@ -39,6 +40,7 @@ The app reads Sleeper live, and these files that GitHub jobs write to the `data`
 |---|---|---|---|
 | `snapshots/lineups`, `snapshots/rosters`, `snapshots/injury`, `snapshots/calls` | `.github/workflows/snapshot-lineups.yml` | every 10 minutes | `lib/lockin/source.js` |
 | `numbers/latest.json`, `numbers/matchups.json`, `numbers/trade.json` | `.github/workflows/numbers.yml` | daily, 14:43 | `lib/numbers/load.js`, `lib/lockin/source.js`, `lib/trade/loadShape.js` |
+| `trades/prices.json` | same job | a new week every 7 days | `lib/tradetracker/prices.js` |
 | `odds/board.json` | `.github/workflows/reprice-odds.yml` | Monday, Tuesday | `lib/odds/board.js` |
 | `maxpf/trueMaxPf.json` | `.github/workflows/maxpf.yml` | Monday to Wednesday | `lib/maxpf/load.js` |
 | `history/` | `.github/workflows/history.yml` | Monday | `lib/archive/load.js` |
@@ -55,7 +57,8 @@ app works without it. Tables are created on first use by the same statements as 
 - **Heavy maths never runs in a request.** It goes in a GitHub job, or on the phone.
 - **`next/link` and `next/image` are banned** for cost. Use `components/ui/Link.jsx` and plain `<img>`.
 - **No verdicts on a manager's past choices** (D6), and no number without a reason on hand (D263).
-- **`scripts/trade/past.json` is rebuilt by hand** once a season finishes: `scripts/trade/make-past.mjs`.
+- **`scripts/trade/past.json` is rebuilt by hand** once a season finishes: `scripts/trade/make-past.mjs`. So is `lib/tradetracker/pastPrices.json`:
+  `scripts/trade/make-prices.mjs`. Both carry the season's league id; until the rebuild, the last saved week stands in.
 - **`main` is public.** Scraped rankings, trade attempts and offers stay in the database.
 
 ## Other documents

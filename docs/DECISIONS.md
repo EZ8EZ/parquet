@@ -10873,3 +10873,17 @@ Three columns of percentages, compared by eye across nine cells, became one pict
 **Now.** The first thing under the call, always open (`components/lockin/OpponentHistory.jsx`): a row a team he still faces, a column a meeting (up to five, oldest first), against the same violet line as the rest of the panel: the score on the table, or his season average when there is none. Bright columns beat it, and the row says "3 of 5 beat it". Two games left against one team are one row. A meeting played for another team says so.
 
 **Unchanged.** It still feeds no number (partial correlation 0.026, n=18,812), and one line says so.
+
+## D282. THE TRADE TRACKER SHOWS WHO WAS AHEAD ON THE DAY, AND SINCE (2026-12-25)
+
+**Why (owner).** He wants the most lopsided trades: who looked ahead at the time, how it looks now, the biggest deals, by season, and the 2023 three-team trade among them. The page listed one season newest first, by points banked, which past seasons do not have.
+
+**The measure.** A team's net is what it got minus what it gave. The top net is who is ahead and by how much, so two and three teams read the same way (`lib/tradetracker/line.js`). A gap under 100, or under 5% of what moved, is called even.
+
+**The price.** Every date uses one price: a player's place in Sleeper's draft order that season (D249's blend) on the value curve. Today's price deliberately leaves out age, injuries and production, because no past season has them and using them only for today would invent a swing. A pick is worth its round until its draft, then the player it became; one with no player on record keeps the round's price. A pick in a trade is an unused pick, so it is priced at its round even when the draft had begun: these run for weeks, and 27 picks moved mid-draft. Sleeper leaves a player out of a season he is expected to miss (Lillard, Irving in 2025-26); that season is left off the trade's line, never priced at nothing, when he is worth 200 or more in another season. "As if everyone kept what they got."
+
+**What it cannot say.** Sleeper keeps one list a season, so a February trade is priced as managers drafted that autumn. This season's list is overwritten daily, so the Numbers job now saves one a week (`trades/prices.json` on the data branch, first on 25 December 2026). So a past trade's first point is named for its season; only one priced off a saved week says "Trade day". The nine trades of 2026-27 made before that have no price from the time, say so, and are left out of the orders that need one. Finished seasons sit in `lib/tradetracker/pastPrices.json`.
+
+**The page.** One line a trade around an even middle, whoever leads now on top, so a line that starts at the bottom turned. Five orders (lopsided now, lopsided then, biggest swing, biggest deals, newest), any season, and Mine, all sorted on the phone. Cost: about 60 ms of CPU an open once warm. The headline answers the order chosen. On a trade's page, tap a season and every asset is priced as it was then, with what each team got and gave. Banked points stay on this season's trades. Still in Beta, still no verdict words (D6).
+
+**Dropped.** Value now from the full model beside banked, and the sentence for when the two disagreed.

@@ -66,6 +66,21 @@ jobs:
         working-directory: app
         run: node --import ./scripts/odds/next-loader.mjs scripts/trade/make-shape.mjs "$RUNNER_TEMP/trade.json"
 
+      # D282: this season's prices once a week, for the trade tracker; Sleeper keeps no old ones
+      - name: Save this week's prices
+        id: prices
+        continue-on-error: true
+        working-directory: app
+        run: |
+          set -euo pipefail
+          git fetch -q origin data:refs/remotes/origin/data
+          if [ -n "$(git ls-tree --name-only origin/data trades/prices.json)" ]; then
+            git show origin/data:trades/prices.json > "$RUNNER_TEMP/kept.json"
+            node scripts/trade/make-prices.mjs --week "$RUNNER_TEMP/prices.json" "$RUNNER_TEMP/kept.json"
+          else
+            node scripts/trade/make-prices.mjs --week "$RUNNER_TEMP/prices.json"
+          fi
+
       - name: Keep them on the data branch
         working-directory: app
         run: |
@@ -81,7 +96,8 @@ jobs:
           cp "$RUNNER_TEMP/numbers.json" "numbers/history/$as_of.json"
           if [ -s "$RUNNER_TEMP/matchups.json" ]; then cp "$RUNNER_TEMP/matchups.json" numbers/matchups.json; fi
           if [ -s "$RUNNER_TEMP/trade.json" ]; then cp "$RUNNER_TEMP/trade.json" numbers/trade.json; fi
-          git add numbers
+          if [ -s "$RUNNER_TEMP/prices.json" ]; then mkdir -p trades && cp "$RUNNER_TEMP/prices.json" trades/prices.json; fi
+          git add numbers; if [ -d trades ]; then git add trades; fi
           if git diff --cached --quiet; then echo "numbers unchanged"; exit 0; fi
           git commit -q -m "Numbers $as_of [skip ci]"
           # the snapshot job pushes to data every 10 minutes; the jobs write different folders,
