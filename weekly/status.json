@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-28T07:05:53.761Z",
+  "checkedAt": "2026-12-28T17:59:05.472Z",
   "season": "2026",
-  "week": 10,
+  "week": 11,
   "seasonType": "regular",
   "rows": [
     {
@@ -17,8 +17,8 @@
       "path": "history/2026/matchups.json",
       "needs": [],
       "have": 9,
-      "want": 9,
-      "fresh": true,
+      "want": 10,
+      "fresh": false,
       "missing": false,
       "due": true,
       "blocked": []
@@ -35,8 +35,8 @@
       ],
       "path": "snapshots/rosters/2026/",
       "needs": [],
-      "have": "2026-12-21T08:46:09.000Z",
-      "want": "2026-12-21T09:00:00.000Z",
+      "have": "2026-12-28T08:44:38.000Z",
+      "want": "2026-12-28T09:00:00.000Z",
       "fresh": true,
       "missing": false,
       "due": true,
@@ -56,10 +56,10 @@
         "standings"
       ],
       "have": 9,
-      "want": 9,
-      "fresh": true,
+      "want": 10,
+      "fresh": false,
       "missing": false,
-      "due": true,
+      "due": false,
       "blocked": []
     },
     {
@@ -74,8 +74,8 @@
         "standings"
       ],
       "have": 9,
-      "want": 9,
-      "fresh": true,
+      "want": 10,
+      "fresh": false,
       "missing": false,
       "due": true,
       "blocked": []
@@ -106,7 +106,7 @@
       "path": "snapshots/calls/2026/",
       "needs": [],
       "have": "week-11",
-      "want": "week-10",
+      "want": "week-11",
       "fresh": true,
       "missing": false,
       "due": true,
@@ -122,9 +122,9 @@
     },
     {
       "workflow": "snapshot-lineups.yml",
-      "status": "pending",
+      "status": "in_progress",
       "conclusion": null,
-      "at": "2026-12-28T02:42:21Z"
+      "at": "2026-12-28T10:24:33Z"
     },
     {
       "workflow": "maxpf.yml",
@@ -145,7 +145,13 @@
       "at": "2026-12-27T19:07:03Z"
     }
   ],
-  "stale": [],
-  "dispatched": [],
+  "stale": [
+    "history.yml",
+    "reprice-odds.yml"
+  ],
+  "dispatched": [
+    "history.yml",
+    "reprice-odds.yml"
+  ],
   "errors": []
 }
