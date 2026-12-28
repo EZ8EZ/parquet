@@ -398,5 +398,105 @@
       "ties": 0,
       "fpts": 1672
     }
+  ],
+  "10": [
+    {
+      "roster_id": 1,
+      "wins": 3,
+      "losses": 7,
+      "ties": 0,
+      "fpts": 1812.5
+    },
+    {
+      "roster_id": 2,
+      "wins": 4,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 1850.5
+    },
+    {
+      "roster_id": 3,
+      "wins": 2,
+      "losses": 8,
+      "ties": 0,
+      "fpts": 1096.5
+    },
+    {
+      "roster_id": 4,
+      "wins": 7,
+      "losses": 3,
+      "ties": 0,
+      "fpts": 1829.5
+    },
+    {
+      "roster_id": 5,
+      "wins": 4,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 1786
+    },
+    {
+      "roster_id": 6,
+      "wins": 8,
+      "losses": 2,
+      "ties": 0,
+      "fpts": 2067.5
+    },
+    {
+      "roster_id": 7,
+      "wins": 7,
+      "losses": 3,
+      "ties": 0,
+      "fpts": 2014
+    },
+    {
+      "roster_id": 8,
+      "wins": 2,
+      "losses": 8,
+      "ties": 0,
+      "fpts": 1289.5
+    },
+    {
+      "roster_id": 9,
+      "wins": 3,
+      "losses": 7,
+      "ties": 0,
+      "fpts": 1376.5
+    },
+    {
+      "roster_id": 10,
+      "wins": 7,
+      "losses": 3,
+      "ties": 0,
+      "fpts": 1860
+    },
+    {
+      "roster_id": 11,
+      "wins": 6,
+      "losses": 4,
+      "ties": 0,
+      "fpts": 1816.5
+    },
+    {
+      "roster_id": 12,
+      "wins": 5,
+      "losses": 5,
+      "ties": 0,
+      "fpts": 1729.5
+    },
+    {
+      "roster_id": 13,
+      "wins": 8,
+      "losses": 2,
+      "ties": 0,
+      "fpts": 1969.5
+    },
+    {
+      "roster_id": 14,
+      "wins": 4,
+      "losses": 6,
+      "ties": 0,
+      "fpts": 1789
+    }
   ]
 }
