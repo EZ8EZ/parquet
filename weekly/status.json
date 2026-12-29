@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-28T17:59:05.472Z",
+  "checkedAt": "2026-12-29T02:01:07.589Z",
   "season": "2026",
   "week": 11,
   "seasonType": "regular",
@@ -16,9 +16,9 @@
       ],
       "path": "history/2026/matchups.json",
       "needs": [],
-      "have": 9,
+      "have": 10,
       "want": 10,
-      "fresh": false,
+      "fresh": true,
       "missing": false,
       "due": true,
       "blocked": []
@@ -55,11 +55,11 @@
       "needs": [
         "standings"
       ],
-      "have": 9,
+      "have": 10,
       "want": 10,
-      "fresh": false,
+      "fresh": true,
       "missing": false,
-      "due": false,
+      "due": true,
       "blocked": []
     },
     {
@@ -73,9 +73,9 @@
       "needs": [
         "standings"
       ],
-      "have": 9,
+      "have": 10,
       "want": 10,
-      "fresh": false,
+      "fresh": true,
       "missing": false,
       "due": true,
       "blocked": []
@@ -89,7 +89,7 @@
       ],
       "path": "numbers/latest.json",
       "needs": [],
-      "have": "2026-12-27",
+      "have": "2026-12-28",
       "want": "within 36 hours",
       "fresh": true,
       "missing": false,
@@ -118,40 +118,34 @@
       "workflow": "history.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-21T21:45:12Z"
+      "at": "2026-12-28T23:27:28Z"
     },
     {
       "workflow": "snapshot-lineups.yml",
       "status": "in_progress",
       "conclusion": null,
-      "at": "2026-12-28T10:24:33Z"
+      "at": "2026-12-28T20:59:36Z"
     },
     {
       "workflow": "maxpf.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-23T22:08:43Z"
+      "at": "2026-12-29T01:14:49Z"
     },
     {
       "workflow": "reprice-odds.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-22T20:50:57Z"
+      "at": "2026-12-29T00:11:04Z"
     },
     {
       "workflow": "numbers.yml",
       "status": "completed",
       "conclusion": "success",
-      "at": "2026-12-27T19:07:03Z"
+      "at": "2026-12-28T23:56:21Z"
     }
   ],
-  "stale": [
-    "history.yml",
-    "reprice-odds.yml"
-  ],
-  "dispatched": [
-    "history.yml",
-    "reprice-odds.yml"
-  ],
+  "stale": [],
+  "dispatched": [],
   "errors": []
 }
