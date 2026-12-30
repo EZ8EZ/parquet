@@ -10904,4 +10904,14 @@ Three columns of percentages, compared by eye across nine cells, became one pict
 
 **On screen.** Two tiles, the score for sure against the net for your team; a face and a chance for each option; close calls say "Decide by", not an answer. `lib/lockin/reuseCheck.js` fails the tests if a board contradicts itself.
 
-**Known gap.** Players back from a long layoff are over-forecast (first game back after 6+ weeks: 4.7 points under, n=79; third: 2.3 under). Next change.
+**Known gap, closed by D284.** Players back from a long layoff were over-forecast.
+
+## D284. A PLAYER BACK FROM A LONG ABSENCE STARTS BELOW THEIR OLD AVERAGE (2026-12-29)
+
+**Why.** The board gave Caleb Wilson a 62% chance to top 25 within days of returning, on limited minutes, from games played before the injury. D283 names such players as options, so it matters more now.
+
+**Measured** (`scripts/lockin/layoff_study.mjs`). Share of forecast actually scored, first / second / third game back, 2022-2024: 14-20 days out 0.87 / 0.96 / 1.03 (n=320, 301, 281); 21-41 days 0.85 / 1.01 / 1.02 (n=220, 213, 200); 42+ days 0.78 / 0.86 / 0.94 (n=87, 84, 79). 2025-2026, not used in the fit: first game back 0.94, 0.83, 0.73.
+
+**The rule** (`MODEL.layoff`, `layoffShare` in `lib/lockin/model.js`). The forecast is scaled by the average of those shares over the next three games, because one distribution stands for every game left in the week. So the first game back is still forecast a little high and later ones a little low. Absences across the summer do not count.
+
+**Result.** On 2025-2026 the next-game miss fell from 6.10 to 5.98 (n=1,085). Playing 2022-2025 with it: +0.11 points a week (se 0.08), ahead in all four seasons, 91 of 1,288 team-weeks changed. Small, kept because it fixes a wrong figure and costs nothing.
