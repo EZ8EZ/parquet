@@ -198,7 +198,7 @@ export async function LockDeskBoard({ rosterId, mode = "full", players = null, o
   const rowById = new Map(allRows.filter((r) => r.kind !== "start" && heroes.has(r.playerId)).map((r) => [r.playerId, r]));
   // one order everywhere (page, sheet, faces): tonight's deadlines, then as callRows sorts them
   const calls = new Map([...new Set([...tonightCalls, ...rowById.keys()])].filter((id) => rowById.has(id)).map((id) => [id, rowById.get(id)]));
-  const rail = [...calls.values()].map((r) => ({ id: r.playerId, name: r.name, team: r.team, lean: r.lean?.value ?? null, wait: r.action === "wait" }));
+  const rail = [...calls.values()].map((r) => ({ id: r.playerId, name: r.name, team: r.team, lean: r.reuse?.pick ?? r.lean?.value ?? null, wait: r.action === "wait" && !r.reuse }));
   const panels = panelsFor(desk, methodHref, open, { calls, applied: kept, sleeperHref: isFixtureDesk(desk) ? null : sleeperHref });
   const deck = { panels, rail, initialOpen: open, stamp: desk.generatedAt, load: loadPlayerPanel, ask: { rosterId: desk.rosterId ?? rosterId, assume: serialiseAssume(kept) || null, replay, methodHref } };
   const fu = firstUp(desk);

@@ -62,7 +62,7 @@ function Row({ r, nights }) {
               <span className="flex min-h-9 items-center gap-1.5">
                 <CornerDownRight size={14} aria-hidden="true" className="shrink-0" />
                 <span>
-                  <span className="font-semibold text-ink">{r.sub.name}</span> is worth about <span className="figure font-semibold text-ink">{r.sub.gain}</span> more here
+                  <span className="font-semibold text-ink">{r.sub.name}</span> {r.sub.net ? "nets your team" : "is worth"} about <span className="figure font-semibold text-ink">{r.sub.gain}</span> more{r.sub.net ? "" : " here"}
                 </span>
               </span>
             </DeckTrigger>

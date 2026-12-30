@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Hourglass, Lock } from "lucide-react";
+import { ArrowLeftRight, Hourglass, Lock } from "lucide-react";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { track } from "@/lib/usage/track";
 import { cn } from "@/lib/ui";
 
-const RING = { lock: "ring-accent", hold: "ring-info", wait: "ring-warn" };
+const RING = { lock: "ring-accent", hold: "ring-info", sub: "ring-info", wait: "ring-warn" };
 
 /**
  * Every call as a face under the sheet's title (D257, moved here by D262), in decide-by order: tap to
- * switch. The glyph and the word say lock, hold or wait; the ring's colour only repeats it.
+ * switch. The glyph and the word say lock, hold, sub or wait; the ring's colour only repeats it.
  */
 export function CallRail({ items, current, onPick }) {
   const rail = useRef(null);
@@ -22,7 +22,7 @@ export function CallRail({ items, current, onPick }) {
       <ul ref={rail} data-rail className="no-scrollbar relative flex overflow-x-auto px-3 pb-2 pt-1">
         {items.map((r) => {
           const on = current === r.id;
-          const Icon = r.lean === "lock" && !r.wait ? Lock : Hourglass;
+          const Icon = r.lean === "sub" ? ArrowLeftRight : r.lean === "lock" && !r.wait ? Lock : Hourglass;
           return (
             <li key={r.id} className="shrink-0">
               <button
@@ -43,7 +43,7 @@ export function CallRail({ items, current, onPick }) {
                   )}
                 </span>
                 <span className="sr-only">{r.name}: </span>
-                <span className={cn("text-micro font-semibold", on ? "text-ink" : "text-secondary")}>{r.wait ? "Wait" : r.lean === "lock" ? "Lock" : r.lean === "hold" ? "Hold" : "Decide"}</span>
+                <span className={cn("text-micro font-semibold", on ? "text-ink" : "text-secondary")}>{r.wait ? "Wait" : r.lean === "sub" ? "Sub" : r.lean === "lock" ? "Lock" : r.lean === "hold" ? "Hold" : "Decide"}</span>
               </button>
             </li>
           );

@@ -31,7 +31,7 @@ function WinPair({ win, className }) {
       {(!real || win.need) && <p className="text-micro text-secondary">{[!real && "Too close to call", win.need?.theirsText].filter(Boolean).join(" · ")}</p>}
       <div className="mt-1 grid grid-cols-2 gap-4">
         <Bar label="if lock" pctText={win.lockPct} value={win.lock} real={real} need={win.need?.lock} />
-        <Bar label="if hold" pctText={win.holdPct} value={win.hold} real={real} need={win.need?.hold} />
+        <Bar label={win.other ? `if ${win.other}` : "if hold"} pctText={win.holdPct} value={win.hold} real={real} need={win.need?.hold} />
       </div>
       {win.situation && (
         <p className="mt-1.5 text-meta text-ink" data-situation={win.situation.kind}>
@@ -54,12 +54,12 @@ export function WinFact({ playerId, win }) {
   const on = n > 0 && s.fork === "locked";
   const other = on ? s.ifLocked?.calls?.find((c) => c.playerId === playerId)?.win ?? null : null;
   const shown = other ?? win;
-  const move = other ? [["Lock", deltaText(other.lock, win.lock)], ["hold", deltaText(other.hold, win.hold)]].map(([k, d]) => `${k} ${d ?? "unchanged"}`).join(", ") : null;
+  const move = other ? [["Lock", deltaText(other.lock, win.lock)], [win.other ?? "hold", deltaText(other.hold, win.hold)]].map(([k, d]) => `${k} ${d ?? "unchanged"}`).join(", ") : null;
   const answer = (
     <span data-win-answer>
       {shown.real ? (
         <>
-          <span className="figure font-semibold text-ink">{shown.lockPct}</span> lock · <span className="figure font-semibold text-ink">{shown.holdPct}</span> hold
+          <span className="figure font-semibold text-ink">{shown.lockPct}</span> lock · <span className="figure font-semibold text-ink">{shown.holdPct}</span> {shown.other ?? "hold"}
         </>
       ) : (
         <>about the same, <span className="figure font-semibold text-ink">{shown.lockPct}</span></>

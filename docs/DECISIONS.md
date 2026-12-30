@@ -10887,3 +10887,21 @@ Three columns of percentages, compared by eye across nine cells, became one pict
 **The page.** One line a trade around an even middle, whoever leads now on top, so a line that starts at the bottom turned. Five orders (lopsided now, lopsided then, biggest swing, biggest deals, newest), any season, and Mine, all sorted on the phone. Cost: about 60 ms of CPU an open once warm. The headline answers the order chosen. On a trade's page, tap a season and every asset is priced as it was then, with what each team got and gave. Banked points stay on this season's trades. Still in Beta, still no verdict words (D6).
 
 **Dropped.** Value now from the full model beside banked, and the sentence for when the two disagreed.
+
+## D283. LOCK IT, OR USE THE SPOT (2026-12-29)
+
+**Why (owner).** A lock is often due before that player's own next game, because a bench player worth starting tips first. Only a bench player with a real shot at a score worth keeping should count, never a weak or injured one.
+
+**The rule** (`lib/lockin/reuse.js`). A spot banks one score a week and can be tried night after night. Every keep / give-up combination of the held scores is priced together on one lineup, so a bench player is never promised to two spots. Only a given-up spot claims a player. The card carries it as `card.reuse`: verdict lock, reuse or wait. `decision.action` has no new value.
+
+- **Who counts:** adds at least 0.5 points, tops the score at least 30% of the time, and has at least a 10% chance that game is worth locking.
+- **The deadline:** the first tip whose passing costs at least 0.25 points. Only "sub out" and close locks take it. A clear lock can wait for the player's own next game, so it keeps that deadline and sends no early alert.
+- **Alerts:** one per decision, and one more if the advice reverses. A sub-out is graded on what the spot went on to bank.
+
+**Evidence** (`scripts/lockin/reuse_backtest.mjs`, points a week against the old rule, acting only on the deadlines named): 2022 +0.36, 2023 +0.97, 2024 +0.52, 2025 +1.42, about 4.6 early deadlines a week. Before the 30% / 10% floor: +0.25, +1.15, +0.88, +1.13. The 0.5 and 0.25 cut-offs were chosen on these same weeks, so expect a little less. Weeks 1-3 of 2026 were -1.45 (se 1.9, n=42) before the floor and not rerun. Never using a spot early cost 6.
+
+**One test for a real win-chance gap** (`winGapReal`). The card and its options disagreed on the same pair. Both now use two paired standard errors plus `WIN_DIFF_FLOOR`. The 5-point floor stays: standard errors say the simulation repeats, not that it is right.
+
+**On screen.** Two tiles, the score for sure against the net for your team; a face and a chance for each option; close calls say "Decide by", not an answer. `lib/lockin/reuseCheck.js` fails the tests if a board contradicts itself.
+
+**Known gap.** Players back from a long layoff are over-forecast (first game back after 6+ weeks: 4.7 points under, n=79; third: 2.3 under). Next change.

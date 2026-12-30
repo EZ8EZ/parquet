@@ -32,6 +32,14 @@ export { DECIDE_BUFFER_MIN };
 
 const PILL = "inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full px-2 figure text-micro font-bold";
 
+/** The pill's words: "in 31 min" to the decide-by time, "now" from then to the start itself (as the heading says), then "passed". */
+export function countdownLabel(at, now, { bufferMin = 0, compact = false } = {}) {
+  const tip = Date.parse(at);
+  const left = countdownText(tip - bufferMin * 60_000, now);
+  if (!left) return now < tip ? "now" : "passed";
+  return `in ${compact ? left.replace(/ h /, "h ").replace(/ min( \d+ s)?$/, "m").replace(/ s$/, "s") : left}`;
+}
+
 /**
  * Countdown to a listed start, ticking client-side once a second; no polling.
  * `frozenAt` (fixture and replays) runs the clock from that moment instead of now.
@@ -49,11 +57,11 @@ export function Countdown({ at, frozenAt = null, className, pill = false, compac
     return () => clearInterval(id);
   }, [deadline, frozenAt]);
   if (now == null) return pill ? <span className={cn(PILL, "invisible", className)}>in 0 h 00 min</span> : null;
-  const left = countdownText(deadline, now);
-  const soon = left && deadline - now < SOON_MS;
+  const label = countdownLabel(at, now, { bufferMin, compact });
+  const soon = label !== "passed" && deadline - now < SOON_MS;
   return (
     <span className={cn(pill && PILL, pill && (soon ? "bg-warn-wash text-warn" : "bg-elevated text-muted"), className)} role="timer" aria-live="off" data-soon={pill ? String(!!soon) : undefined}>
-      {left ? `in ${compact ? left.replace(/ h /, "h ").replace(/ min( \d+ s)?$/, "m").replace(/ s$/, "s") : left}` : "passed"}
+      {label}
     </span>
   );
 }

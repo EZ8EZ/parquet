@@ -1646,7 +1646,9 @@ export default async function MethodologyPage() {
         <p className="text-body leading-relaxed text-muted">
           Each starting slot banks one game a week. You can lock a starter&apos;s score
           after a game and before his next tip. If you never lock him, the slot takes
-          his last game of the week, and a game he does not play counts 0. For each
+          his last game of the week, and a game he does not play counts 0. When a bench
+          player worth starting tips first, that tip is the deadline: lock, or give the
+          score up and use the spot. For each
           starter still open, three numbers help with bank-or-hold:
         </p>
         <ul className="mt-3 space-y-2">

@@ -2,9 +2,9 @@ import Link from "@/components/ui/Link";
 import { basisText, formSummary, opponentsAheadView, playerWeekGrid, rivalsView, signedPts, stripChart } from "@/lib/lockin/view";
 import { decideBy } from "@/lib/lockin/time";
 import { isCall } from "@/lib/lockin/holdView";
-import { Hazards } from "./Decision";
+import { reuseView } from "@/lib/lockin/reuseView";
+import { Hazards, Listed } from "./Decision";
 import { Fact } from "./Fact";
-import { Listed } from "./CallTop";
 import { GamesBack } from "./GamesBack";
 import { LockLines } from "./LockLines";
 import { OpponentHistory } from "./OpponentHistory";
@@ -86,11 +86,13 @@ function Method({ card, record, methodHref }) {
  */
 export function PlayerPanel({ card, today, record, methodHref, tz, nowMs, tipAt = null }) {
   if (isCall(card)) {
+    // who could take the spot is already the choice at the top of the panel
+    const chosen = reuseView(card, { tz, today, nowMs });
     return (
       <div className="border-b border-border" data-evidence>
         <OpponentHistory v={opponentsAheadView(card)} />
         <LastGames card={card} />
-        <AlsoAt card={card} />
+        {!chosen && <AlsoAt card={card} />}
         <Method card={card} record={record} methodHref={methodHref} />
       </div>
     );

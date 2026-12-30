@@ -34,6 +34,7 @@ export function MethodNote({ model, record, open = false }) {
           <p className="font-semibold text-ink">Lock rule (optimal stopping)</p>
           <Eq>{"H₀(y)=y,  H_j(y) = q·max(y, r_j) + (1−q)·max(y, H_{j−1}(0)),  r_j = E[H_{j−1}(Y)]"}</Eq>
           <p className="mt-1">Hold value with k games left: p·r_k + (1−p)·H_{"{k−1}"}(0). The lean takes the lineup-wide version: a max-weight assignment of every open slot, lock vs hold; confidence = |Δ|/σ (&lt;0.25 marginal, &lt;0.75 moderate).</p>
+          <p className="mt-1">Using the spot: a bench player worth starting can tip first. Then lock iff x ≥ E[what the spot finishes with if x is given up]; the deadline is the first tip whose passing costs real value.</p>
         </div>
         <div>
           <p className="font-semibold text-ink">Win chance</p>

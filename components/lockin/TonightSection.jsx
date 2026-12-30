@@ -123,6 +123,12 @@ function Action({ a, v }) {
       </div>
     );
   }
+  if (a.reuse)
+    return (
+      <p className="py-2 text-body text-ink">
+        {nameOf(v, a.playerId)}: lock {a.reuse.xText}, or start {a.reuse.lead}, net {a.reuse.valueText}
+      </p>
+    );
   return (
     <p className="py-2 text-body text-ink">
       Lock or hold {nameOf(v, a.playerId)}: {fmt(a.x)} now, {fmt(a.expectedIfHeld)} expected if held

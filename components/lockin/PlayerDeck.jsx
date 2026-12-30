@@ -30,10 +30,14 @@ export function PlayerDeck({ panels, initialOpen = null, stamp = null, load = nu
   // a player opens at his call, not wherever the last one was scrolled to
   const toTop = () => bodyRef.current?.closest('[role="region"]')?.scrollTo?.(0, 0);
 
+  // a closed panel cannot be scrolled, so this waits until it is showing
+  useEffect(() => {
+    if (isOpen) toTop();
+  }, [isOpen]);
+
   const open = (id) => {
     const i = order.indexOf(id);
     if (i < 0) return;
-    toTop();
     setDir(null);
     setIdx(i);
     setOpen(true);
