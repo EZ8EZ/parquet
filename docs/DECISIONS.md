@@ -10915,3 +10915,9 @@ Three columns of percentages, compared by eye across nine cells, became one pict
 **The rule** (`MODEL.layoff`, `layoffShare` in `lib/lockin/model.js`). The forecast is scaled by the average of those shares over the next three games, because one distribution stands for every game left in the week. So the first game back is still forecast a little high and later ones a little low. Absences across the summer do not count.
 
 **Result.** On 2025-2026 the next-game miss fell from 6.10 to 5.98 (n=1,085). Playing 2022-2025 with it: +0.11 points a week (se 0.08), ahead in all four seasons, 91 of 1,288 team-weeks changed. Small, kept because it fixes a wrong figure and costs nothing.
+
+## D285. THE BOARD NEVER SHOWS OLD LIVE SCORES UNDER A NEW TIME (2026-12-29)
+
+**Why.** At 7:59 PM the live page said "as of 7:59 PM" but showed Suggs at 5.0 and Okongwu at 3.0, the figures from 7:38; Sleeper had 9.5 and 4. The data cache hands back an expired copy while it fetches a new one, so the first open after a quiet spell was built on whatever the last visitor left. An old game list can also change a call: with today's games read as not started, the previous code leaned hold on Murray's 25.0 where current data says lock.
+
+**Now.** For the schedule, start times and current game logs, a copy past its lifetime (by the `date` header it was saved with) is fetched again before the board is built (`current` in `lib/providers/sleeper/client.js`). If Sleeper cannot be reached, the old copy still stands. Lifetimes are unchanged, and waiting on Sleeper is not CPU time, so the hosting budget is not expected to move.
