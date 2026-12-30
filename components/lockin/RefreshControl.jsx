@@ -12,6 +12,8 @@ export const GRACE_MS = 10 * 60_000;
 export const IDLE_MS = 20 * 60_000;
 /** A score stuck "updating" longer than this stops driving refreshes (Sleeper never caught up). */
 export const UPDATING_CAP_MS = 20 * 60_000;
+/** A passed deadline changes the calls with no change in the league: the board is read again once, this long after it. */
+export const AFTER_DEADLINE_MS = 75_000;
 /** The first look at the pulse after a board lands: what every later look is compared with. */
 const FIRST_CHECK_MS = 2_000;
 
@@ -49,7 +51,7 @@ function announce(state) {
   window.dispatchEvent(new CustomEvent(REFRESH_STATE_EVENT, { detail: state }));
 }
 
-export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, watch = null, disabled = false, inMenu = false }) {
+export function RefreshControl({ asOf, asOfText = "", winPct = null, live = false, updating = false, watch = null, until = null, disabled = false, inMenu = false }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [note, setNote] = useState(null);
@@ -157,6 +159,38 @@ export function RefreshControl({ asOf, asOfText = "", winPct = null, live = fals
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asOf, live, updating, disabled, watchKey]);
+
+  // One read after the board's own next deadline, never repeated: a new board brings the next one.
+  // Hidden or idle at that moment, it waits for the reader, like every other automatic check.
+  useEffect(() => {
+    const at = Date.parse(until ?? "") + AFTER_DEADLINE_MS;
+    if (disabled || !Number.isFinite(at)) return;
+    let t = null;
+    const events = ["pointerdown", "keydown", "scroll"];
+    const stop = () => {
+      clearTimeout(t);
+      document.removeEventListener("visibilitychange", arm);
+      for (const e of events) window.removeEventListener(e, once);
+    };
+    const once = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() < at) return arm();
+      stop();
+      builtAt.current = Date.now();
+      router.refresh();
+    };
+    function arm() {
+      clearTimeout(t);
+      if (document.visibilityState !== "visible") return;
+      t = setTimeout(() => {
+        if (Date.now() - lastTouch.current < IDLE_MS) once();
+        else for (const e of events) window.addEventListener(e, once, { passive: true });
+      }, Math.max(0, at - Date.now()));
+    }
+    arm();
+    document.addEventListener("visibilitychange", arm);
+    return stop;
+  }, [until, disabled, router]);
 
   // D156: with inMenu, the button lives in the menu (components/Desk.jsx): say what to show there,
   // and run when it is tapped; the polling and the note stay on the page

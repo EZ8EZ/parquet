@@ -12,6 +12,7 @@ Later entries win over earlier ones. `lib/map.test.js` fails if a path or a deci
 | Password, team cookie, who may see what | `lib/auth/focus.js`, `proxy.js` (does not cover `/api`: each route checks itself) | D188 |
 | The menu and old addresses | `lib/nav.js`, `lib/redirects.mjs` | D188, D204 |
 | The lock or hold call | `lib/lockin/index.js`, `lib/lockin/model.js`, `lib/lockin/policy.js` | D234; log every rule change in `lib/lockin/mechanics.js` (D243) |
+| Lock it, or use the spot (bench players who tip first) | `lib/lockin/reuse.js`, `lib/lockin/reuseView.js`, `lib/lockin/reuseCheck.js`, `components/lockin/SpotPicker.jsx` | D283 |
 | What a slot has banked, and whether it is locked | `lib/lockin/slotLock.js`, `lib/lockin/lockState.js`, `lib/lockin/steady.js` | D265, D277 |
 | Win chance and what-if | `lib/lockin/winprob.js`, `lib/lockin/scenario.js` | D253, D260 |
 | The matchup box | `lib/lockin/duel.js`, `components/lockin/` | D260 |

@@ -8,7 +8,7 @@ import { getLeagueHistory } from "@/lib/history";
 import { watchOf } from "@/lib/lockin/pulse";
 import { isFixtureDesk, loadLockDesk, replayAllowed } from "@/lib/lockin/source";
 import { boardHeader, winPctOf } from "@/lib/lockin/view";
-import { teamIdentity } from "@/lib/lockin/matchupView";
+import { boardUntil, teamIdentity } from "@/lib/lockin/matchupView";
 import { keepAssume, keptAssume } from "@/lib/lockin/assumeView";
 import { savedAssumeFor } from "@/lib/lockin/savedAssumeServer";
 import { sleeperTeamUrl } from "@/lib/sleeperLinks";
@@ -62,7 +62,7 @@ export default async function LockInPage({ searchParams }) {
             <ExternalLink size={13} aria-hidden="true" />
           </a>
         )}
-        <RefreshControl inMenu asOf={desk.generatedAt} asOfText={hd.asOf} winPct={winPctOf(desk)} live={hd.live} updating={hd.updating} watch={watchOf(desk)} disabled={!!replay || isFixtureDesk(desk)} />
+        <RefreshControl inMenu asOf={desk.generatedAt} asOfText={hd.asOf} winPct={winPctOf(desk)} live={hd.live} updating={hd.updating} watch={watchOf(desk)} until={boardUntil(desk)} disabled={!!replay || isFixtureDesk(desk)} />
       </div>
       <LockDeskBoard
         rosterId={rosterId}

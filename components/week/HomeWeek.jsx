@@ -6,7 +6,7 @@ import { RefreshControl } from "@/components/lockin/RefreshControl";
 import { watchOf } from "@/lib/lockin/pulse";
 import { isFixtureDesk } from "@/lib/lockin/source";
 import { boardHeader, winPctOf } from "@/lib/lockin/view";
-import { teamIdentity } from "@/lib/lockin/matchupView";
+import { boardUntil, teamIdentity } from "@/lib/lockin/matchupView";
 import { loadWeek } from "@/lib/week/load";
 import { keepAssume, keptAssume } from "@/lib/lockin/assumeView";
 import { soonDeadline } from "@/lib/week";
@@ -50,7 +50,7 @@ export async function HomeWeek({ h, rosterId, replay = null, assumeParam = null,
             </Chip>
           )}
         </div>
-        {desk && <RefreshControl asOf={desk.generatedAt} asOfText={bh.asOf} winPct={winPctOf(desk)} live={bh.live} updating={bh.updating} watch={watchOf(desk)} disabled={!!replay || isFixtureDesk(desk)} />}
+        {desk && <RefreshControl asOf={desk.generatedAt} asOfText={bh.asOf} winPct={winPctOf(desk)} live={bh.live} updating={bh.updating} watch={watchOf(desk)} until={boardUntil(desk)} disabled={!!replay || isFixtureDesk(desk)} />}
       </div>
       {desk && <LockDeskBoard rosterId={rosterId} desk={desk} mode="compact" fullHref={fullHref} replay={replay} me={teamIdentity(h, rosterId)} them={desk.opponent ? teamIdentity(h, desk.opponent.rosterId) : null} />}
       <InjuredStarters injured={week.injured} />

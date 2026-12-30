@@ -54,6 +54,7 @@ and `WIN_LEAN` in `lib/lockin/matchup.js`. They read and write under `LOCKIN_CAC
 | 5 | `node scripts/lockin/opponent_measures.mjs` | `measures.txt`, `recal.json`: player-spread calibration by tercile, "beats it" on real lock situations with the 2023-2025 / 2026 recalibration, and the prior-season weight test |
 | 6 | `node scripts/lockin/opponent_avail.mjs` | `avail.txt`, `avail_coef.json`: the play-probability model, fit on 2025, tested on 2026 |
 | 7 | `node scripts/lockin/opponent_backtest_wp.mjs` | `backtest_wp.txt`: points vs win-probability vs wait-to-deadline policies on the 240 active team-weeks. Needs steps 1 and 4 of the study above (it reads the study cache through `data.mjs`). `CALIB=1` writes the P(win) calibration (`calib_wp.txt`) instead; `WIDEN=a,b` widens my and the opponent's totals; `GAP=x` acts on the win-probability lean only above that gap |
+| 8 | `node scripts/lockin/reuse_backtest.mjs 2025` (one or more seasons), then `--report` | `reuse_rows_<season>.json`: the one-player-per-spot lock rule against the whole-lineup plan in `lib/lockin/reuse.js`, every finished team-week 2022-2026 played start by start (two to three minutes a season), and the cut-offs and floors behind `REUSE` (picked on 2022-2024). `reuse_week.mjs` plays the week, `reuse_rules.mjs` holds the rules. Needs steps 1 and 2 |
 
 `opponent_data2.mjs` loads all five seasons through `lib/lockin/normalize.js`;
 `opponent_calib_report.mjs` holds the calibration tables for step 7.

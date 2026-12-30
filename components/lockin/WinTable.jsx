@@ -5,7 +5,7 @@ import { cn } from "@/lib/ui";
 import { winTable } from "@/lib/lockin/matchupView";
 import { DeckTrigger } from "./PlayerDeck";
 
-const CALLS = { lock: "Lock now", wait: "At the deadline", hold: "Hold" };
+const CALLS = { lock: "Lock now", wait: "At the deadline", hold: "Hold", reuse: "Sub out" };
 const GRID = "grid grid-cols-[6.5rem_minmax(0,1fr)_3.25rem] items-center gap-x-2";
 
 /** One choice on the 0 to 100 track: the violet line is following every call, the dot is this change. */

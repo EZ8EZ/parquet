@@ -1,11 +1,13 @@
-import { AlertTriangle, CornerDownRight, ExternalLink, Hourglass, Lock } from "lucide-react";
+import { ArrowLeftRight, CornerDownRight, ExternalLink, Hourglass, Lock } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { fmt } from "@/lib/lockin/view";
 import { lineView, pairNotes } from "@/lib/lockin/holdView";
 import { cn } from "@/lib/ui";
 import { AlreadyLocked } from "./AssumeTile";
 import { Hazards } from "./Decision";
+import { Fact } from "./Fact";
 import { ScoreLine } from "./ScoreLine";
+import { SpotPicker } from "./SpotPicker";
 import { WinFact } from "./WinDuel";
 
 /** How far the projected margin is from the line that would flip the call (both on one track). */
@@ -27,6 +29,67 @@ function TriggerGauge({ t }) {
   );
 }
 
+/** One side of the choice. The model's side is lit; a close call lights neither. */
+function Side({ icon: Icon, label, value, note, tone, lit }) {
+  return (
+    <div className={cn("rounded-card px-3.5 py-3 ring-1 ring-inset", !lit ? "bg-surface-2 ring-transparent" : tone === "lock" ? "bg-accent-wash ring-accent-edge" : "bg-info-wash ring-info-edge")} data-lit={lit || undefined}>
+      <dt className={cn("flex items-center gap-1.5 text-note font-semibold", tone === "lock" ? "text-accent-text" : "text-info")}>
+        <Icon size={14} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 break-words">{label}</span>
+      </dt>
+      <dd className="figure mt-1.5 text-display font-bold leading-none tracking-tight text-ink">{value}</dd>
+      <dd className="mt-1 text-meta text-secondary">{note}</dd>
+    </div>
+  );
+}
+
+/**
+ * Lock it, or use the spot: a bench player worth starting tips before this player's own next game. The two
+ * choices side by side with the gap between them, then who would take the spot, a tap each.
+ */
+function ReuseTop({ card, row, u }) {
+  const g = lineView(card);
+  const Icon = u.pick === "lock" ? Lock : ArrowLeftRight;
+  return (
+    <div data-call-top data-reuse={u.pick}>
+      {card.hazards.length > 0 && (
+        <div className="mb-3 space-y-2">
+          <Hazards card={card} />
+        </div>
+      )}
+      <div data-model-call={row.action}>
+        <div className="flex items-center gap-2">
+          <Icon size={20} aria-hidden="true" className={cn("shrink-0", u.urgent ? "text-warn" : u.pick === "lock" ? "text-accent-text" : "text-info")} />
+          <h3 className={cn("min-w-0 flex-1 text-lede font-bold", u.urgent ? "text-warn" : "text-ink")}>{u.title}</h3>
+          <Chip size="sm" tone={u.pick === "lock" ? "accent" : "info"}>
+            <span className="sr-only">Model </span>
+            {u.close ? `leans ${u.pick === "lock" ? "lock" : "sub out"} · ` : ""}
+            {u.confidence}
+          </Chip>
+        </div>
+        <p className="pl-7 text-meta text-secondary">{[u.tipLine, row.conditional ? "if not already locked" : null].filter(Boolean).join(" · ")}</p>
+      </div>
+      <div className="relative mt-4">
+        <dl className="grid grid-cols-2 gap-1.5" data-call-pair>
+          <Side icon={Lock} label="Lock" value={u.xText} note="for sure" tone="lock" lit={!u.close && u.pick === "lock"} />
+          <Side icon={ArrowLeftRight} label={`Start ${u.lead}`} value={u.valueText} note="net for your team" tone="sub" lit={!u.close && u.pick === "sub"} />
+        </dl>
+      </div>
+      <SpotPicker key={card.playerId} options={u.options} xText={u.xText} />
+      {u.passed && <p className="mt-3 text-meta text-secondary" data-passed>{u.passed}</p>}
+      <div className="mt-3">
+        <WinFact playerId={card.playerId} win={row.win} />
+        {g && (
+          <Fact label="How the spot could end" answer={`${g.ends.marks.filter((m) => m.v > g.x).length} of ${g.ends.of} beat ${fmt(g.x)}`} data-fact="ends">
+            {/* the tile above is the net for the lineup; this spot's own average beside it would argue with it */}
+            <ScoreLine key={card.playerId} g={{ ...g, held: null }} />
+          </Fact>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** The deadline's reason is worth a line only when it is not simply his next game. */
 const plainDeadline = (r) => !r || /^his next game$/i.test(r);
 
@@ -36,6 +99,10 @@ const plainDeadline = (r) => !r || /^his next game$/i.test(r);
  * left drawn against that score (D278), and the rough win chance. `row` is his callRows entry.
  */
 export function CallTop({ card, row }) {
+  return row.reuse ? <ReuseTop card={card} row={row} u={row.reuse} /> : <HoldTop card={card} row={row} />;
+}
+
+function HoldTop({ card, row }) {
   const g = lineView(card);
   const notes = pairNotes(card);
   const held = card.stopping?.expectedIfHeld;
@@ -126,16 +193,5 @@ export function CallFooter({ row, applied, sleeperHref }) {
       )}
       {row.markable && <AlreadyLocked slotIndex={row.slotIndex} score={row.banked} name={row.name} applied={applied} className="flex-1" />}
     </div>
-  );
-}
-
-/** A listing beside the name of someone who could fill the slot. */
-export function Listed({ status }) {
-  if (!status) return null;
-  return (
-    <span className="inline-flex items-center gap-1 text-meta font-semibold text-warn">
-      <AlertTriangle size={12} aria-hidden="true" />
-      {status}
-    </span>
   );
 }
