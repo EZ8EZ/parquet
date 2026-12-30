@@ -22,7 +22,7 @@ written into the same directory.
 | 6 | `node scripts/lockin/context_study.cjs` | opponent-history and outlier figures (study section 7) |
 | 7 | `node scripts/lockin/calibration.mjs` | `calibration.txt`: quantile coverage and "beats it" bins through `lib/lockin` (n=3,039), cited in `MODEL_INFO.calibration` |
 | 8 | `node scripts/lockin/replay.mjs` | `replay_rows.json`, `replay_summary.txt`: step 4 rerun through `lib/lockin`'s own functions, cited in `LEAN_RECORD.reproduction` |
-| 9 | `node scripts/lockin/availability_opponent_study.cjs` | `availability_opponent_study.out.txt`: teammate availability and opponent strength against the EWMA forecast, fit 2025, test 2026 (D194, docs/LOCKIN_CONTEXT_STUDY.md). No network; reads the injury reports under `cache/injury` for the pre-tip variants |
+| 10 | `node scripts/lockin/availability_opponent_study.cjs` | `availability_opponent_study.out.txt`: teammate availability and opponent strength against the EWMA forecast, fit 2025, test 2026 (D194, docs/LOCKIN_CONTEXT_STUDY.md). No network; reads the injury reports under `cache/injury` for the pre-tip variants |
 
 `pit2026.cjs` and `worked.cjs` are the 2026 probability-integral check and the worked
 example from the study. Steps 7 and 8 import `lib/lockin` from this checkout and need
@@ -55,6 +55,7 @@ and `WIN_LEAN` in `lib/lockin/matchup.js`. They read and write under `LOCKIN_CAC
 | 6 | `node scripts/lockin/opponent_avail.mjs` | `avail.txt`, `avail_coef.json`: the play-probability model, fit on 2025, tested on 2026 |
 | 7 | `node scripts/lockin/opponent_backtest_wp.mjs` | `backtest_wp.txt`: points vs win-probability vs wait-to-deadline policies on the 240 active team-weeks. Needs steps 1 and 4 of the study above (it reads the study cache through `data.mjs`). `CALIB=1` writes the P(win) calibration (`calib_wp.txt`) instead; `WIDEN=a,b` widens my and the opponent's totals; `GAP=x` acts on the win-probability lean only above that gap |
 | 8 | `node scripts/lockin/reuse_backtest.mjs 2025` (one or more seasons), then `--report` | `reuse_rows_<season>.json`: the one-player-per-spot lock rule against the whole-lineup plan in `lib/lockin/reuse.js`, every finished team-week 2022-2026 played start by start (two to three minutes a season), and the cut-offs and floors behind `REUSE` (picked on 2022-2024). `reuse_week.mjs` plays the week, `reuse_rules.mjs` holds the rules. Needs steps 1 and 2 |
+| 9 | `node scripts/lockin/layoff_study.mjs` | printed: how far below forecast a player lands in the first three games back from an absence, fit on 2022-2024, tested on 2025-2026 (`MODEL.layoff`, D284). Needs steps 1 and 2 |
 
 `opponent_data2.mjs` loads all five seasons through `lib/lockin/normalize.js`;
 `opponent_calib_report.mjs` holds the calibration tables for step 7.
